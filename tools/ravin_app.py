@@ -35,6 +35,31 @@ DOCS = REPO / "docs"
 SCHEMATIC = REPO / "schematic"
 
 ARCHIVE_TYPES = [("AiM configuration", "*.zconf2 *.zconfig"), ("All files", "*.*")]
+ICON = HERE / "ravin.ico"
+
+IDLE_HINT = """  Pick an archive above, tick what you want, and press Build.
+
+  The exact command line and everything the tools print appears here, so
+  anything this window does you can also do from a terminal.
+"""
+
+
+def brand(root):
+    """Title-bar and taskbar icon. Cosmetic — never worth failing to start over."""
+    for call in (lambda: root.iconbitmap(default=str(ICON)),   # this and future windows
+                 lambda: root.iconbitmap(str(ICON))):          # this window explicitly
+        try:
+            call()
+        except Exception:
+            pass
+    if sys.platform == "win32":
+        # Without an explicit AppUserModelID, Windows groups the window under
+        # the generic Python taskbar entry and shows its icon instead of ours.
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("RavinM3.Tools")
+        except Exception:
+            pass
 
 
 def archives():
@@ -130,9 +155,12 @@ class App(ttk.Frame):
         sb.grid(row=0, column=1, sticky="ns")
         sbx = ttk.Scrollbar(f, orient="horizontal", command=self.log.xview)
         sbx.grid(row=1, column=0, sticky="ew")
-        self.log.configure(yscrollcommand=sb.set, xscrollcommand=sbx.set, state="disabled")
-        for tag, colour in (("err", "#ff8a80"), ("ok", "#a5d6a7"), ("cmd", "#82b1ff")):
+        self.log.configure(yscrollcommand=sb.set, xscrollcommand=sbx.set)
+        for tag, colour in (("err", "#ff8a80"), ("ok", "#a5d6a7"), ("cmd", "#82b1ff"),
+                            ("hint", "#6a6a66")):
             self.log.tag_configure(tag, foreground=colour)
+        self._write(IDLE_HINT, "hint")
+        self.log.configure(state="disabled")
 
     # ---------------------------------------------------------------- helpers
     def _toggle_compare(self):
@@ -270,6 +298,7 @@ def main():
     root = tk.Tk()
     root.title("Ravin M3 — configuration tools")
     root.minsize(820, 620)
+    brand(root)
     try:
         ttk.Style().theme_use("vista")
     except tk.TclError:
