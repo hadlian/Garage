@@ -1,0 +1,92 @@
+# Ravin M3 — Full Wiring Analysis v2 (MoTeC M150 ↔ AiM PDM32)
+
+**Date:** 2026-08-01
+**Sources:**
+- `Ravin M3.pdf` — RMod Wiring & Fabrication engine harness pinout, REV 01, 1/18/26 (E46 / S52 / MoTeC M150 / AiM PDM / paddle shift / sequential)
+- `M3 PDM32 .zconf2` — AiM PDM32 RaceStudio config (fully decoded: outputs, pins, trigger logic)
+- `Ravin M3 PDM32 layout.xlsx` + `E46 M3 Ravin.pdf` — PDM chassis wiring docs (2022–24 era)
+- `GPRP Pro M150 [01.06.0552] FRANK M3 S54.m1pkgarchive` — package identity only (calibration encrypted)
+
+---
+
+## 1. CRITICAL — PDM feed to MoTeC is inverted on Grey 24/25
+
+The harness doc (p.9, "Power from AIM PDM32") assigns:
+
+| PDM pins | Circuit per harness doc | PDM config output | PDM trigger as configured |
+|---|---|---|---|
+| Black 1+13 | Starter solenoid | `Starter` (HighPO1, 20 A) | Start key → ✓ |
+| Black 6+7 | MOTEC / COIL / INJ / VSS | `Ign On 1`/`Ign On2` (MidPO5/6, 15 A ea) | IGNITION ON → ✓ |
+| Grey 1+2 | MOTEC / COIL / INJ / VSS | `PCM 12VPWR` (HBPO1, 35 A) | IGNITION ON → ✓ |
+| **Grey 24+25** | **MOTEC / COIL / INJ / VSS** | **`PCM12Vpwr2` (HBPO3, 35 A)** | **IGNITION OFF → ✗ WRONG** |
+| Grey 34+35 | Compressor power | `AIR SHIFT COMP` (HBPO4, 35 A) | Ign ON + V>12 → ✓ |
+
+`PCM12Vpwr2` is configured to switch ON only when IGNITION is **OFF** — the exact inverse of its two sister feeds. Whatever branch of MOTEC/COIL/INJ/VSS lands on Grey 24/25 is **dead while the ignition is on** and hot when it's off. This was flagged as "verify intent" in v1; the harness doc now proves it's a bug. **Fix in RaceStudio: trigger = IGNITION == ON (match HBPO1).**
+
+Also worth documenting: which of the four branches (MoTeC, coils, injectors, VSS) rides on which of the three feeds — the doc doesn't say, and fault-finding will need it.
+
+## 2. HIGH — PDM automatic logic depends on ECU CAN data that must be re-verified after the MoTeC swap
+
+PDM CAN1 (Black 30/31) ↔ M150 **CAN3** (A28/29) is the ECU↔PDM bus — both documents agree on the physical link. But the PDM's automation reads ECU channels over that bus:
+
+- **Fuel pumps** (B2+B3): auto-run when **RPM > 50**, OR keypad
+- **Rad fans** (B4+B5): auto at **coolant ≥ 90.6 °C** / off < 85 °C, OR keypad
+- Dash display: coolant temp, gear, oil pressure channels
+
+The PDM config (and its ECU protocol binary) dates to the pre-MoTeC install. If the PDM's CAN1 ECU protocol isn't set to match what the M150 GPRP package actually transmits, **fuel pumps won't auto-prime on crank and fans will never auto-trigger** — the keypad becomes the only path. Bench-verify: with the M150 live, confirm RPM and coolant temp appear on the PDM before relying on automation.
+
+## 3. CAN bus map + termination issues
+
+| Bus | M150 pins | Connects to | Termination per doc | Note |
+|---|---|---|---|---|
+| CAN1 | D17/18 | Racespec wideband | 100 Ω each end | 100 Ω is non-standard (120 Ω typical) but works |
+| CAN2 | A30/31 | Haltech EGT | 100 Ω each end | same note |
+| CAN3 | A28/29 | AiM PDM32 | **none // AiM 120 Ω only** | **single-terminated bus — add 120 Ω at the M150 end** |
+
+The ECU↔PDM bus (the most important one in the car) is the only one running a single terminator. It may work on the bench and fail intermittently hot/loaded. Add a 120 Ω resistor at the M150 end of CAN3.
+
+⚠️ **Doc conflict:** the old "M150 M3" sheet in the project says M150 **CAN1** (D17/18) goes to the PDM. REV 01 reassigns D17/18 to the Racespec wideband and moves the PDM to CAN3. The old sheet is superseded — retire or annotate it.
+
+## 4. Compressor architecture — resolved, one leftover
+
+Now coherent across all three sources:
+- **Power:** PDM HBPO4 (Grey 34/35, 35 A) → compressor relay box (AS612-98SN: pins 1–3 12 V, 9 = relay 12 V, 10 = relay signal). PDM trigger (ign ON + battery >12 V) is correct for a supply feed.
+- **Control:** M150 C1 (OUT HB2) → compressor relay trigger, routed via the vehicle-rear connector pin 2.
+
+Leftover: PDM keypad key 11 is still labeled **"Compressor power" and does nothing** (the config never references it). Remove/relabel the key to avoid a driver expecting it to work.
+
+## 5. Findings from v1 that still stand (chassis side)
+
+1. **Headlights can never turn on** — HighPO2 (B12+23, 20 A) enabled, trigger hard-coded to constant 0. Nothing else drives it.
+2. **High Beam dash icon reads the Cabin Fan channel** (1037) instead of Headlights (1048) — copy/paste error.
+3. **Undocumented live circuits in the layout sheet:** transponder (Grey 6, always-on), plus the three MoTeC feeds and compressor feed above — the sheet shows all the grey half-bridge pins as unused. Update it from the table in §1.
+4. **Brake/tail (B8) is always-on** — fine for tails, wrong if brake lamps are in that circuit.
+5. **CAN2 accessory power dual-feed** — B20 (LowPO7) and Grey 17 (+Vb OUT) both power "CAN 2" devices; sheet already flags "CHECK MAY BE WRONG." Pick one.
+6. **EPS labels** — sheet says "EPS 1–4"; reality is EPS1 = B24+25, EPS2 = B34+35, all four spliced to one pump, identical triggers ✓.
+7. Paralleled pairs (fuel pump B2+B3, fans B4+B5, ign B6+B7) have identical triggers ✓ — deliberate, but each half is separately protected; note it in the doc.
+8. Layout sheet typo: Low Power rating cell shows "10:00 AM" (should be 10 A).
+
+## 6. M150 harness summary (REV 01) — for the record
+
+- **Coils 1–6:** C3–C8 (IGN LS1–6) · **Inj 1–6:** C23/C24/B9/B15/B8/B14 (INJ LS1–6)
+- **Crank/cam:** D1/D2 (UDIG1/2) · **ECT/oil temp:** D3/D4 (AT1/2) · **IAT plenum/filter:** A1/A2 (AT5/6)
+- **Fuel/oil press, MAP:** A3/A4/A5 (AV15/16/17) · **ECT press:** C25 (AV5)
+- **TPS1/2:** B10/B11 · **APP1/2:** B16/B17 · **DBW:** B20/B21 (HB7/8)
+- **Paddle shift:** down D8 (UDIG3), up D9 (UDIG4); gear 1/2 C16/C17 (AV3/4); KMP up/down valves C33/C34 (HB5/6); KMP press D20 (AV6, 0.5–4.5 V = 0–10 bar); clutch press D21 (AV7)
+- **Brake press / steering angle:** C14/C15 (AV1/2) · **VSS front/rear:** B3/B4 (UDIG8/9)
+- **Alternator control:** B1 (OUT HB9)
+- Sub-connectors: 61-pin milspec bulkhead, dash hanger 12-pin (gear/paddle/APP/KMP), rear vehicle 4-pin (VSS rear, compressor trigger, 12 V ign), spare aux 6-pin, LF aux 12-pin (steering angle, VSS front, brake/clutch press)
+
+Minor doc nit: aux naming is inconsistent (A15 DIG2 = "Aux2", A16 DIG3 = "Aux4", spare-aux pin 4 = "Dig 4", B18 AV14 = "Aux 5" / "Avi 14") — worth normalizing before it bites during troubleshooting.
+
+---
+
+## 7. Action list (priority order)
+
+1. **Flip `PCM12Vpwr2` (HBPO3) trigger to IGNITION == ON** in RaceStudio. *(Critical — a third of the ECU/coil/inj/VSS supply is dead while running.)*
+2. **Verify PDM CAN1 ECU protocol against the M150 stream** (RPM + coolant temp reaching the PDM) so fuel-pump and fan automation work.
+3. **Add 120 Ω termination at the M150 end of CAN3** (ECU↔PDM bus currently single-terminated).
+4. Fix **Headlights** trigger (currently constant-off) and the **High Beam** indicator source.
+5. Relabel/remove dead **keypad key 11** ("Compressor power").
+6. Update the **PDM32 layout sheet** (grey-connector feeds, transponder, EPS labels, "10:00 AM" typo, CAN2 dual-feed decision) and mark the old "M150 M3" CAN1→PDM sheet as superseded by REV 01.
+7. Document **which branch (MoTeC / coils / inj / VSS) is on which of the three PDM feeds**.

@@ -1,0 +1,19 @@
+# docs/
+
+Analysis and findings. These are also mirrored in the **Ravin M3** Claude project,
+which is where new sessions pick up context automatically. If the two ever
+disagree, the Claude project copy is canonical — it's the one that gets revised.
+
+| File | What it covers |
+|---|---|
+| `01-pdm32-wiring-crosscheck.md` | First pass: PDM32 config vs. the layout spreadsheet and AiM schematic. Config bugs, undocumented circuits, duplication risks. |
+| `02-full-wiring-analysis.md` | Second pass, after the RMod harness pinout arrived. The inverted MoTeC feed, CAN termination, the compressor architecture. **Start here.** |
+| `03-m150-resource-reconciliation.md` | The M1 resource map investigation. Superseded in its conclusions — read the status banner at the top first. Kept because the method is reusable once the real calibration is available. |
+
+## A note on doc 03
+
+It analyses a resource map that turned out to be MoTeC's generic four-cylinder
+start file, not this car's calibration. The banner at the top says so. It is kept
+rather than deleted because the reconciliation approach in it is exactly what to
+re-run once the ECU calibration is read out — and because the reasoning trail is
+worth having if the same confusion comes up again.

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf binary
+*.zconf2 binary
+*.m1pkgarchive binary
+*.png binary
+*.jpg binary

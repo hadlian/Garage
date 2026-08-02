@@ -1,0 +1,100 @@
+# Ravin M3 — pinout schematic builder
+
+Regenerates the M150 / PDM32 pinout schematic from editable data files.
+Nothing to install: plain Python 3, no dependencies, output is one
+self-contained HTML file that works offline and prints two-up.
+
+```
+python3 build.py                      # -> ravin_m3_pinout_schematic.html
+python3 build.py --out foo.html       # somewhere else
+python3 build.py --date "14 Sep 2026" # override the date stamp
+```
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `build.py` | The renderer. You should never need to edit this. |
+| `data/m150.json` | M150 connectors A–D — 120 pins, one entry each |
+| `data/pdm32.json` | PDM32 Black/Grey — 70 pins, plus keypad map and power feeds |
+| `data/ecu_resources.json` | The M1 calibration: resource name → assigned function |
+
+## Updating the harness or PDM data
+
+Edit the JSON. Each M150 pin looks like this:
+
+```json
+{ "pin": 1, "type": "hb", "designation": "OUT HB9",
+  "function": "Alternator control", "wire": "Orange/blk",
+  "note": "→ bulkhead A", "flag": "warn",
+  "resource": "Half Bridge Output 9" }
+```
+
+- **`type`** picks the colour stripe. Valid values are the keys of the `legend`
+  block at the top of the same file.
+- **`flag`** is `""`, `"warn"` (amber row) or `"crit"` (red row).
+- **`resource`** is the MoTeC M1 resource name for that pin. This is the join key
+  to the calibration — leave it `""` for pins M1 can't assign (grounds, battery,
+  CAN, Ethernet, sensor supplies).
+
+PDM pins use `load`, `trigger` and `note` instead of `function`/`wire`. After a
+RaceStudio change, update `trigger` for the outputs you altered and update
+`"source"` at the top of the file so the schematic states which config it came from.
+
+## Loading the ECU calibration — the part you're waiting on
+
+`data/ecu_resources.json` starts as a template with all 85 assignable M1 resources
+and empty values:
+
+```json
+{ "source": "", "calibration": "", "read_from": "",
+  "assignments": {
+    "Analogue Temperature Input 1": "",
+    "Analogue Voltage Input 1": "",
+    "Half Bridge Output 9": "",
+    ...
+  } }
+```
+
+Go online to the M150 in M1 Tune, open **Input/Output Resources**, and copy each
+resource's assignment into the matching value. A resource that M1 shows as
+"Not in Use" stays `""` — that's meaningful, not missing.
+
+Fill in `calibration` with the calibration name and `read_from` with e.g.
+`"read from ECU 14 Sep 2026"`, so the schematic records its own provenance.
+
+Then re-run `build.py`. The moment any assignment is non-empty the schematic:
+
+- adds an **ECU assignment** column to all four M150 connector tables
+- marks each pin `n/a` (not M1-assignable), the assigned function, or `not in use`
+- adds a **Harness ↔ ECU reconciliation** section listing every disagreement
+
+Two disagreements are detected automatically:
+
+| Verdict | Meaning |
+|---|---|
+| wired, not assigned | The loom runs a wire to this pin, the calibration ignores it |
+| assigned, no wire | The calibration expects a signal on a pin with nothing on it |
+
+Pins where **both** sides are populated are shown side by side but not
+auto-compared — "Gear 1" and "Gear Position Sensor Main" are the same thing under
+different names, so that call stays with a human.
+
+> **Fill the map in completely.** A blank value means "not in use", so a partly
+> filled map will report every unfilled wired pin as a discrepancy.
+
+## Where the current data came from
+
+- **M150** — RMod Wiring & Fabrication engine harness pinout, REV 01, 18 Jan 2026
+  (E46 / S52 / M150 / AiM PDM / paddle shift / sequential)
+- **PDM32** — decoded from `M3 PDM32 .zconf2`, the AiM RaceStudio configuration:
+  output pins, current ratings, load names and the trigger logic behind each output
+- Two faults are hard-flagged in the data: PDM Grey 24/25 (MoTeC feed triggered on
+  ignition **OFF**) and PDM Black 12/23 (headlights trigger hard-coded to constant zero)
+
+## Colour
+
+Signal class is a scanning aid only — every pin carries its designation and
+function as text, so nothing depends on colour. The palette is validated for
+colour-vision deficiency (worst adjacent ΔE 9.1 protan, normal-vision floor 19.6)
+and has a dark mode.
