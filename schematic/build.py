@@ -150,7 +150,7 @@ def table(headers, rows, widths=None):
 def build(date_str=None, out=None):
     m150, pdm, ecu = load()
     has_ecu, findings = apply_ecu(m150, ecu)
-    date_str = date_str or datetime.date.today().strftime("%-d %b %Y")
+    date_str = date_str or datetime.date.today().strftime("%d %b %Y").lstrip("0")
 
     l_light, l_dark = css_vars(m150["legend"], pdm["legend"])
     m_cols = [("function", "fn"), ("wire", "wc"), ("note", "nt")]
