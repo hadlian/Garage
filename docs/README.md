@@ -9,6 +9,7 @@ disagree, the Claude project copy is canonical — it's the one that gets revise
 | `01-pdm32-wiring-crosscheck.md` | First pass: PDM32 config vs. the layout spreadsheet and AiM schematic. Config bugs, undocumented circuits, duplication risks. |
 | `02-full-wiring-analysis.md` | Second pass, after the RMod harness pinout arrived. The inverted MoTeC feed, CAN termination, the compressor architecture. **Start here.** |
 | `03-m150-resource-reconciliation.md` | The M1 resource map investigation. Superseded in its conclusions — read the status banner at the top first. Kept because the method is reusable once the real calibration is available. |
+| `04-config-audit.md` · `.html` | **Generated, not written.** `tools/aim_audit.py` decoding `source/M3 PDM32.zconf2` — outputs and their triggers, alarms, display pages, shift lights, and what is missing. Regenerate both rather than editing either. The `.html` is the one to open at the car; it prints and reads on a phone. |
 
 ## A note on doc 03
 

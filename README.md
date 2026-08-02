@@ -77,6 +77,49 @@ Amber rows in the schematic, none confirmed either way:
 - **Keypad K11 "Compressor power" does nothing** — the config never references it.
   Relabel or remove before a driver expects it to work.
 
+## Configuration audit
+
+`tools/aim_audit.py` reads `source/M3 PDM32.zconf2` directly and reports the
+configuration rather than a transcription of it — output triggers decoded to
+readable text, alarms, display pages, shift lights, and the gaps. The current
+output is `docs/04-config-audit.md` and `.html`; regenerate them, don't edit them.
+
+```
+python3 tools/aim_audit.py "source/M3 PDM32.zconf2" \
+    --md docs/04-config-audit.md --html docs/04-config-audit.html --quiet
+```
+
+Like the schematic, the HTML is committed on purpose — it's the copy you open at
+the car with no toolchain and no network.
+
+It re-derives both confirmed faults above from the file, and adds these, none of
+which were on this list before:
+
+- **The "ECU Voltage Low" message is bound to `ECU IGN TIME`, not to a voltage.**
+  It fires on ignition timing below 12000 °, which is every moment the engine
+  runs. `ECU V BATT` exists and is already used correctly by the over-charge
+  alarm next to it.
+- **The shift lights run 8200 → 10000 rpm**, all-blink at 10000. Neither an S52
+  nor an S54 reaches the first LED. The predictive-time LEDs are set sensibly at
+  ±100 ms steps, so the RPM sequence looks like a leftover from another car.
+- **Four tyre-pressure fields are on the dash pages and no TPMS receiver is
+  declared** — the configuration declares no expansions at all. Those fields
+  render empty, which reads to a driver as four failed sensors.
+- **Nothing that raises a text warning is displayed.** Water Temp 01, Oil P 01
+  and ECU V BATT each throw a message and appear on no page. The driver gets
+  words and no number — no way to say how bad it is or whether it is recovering.
+- **Two more permanently-on outputs** beyond the brake/tail and transponder feeds
+  already listed: `Can2 AccPo` (10 A) and `Caveman Sw` (15 A), both triggered by
+  a constant 1.
+- **Five motor outputs are not flagged as inductive loads** — both wiper speeds,
+  wiper park, cabin fan, and EPS1. EPS2 is flagged; EPS1 is not.
+- The keypad check independently reproduces the "Compressor power does nothing"
+  finding below, by reference counting rather than by reading.
+
+The redline the shift-light check uses lives in `tools/audit_profile.json` and is
+**not confirmed** — this README says S52, the MoTeC package in the project root
+is named for an S54. That is question 7 below.
+
 ## Open questions
 
 In rough priority order. The first is the one everything else is queued behind.
@@ -101,6 +144,10 @@ In rough priority order. The first is the one everything else is queued behind.
 6. **Palette collision:** PDM `pwr` (Battery power, Grey 23) and `hpo` (High power out)
    are both `#e34948`, so they're indistinguishable in the PDM legend. The CVD validation
    quoted in the footer predates the `pwr` entry. Give `pwr` its own colour and re-check.
+7. **Which engine is in the car — S52 or S54?** This README says S52; the MoTeC package
+   in the project root is `FRANK M3 S54.m1pkg-archive`. The answer sets `redline_rpm` in
+   `tools/audit_profile.json`, which is what the shift-light finding is measured against.
+   It falls out of open question 1 — read the calibration and the answer comes with it.
 
 ## Layout
 
@@ -112,6 +159,9 @@ schematic/
   build.py           renderer — plain Python 3, no dependencies
   data/*.json        the editable truth: m150, pdm32, ecu_resources
   ravin_m3_pinout_schematic.html   generated, committed on purpose
+tools/
+  aim_audit.py       decodes source/*.zconf* and audits the configuration
+  audit_profile.json what this car should have — edit this, not the script
 source/              originals, never edited
 docs/                analysis — start with 02
 ```
