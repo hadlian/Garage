@@ -353,6 +353,7 @@ def _alarms(a, chans):
             text, tkind = decode_formula(formula, chans)
             out.append({
                 "kind": kind,
+                "uid": d.get("UIDAlarm", ""),   # stable across a rename
                 "label": (d.get(label) or d.get("MCDescr") or "").strip(),
                 "sources": sources(formula, chans),
                 "units": [chans.uiv.get(s, "") for s in sources(formula, chans)],
