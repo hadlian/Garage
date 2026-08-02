@@ -1,6 +1,8 @@
 * text=auto eol=lf
+*.cmd text eol=crlf
 *.pdf binary
 *.zconf2 binary
+*.zconfig binary
 *.m1pkgarchive binary
 *.png binary
 *.jpg binary

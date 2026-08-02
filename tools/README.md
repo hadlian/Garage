@@ -1,5 +1,56 @@
 # tools/
 
+| | |
+|---|---|
+| `Ravin M3.cmd` | double-click launcher for the app |
+| `ravin_app.py` | one window: pick an archive, build the pages, compare two configs |
+| `aim_audit.py` | decodes an AiM archive and audits it |
+| `aim_diff.py` | compares two archives |
+| `audit_profile.json` | what this car should have — the only file with car knowledge in it |
+
+## `ravin_app.py` — the app
+
+```
+python3 tools/ravin_app.py
+```
+
+Or double-click `tools/Ravin M3.cmd`. It finds the archives in `source/`
+automatically, newest first, and Browse takes anything else.
+
+Tick what you want built — audit, schematic, or a comparison against a second
+archive — press **Build**, and the pages open in your browser. Output goes to
+the same paths the command line writes, so the app and the terminal are
+interchangeable and the tree stays consistent either way.
+
+It holds no knowledge of the car and does no decoding. It runs
+`schematic/build.py`, `aim_audit.py` and `aim_diff.py` as subprocesses and shows
+their output verbatim, including the exact command line — so anything it can do
+you can do from a terminal, and a bug in the window cannot produce a wrong
+report. Needs nothing beyond a stock Python 3; tkinter ships with the
+python.org Windows installer.
+
+## `aim_diff.py` — compare two archives
+
+```
+python3 tools/aim_diff.py "source/M3 PDM32.zconf2" "source/M3 PDM32 2026-09-14.zconf2"
+python3 tools/aim_diff.py a.zconf2 b.zconf2 --md docs/05-config-diff.md --html docs/05-config-diff.html
+python3 tools/aim_diff.py a.zconf2 b.zconf2 --check     # exit 1 if anything differs
+```
+
+The audit can tell you the file and the device disagree — it reads the transmit
+date. This tells you *how*. Export the live configuration off the PDM alongside
+the tracked one (`CONVENTIONS.md`: add, never overwrite) and diff them.
+
+It compares outputs, alarms, display fields, shift-light thresholds, CAN
+bitrate and termination, and keypad bindings. Decoding is entirely
+`aim_audit.py`'s, so a trigger reads the same in both reports. Everything that
+differs on every export — file paths, internal UIDs, export timestamps — is
+ignored, so an unchanged configuration diffs to zero.
+
+Outputs and alarms are keyed on their stable ids rather than their names, so
+renaming a load reports one changed row instead of an addition and a deletion
+you have to pair up yourself.
+
 ## `aim_audit.py` — AiM configuration audit
 
 Reads an AiM RaceStudio 3 archive out of `source/` and reports what is

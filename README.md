@@ -92,6 +92,12 @@ python3 tools/aim_audit.py "source/M3 PDM32.zconf2" \
 Like the schematic, the HTML is committed on purpose — it's the copy you open at
 the car with no toolchain and no network.
 
+If you'd rather not type any of that, double-click `tools/Ravin M3.cmd`. Same
+tools, same output paths, one window — see `tools/README.md`. It also compares
+two archives, which is how you answer "what is on the device that is not in this
+file": export the live configuration off the PDM alongside the tracked one and
+diff them.
+
 It re-derives both confirmed faults above from the file, and adds these, none of
 which were on this list before:
 
@@ -160,7 +166,10 @@ schematic/
   data/*.json        the editable truth: m150, pdm32, ecu_resources
   ravin_m3_pinout_schematic.html   generated, committed on purpose
 tools/
+  Ravin M3.cmd       double-click launcher for the app
+  ravin_app.py       one window — pick an archive, build the pages, compare two
   aim_audit.py       decodes source/*.zconf* and audits the configuration
+  aim_diff.py        compares two archives — the tracked one against the device
   audit_profile.json what this car should have — edit this, not the script
 source/              originals, never edited
 docs/                analysis — start with 02
