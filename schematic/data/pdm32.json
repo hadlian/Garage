@@ -36,6 +36,11 @@
    "light": "#e87ba4",
    "dark": "#d55181"
   },
+  "pwr": {
+   "label": "Battery power",
+   "light": "#e34948",
+   "dark": "#e66767"
+  },
   "gnd": {
    "label": "Ground",
    "light": "#898781",
