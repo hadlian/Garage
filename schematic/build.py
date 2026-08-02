@@ -302,7 +302,7 @@ Prints to A4/Letter in two columns. Built by <code>build.py</code> from <code>da
 </div></body></html>"""
 
     out = pathlib.Path(out or (HERE / "ravin_m3_pinout_schematic.html"))
-    out.write_text(doc, encoding="utf-8")
+    out.write_text(doc, encoding="utf-8", newline="\n")
     n = sum(len(c["pins"]) for c in m150["connectors"]) + sum(len(c["pins"]) for c in pdm["connectors"])
     print(f"wrote {out}  ({n} pins"
           + (f", {len(findings)} ECU discrepancies)" if has_ecu else ", no calibration loaded)"))
