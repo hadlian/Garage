@@ -5,4 +5,5 @@
 *.zconfig binary
 *.m1pkgarchive binary
 *.png binary
+*.ico binary
 *.jpg binary

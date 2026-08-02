@@ -4,6 +4,8 @@
 |---|---|
 | `Ravin M3.cmd` | double-click launcher for the app |
 | `ravin_app.py` | one window: pick an archive, build the pages, compare two configs |
+| `make_shortcut.ps1` | puts a Desktop shortcut to the launcher, with the icon |
+| `ravin.ico` | the icon — a shift-light bar in the repo's palette |
 | `aim_audit.py` | decodes an AiM archive and audits it |
 | `aim_diff.py` | compares two archives |
 | `audit_profile.json` | what this car should have — the only file with car knowledge in it |
@@ -14,8 +16,20 @@
 python3 tools/ravin_app.py
 ```
 
-Or double-click `tools/Ravin M3.cmd`. It finds the archives in `source/`
-automatically, newest first, and Browse takes anything else.
+Or double-click `tools/Ravin M3.cmd` — or the **Ravin M3** icon on the Desktop.
+It finds the archives in `source/` automatically, newest first, and Browse takes
+anything else.
+
+To put that icon back, or after moving the repo:
+
+```
+powershell -ExecutionPolicy Bypass -File "tools\make_shortcut.ps1"
+powershell -ExecutionPolicy Bypass -File "tools\make_shortcut.ps1" -Remove
+```
+
+The shortcut points at the `.cmd` rather than at `pythonw.exe` directly, so it
+keeps working when Python is upgraded — the batch resolves Python off PATH every
+time. It opens minimised so the console does not flash.
 
 Tick what you want built — audit, schematic, or a comparison against a second
 archive — press **Build**, and the pages open in your browser. Output goes to
