@@ -1,4 +1,4 @@
-# Ravin M3 — one-time repository setup (Windows PowerShell)
+﻿# Ravin M3 — one-time repository setup (Windows PowerShell)
 #
 #   Right-click -> Run with PowerShell, or:
 #   powershell -ExecutionPolicy Bypass -File setup.ps1
