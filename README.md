@@ -30,8 +30,10 @@ can open at the car.
 
 ## Confirmed faults
 
-Three. The first two are hard-flagged red in the data and in the schematic; the third
-is a display-config error with no pin of its own.
+Two, both hard-flagged red in the data and in the schematic. Both are faults in the
+**PDM32 configuration**, not in the harness. `source/M3 PDM32.zconf2` is the master
+record — the schematic reports what that file contains, whether or not the circuit
+is physically connected today.
 
 ### 1. PDM Grey 24/25 — MoTeC feed triggers on ignition OFF
 
@@ -44,27 +46,29 @@ key out.
 **Fix:** in RaceStudio, set HBPO3 trigger to `IGNITION == ON` to match HBPO1.
 See `docs/02-full-wiring-analysis.md` §1.
 
-### 2. PDM Black 12/23 — headlights can never turn on
+### 2. PDM Black 12/23 — headlights output can never turn on
 
 `HighPO2` (20 A) is enabled but its trigger is hard-coded to constant `0`, and
 nothing else drives the output. See `docs/02` §5.1.
 
-### 3. High Beam dash icon reads the wrong channel
+**No load is currently wired to this output, so it has no effect on the car.** It stays
+flagged because the configuration fault is real: the output would be dead the moment
+headlights are connected. The same goes for the High Beam dash icon being bound to
+channel 1037 (Cabin Fan) instead of 1048 (Headlights) — a genuine config error with
+nothing on the end of it (`docs/02` §5.2).
 
-The PDM display's High Beam indicator is bound to channel **1037 (Cabin Fan)**
-instead of **1048 (Headlights)** — a copy/paste error. Cosmetic relative to the two
-above, but it means the dash lies about a circuit that is itself broken. See `docs/02` §5.2.
+## Confirmed and outstanding — CAN3 termination
 
-> If you counted a different third fault, correct this section — items 1 and 2 are the
-> two flagged in the data, and 3 was selected from the `docs/02` findings list.
+**CAN3 (ECU ↔ PDM, M150 A28/A29) needs a 120 Ω terminator at the M150 end — and only
+there.** The AiM/PDM end already carries its 120 Ω and must not get a second one. As
+built the bus is terminated at one end only, making the most important bus in the car
+the only single-terminated one — it can pass on the bench and fail hot. Confirmed, not
+yet done. See `docs/02` §3.
 
 ## Items to verify
 
 Amber rows in the schematic, none confirmed either way:
 
-- **CAN3 (ECU ↔ PDM) is single-terminated** — 120 Ω at the AiM end only. The most
-  important bus in the car is the only one running one terminator. May pass on the
-  bench and fail hot. Add 120 Ω at the M150 end.
 - **CAN2 accessories are dual-fed** — B20 (LowPO7) and Grey 17 (+Vb out) both power
   "CAN 2" devices. Pick one.
 - **Brake/tail (B8) is permanently on** — correct for tail lamps, wrong if brake
