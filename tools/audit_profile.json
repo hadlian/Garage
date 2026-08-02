@@ -1,0 +1,161 @@
+{
+  "_about": "Car-specific expectations for tools/aim_audit.py. The script holds the decoding logic; this file holds every judgement about THIS car. Edit here, not there.",
+
+  "_redline_note": "UNCONFIRMED. README.md says S52; the MoTeC package in the project root is named 'FRANK M3 S54.m1pkg-archive'. S52 (US E36/E46 M3) limits around 7000 rpm, S54 around 8000. Set this from the M1 calibration once it is read out — the shift-light finding depends on it.",
+  "redline_rpm": 7000,
+
+  "ignition_channel": "IGNITION",
+
+  "_inductive_loads": "Lower-cased output names that drive a motor, pump, fan, solenoid or compressor. These want the inductive-load flag set so the PDM clamps switch-off transients.",
+  "inductive_loads": [
+    "air shift comp", "fuel pump1", "fuel pump2", "rad fan1", "rad fan2",
+    "cabin fan", "wiperhs", "wipels", "wiperpark", "starter", "eps1", "eps2"
+  ],
+
+  "_label_units": "A warning called 'Voltage Low' should be driven by something measured in volts. If the label matches and the channel's unit is not in the list, the binding is wrong — not just badly named. UIV strings are AiM's, taken verbatim from the config.",
+  "label_units": [
+    { "match": "volt|charg|batter|alternat", "units": ["V", "mV"] },
+    { "match": "temp|\\bect\\b|\\biat\\b",   "units": ["C", "F", "K"] },
+    { "match": "press",                      "units": ["bar", "psi", "kPa", "mbar", "mmHg"] },
+    { "match": "\\brpm\\b|revs",             "units": ["rpm"] },
+    { "match": "speed",                      "units": ["mph", "km/h", "kmh", "m/s", "kph"] },
+    { "match": "lambda|\\bafr\\b",           "units": ["A/F", "lambda", "#", ""] },
+    { "match": "fuel level",                 "units": ["gal", "l", "%", "#"] }
+  ],
+
+  "_generic_words": "Words that carry no subject matter. Ignored when deciding whether a warning's name matches the channel behind it, so 'ECU Voltage Low' is compared on 'voltage', not on 'ecu'.",
+  "generic_words": ["ecu", "aim", "low", "high", "over", "under", "max", "min", "the",
+                    "and", "not", "value", "sensor", "channel", "alarm", "warning", "msg"],
+
+  "_synonyms": "Groups of words that mean the same subject. Without these, 'ALT OVER CHARGING' driven by 'ECU V BATT' reads as a mismatch when it is exactly right.",
+  "synonyms": [
+    ["batt", "volt", "charg", "alt", "generat"],
+    ["water", "coolant", "ect", "rad"],
+    ["oil", "lubric"],
+    ["beam", "light", "lamp", "head"],
+    ["fan", "cool"],
+    ["fuel", "pump", "petrol"],
+    ["gear", "shift", "paddle"],
+    ["wipe", "screen"]
+  ],
+
+  "_expansion_channels": "Channels that only exist if an expansion module is fitted. If the configuration declares no expansions and a display field is bound to one of these, the field renders empty.",
+  "expansion_channels": [
+    { "match": "Tire Pressure", "needs": "an AiM TPMS receiver" },
+    { "match": "Tire Temp", "needs": "an AiM TPMS receiver" },
+    { "match": "LCU|Lambda Ch", "needs": "an AiM LCU-One lambda controller" },
+    { "match": "Channel \\d+ \\(", "needs": "a Channel Expansion module" }
+  ],
+
+  "_alarms": "The set an engineer would expect on a track car with this hardware. channel_match is a regex tried against every channel the configuration knows about; suggested is a starting point to confirm against the engine's own limits, never a value to flash blind.",
+  "alarms": [
+    {
+      "name": "Low oil pressure (RPM-gated)",
+      "channel_match": "Oil P",
+      "priority": 1,
+      "suggested": "Oil P < 1.0 bar AND RPM > 2000, 1 s delay, latched",
+      "why": "The one alarm that saves an engine. Gate it on RPM so idle and cranking do not cry wolf; latch it so a momentary drop in a long corner is still there in the pits.",
+      "needs": "oil pressure sensor"
+    },
+    {
+      "name": "High coolant temperature",
+      "channel_match": "Water Temp|Coolant",
+      "priority": 2,
+      "suggested": "Water Temp > 105 °C, 3 s delay",
+      "why": "Set it above the fan-on point so the fans get a chance to work before the driver is told anything.",
+      "needs": "coolant temperature from the ECU"
+    },
+    {
+      "name": "High oil temperature",
+      "channel_match": "Oil T",
+      "priority": 3,
+      "suggested": "Oil T > 130 °C, 5 s delay",
+      "why": "Oil temperature climbs long after water on a track car and is the better indicator of whether the cooling package is actually sized.",
+      "needs": "oil temperature sensor"
+    },
+    {
+      "name": "Charging fault / low battery",
+      "channel_match": "Ext.?Battery|Batt",
+      "priority": 2,
+      "suggested": "Ext Battery < 12.6 V AND RPM > 2000, 5 s delay, latched",
+      "why": "With a PDM the whole car is downstream of this rail. A dead alternator shows here twenty minutes before anything else stops working.",
+      "needs": "battery voltage (the PDM measures its own supply)"
+    },
+    {
+      "name": "Low fuel pressure",
+      "channel_match": "Fuel P",
+      "priority": 1,
+      "suggested": "Fuel P < 2.5 bar AND RPM > 2000, 1 s delay, latched",
+      "why": "Catches a failing pump or a blocked filter before it leans the engine out under load.",
+      "needs": "fuel pressure sensor"
+    },
+    {
+      "name": "Lean under load",
+      "channel_match": "AFR|Lambda",
+      "priority": 1,
+      "suggested": "Lambda > 1.05 AND ECU THROTTLE > 70 %, 2 s delay, latched",
+      "why": "A lean excursion at full throttle is the failure mode that follows every other fuel-system fault. Worth having even if the wideband is only there for tuning.",
+      "needs": "wideband lambda"
+    },
+    {
+      "name": "Air-shift supply pressure low",
+      "channel_match": "Air P|Shift P|Gear P",
+      "priority": 2,
+      "suggested": "Air P < 5 bar, latched",
+      "why": "The car has a paddle shift and an AIR SHIFT COMP output. Losing bottle or accumulator pressure means the next upshift does not happen, and the driver should know before the corner rather than during it.",
+      "needs": "a pressure sensor on the shift air supply"
+    },
+    {
+      "name": "PDM output tripped",
+      "channel_match": "Status|OVC|Overcurrent",
+      "priority": 1,
+      "suggested": "any output status == overcurrent, latched",
+      "why": "The PDM already knows which circuit it shut down. Surfacing it turns 'the car died' into 'output 13 tripped at 14 A'.",
+      "needs": "output status channels enabled in the config"
+    },
+    {
+      "name": "ECU communications lost",
+      "channel_match": "RPM",
+      "priority": 1,
+      "suggested": "RPM == 0 AND IGNITION == ON AND Ext Battery > 12 V, 3 s delay",
+      "why": "If the ECU stream stops, every RPM-driven and temperature-driven output in this config silently reverts to its keypad fallback. That failure is invisible today.",
+      "needs": "the CAN stream from the M150"
+    },
+    {
+      "name": "Low fuel level",
+      "channel_match": "Fuel.?Level",
+      "priority": 4,
+      "suggested": "Fuel Level < 10 %, 10 s delay",
+      "why": "The PDM has an analog input already named Fuel_Level. Nothing is on it.",
+      "needs": "a level sender on a PDM analog input"
+    }
+  ],
+
+  "_screens": "Pages worth having, and what belongs on each. fields are regexes matched against every channel currently bound to a display field, so 'missing' means the measurement is not shown anywhere today.",
+  "screens": [
+    {
+      "name": "Driver — race",
+      "when": "the page that is up while the car is on track",
+      "why": "Everything the driver can act on in a braking zone and nothing else. Gear and RPM read without focus; the rest is peripheral vision, so it is there to be noticed, not read.",
+      "fields": ["GEAR", "RPM", "Water Temp", "Oil P", "Ext.?Battery", "Fuel.?Level", "Lap.?Time", "Predictive"]
+    },
+    {
+      "name": "Driver — out lap / in lap",
+      "when": "pit lane, out lap, cool-down",
+      "why": "Temperatures and pressures that need to come up before the car is pushed, and the ones checked on the way back in. Different information from the race page, not a smaller version of it.",
+      "fields": ["Water Temp", "Oil T", "Oil P", "AFR|Lambda", "Fuel.?Level", "Speed"]
+    },
+    {
+      "name": "Engineer — systems",
+      "when": "in the garage, engine running",
+      "why": "The electrical picture the PDM alone can give you: rail voltage, what each output is drawing, what has tripped. This is the page that turns an intermittent into a diagnosis.",
+      "fields": ["Ext.?Battery", "Status", "Current", "LoggerTemp"]
+    },
+    {
+      "name": "Engineer — driveline",
+      "when": "shakedown and setup",
+      "why": "Shift quality and air supply for the paddle system, alongside the throttle trace. Only worth building once the air-shift pressure sensor exists.",
+      "fields": ["GEAR", "ECU THROTTLE", "Air P|Shift P", "RPM"]
+    }
+  ]
+}
