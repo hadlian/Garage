@@ -14,7 +14,11 @@ typo, that's two commits.
 <why, and anything that has to happen next>
 ```
 
-Areas: `pdm`, `harness`, `ecu`, `docs`, `schematic`.
+Areas: `pdm`, `harness`, `ecu`, `docs`, `schematic`, `tools`.
+
+`tools` is for the things that read and render the other four — the audit, the
+diff, the app. A change there is a change to how the car is *described*, never
+to the car.
 
 Good:
 
@@ -51,12 +55,24 @@ git tag -a car-2026-09-14 -m "PDM config as flashed 14 Sep 2026"
 That gives you a way back to "what was actually on the car in September" without
 reading through history.
 
-## Regenerate the schematic in the same commit
+## Regenerate generated files in the same commit
 
-`schematic/ravin_m3_pinout_schematic.html` is committed deliberately — it's the
-file you open at the car. When you change anything under `schematic/data/`, run
-`python3 build.py` and include the regenerated HTML in the same commit, so the
-data and the drawing never disagree.
+Some files here are output, committed deliberately because they're what you open
+at the car — no toolchain, no network:
+
+| Generated file | From | Rebuild with |
+|---|---|---|
+| `schematic/ravin_m3_pinout_schematic.html` | `schematic/data/*.json` | `python3 schematic/build.py` |
+| `docs/04-config-audit.md` and `.html` | `source/M3 PDM32.zconf2`, `tools/audit_profile.json` | `python3 tools/aim_audit.py …` |
+
+Change an input, rebuild the output, and put both in the same commit, so the
+data and the drawing never disagree. `tools/ravin_app.py` does the rebuilds if
+you'd rather click than type. Never hand-edit a generated file — the next
+rebuild silently discards it.
+
+Both builders are deterministic: rebuilding without changing an input leaves the
+tree clean. If `git status` is dirty after a rebuild you didn't intend, an input
+moved and you want to know why.
 
 ## Don't edit source/
 

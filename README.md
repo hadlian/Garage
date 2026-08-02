@@ -1,13 +1,14 @@
 # Ravin M3 — electrical documentation
 
-BMW E46 · S52 · MoTeC M150 ECU · AiM PDM32 power distribution · paddle-shift sequential.
+BMW E46 · S52 or S54, unconfirmed (open question 7) · MoTeC M150 ECU ·
+AiM PDM32 power distribution · paddle-shift sequential.
 
 This repo tracks three things that drift apart from each other:
 
 | | What it is | Where it lives here | Status |
 |---|---|---|---|
 | **The harness as built** | RMod engine harness, REV 01, 18 Jan 2026 | `schematic/data/m150.json` ← `source/…REV01….pdf` | Transcribed, complete |
-| **The PDM32 configuration** | AiM RaceStudio config as flashed | `schematic/data/pdm32.json` ← `source/M3 PDM32.zconf2` | Decoded, complete |
+| **The PDM32 configuration** | AiM RaceStudio config | `schematic/data/pdm32.json` ← `source/M3 PDM32.zconf2`, and read directly by `tools/aim_audit.py` | Decoded, complete — but **not what is on the device**, see below |
 | **The M150 calibration** | What the ECU actually assigns each resource | `schematic/data/ecu_resources.json` | **Empty template — not yet read out** |
 
 The point of keeping all three is that a wire existing, a PDM output driving it, and
@@ -25,6 +26,15 @@ can open at the car.
   `ecu_resources.json` are `""`. Until they're filled in, the harness ↔ ECU
   reconciliation in the schematic stays dormant and `docs/03` cannot be trusted —
   see the open questions below.
+- **The PDM32 archive is not what is running.** `source/M3 PDM32.zconf2` records
+  itself as modified 1 Aug 2026 and last transmitted 25 Jul 2026 — the file has been
+  edited since it was sent. Until a fresh export is pulled off the device and
+  `tools/aim_diff.py` says the two agree, every finding here describes the file and
+  only maybe the car.
+- **The configuration audits itself.** `tools/aim_audit.py` decodes the archive
+  directly — output triggers, alarms, display pages, shift lights — into
+  `docs/04-config-audit.md` and `.html`. `tools/ravin_app.py` (Desktop icon) drives it
+  and the schematic from one window.
 - Nothing in this repo has been flashed to anything. The faults below are **documented,
   not fixed.**
 
@@ -166,13 +176,15 @@ schematic/
   data/*.json        the editable truth: m150, pdm32, ecu_resources
   ravin_m3_pinout_schematic.html   generated, committed on purpose
 tools/
-  Ravin M3.cmd       double-click launcher for the app
+  Ravin M3.cmd       double-click launcher for the app (Desktop icon points here)
   ravin_app.py       one window — pick an archive, build the pages, compare two
   aim_audit.py       decodes source/*.zconf* and audits the configuration
   aim_diff.py        compares two archives — the tracked one against the device
   audit_profile.json what this car should have — edit this, not the script
+  make_shortcut.ps1  puts the Desktop shortcut back after moving the repo
+  ravin.ico          the app icon
 source/              originals, never edited
-docs/                analysis — start with 02
+docs/                analysis — start with 02, then 04 for the configuration
 ```
 
 ## Building
