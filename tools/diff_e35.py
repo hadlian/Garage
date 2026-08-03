@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""
+Locate settings inside a MoTeC M800 .e35 by comparing two tunes.
+
+The .e35 has no labels, so the only reliable way to find where a setting lives
+is a minimal pair: two files differing by exactly one deliberate change. Known
+offsets live in e35_map.json and are annotated automatically, so each new diff
+reports only what is genuinely new.
+
+    Open a tune in ECU Manager, change something, File > Save As a NEW name.
+    Do not send it to the ECU. Then:
+
+        python3 diff_e35.py before.e35 after.e35
+        python3 diff_e35.py before.e35 after.e35 --survey "C:/motec/M800-v35"
+        python3 diff_e35.py before.e35 after.e35 --record "Dig In 1 = Gear Shift Up"
+
+--record appends every unattributed run to e35_map.json as a candidate, with the
+observed before/after bytes and your label, so the map grows instead of being
+re-derived. Promote a candidate to confirmed by editing its status by hand once
+you are sure which field it is.
+
+Batching: change several fields in one save, giving each a DISTINCT value. The
+diff shows one run per field and you match run to field by the value you typed.
+That turns one save into ten mappings instead of one.
+"""
+import json, struct, argparse, pathlib, sys
+
+EMPTY = 0x7FFF
+HERE = pathlib.Path(__file__).parent
+MAP_FILE = HERE / "e35_map.json"          # overridden by --map
+
+# used only if e35_map.json is missing
+FALLBACK = [(0x0003A, 0x00139, "channel selection list"),
+            (0x02C39, 0x02C6F, "config name string")]
+
+
+def load_map():
+    if not MAP_FILE.exists():
+        return {"fields": [{"offset": hex(a), "end": hex(b), "name": n, "status": "confirmed"}
+                           for a, b, n in FALLBACK]}, False
+    return json.loads(MAP_FILE.read_text(encoding="utf-8")), True
+
+
+def as_int(x, default=None):
+    if x is None:
+        return default
+    return int(x, 16) if isinstance(x, str) and x.lower().startswith("0x") else int(x)
+
+
+def entries(m):
+    """Mapped regions, most specific first — a field beats the section holding it."""
+    return sorted(m.get("fields", []) + m.get("sections", []),
+                  key=lambda f: (as_int(f.get("end"), as_int(f.get("offset"), 0)) or 0)
+                  - (as_int(f.get("offset"), 0) or 0))
+
+
+def lookup(m, start, end):
+    """Return the mapped field or section overlapping [start, end], or None."""
+    for f in entries(m):
+        a = as_int(f.get("offset"))
+        b = as_int(f.get("end"), a)
+        if a is None:
+            continue
+        if start <= b and end >= a:
+            return f
+    return None
+
+
+def decode_aux(m, value):
+    """Stored byte -> ECU Manager function number and name, via the map's encoding."""
+    enc = (m.get("encodings") or {}).get("aux_function")
+    if not enc or value == 0:
+        return None
+    order, names = enc["order"], enc["names"]
+    pos = value - 1                       # stored is 1-based into the list
+    if 0 <= pos < len(order):
+        fn = order[pos]
+        return fn, names.get(str(fn), "?")
+    return None
+
+
+def runs(a, b, join=8):
+    out = []
+    for i in range(min(len(a), len(b))):
+        if a[i] == b[i]:
+            continue
+        if out and i <= out[-1][1] + join:
+            out[-1][1] = i
+        else:
+            out.append([i, i])
+    return out
+
+
+def report(a, b, r, m, survey, aux_decode):
+    s, e = r
+    n = e - s + 1
+    f = lookup(m, s, e)
+    head = f"0x{s:05X}-0x{e:05X}  {n:>5} byte(s)"
+    if f:
+        print(f"  {head}   [{f.get('status','known')}: {f.get('name')}]")
+        if aux_decode and f.get("encoding") == "aux_function":
+            base = as_int(f["offset"])
+            for o in range(s, e + 1):
+                idx = o - base + int(f.get("index_base", 1))
+                for tag, d in (("before", a), ("after", b)):
+                    got = decode_aux(m, d[o])
+                    if got:
+                        print(f"      aux {idx} {tag:<6} 0x{d[o]:02X} -> function "
+                              f"{got[0]} · {got[1]}")
+                    else:
+                        print(f"      aux {idx} {tag:<6} 0x{d[o]:02X} -> unconfigured")
+        return None
+    print(f"  {head}   *** not in the map ***")
+    print(f"      before  {a[s:min(e+1, s+24)].hex(' ')}")
+    print(f"      after   {b[s:min(e+1, s+24)].hex(' ')}")
+    if n <= 8:
+        lo = s - (s % 2)
+        for o in range(lo, min(e + 1, lo + 8), 2):
+            if o + 2 > len(a):
+                break
+            x = struct.unpack_from("<H", a, o)[0]
+            y = struct.unpack_from("<H", b, o)[0]
+            if x != y:
+                print(f"      u16 @0x{o:05X}: {x} -> {y}")
+    if survey:
+        vals = {}
+        for name, d in survey:
+            vals.setdefault(bytes(d[s:e + 1]), []).append(name)
+        verdict = ("varies freely elsewhere - may be incidental"
+                   if len(vals) > max(2, len(survey) // 2) else "stable elsewhere")
+        print(f"      across {len(survey)} other tune(s): {len(vals)} distinct value(s)"
+              f"  <- {verdict}")
+    return {"offset": f"0x{s:05X}", "end": f"0x{e:05X}", "length": n,
+            "before": a[s:e + 1].hex(" "), "after": b[s:e + 1].hex(" ")}
+
+
+def main():
+    global MAP_FILE
+    ap = argparse.ArgumentParser(description="Diff two MoTeC M800 .e35 tunes.")
+    ap.add_argument("before")
+    ap.add_argument("after")
+    ap.add_argument("--map", metavar="JSON", default=str(MAP_FILE),
+                    help="offset map to use (default e35_map.json; "
+                         "pass c1212_map.json for the dash)")
+    ap.add_argument("--record", metavar="LABEL",
+                    help="append unattributed runs to the map as candidates")
+    ap.add_argument("--survey", metavar="DIR",
+                    help="cross-check each run against every .e35 in DIR")
+    ap.add_argument("--join", type=int, default=8,
+                    help="merge differing bytes closer than this into one run (default 8)")
+    ap.add_argument("--no-decode", action="store_true",
+                    help="skip decoding known encodings such as aux functions")
+    args = ap.parse_args()
+
+    MAP_FILE = pathlib.Path(args.map)
+    if not MAP_FILE.is_absolute() and not MAP_FILE.exists():
+        MAP_FILE = HERE / args.map
+
+    a = pathlib.Path(args.before).read_bytes()
+    b = pathlib.Path(args.after).read_bytes()
+    if len(a) != len(b):
+        print(f"warning: sizes differ ({len(a)} vs {len(b)})", file=sys.stderr)
+
+    m, have_map = load_map()
+    if not have_map:
+        print(f"note: {MAP_FILE.name} not found — using the built-in fallback\n",
+              file=sys.stderr)
+
+    survey = None
+    if args.survey:
+        keep = {pathlib.Path(args.before).name, pathlib.Path(args.after).name}
+        survey = [(p.name, p.read_bytes())
+                  for p in sorted(pathlib.Path(args.survey).glob("*.e35"))
+                  if p.name not in keep]
+
+    rs = runs(a, b, args.join)
+    total = sum(r[1] - r[0] + 1 for r in rs)
+    print(f"{pathlib.Path(args.before).name}\n  vs {pathlib.Path(args.after).name}")
+    if args.record:
+        print(f"  change: {args.record}")
+    print(f"  {total} byte(s) differ in {len(rs)} run(s)\n")
+
+    fresh = [x for x in (report(a, b, r, m, survey, not args.no_decode) for r in rs) if x]
+
+    print(f"\n{len(fresh)} run(s) not in the map."
+          + ("  That is where your change lives." if len(fresh) == 1 else ""))
+
+    if args.record and fresh and have_map:
+        for x in fresh:
+            x.update({"name": f"UNATTRIBUTED — {args.record}", "status": "candidate",
+                      "element": "u8", "evidence": f"moved during: {args.record}"})
+            m["fields"].append(x)
+        m["fields"].sort(key=lambda f: as_int(f.get("offset")) or 0)
+        MAP_FILE.write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8",
+                            newline="\n")
+        print(f"recorded {len(fresh)} candidate(s) to {MAP_FILE.name} — "
+              f"rename them and set status to 'confirmed' once attributed")
+    elif args.record and not fresh:
+        print("nothing new to record")
+
+
+if __name__ == "__main__":
+    main()

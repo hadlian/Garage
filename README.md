@@ -1,0 +1,68 @@
+# Ravin Z4 — MoTeC documentation
+
+Configuration documentation for the BMW Z4. Sibling to [`ravin-m3`](../ravin-m3),
+same layout and the same `CONVENTIONS.md`, but a different car with entirely
+different electronics — so a separate repo and its own pipeline.
+
+| | Ravin M3 | Z4 |
+|---|---|---|
+| ECU | MoTeC M150 | MoTeC M800 (ECU Manager 3.5) |
+| Power | AiM PDM32 | MoTeC PDM |
+| Dash / logger | — | MoTeC C1212 + E888 expander |
+
+No parser is shared between the two. `ravin-m3/tools/aim_audit.py` reads AiM
+`.zconf2`; nothing here does.
+
+## Build
+
+```bash
+cd schematic && python3 build.py
+```
+
+Plain Python 3, no dependencies. **Everything the build reads lives in this repo** —
+no MoTeC install, no drive letter, no machine assumptions. Clone it anywhere and it
+renders the same. Reference data that originated inside MoTeC's software has been
+derived into `schematic/data/` and committed; see `data/m800_channels.json` for how
+and the limits on it.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `source/` | The configs, as exported. Read-only inputs — never edited in place. |
+| `source/m800-tunes/` | Sibling M800 calibrations, kept for differencing. This is what proves a region is user-configured rather than fixed. |
+| `schematic/build.py` | The renderer. Reads `source/` and `data/`, writes the schematic and the generated docs. |
+| `schematic/data/` | Hand-editable JSON: the two binary offset maps, and the derived channel reference. |
+| `schematic/z4_pinout_schematic.html` | **Generated.** The pinout — open this at the car. |
+| `docs/` | Analysis and findings, numbered. Some generated, marked as such. |
+| `tools/diff_e35.py` | Locates settings in an undocumented binary by comparing two configs. |
+| `tmp/` | Scratch. Not tracked. |
+
+`Z4/` in the parent folder is the untracked drop folder for new exports, the same
+way `SCANS/` and the loose copies sit outside `ravin-m3`. Copy into `source/` to
+track a revision — add alongside the old with revision and date in the filename,
+never overwrite.
+
+## State of play
+
+**PDM — done.** Fully parsed from XML: 8 inputs, 29 outputs with limits, retries
+and trigger logic, 29 named conditions, CAN receive and transmit, 4 keypads. The
+operator codes were recovered from PDM Manager 1.9 and every code the config uses
+is accounted for.
+
+**C1212 dash — partly read, next up.** 63 pins with types and calibrations, 113
+channels, 28 CAN templates, 3 alarms and the section layout are out of the binary.
+What is missing is which channel sits on which pin, which needs controlled edits —
+see `docs/C1212_CHECKLIST.md`.
+
+**M800 — IO partly mapped.** No pinout exists in the file as text. The auxiliary
+output table and the channel selection list were located by controlled edit; see
+`docs/M800_CHECKLIST.md` for what is left.
+
+## Reading the confidence markers
+
+Both the schematic and the maps label every claim. `confirmed` means pinned by a
+controlled edit or verified across every record. `probable` means the location is
+solid but the meaning is inferred. `candidate` means observed and not yet
+attributed. Nothing is asserted that rests on a guess — where the evidence stops,
+the document says so rather than filling the gap.

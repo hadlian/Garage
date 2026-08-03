@@ -1,0 +1,282 @@
+{
+  "format": "MoTeC C1212 \u2014 Dash Manager 6.4 (.c1212v64)",
+  "file_size": 1438121,
+  "tool": "C:\\Program Files (x86)\\MoTeC\\Dash\\C1212 Dash Manager 6.4",
+  "about": [
+    "Offset map for the C1212 dash configuration. Unlike the M800 file this one is",
+    "self-describing: the last 7% is a sequence of tagged sections, and the record",
+    "layouts below were derived from the file and hold across every record.",
+    "What is NOT recoverable by reading alone is which channel sits on which pin, and",
+    "which display field sits on which page \u2014 those need controlled edits."
+  ],
+  "status_meaning": {
+    "confirmed": "structure verified across every record, or located by a controlled edit",
+    "probable": "structure holds but the meaning of a field is inferred",
+    "candidate": "observed but not verified"
+  },
+  "section_header": {
+    "status": "confirmed",
+    "layout": [
+      "+0x00  8 bytes   tag, 7 ASCII chars then NUL",
+      "+0x08  u32       section type / id",
+      "+0x0C  u32       record size for record sections, or section length for blobs",
+      "+0x10  asciiz    human-readable title"
+    ],
+    "evidence": "CHANL_D carries 0x90 at +0x0C, which is exactly its record stride. VIMCOM carries 0x5850, and 0x1590A0 + 0x5850 lands on the end of its pin data."
+  },
+  "sections": [
+    {
+      "offset": "0x000000",
+      "name": "Header / preamble",
+      "status": "candidate",
+      "note": "config name 'C1212 Alsense' at 0x14"
+    },
+    {
+      "offset": "0x006F90",
+      "end": "0x043FFF",
+      "name": "CAN templates",
+      "status": "confirmed",
+      "stride": "0x2050",
+      "note": "28 templates, name at the head of each block: GPS, PDM transmit/receive, ABS, 16 tyre-temperature messages, MoTeC M800 (V3.3+) Set 1, Tire Pressure"
+    },
+    {
+      "offset": "0x10D62C",
+      "name": "Expander Inputs template",
+      "status": "candidate"
+    },
+    {
+      "offset": "0x1124F4",
+      "end": "0x120000",
+      "name": "Display page field labels",
+      "status": "probable",
+      "note": "51 unique labels. Which label sits on which page is NOT decoded."
+    },
+    {
+      "offset": "0x154400",
+      "tag": "USERCHN",
+      "name": "User Channels",
+      "status": "confirmed"
+    },
+    {
+      "offset": "0x154500",
+      "tag": "CHANLST",
+      "name": "Channel List User File",
+      "status": "confirmed"
+    },
+    {
+      "offset": "0x154600",
+      "tag": "CHANL_D",
+      "name": "Channel records",
+      "status": "confirmed",
+      "count": 113,
+      "stride": "0x90"
+    },
+    {
+      "offset": "0x158590",
+      "tag": "CFGENUM",
+      "name": "Enum blob table",
+      "status": "confirmed",
+      "note": "ABS enums: WheelQuality FL/FR/RL/RR and Diag FL/FR/RL/RR"
+    },
+    {
+      "offset": "0x1590A0",
+      "tag": "VIMCOM",
+      "name": "Device / pin object graph",
+      "status": "confirmed",
+      "length": "0x5850"
+    },
+    {
+      "offset": "0x15E900",
+      "name": "custom zero sensors",
+      "status": "candidate",
+      "note": "names 'brake pressure' and 'Shock Pot', ids 22010, 11764, 23000-23003"
+    },
+    {
+      "offset": "0x15EA68",
+      "tag": "T2CHANO",
+      "name": "Blob table",
+      "status": "candidate"
+    },
+    {
+      "offset": "0x15EEDC",
+      "tag": "DISPDEV",
+      "name": "Display device",
+      "status": "confirmed",
+      "note": "'Internal Display (Fixed Layout)'"
+    },
+    {
+      "offset": "0x15F071",
+      "tag": "PROPS",
+      "name": "Properties blob",
+      "status": "candidate"
+    }
+  ],
+  "record_layouts": {
+    "CHANL_D": {
+      "status": "confirmed",
+      "stride": "0x90",
+      "fields": [
+        "+0x00  8 bytes  tag 'CHANL_D'",
+        "+0x10  u16      channel id",
+        "+0x12  asciiz   long name",
+        "+0x30  asciiz   short name (may be empty)"
+      ],
+      "evidence": "holds for all 113 records here and all 6024 in master.chl. Channel ids validated 6/6 against ECU Manager's Layouts/Z4.cml ChannelId/Caption pairs.",
+      "known_defect": "'RF Tire Pressure' carries the short name 'LFTP', the same as 'LF Tire Pressure'. 'RR Tire Pressure' has no short name at all."
+    },
+    "VIMCOM": {
+      "status": "confirmed",
+      "encoding": "length-prefixed strings: <u32 length><ASCII>",
+      "objects": [
+        "pin:         <guid><class><parentGuid><parentClass>, class in CInputPin / COutputPin / CSpeedPin",
+        "calibration: <guid><calClass><ownerGuid><ownerClass>[<name>]"
+      ],
+      "result": "63 pins across 2 devices \u2014 C1212 main (27 input, 4 speed, 4 output) and an E888 expander (20 input, 8 output)",
+      "limitation": "ordinal position only. The file carries no mapping from pin-manager order to connector pin number, and channel records hold no pin reference, so channel-to-pin binding is NOT recoverable by reading."
+    }
+  },
+  "open_questions": [
+    "Which channel is bound to which pin \u2014 the highest-value gap, and the reason for save 1 below.",
+    "Which display field sits on which page.",
+    "Alarm thresholds and conditions: the three alarm names are readable, nothing numeric is.",
+    "Whether the C1212 file carries a checksum. Unknown \u2014 the M800 does not, but that says nothing about this format. Save 1 answers it as a side effect."
+  ],
+  "checklist": {
+    "title": "C1212 mapping checklist \u2014 alarms, math channels, IO binding, CAN",
+    "intro": [
+      "Four saves in C1212 Dash Manager 6.4 map the parts the binary will not give up by reading.",
+      "The dash file is 1.4 MB against the M800's 72 KB, so expect larger diffs \u2014 but the same rule applies: one deliberate change per field, distinct values, and write down what it read before."
+    ],
+    "protocol": [
+      "Always start from the same baseline copy of C1212 Alsense.c1212v64. Never chain edits.",
+      "Give every field in a save a DIFFERENT value, so runs can be matched to fields by value.",
+      "Write down what each field read BEFORE changing it \u2014 that is what decodes the field, not just locates it.",
+      "Save As a new filename. Do not send to the dash.",
+      "Run the diff after each save before moving on.",
+      "First save only: change ONE thing and nothing else. If the diff comes back enormous, the format rewrites or compresses on save and the method needs rethinking before you spend four saves on it."
+    ],
+    "command": "python tools/diff_e35.py \"source/C1212 Alsense.c1212v64\" \"source/<new>.c1212v64\" --map schematic/data/c1212_map.json --record \"save 1 - channel on pin\"",
+    "saves": [
+      {
+        "n": 1,
+        "title": "Channel-to-pin binding \u2014 the important one",
+        "screens": "Inputs / pin setup",
+        "note": "This is the gap the pin inventory cannot fill. Change which channel is assigned to ONE input pin, ideally one that already has a calibration so the record is fully populated. Change nothing else in this save.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "Input pin (note which one)",
+            "",
+            ""
+          ]
+        ],
+        "filename": "Alsense PinTest.c1212v64",
+        "after": [
+          "Two things come out at once: where the binding lives, and whether the format is diffable at all.",
+          "A handful of small runs means the method works. Tens of thousands of changed bytes means the file is rewritten wholesale on save and only structural reading will work."
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Alarms",
+        "screens": "Alarms",
+        "note": "Three alarms exist: OVER RPM, ENGINE HOT, BATTERY LOW. Change a threshold on each \u2014 distinct, memorable values.",
+        "columns": [
+          "Alarm",
+          "Threshold now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "OVER RPM",
+            "",
+            "7777"
+          ],
+          [
+            "ENGINE HOT",
+            "",
+            "111"
+          ],
+          [
+            "BATTERY LOW",
+            "",
+            "9.9"
+          ]
+        ],
+        "filename": "Alsense AlarmTest.c1212v64",
+        "after": [
+          "Distinctive values make the stored encoding fall out directly \u2014 7777 is unmistakable in a hex dump whether stored raw, scaled by 10, or as a float.",
+          "If a threshold is stored scaled, two different alarms with known values give the scale factor immediately."
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Math channels",
+        "screens": "Math channels / user channels",
+        "note": "Add one new math channel with a distinctive name and a simple expression, and change one existing channel's name.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "New math channel name",
+            "\u2014",
+            "ZZTESTCHAN"
+          ],
+          [
+            "New math channel expression",
+            "\u2014",
+            "something trivial"
+          ],
+          [
+            "Existing channel long name",
+            "",
+            "rename distinctively"
+          ]
+        ],
+        "filename": "Alsense MathTest.c1212v64",
+        "after": [
+          "The rename should land in a CHANL_D record at +0x12 and confirm that layout end to end.",
+          "The new channel shows where math channels are stored and whether they are CHANL_D records or a separate section."
+        ]
+      },
+      {
+        "n": 4,
+        "title": "CAN",
+        "screens": "CAN / communications",
+        "note": "Change one receive template's CAN ID to something unmistakable, and one transmit rate.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "A receive template CAN ID",
+            "",
+            "0x7AB"
+          ],
+          [
+            "A transmit rate",
+            "",
+            "any other rate"
+          ]
+        ],
+        "filename": "Alsense CanTest.c1212v64",
+        "after": [
+          "The templates sit at 0x2050 stride from 0x006F90, so the run should land inside a known block and tell us the CAN ID's offset within it.",
+          "That would let every one of the 28 templates be decoded at once."
+        ]
+      }
+    ],
+    "footnotes": [
+      "Also worth fixing while you are in there, unrelated to mapping: 'RF Tire Pressure' and 'LF Tire Pressure' share the short name LFTP, so the two are indistinguishable on the dash and in the log tree. 'RR Tire Pressure' has no short name at all."
+    ]
+  }
+}
