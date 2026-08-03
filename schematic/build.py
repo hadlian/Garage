@@ -473,10 +473,26 @@ def parse_dash(path):
                 pairs.append((long, short))
     chans = [f"{l} ({s})" if s and s != l else l for l, s in pairs]
 
-    # display-page field labels live in their own region; page grouping not decoded
+    # Display field labels, segmented into screens. Within a screen the labels sit
+    # at a regular 0x3E–0x44 spacing; between screens the gap jumps by an order of
+    # magnitude. Segmenting on that is what recovers the grouping — the file has no
+    # explicit page header. The five records at the end of the region are the
+    # buttons and alarms, which share a 0xF2-stride record type, so they are split
+    # off rather than counted as a screen.
+    EVENTS = ("Ref Lap Reset", "Session Reset", "OVER RPM", "ENGINE HOT", "BATTERY LOW")
+    lab = [(o, s) for o, s in runs if 0x111000 <= o < 0x120000 and s not in EVENTS]
+    screens, cur, prev = [], [], None
+    for o, s in lab:
+        if prev is not None and o - prev > 0x300 and cur:
+            screens.append(cur)
+            cur = []
+        cur.append(s)
+        prev = o
+    if cur:
+        screens.append(cur)
     fields, fseen = [], set()
-    for off, s in runs:
-        if 0x110000 <= off < 0x120000 and s not in fseen:
+    for _, s in lab:
+        if s not in fseen:
             fseen.add(s)
             fields.append(s)
 
@@ -487,6 +503,7 @@ def parse_dash(path):
         "channels": chans,
         "pairs": pairs,
         "fields": fields,
+        "screens": screens,
         "devices": parse_pins(data),
         "alarms": [s for s in names if s in ("OVER RPM", "ENGINE HOT", "BATTERY LOW")],
         "buttons": [s for s in names if s in ("Ref Lap Reset", "Session Reset")],
@@ -1173,10 +1190,23 @@ not decoded.</div>
 </tbody></table>
 <h3 class="sec">User channel list ({len(dash['channels'])})</h3>
 <p>{chips(dash['channels'])}</p>
-<h3 class="sec">Display field labels ({len(dash['fields'])})</h3>
-<p class="meta">Unique labels across all pages &mdash; which label sits on which page was not
-decoded, so this is the vocabulary the dash can show, not a page layout.</p>
-<p>{chips(dash['fields'])}</p>
+<h3 class="sec">Display screens ({len(dash['screens'])})</h3>
+<div class="note i">The file carries no page header, so the grouping below is recovered from
+layout spacing: within a screen the labels sit at a regular
+{esc('0x3E')}&ndash;{esc('0x44')} pitch, and between screens the gap jumps by an order of
+magnitude. Segmenting at a {esc('0x300')} threshold gives {len(dash['screens'])}.
+<b>Treat the count as indicative.</b> The gaps run 0x2C8, 0x4AA, 0xA08, 0xBC6, 0x144A
+against a within-screen pitch of about 0x40 &mdash; roughly 11&times; to 80&times; the pitch,
+with no clean break between "field spacing" and "screen break". A lower threshold splits
+screens 2 and 3 further. Nothing in the file marks a boundary, so this is a reading of the
+layout, not a decode of it. Which screen is which in the dash&rsquo;s page order, and which
+is the default, are not established either.</div>
+<div class="cards">
+{''.join(f'<div class=card><b>Screen {i+1}</b> <span class=m>{len(sc)} fields</span>'
+         f'<p>{chips(sc)}</p></div>' for i, sc in enumerate(dash['screens']))}
+</div>
+<p class="meta" style="margin-top:12px">{len(dash['fields'])} distinct labels across all
+screens &mdash; several repeat, which is why the totals differ.</p>
 <div class="cards">
 <div class=card><b>Alarms</b><p>{chips(dash['alarms'])}</p></div>
 <div class=card><b>Buttons</b><p>{chips(dash['buttons'])}</p></div>

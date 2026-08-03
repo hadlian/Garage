@@ -46,10 +46,10 @@
     },
     {
       "offset": "0x1124F4",
-      "end": "0x120000",
-      "name": "Display page field labels",
+      "end": "0x117324",
+      "name": "Display screen field labels",
       "status": "probable",
-      "note": "51 unique labels. Which label sits on which page is NOT decoded."
+      "note": "labels at a regular 0x3E-0x44 pitch within a screen; screens separated by much larger gaps. Segmenting at 0x300 gives 4 screens, but the gap distribution is not cleanly bimodal (0x2C8 to 0x144A) so the count is threshold-dependent. Nothing in the file marks a page boundary."
     },
     {
       "offset": "0x154400",
@@ -157,6 +157,24 @@
       ],
       "evidence": "the three names sit at exactly 0xF2 intervals",
       "unknown": "every numeric field. Thresholds are in the record but which offset is which is not established \u2014 that is what save 2 of the checklist settles."
+    },
+    "EVENT": {
+      "status": "confirmed",
+      "base": "0x1177CE",
+      "stride": "0xF2",
+      "count": 5,
+      "members": [
+        "Ref Lap Reset",
+        "Session Reset",
+        "OVER RPM",
+        "ENGINE HOT",
+        "BATTERY LOW"
+      ],
+      "fields": [
+        "+0x00  asciiz  name"
+      ],
+      "evidence": "all five names sit at exact 0xF2 intervals from 0x1177CE. Buttons and alarms share one record type \u2014 the earlier reading of this as an alarms-only array of three was wrong and skewed the field comparison.",
+      "unknown": "every numeric field. Cross-comparing the five shows the value at +0x44 of a record equals the value at +0x0E of the next, so the field alignment is wrong and there are not enough constraints to fix it by inspection. A plausibility search for a threshold triple \u2014 something RPM-like for OVER RPM alongside something temperature-like for ENGINE HOT \u2014 found no consistent offset. Save 2 of the checklist resolves this in one edit."
     }
   },
   "open_questions": [
