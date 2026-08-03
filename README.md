@@ -50,10 +50,19 @@ and trigger logic, 29 named conditions, CAN receive and transmit, 4 keypads. The
 operator codes were recovered from PDM Manager 1.9 and every code the config uses
 is accounted for.
 
-**C1212 dash — partly read, next up.** 63 pins with types and calibrations, 113
-channels, 28 CAN templates, 3 alarms and the section layout are out of the binary.
-What is missing is which channel sits on which pin, which needs controlled edits —
-see `docs/C1212_CHECKLIST.md`.
+**C1212 dash — in progress.** Out of the binary so far: 63 pins with types and
+calibrations, 113 channels, 3 alarms, the tagged section layout, and **all 28 CAN
+template ids**. The id decode is self-checking — 17 templates state their id in
+their own name and the offset matches all 17, which is what licenses reading the
+ids off the ones that don't.
+
+That closed an open question from the PDM work: `Transmitt to PDM` is `0x118`,
+exactly the id the PDM decodes as `CDL3.*`. The C1212 is the source and those
+`CDL3` names are stale labels from a previous dash.
+
+Still missing: which channel sits on which pin, which display field is on which
+page, and the alarm thresholds. All need controlled edits — see
+`docs/C1212_CHECKLIST.md`.
 
 **M800 — IO partly mapped.** No pinout exists in the file as text. The auxiliary
 output table and the channel selection list were located by controlled edit; see

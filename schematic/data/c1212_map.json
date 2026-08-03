@@ -133,13 +133,39 @@
       ],
       "result": "63 pins across 2 devices \u2014 C1212 main (27 input, 4 speed, 4 output) and an E888 expander (20 input, 8 output)",
       "limitation": "ordinal position only. The file carries no mapping from pin-manager order to connector pin number, and channel records hold no pin reference, so channel-to-pin binding is NOT recoverable by reading."
+    },
+    "CAN_TEMPLATE": {
+      "status": "confirmed",
+      "base": "0x006F90",
+      "stride": "0x2050",
+      "count": 28,
+      "fields": [
+        "+0x0000  asciiz  template name",
+        "+0x1FB4  u32     CAN id \u2014 low 11 bits are the base id, upper bits are flags"
+      ],
+      "evidence": "17 templates state their CAN id in their own name (FL_Temps_1 0x310 ... Bosch M4 ABS Rx 0x5C0) and the value at +0x1FB4 matches all 17. Two further anchors validate the low-11-bit mask on the templates that do not: ABS_M4_0x24A masks to 0x24A, matching its name, and MoTeC M800 (V3.3+) Set 1 masks to 0x5F0, MoTeC's documented base for that set.",
+      "unknown": "the upper bits at +0x1FB4 and the word at +0x1FB8 (0, 170, 65536, 65591, 65597, 262301) \u2014 direction, rate and extended-frame flags are in there somewhere, undecoded.",
+      "result_note": "Transmitt to PDM resolves to 0x118, which is the id the PDM decodes as CDL3.*. That settles the CDL3-vs-C1212 question raised in the PDM audit."
+    },
+    "ALARM": {
+      "status": "probable",
+      "base": "0x1179B2",
+      "stride": "0xF2",
+      "count": 3,
+      "fields": [
+        "+0x00  asciiz  alarm name (OVER RPM, ENGINE HOT, BATTERY LOW)"
+      ],
+      "evidence": "the three names sit at exactly 0xF2 intervals",
+      "unknown": "every numeric field. Thresholds are in the record but which offset is which is not established \u2014 that is what save 2 of the checklist settles."
     }
   },
   "open_questions": [
     "Which channel is bound to which pin \u2014 the highest-value gap, and the reason for save 1 below.",
-    "Which display field sits on which page.",
     "Alarm thresholds and conditions: the three alarm names are readable, nothing numeric is.",
-    "Whether the C1212 file carries a checksum. Unknown \u2014 the M800 does not, but that says nothing about this format. Save 1 answers it as a side effect."
+    "Which display field sits on which page.",
+    "Alarm thresholds: the record stride is known, the field offsets are not.",
+    "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8.",
+    "Whether the C1212 file carries a checksum \u2014 unknown, and save 1 answers it as a side effect."
   ],
   "checklist": {
     "title": "C1212 mapping checklist \u2014 alarms, math channels, IO binding, CAN",

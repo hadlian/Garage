@@ -455,7 +455,14 @@ def parse_dash(path):
     for off, s in runs:
         if 0x1000 < off < 0x110000 and s not in seen and not s.startswith("ges selected"):
             seen.add(s)
-            canmsgs.append(s)
+            # CAN id lives at +0x1FB4 in the 0x2050-byte template block; the low
+            # 11 bits are the base id, the upper bits are undecoded flags
+            raw = struct.unpack_from("<I", data, off + 0x1FB4)[0] \
+                if off + 0x1FB8 <= len(data) else 0
+            canmsgs.append({"name": s, "raw": raw, "id": raw & 0x7FF,
+                            "extended": raw > 0x7FF,
+                            "flags": struct.unpack_from("<I", data, off + 0x1FB8)[0]
+                            if off + 0x1FBC <= len(data) else 0})
 
     pairs = []
     for off, s in runs:
@@ -747,18 +754,25 @@ def build(date_str=None, out=None):
             "Normal if that pin does not exist on this PDM variant. Confirm against the "
             "hardware pinout before anyone plans to use it."))
 
-    # cross-file: the PDM names its engine feed CDL3, but the dash present is a C1212
-    if any(c["chan"].startswith("CDL3.") for c in pdm["can_rx"]) and "C1212" in dash["name"]:
-        findings.append(("warn",
-            "The PDM calls its engine data source a CDL3; the dash config here is a C1212",
-            "Every channel the PDM decodes off 0x118 is named CDL3.something, and the dash "
-            "configuration in this directory is a C1212 with a “Transmitt to PDM” template. "
-            "Channel names are only labels, so this breaks nothing on its own — but it means "
-            "either the PDM config predates a dash change, or the C1212 is transmitting on "
-            "the IDs the old CDL3 used.",
-            "Confirm 0x118 is actually being transmitted by the C1212. If it is, rename the "
-            "PDM channels so the next person reading this config is not looking for a dash "
-            "that is not in the car."))
+    # cross-file: the PDM names its engine feed CDL3 — resolved by decoding the
+    # dash's own template ids, which is why this reads as info rather than warn
+    tx = next((c for c in dash["can"] if "to PDM" in c["name"]), None)
+    rx_ids = {int(r["id"], 16) for r in pdm["can_rx_ids"] if r["id"].startswith("0x")}
+    if any(c["chan"].startswith("CDL3.") for c in pdm["can_rx"]) and tx:
+        match = tx["id"] in rx_ids
+        findings.append(("info" if match else "warn",
+            "The PDM's “CDL3” channels are fed by the C1212, not by a CDL3",
+            f'Every channel the PDM decodes off 0x118 is named CDL3.something, but the dash '
+            f'in this car is a C1212. Decoding the dash\'s own template ids settles it: '
+            f'"{tx["name"]}" transmits on 0x{tx["id"]:03X}, which is '
+            + ("exactly an id the PDM listens on. The C1212 is the source; the CDL3 names are "
+               "stale labels carried over from a previous dash."
+               if match else
+               "NOT among the ids the PDM listens on — so something else is feeding it."),
+            "Rename the PDM channels from CDL3.* to something that names the C1212, so the "
+            "next person reading that config is not looking for a dash the car does not have."
+            if match else
+            "Find what is actually transmitting on 0x118 before trusting those channels."))
 
     spare = [(i, sum(1 for p in d["pins"] if not p["cal"]), len(d["pins"]))
              for i, d in enumerate(dash["devices"])]
@@ -927,6 +941,16 @@ def build(date_str=None, out=None):
     ]
     topo_rows = "".join(f"<tr><td>{a}</td><td>{b}</td><td class=m>{c}</td></tr>"
                         for a, b, c in topo)
+
+    # dash CAN templates: the id is self-checking wherever the name states one
+    can_rows_dash = ""
+    for c in dash["can"]:
+        stated = f"0x{c['id']:03x}" in c["name"].lower()
+        can_rows_dash += (
+            f'<tr><td>{esc(c["name"])}</td><td><code>0x{c["id"]:03X}</code></td>'
+            f'<td class=m><code>0x{c["raw"]:08X}</code>'
+            f'{" &middot; flagged" if c["extended"] else ""}</td>'
+            f'<td class=m>{"yes &mdash; matches" if stated else "&mdash;"}</td></tr>')
 
     maps = load_maps()
     maps_html = "".join(render_map(fn, label, m) for fn, label, m, _ in maps)
@@ -1135,7 +1159,18 @@ named channel sits on which pin is not recoverable. The three accelerometer axes
 two internal C1xx channels are the dash&rsquo;s own hardware, not harness pins.</div>
 
 <h3 class="sec">CAN templates ({len(dash['can'])})</h3>
-<p>{chips(dash['can'])}</p>
+<div class="note i"><b>CAN ids decoded.</b> Each template is a {esc('0x2050')}-byte block with
+its id as a <code>u32</code> at <code>+0x1FB4</code>; the low 11 bits are the base id.
+Seventeen of these templates state their id in their own name, and the decode matches all
+seventeen &mdash; which is what licenses reading the ids off the ones that do not. Two
+further anchors check the mask: <code>ABS_M4_0x24A</code> gives 0x24A, matching its name, and
+<code>MoTeC M800 (V3.3+) Set 1</code> gives 0x5F0, MoTeC&rsquo;s documented base. The upper
+bits and the following word are flags &mdash; direction, rate, frame format &mdash; and are
+not decoded.</div>
+<table><thead><tr><th>Template</th><th>CAN id</th><th>Raw at +0x1FB4</th>
+<th>Name states it</th></tr></thead><tbody>
+{can_rows_dash}
+</tbody></table>
 <h3 class="sec">User channel list ({len(dash['channels'])})</h3>
 <p>{chips(dash['channels'])}</p>
 <h3 class="sec">Display field labels ({len(dash['fields'])})</h3>
