@@ -74,6 +74,17 @@ Both builders are deterministic: rebuilding without changing an input leaves the
 tree clean. If `git status` is dirty after a rebuild you didn't intend, an input
 moved and you want to know why.
 
+## Run the tests when you touch the merge
+
+```bash
+python3 schematic/test_model.py
+```
+
+`schematic/model.py` decides what a field shows when several sources claim it,
+and what to report when they disagree. No dependencies, no framework — failures
+raise. Touching it without running these is how a reconciliation starts quietly
+agreeing with itself.
+
 ## Don't edit source/
 
 `source/` holds the originals the data was transcribed from. If a new harness

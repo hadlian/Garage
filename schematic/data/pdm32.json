@@ -1,793 +1,795 @@
 {
- "source": "M3 PDM32 .zconf2 — AiM RaceStudio configuration (decoded)",
- "legend": {
-  "hpo": {
-   "label": "High power out · 20 A",
-   "light": "#e34948",
-   "dark": "#e66767"
-  },
-  "mpo": {
-   "label": "Mid power out · 15 A",
-   "light": "#eb6834",
-   "dark": "#d95926"
-  },
-  "lpo": {
-   "label": "Low power out · 10 A",
-   "light": "#eda100",
-   "dark": "#c98500"
-  },
-  "hbpo": {
-   "label": "Half bridge out · 35 A",
-   "light": "#008300",
-   "dark": "#008300"
-  },
-  "can": {
-   "label": "CAN / comms",
-   "light": "#4a3aa7",
-   "dark": "#9085e9"
-  },
-  "in": {
-   "label": "Input",
-   "light": "#2a78d6",
-   "dark": "#3987e5"
-  },
-  "sup": {
-   "label": "Reference / supply",
-   "light": "#e87ba4",
-   "dark": "#d55181"
-  },
-  "pwr": {
-   "label": "Battery power",
-   "light": "#e34948",
-   "dark": "#e66767"
-  },
-  "gnd": {
-   "label": "Ground",
-   "light": "#898781",
-   "dark": "#898781"
-  },
-  "nc": {
-   "label": "Unassigned",
-   "light": "#c3c2b7",
-   "dark": "#4a4a46"
-  }
- },
- "connectors": [
-  {
-   "id": "BLACK",
-   "title": "Black connector — 35 pin",
-   "sub": "AMP 35-way · outputs, CAN, channel inputs",
-   "pins": [
-    {
-     "pin": 1,
-     "type": "hpo",
-     "designation": "High power out 1",
-     "load": "Starter 1",
-     "trigger": "Start key",
-     "note": "splice 13",
-     "flag": ""
+  "source": "M3 PDM32 .zconf2 — AiM RaceStudio configuration (decoded)",
+  "provenance": "parsed/confirmed",
+  "provenance_note": "Decoded from source/M3 PDM32 .zconf2 by tools/aim_audit.py.",
+  "legend": {
+    "hpo": {
+      "label": "High power out · 20 A",
+      "light": "#e34948",
+      "dark": "#e66767"
     },
-    {
-     "pin": 2,
-     "type": "mpo",
-     "designation": "Mid power out 1",
-     "load": "Fuel Pump 1",
-     "trigger": "RPM > 50 · or Fuel Pump key",
-     "note": "splice 3",
-     "flag": ""
+    "mpo": {
+      "label": "Mid power out · 15 A",
+      "light": "#eb6834",
+      "dark": "#d95926"
     },
-    {
-     "pin": 3,
-     "type": "mpo",
-     "designation": "Mid power out 2",
-     "load": "Fuel Pump 2",
-     "trigger": "RPM > 50 · or Fuel Pump key",
-     "note": "splice 2",
-     "flag": ""
+    "lpo": {
+      "label": "Low power out · 10 A",
+      "light": "#eda100",
+      "dark": "#c98500"
     },
-    {
-     "pin": 4,
-     "type": "mpo",
-     "designation": "Mid power out 3",
-     "load": "Rad Fan 1",
-     "trigger": "ECT ≥ 90.6 °C / off < 85 · or key",
-     "note": "splice 5",
-     "flag": ""
+    "hbpo": {
+      "label": "Half bridge out · 35 A",
+      "light": "#008300",
+      "dark": "#008300"
     },
-    {
-     "pin": 5,
-     "type": "mpo",
-     "designation": "Mid power out 4",
-     "load": "Rad Fan 2",
-     "trigger": "ECT ≥ 90.6 °C / off < 85 · or key",
-     "note": "splice 4",
-     "flag": ""
+    "can": {
+      "label": "CAN / comms",
+      "light": "#4a3aa7",
+      "dark": "#9085e9"
     },
-    {
-     "pin": 6,
-     "type": "mpo",
-     "designation": "Mid power out 5",
-     "load": "IGN on 1 — MoTeC/coil/inj/VSS",
-     "trigger": "Ignition ON",
-     "note": "splice 7",
-     "flag": ""
+    "in": {
+      "label": "Input",
+      "light": "#2a78d6",
+      "dark": "#3987e5"
     },
-    {
-     "pin": 7,
-     "type": "mpo",
-     "designation": "Mid power out 6",
-     "load": "IGN on 2 — MoTeC/coil/inj/VSS",
-     "trigger": "Ignition ON",
-     "note": "splice 6",
-     "flag": ""
+    "sup": {
+      "label": "Reference / supply",
+      "light": "#e87ba4",
+      "dark": "#d55181"
     },
-    {
-     "pin": 8,
-     "type": "mpo",
-     "designation": "Mid power out 7",
-     "load": "Brake / tail light",
-     "trigger": "always ON",
-     "note": "verify brake lamps",
-     "flag": "warn"
+    "pwr": {
+      "label": "Battery power",
+      "light": "#e34948",
+      "dark": "#e66767"
     },
-    {
-     "pin": 9,
-     "type": "mpo",
-     "designation": "Mid power out 8",
-     "load": "Cabin Fan",
-     "trigger": "Cabin Air key",
-     "note": "",
-     "flag": ""
+    "gnd": {
+      "label": "Ground",
+      "light": "#898781",
+      "dark": "#898781"
     },
-    {
-     "pin": 10,
-     "type": "gnd",
-     "designation": "GND",
-     "load": "GPS patch harness",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 11,
-     "type": "can",
-     "designation": "CAN0 Low",
-     "load": "GPS patch harness",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 12,
-     "type": "hpo",
-     "designation": "High power out 2",
-     "load": "Headlights 1",
-     "trigger": "trigger = constant 0",
-     "note": "never switches on",
-     "flag": "crit"
-    },
-    {
-     "pin": 13,
-     "type": "hpo",
-     "designation": "High power out 1",
-     "load": "Starter 2",
-     "trigger": "Start key",
-     "note": "splice 1",
-     "flag": ""
-    },
-    {
-     "pin": 14,
-     "type": "lpo",
-     "designation": "Low power out 1",
-     "load": "Wiper high speed",
-     "trigger": "Wiper key pos 2",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 15,
-     "type": "lpo",
-     "designation": "Low power out 2",
-     "load": "Wiper low speed",
-     "trigger": "Wiper key pos 1",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 16,
-     "type": "lpo",
-     "designation": "Low power out 3",
-     "load": "Defroster blower",
-     "trigger": "Defroster key",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 17,
-     "type": "nc",
-     "designation": "Low power out 4",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 18,
-     "type": "nc",
-     "designation": "Low power out 5",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 19,
-     "type": "nc",
-     "designation": "Low power out 6",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 20,
-     "type": "lpo",
-     "designation": "Low power out 7",
-     "load": "CAN 2 accessory power",
-     "trigger": "always ON",
-     "note": "also fed from Grey 17",
-     "flag": "warn"
-    },
-    {
-     "pin": 21,
-     "type": "lpo",
-     "designation": "Low power out 8",
-     "load": "Wiper park",
-     "trigger": "Wiper key OFF",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 22,
-     "type": "can",
-     "designation": "CAN0 High",
-     "load": "GPS patch harness",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 23,
-     "type": "hpo",
-     "designation": "High power out 2",
-     "load": "Headlights 2",
-     "trigger": "trigger = constant 0",
-     "note": "never switches on",
-     "flag": "crit"
-    },
-    {
-     "pin": 24,
-     "type": "hpo",
-     "designation": "High power out 3",
-     "load": "EPS 1",
-     "trigger": "Power Steering key",
-     "note": "splice 25/34/35",
-     "flag": ""
-    },
-    {
-     "pin": 25,
-     "type": "hpo",
-     "designation": "High power out 3",
-     "load": "EPS 1",
-     "trigger": "Power Steering key",
-     "note": "splice 24/34/35",
-     "flag": ""
-    },
-    {
-     "pin": 26,
-     "type": "in",
-     "designation": "Channel input 11",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 27,
-     "type": "in",
-     "designation": "Channel input 12",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 28,
-     "type": "can",
-     "designation": "CAN2 High",
-     "load": "Keypad · SmartyCam · CAN hub · TPMS",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 29,
-     "type": "can",
-     "designation": "CAN2 Low",
-     "load": "Keypad · SmartyCam · CAN hub · TPMS",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 30,
-     "type": "can",
-     "designation": "CAN1 High",
-     "load": "to M150 CAN3 (A28)",
-     "trigger": "",
-     "note": "ECU bus",
-     "flag": ""
-    },
-    {
-     "pin": 31,
-     "type": "can",
-     "designation": "CAN1 Low",
-     "load": "to M150 CAN3 (A29)",
-     "trigger": "",
-     "note": "ECU bus",
-     "flag": ""
-    },
-    {
-     "pin": 32,
-     "type": "can",
-     "designation": "+Vb ext CAN",
-     "load": "GPS patch harness",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 33,
-     "type": "can",
-     "designation": "+Vb out CAN",
-     "load": "GPS patch harness",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 34,
-     "type": "hpo",
-     "designation": "High power out 4",
-     "load": "EPS 2",
-     "trigger": "Power Steering key",
-     "note": "splice 24/25/35",
-     "flag": ""
-    },
-    {
-     "pin": 35,
-     "type": "hpo",
-     "designation": "High power out 4",
-     "load": "EPS 2",
-     "trigger": "Power Steering key",
-     "note": "splice 24/25/34",
-     "flag": ""
+    "nc": {
+      "label": "Unassigned",
+      "light": "#c3c2b7",
+      "dark": "#4a4a46"
     }
-   ]
   },
-  {
-   "id": "GREY",
-   "title": "Grey connector — 35 pin",
-   "sub": "AMP 35-way · half bridges, inputs, grounds",
-   "pins": [
+  "connectors": [
     {
-     "pin": 1,
-     "type": "hbpo",
-     "designation": "Half bridge out 1",
-     "load": "PCM 12VPWR — MoTeC/coil/inj/VSS",
-     "trigger": "Ignition ON",
-     "note": "",
-     "flag": ""
+      "id": "BLACK",
+      "title": "Black connector — 35 pin",
+      "sub": "AMP 35-way · outputs, CAN, channel inputs",
+      "pins": [
+        {
+          "pin": 1,
+          "type": "hpo",
+          "designation": "High power out 1",
+          "load": "Starter 1",
+          "trigger": "Start key",
+          "note": "splice 13",
+          "flag": ""
+        },
+        {
+          "pin": 2,
+          "type": "mpo",
+          "designation": "Mid power out 1",
+          "load": "Fuel Pump 1",
+          "trigger": "RPM > 50 · or Fuel Pump key",
+          "note": "splice 3",
+          "flag": ""
+        },
+        {
+          "pin": 3,
+          "type": "mpo",
+          "designation": "Mid power out 2",
+          "load": "Fuel Pump 2",
+          "trigger": "RPM > 50 · or Fuel Pump key",
+          "note": "splice 2",
+          "flag": ""
+        },
+        {
+          "pin": 4,
+          "type": "mpo",
+          "designation": "Mid power out 3",
+          "load": "Rad Fan 1",
+          "trigger": "ECT ≥ 90.6 °C / off < 85 · or key",
+          "note": "splice 5",
+          "flag": ""
+        },
+        {
+          "pin": 5,
+          "type": "mpo",
+          "designation": "Mid power out 4",
+          "load": "Rad Fan 2",
+          "trigger": "ECT ≥ 90.6 °C / off < 85 · or key",
+          "note": "splice 4",
+          "flag": ""
+        },
+        {
+          "pin": 6,
+          "type": "mpo",
+          "designation": "Mid power out 5",
+          "load": "IGN on 1 — MoTeC/coil/inj/VSS",
+          "trigger": "Ignition ON",
+          "note": "splice 7",
+          "flag": ""
+        },
+        {
+          "pin": 7,
+          "type": "mpo",
+          "designation": "Mid power out 6",
+          "load": "IGN on 2 — MoTeC/coil/inj/VSS",
+          "trigger": "Ignition ON",
+          "note": "splice 6",
+          "flag": ""
+        },
+        {
+          "pin": 8,
+          "type": "mpo",
+          "designation": "Mid power out 7",
+          "load": "Brake / tail light",
+          "trigger": "always ON",
+          "note": "verify brake lamps",
+          "flag": "warn"
+        },
+        {
+          "pin": 9,
+          "type": "mpo",
+          "designation": "Mid power out 8",
+          "load": "Cabin Fan",
+          "trigger": "Cabin Air key",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 10,
+          "type": "gnd",
+          "designation": "GND",
+          "load": "GPS patch harness",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 11,
+          "type": "can",
+          "designation": "CAN0 Low",
+          "load": "GPS patch harness",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 12,
+          "type": "hpo",
+          "designation": "High power out 2",
+          "load": "Headlights 1",
+          "trigger": "trigger = constant 0",
+          "note": "never switches on",
+          "flag": "crit"
+        },
+        {
+          "pin": 13,
+          "type": "hpo",
+          "designation": "High power out 1",
+          "load": "Starter 2",
+          "trigger": "Start key",
+          "note": "splice 1",
+          "flag": ""
+        },
+        {
+          "pin": 14,
+          "type": "lpo",
+          "designation": "Low power out 1",
+          "load": "Wiper high speed",
+          "trigger": "Wiper key pos 2",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 15,
+          "type": "lpo",
+          "designation": "Low power out 2",
+          "load": "Wiper low speed",
+          "trigger": "Wiper key pos 1",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 16,
+          "type": "lpo",
+          "designation": "Low power out 3",
+          "load": "Defroster blower",
+          "trigger": "Defroster key",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 17,
+          "type": "nc",
+          "designation": "Low power out 4",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 18,
+          "type": "nc",
+          "designation": "Low power out 5",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 19,
+          "type": "nc",
+          "designation": "Low power out 6",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 20,
+          "type": "lpo",
+          "designation": "Low power out 7",
+          "load": "CAN 2 accessory power",
+          "trigger": "always ON",
+          "note": "also fed from Grey 17",
+          "flag": "warn"
+        },
+        {
+          "pin": 21,
+          "type": "lpo",
+          "designation": "Low power out 8",
+          "load": "Wiper park",
+          "trigger": "Wiper key OFF",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 22,
+          "type": "can",
+          "designation": "CAN0 High",
+          "load": "GPS patch harness",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 23,
+          "type": "hpo",
+          "designation": "High power out 2",
+          "load": "Headlights 2",
+          "trigger": "trigger = constant 0",
+          "note": "never switches on",
+          "flag": "crit"
+        },
+        {
+          "pin": 24,
+          "type": "hpo",
+          "designation": "High power out 3",
+          "load": "EPS 1",
+          "trigger": "Power Steering key",
+          "note": "splice 25/34/35",
+          "flag": ""
+        },
+        {
+          "pin": 25,
+          "type": "hpo",
+          "designation": "High power out 3",
+          "load": "EPS 1",
+          "trigger": "Power Steering key",
+          "note": "splice 24/34/35",
+          "flag": ""
+        },
+        {
+          "pin": 26,
+          "type": "in",
+          "designation": "Channel input 11",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 27,
+          "type": "in",
+          "designation": "Channel input 12",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 28,
+          "type": "can",
+          "designation": "CAN2 High",
+          "load": "Keypad · SmartyCam · CAN hub · TPMS",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 29,
+          "type": "can",
+          "designation": "CAN2 Low",
+          "load": "Keypad · SmartyCam · CAN hub · TPMS",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 30,
+          "type": "can",
+          "designation": "CAN1 High",
+          "load": "to M150 CAN3 (A28)",
+          "trigger": "",
+          "note": "ECU bus",
+          "flag": ""
+        },
+        {
+          "pin": 31,
+          "type": "can",
+          "designation": "CAN1 Low",
+          "load": "to M150 CAN3 (A29)",
+          "trigger": "",
+          "note": "ECU bus",
+          "flag": ""
+        },
+        {
+          "pin": 32,
+          "type": "can",
+          "designation": "+Vb ext CAN",
+          "load": "GPS patch harness",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 33,
+          "type": "can",
+          "designation": "+Vb out CAN",
+          "load": "GPS patch harness",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 34,
+          "type": "hpo",
+          "designation": "High power out 4",
+          "load": "EPS 2",
+          "trigger": "Power Steering key",
+          "note": "splice 24/25/35",
+          "flag": ""
+        },
+        {
+          "pin": 35,
+          "type": "hpo",
+          "designation": "High power out 4",
+          "load": "EPS 2",
+          "trigger": "Power Steering key",
+          "note": "splice 24/25/34",
+          "flag": ""
+        }
+      ]
     },
     {
-     "pin": 2,
-     "type": "hbpo",
-     "designation": "Half bridge out 1",
-     "load": "PCM 12VPWR — MoTeC/coil/inj/VSS",
-     "trigger": "Ignition ON",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 3,
-     "type": "nc",
-     "designation": "Low power out 9",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 4,
-     "type": "nc",
-     "designation": "Mid power out 9",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 5,
-     "type": "nc",
-     "designation": "Mid power out 10",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 6,
-     "type": "lpo",
-     "designation": "Low power out 10",
-     "load": "Transponder",
-     "trigger": "always ON",
-     "note": "not on layout sheet",
-     "flag": "warn"
-    },
-    {
-     "pin": 7,
-     "type": "nc",
-     "designation": "Low power out 11",
-     "load": "alternator",
-     "trigger": "disabled",
-     "note": "field is on M150 HB9",
-     "flag": ""
-    },
-    {
-     "pin": 8,
-     "type": "nc",
-     "designation": "Mid power out 11",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 9,
-     "type": "mpo",
-     "designation": "Mid power out 12",
-     "load": "Caveman Sw",
-     "trigger": "always ON",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 10,
-     "type": "lpo",
-     "designation": "Low power out 12",
-     "load": "EPS pump trigger",
-     "trigger": "Power Steering key",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 11,
-     "type": "nc",
-     "designation": "Half bridge out 2",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 12,
-     "type": "nc",
-     "designation": "Half bridge out 2",
-     "load": "",
-     "trigger": "disabled",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 13,
-     "type": "gnd",
-     "designation": "P GND",
-     "load": "Chassis ground stud",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 14,
-     "type": "gnd",
-     "designation": "P GND",
-     "load": "Chassis ground stud",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 15,
-     "type": "can",
-     "designation": "LIN",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 16,
-     "type": "sup",
-     "designation": "+5 V analogue Vref",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 17,
-     "type": "sup",
-     "designation": "+Vb output",
-     "load": "CAN 2",
-     "trigger": "",
-     "note": "also fed from Black 20",
-     "flag": "warn"
-    },
-    {
-     "pin": 18,
-     "type": "gnd",
-     "designation": "GND",
-     "load": "CAN 2",
-     "trigger": "",
-     "note": "sheet flags “may be wrong”",
-     "flag": "warn"
-    },
-    {
-     "pin": 19,
-     "type": "in",
-     "designation": "Speed 2 input",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 20,
-     "type": "in",
-     "designation": "Speed 1 input",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 21,
-     "type": "in",
-     "designation": "Channel input 9",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 22,
-     "type": "in",
-     "designation": "Channel input 10",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 23,
-     "type": "pwr",
-     "designation": "Ignition",
-     "load": "PDM power on",
-     "trigger": "from battery cutoff",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 24,
-     "type": "hbpo",
-     "designation": "Half bridge out 3",
-     "load": "PCM12Vpwr2 — MoTeC/coil/inj/VSS",
-     "trigger": "Ignition OFF",
-     "note": "inverted vs Grey 1/2",
-     "flag": "crit"
-    },
-    {
-     "pin": 25,
-     "type": "hbpo",
-     "designation": "Half bridge out 3",
-     "load": "PCM12Vpwr2 — MoTeC/coil/inj/VSS",
-     "trigger": "Ignition OFF",
-     "note": "inverted vs Grey 1/2",
-     "flag": "crit"
-    },
-    {
-     "pin": 26,
-     "type": "in",
-     "designation": "Channel input 1",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 27,
-     "type": "in",
-     "designation": "Channel input 2",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 28,
-     "type": "in",
-     "designation": "Channel input 3",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 29,
-     "type": "in",
-     "designation": "Channel input 4",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 30,
-     "type": "in",
-     "designation": "Channel input 5",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 31,
-     "type": "in",
-     "designation": "Channel input 6",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 32,
-     "type": "in",
-     "designation": "Channel input 7",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 33,
-     "type": "in",
-     "designation": "Channel input 8",
-     "load": "",
-     "trigger": "",
-     "note": "",
-     "flag": ""
-    },
-    {
-     "pin": 34,
-     "type": "hbpo",
-     "designation": "Half bridge out 4",
-     "load": "Air shift compressor",
-     "trigger": "Battery > 12 V and Ignition ON",
-     "note": "keypad K11 orphaned",
-     "flag": "warn"
-    },
-    {
-     "pin": 35,
-     "type": "hbpo",
-     "designation": "Half bridge out 4",
-     "load": "Air shift compressor",
-     "trigger": "Battery > 12 V and Ignition ON",
-     "note": "keypad K11 orphaned",
-     "flag": "warn"
+      "id": "GREY",
+      "title": "Grey connector — 35 pin",
+      "sub": "AMP 35-way · half bridges, inputs, grounds",
+      "pins": [
+        {
+          "pin": 1,
+          "type": "hbpo",
+          "designation": "Half bridge out 1",
+          "load": "PCM 12VPWR — MoTeC/coil/inj/VSS",
+          "trigger": "Ignition ON",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 2,
+          "type": "hbpo",
+          "designation": "Half bridge out 1",
+          "load": "PCM 12VPWR — MoTeC/coil/inj/VSS",
+          "trigger": "Ignition ON",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 3,
+          "type": "nc",
+          "designation": "Low power out 9",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 4,
+          "type": "nc",
+          "designation": "Mid power out 9",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 5,
+          "type": "nc",
+          "designation": "Mid power out 10",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 6,
+          "type": "lpo",
+          "designation": "Low power out 10",
+          "load": "Transponder",
+          "trigger": "always ON",
+          "note": "not on layout sheet",
+          "flag": "warn"
+        },
+        {
+          "pin": 7,
+          "type": "nc",
+          "designation": "Low power out 11",
+          "load": "alternator",
+          "trigger": "disabled",
+          "note": "field is on M150 HB9",
+          "flag": ""
+        },
+        {
+          "pin": 8,
+          "type": "nc",
+          "designation": "Mid power out 11",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 9,
+          "type": "mpo",
+          "designation": "Mid power out 12",
+          "load": "Caveman Sw",
+          "trigger": "always ON",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 10,
+          "type": "lpo",
+          "designation": "Low power out 12",
+          "load": "EPS pump trigger",
+          "trigger": "Power Steering key",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 11,
+          "type": "nc",
+          "designation": "Half bridge out 2",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 12,
+          "type": "nc",
+          "designation": "Half bridge out 2",
+          "load": "",
+          "trigger": "disabled",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 13,
+          "type": "gnd",
+          "designation": "P GND",
+          "load": "Chassis ground stud",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 14,
+          "type": "gnd",
+          "designation": "P GND",
+          "load": "Chassis ground stud",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 15,
+          "type": "can",
+          "designation": "LIN",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 16,
+          "type": "sup",
+          "designation": "+5 V analogue Vref",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 17,
+          "type": "sup",
+          "designation": "+Vb output",
+          "load": "CAN 2",
+          "trigger": "",
+          "note": "also fed from Black 20",
+          "flag": "warn"
+        },
+        {
+          "pin": 18,
+          "type": "gnd",
+          "designation": "GND",
+          "load": "CAN 2",
+          "trigger": "",
+          "note": "sheet flags “may be wrong”",
+          "flag": "warn"
+        },
+        {
+          "pin": 19,
+          "type": "in",
+          "designation": "Speed 2 input",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 20,
+          "type": "in",
+          "designation": "Speed 1 input",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 21,
+          "type": "in",
+          "designation": "Channel input 9",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 22,
+          "type": "in",
+          "designation": "Channel input 10",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 23,
+          "type": "pwr",
+          "designation": "Ignition",
+          "load": "PDM power on",
+          "trigger": "from battery cutoff",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 24,
+          "type": "hbpo",
+          "designation": "Half bridge out 3",
+          "load": "PCM12Vpwr2 — MoTeC/coil/inj/VSS",
+          "trigger": "Ignition OFF",
+          "note": "inverted vs Grey 1/2",
+          "flag": "crit"
+        },
+        {
+          "pin": 25,
+          "type": "hbpo",
+          "designation": "Half bridge out 3",
+          "load": "PCM12Vpwr2 — MoTeC/coil/inj/VSS",
+          "trigger": "Ignition OFF",
+          "note": "inverted vs Grey 1/2",
+          "flag": "crit"
+        },
+        {
+          "pin": 26,
+          "type": "in",
+          "designation": "Channel input 1",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 27,
+          "type": "in",
+          "designation": "Channel input 2",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 28,
+          "type": "in",
+          "designation": "Channel input 3",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 29,
+          "type": "in",
+          "designation": "Channel input 4",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 30,
+          "type": "in",
+          "designation": "Channel input 5",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 31,
+          "type": "in",
+          "designation": "Channel input 6",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 32,
+          "type": "in",
+          "designation": "Channel input 7",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 33,
+          "type": "in",
+          "designation": "Channel input 8",
+          "load": "",
+          "trigger": "",
+          "note": "",
+          "flag": ""
+        },
+        {
+          "pin": 34,
+          "type": "hbpo",
+          "designation": "Half bridge out 4",
+          "load": "Air shift compressor",
+          "trigger": "Battery > 12 V and Ignition ON",
+          "note": "keypad K11 orphaned",
+          "flag": "warn"
+        },
+        {
+          "pin": 35,
+          "type": "hbpo",
+          "designation": "Half bridge out 4",
+          "load": "Air shift compressor",
+          "trigger": "Battery > 12 V and Ignition ON",
+          "note": "keypad K11 orphaned",
+          "flag": "warn"
+        }
+      ]
     }
-   ]
-  }
- ],
- "keypad": [
-  {
-   "key": "K1",
-   "function": "Ignition"
-  },
-  {
-   "key": "K2",
-   "function": "Start"
-  },
-  {
-   "key": "K3",
-   "function": "Power steering"
-  },
-  {
-   "key": "K4",
-   "function": "Wiper (3-position)"
-  },
-  {
-   "key": "K5",
-   "function": "— unused —"
-  },
-  {
-   "key": "K6",
-   "function": "Fuel pump"
-  },
-  {
-   "key": "K7",
-   "function": "Rad fan"
-  },
-  {
-   "key": "K8",
-   "function": "Cabin air"
-  },
-  {
-   "key": "K9",
-   "function": "Defroster"
-  },
-  {
-   "key": "K10",
-   "function": "— unused —"
-  },
-  {
-   "key": "K11",
-   "function": "Compressor power — not referenced by any output"
-  },
-  {
-   "key": "K12",
-   "function": "Next display page"
-  }
- ],
- "feeds": [
-  {
-   "pins": "Black 1 + 13",
-   "circuit": "Starter solenoid",
-   "output": "High power out 1",
-   "rating": "20 A",
-   "trigger": "Start key",
-   "flag": ""
-  },
-  {
-   "pins": "Black 6 + 7",
-   "circuit": "MoTeC / coil / inj / VSS",
-   "output": "Mid power out 5 + 6",
-   "rating": "15 A each",
-   "trigger": "Ignition ON",
-   "flag": ""
-  },
-  {
-   "pins": "Grey 1 + 2",
-   "circuit": "MoTeC / coil / inj / VSS",
-   "output": "Half bridge out 1",
-   "rating": "35 A",
-   "trigger": "Ignition ON",
-   "flag": ""
-  },
-  {
-   "pins": "Grey 24 + 25",
-   "circuit": "MoTeC / coil / inj / VSS",
-   "output": "Half bridge out 3",
-   "rating": "35 A",
-   "trigger": "Ignition OFF — inverted",
-   "flag": "crit"
-  },
-  {
-   "pins": "Grey 34 + 35",
-   "circuit": "Compressor power",
-   "output": "Half bridge out 4",
-   "rating": "35 A",
-   "trigger": "Battery > 12 V and Ignition ON",
-   "flag": ""
-  }
- ]
+  ],
+  "keypad": [
+    {
+      "key": "K1",
+      "function": "Ignition"
+    },
+    {
+      "key": "K2",
+      "function": "Start"
+    },
+    {
+      "key": "K3",
+      "function": "Power steering"
+    },
+    {
+      "key": "K4",
+      "function": "Wiper (3-position)"
+    },
+    {
+      "key": "K5",
+      "function": "— unused —"
+    },
+    {
+      "key": "K6",
+      "function": "Fuel pump"
+    },
+    {
+      "key": "K7",
+      "function": "Rad fan"
+    },
+    {
+      "key": "K8",
+      "function": "Cabin air"
+    },
+    {
+      "key": "K9",
+      "function": "Defroster"
+    },
+    {
+      "key": "K10",
+      "function": "— unused —"
+    },
+    {
+      "key": "K11",
+      "function": "Compressor power — not referenced by any output"
+    },
+    {
+      "key": "K12",
+      "function": "Next display page"
+    }
+  ],
+  "feeds": [
+    {
+      "pins": "Black 1 + 13",
+      "circuit": "Starter solenoid",
+      "output": "High power out 1",
+      "rating": "20 A",
+      "trigger": "Start key",
+      "flag": ""
+    },
+    {
+      "pins": "Black 6 + 7",
+      "circuit": "MoTeC / coil / inj / VSS",
+      "output": "Mid power out 5 + 6",
+      "rating": "15 A each",
+      "trigger": "Ignition ON",
+      "flag": ""
+    },
+    {
+      "pins": "Grey 1 + 2",
+      "circuit": "MoTeC / coil / inj / VSS",
+      "output": "Half bridge out 1",
+      "rating": "35 A",
+      "trigger": "Ignition ON",
+      "flag": ""
+    },
+    {
+      "pins": "Grey 24 + 25",
+      "circuit": "MoTeC / coil / inj / VSS",
+      "output": "Half bridge out 3",
+      "rating": "35 A",
+      "trigger": "Ignition OFF — inverted",
+      "flag": "crit"
+    },
+    {
+      "pins": "Grey 34 + 35",
+      "circuit": "Compressor power",
+      "output": "Half bridge out 4",
+      "rating": "35 A",
+      "trigger": "Battery > 12 V and Ignition ON",
+      "flag": ""
+    }
+  ]
 }

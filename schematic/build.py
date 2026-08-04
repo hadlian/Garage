@@ -20,6 +20,8 @@ flagging pins that are wired but unassigned, or assigned but unwired.
 """
 import json, html, argparse, datetime, pathlib, re
 
+import model
+
 HERE = pathlib.Path(__file__).parent
 DATA = HERE / "data"
 
@@ -36,38 +38,72 @@ def load():
 
 
 def apply_ecu(m150, ecu):
-    """Join calibration assignments onto the harness pins and flag disagreements.
+    """Reconcile the harness drawing against the M1 calibration, pin by pin.
+
+    Thin now. The merging and the reporting are model.reconcile(), which knows
+    nothing about pins, harnesses or MoTeC — it takes several sources' claims
+    about one field and says what disagreed. What stays here is the vocabulary:
+    which source is which, and that a pin the harness populates and the
+    calibration does not is called "wired, not assigned".
+
+    comparable=False is the substantive call. The two sides name the same pin in
+    different vocabularies — "IAT plenum" against "Analogue Temperature Input 5"
+    — so presence reconciles and wording does not. Comparing the strings would
+    report every populated pin as a conflict.
 
     Returns (has_ecu, findings). Mutates pins in place, adding:
       p['ecu']       assigned M1 function, or ''
       p['verdict']   'ok' | 'unassigned' | 'unwired' | ''
+      p['prov']      provenance of the value shown, as 'origin/confidence'
     """
     assign = {k: v.strip() for k, v in (ecu.get("assignments") or {}).items()}
     has = any(assign.values())
+    # Declared once per source and defaulted down; a pin overrides only where it
+    # differs. The harness side is a printed drawing at a stated revision, so it
+    # is entered and confirmed — typed, but not thereby weak.
+    harness_prov = m150.get("provenance") or "entered/confirmed"
+    ecu_prov = ecu.get("provenance") or "parsed/confirmed"
+
+    # Verdict is this repo's name for a generic finding. `unmatched` means one
+    # source populated the field and another that speaks to it did not; which
+    # side is blank is what picks the word.
+    VERDICT = {"harness": "unassigned", "calibration": "unwired"}
+
     findings = []
     for conn in m150["connectors"]:
         for p in conn["pins"]:
-            p["ecu"], p["verdict"] = "", ""
+            p["ecu"], p["verdict"], p["prov"] = "", "", ""
             res = p.get("resource", "")
             if not has or not res:
                 continue
-            fn = (p.get("function") or "").strip()
-            a = assign.get(res, "")
-            p["ecu"] = a
-            if fn and not a:
-                p["verdict"] = "unassigned"
-            elif a and not fn:
-                p["verdict"] = "unwired"
-            elif a and fn:
-                p["verdict"] = "ok"
-            if p["verdict"] in ("unassigned", "unwired"):
-                if not p.get("flag"):
-                    p["flag"] = "warn"
-                findings.append({
-                    "pin": f'{conn["id"]}{p["pin"]:02d}', "resource": res,
-                    "harness": fn or "—", "ecu": a or "— not in use —",
-                    "verdict": p["verdict"],
-                })
+            path = f'm3.m150.{conn["id"]}.{p["pin"]:02d}.function'
+            claims = [model.Claim(
+                path, p.get("function"),
+                model.field_provenance(p, "function", harness_prov),
+                source="harness")]
+            # The calibration speaks about every resource it lists, and a listed
+            # resource with no function is it saying "nothing here" — which is
+            # the finding, not the absence of one. A resource it does not list
+            # at all leaves it silent, and silence reconciles with anything.
+            if res in assign:
+                claims.append(model.Claim(path, assign[res], ecu_prov,
+                                          source="calibration"))
+            p["ecu"] = assign.get(res, "")
+            _, prov, found = model.reconcile(claims, comparable=False)
+            p["prov"] = "/".join(prov)
+            unmatched = [f for f in found if f.kind == "unmatched"]
+            if not unmatched:
+                p["verdict"] = "ok" if (p["ecu"] and (p.get("function") or "").strip()) else ""
+                continue
+            p["verdict"] = VERDICT.get(unmatched[0].have.source, "")
+            if not p.get("flag"):
+                p["flag"] = "warn"
+            findings.append({
+                "pin": f'{conn["id"]}{p["pin"]:02d}', "resource": res,
+                "harness": (p.get("function") or "").strip() or "—",
+                "ecu": p["ecu"] or "— not in use —",
+                "verdict": p["verdict"],
+            })
     return has, findings
 
 

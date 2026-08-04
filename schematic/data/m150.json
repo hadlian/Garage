@@ -1,1316 +1,1318 @@
 {
- "source": "RMod Wiring & Fabrication engine harness pinout, REV 01, 18 Jan 2026",
- "vehicle": "E46 / S52 / MoTeC M150 / AiM PDM32 / paddle shift / sequential",
- "legend": {
-  "ai": {
-   "label": "Analogue input",
-   "light": "#2a78d6",
-   "dark": "#3987e5"
-  },
-  "inj": {
-   "label": "Injector driver",
-   "light": "#eb6834",
-   "dark": "#d95926"
-  },
-  "di": {
-   "label": "Digital input",
-   "light": "#1baf7a",
-   "dark": "#199e70"
-  },
-  "ign": {
-   "label": "Ignition driver",
-   "light": "#eda100",
-   "dark": "#c98500"
-  },
-  "sup": {
-   "label": "Sensor supply",
-   "light": "#e87ba4",
-   "dark": "#d55181"
-  },
-  "hb": {
-   "label": "Half bridge / actuator",
-   "light": "#008300",
-   "dark": "#008300"
-  },
-  "can": {
-   "label": "CAN / comms",
-   "light": "#4a3aa7",
-   "dark": "#9085e9"
-  },
-  "pwr": {
-   "label": "Battery power",
-   "light": "#e34948",
-   "dark": "#e66767"
-  },
-  "gnd": {
-   "label": "Ground",
-   "light": "#898781",
-   "dark": "#898781"
-  },
-  "nc": {
-   "label": "Unassigned",
-   "light": "#c3c2b7",
-   "dark": "#4a4a46"
-  }
- },
- "connectors": [
-  {
-   "id": "A",
-   "title": "Connector A — 34 way",
-   "sub": "Tyco Superseal 34 position, keying 2 · MoTeC #65067",
-   "pins": [
-    {
-     "pin": 1,
-     "type": "ai",
-     "designation": "AT5",
-     "function": "IAT plenum",
-     "wire": "Blue/gray",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Temperature Input 5"
+  "source": "RMod Wiring & Fabrication engine harness pinout, REV 01, 18 Jan 2026",
+  "provenance": "entered/confirmed",
+  "provenance_note": "Transcribed by hand from the RMod harness drawing at REV 01. No config file on this car carries wire colours or bulkhead routing.",
+  "vehicle": "E46 / S52 / MoTeC M150 / AiM PDM32 / paddle shift / sequential",
+  "legend": {
+    "ai": {
+      "label": "Analogue input",
+      "light": "#2a78d6",
+      "dark": "#3987e5"
     },
-    {
-     "pin": 2,
-     "type": "ai",
-     "designation": "AT6",
-     "function": "IAT filter",
-     "wire": "Blue/purple",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Temperature Input 6"
+    "inj": {
+      "label": "Injector driver",
+      "light": "#eb6834",
+      "dark": "#d95926"
     },
-    {
-     "pin": 3,
-     "type": "ai",
-     "designation": "AV15",
-     "function": "Fuel pressure",
-     "wire": "Blue/blk",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 15"
+    "di": {
+      "label": "Digital input",
+      "light": "#1baf7a",
+      "dark": "#199e70"
     },
-    {
-     "pin": 4,
-     "type": "ai",
-     "designation": "AV16",
-     "function": "Oil pressure",
-     "wire": "Blue/orange",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 16"
+    "ign": {
+      "label": "Ignition driver",
+      "light": "#eda100",
+      "dark": "#c98500"
     },
-    {
-     "pin": 5,
-     "type": "ai",
-     "designation": "AV17",
-     "function": "MAP",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 17"
+    "sup": {
+      "label": "Sensor supply",
+      "light": "#e87ba4",
+      "dark": "#d55181"
     },
-    {
-     "pin": 6,
-     "type": "ign",
-     "designation": "IGN LS9",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 9"
+    "hb": {
+      "label": "Half bridge / actuator",
+      "light": "#008300",
+      "dark": "#008300"
     },
-    {
-     "pin": 7,
-     "type": "ign",
-     "designation": "IGN LS10",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 10"
+    "can": {
+      "label": "CAN / comms",
+      "light": "#4a3aa7",
+      "dark": "#9085e9"
     },
-    {
-     "pin": 8,
-     "type": "ign",
-     "designation": "IGN LS11",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 11"
+    "pwr": {
+      "label": "Battery power",
+      "light": "#e34948",
+      "dark": "#e66767"
     },
-    {
-     "pin": 9,
-     "type": "ign",
-     "designation": "IGN LS12",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 12"
+    "gnd": {
+      "label": "Ground",
+      "light": "#898781",
+      "dark": "#898781"
     },
-    {
-     "pin": 10,
-     "type": "sup",
-     "designation": "SEN 5V0 C1",
-     "function": "5 V sensors",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 11,
-     "type": "ai",
-     "designation": "LA NB1",
-     "function": "Lambda narrow 1",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Lambda Narrow Input 1"
-    },
-    {
-     "pin": 12,
-     "type": "ai",
-     "designation": "LA NB2",
-     "function": "Lambda narrow 2",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Lambda Narrow Input 2"
-    },
-    {
-     "pin": 13,
-     "type": "ai",
-     "designation": "KNOCK3",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Knock Input 3"
-    },
-    {
-     "pin": 14,
-     "type": "ai",
-     "designation": "KNOCK4",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Knock Input 4"
-    },
-    {
-     "pin": 15,
-     "type": "di",
-     "designation": "DIG2",
-     "function": "Aux 2",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Digital Input 2"
-    },
-    {
-     "pin": 16,
-     "type": "di",
-     "designation": "DIG3",
-     "function": "Aux 4",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Digital Input 3"
-    },
-    {
-     "pin": 17,
-     "type": "di",
-     "designation": "DIG4",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Digital Input 4"
-    },
-    {
-     "pin": 18,
-     "type": "sup",
-     "designation": "SEN 5V0 C2",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 19,
-     "type": "sup",
-     "designation": "SEN 5V0 B2",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 20,
-     "type": "can",
-     "designation": "LIN",
-     "function": "LIN bus",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 21,
-     "type": "can",
-     "designation": "RS232 RX",
-     "function": "GPS serial",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 22,
-     "type": "can",
-     "designation": "RS232 TX",
-     "function": "GPS serial",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 23,
-     "type": "di",
-     "designation": "DIG1",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Digital Input 1"
-    },
-    {
-     "pin": 24,
-     "type": "gnd",
-     "designation": "BAT NEG3",
-     "function": "Battery negative",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 25,
-     "type": "gnd",
-     "designation": "BAT NEG4",
-     "function": "Battery negative",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 26,
-     "type": "gnd",
-     "designation": "SEN 0V C1",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 27,
-     "type": "gnd",
-     "designation": "SEN 0V C2",
-     "function": "Aux ground",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 28,
-     "type": "can",
-     "designation": "CAN3 HI",
-     "function": "AiM PDM32",
-     "wire": "",
-     "note": "single-terminated",
-     "flag": "warn",
-     "resource": ""
-    },
-    {
-     "pin": 29,
-     "type": "can",
-     "designation": "CAN3 LO",
-     "function": "AiM PDM32",
-     "wire": "",
-     "note": "single-terminated",
-     "flag": "warn",
-     "resource": ""
-    },
-    {
-     "pin": 30,
-     "type": "can",
-     "designation": "CAN2 HI",
-     "function": "Haltech EGT",
-     "wire": "green",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 31,
-     "type": "can",
-     "designation": "CAN2 LO",
-     "function": "Haltech EGT",
-     "wire": "blue",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 32,
-     "type": "gnd",
-     "designation": "BAT NEG5",
-     "function": "Battery negative",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 33,
-     "type": "gnd",
-     "designation": "SEN 0V B1",
-     "function": "Sensor ground",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 34,
-     "type": "gnd",
-     "designation": "SEN 0V A1",
-     "function": "Sensor ground",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
+    "nc": {
+      "label": "Unassigned",
+      "light": "#c3c2b7",
+      "dark": "#4a4a46"
     }
-   ]
   },
-  {
-   "id": "B",
-   "title": "Connector B — 26 way",
-   "sub": "Tyco Superseal 26 position, keying 3 · MoTeC #65068",
-   "pins": [
+  "connectors": [
     {
-     "pin": 1,
-     "type": "hb",
-     "designation": "OUT HB9",
-     "function": "Alternator control",
-     "wire": "Orange/blk",
-     "note": "→ bulkhead A",
-     "flag": "warn",
-     "resource": "Half Bridge Output 9"
+      "id": "A",
+      "title": "Connector A — 34 way",
+      "sub": "Tyco Superseal 34 position, keying 2 · MoTeC #65067",
+      "pins": [
+        {
+          "pin": 1,
+          "type": "ai",
+          "designation": "AT5",
+          "function": "IAT plenum",
+          "wire": "Blue/gray",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Temperature Input 5"
+        },
+        {
+          "pin": 2,
+          "type": "ai",
+          "designation": "AT6",
+          "function": "IAT filter",
+          "wire": "Blue/purple",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Temperature Input 6"
+        },
+        {
+          "pin": 3,
+          "type": "ai",
+          "designation": "AV15",
+          "function": "Fuel pressure",
+          "wire": "Blue/blk",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 15"
+        },
+        {
+          "pin": 4,
+          "type": "ai",
+          "designation": "AV16",
+          "function": "Oil pressure",
+          "wire": "Blue/orange",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 16"
+        },
+        {
+          "pin": 5,
+          "type": "ai",
+          "designation": "AV17",
+          "function": "MAP",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 17"
+        },
+        {
+          "pin": 6,
+          "type": "ign",
+          "designation": "IGN LS9",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 9"
+        },
+        {
+          "pin": 7,
+          "type": "ign",
+          "designation": "IGN LS10",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 10"
+        },
+        {
+          "pin": 8,
+          "type": "ign",
+          "designation": "IGN LS11",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 11"
+        },
+        {
+          "pin": 9,
+          "type": "ign",
+          "designation": "IGN LS12",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 12"
+        },
+        {
+          "pin": 10,
+          "type": "sup",
+          "designation": "SEN 5V0 C1",
+          "function": "5 V sensors",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 11,
+          "type": "ai",
+          "designation": "LA NB1",
+          "function": "Lambda narrow 1",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Lambda Narrow Input 1"
+        },
+        {
+          "pin": 12,
+          "type": "ai",
+          "designation": "LA NB2",
+          "function": "Lambda narrow 2",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Lambda Narrow Input 2"
+        },
+        {
+          "pin": 13,
+          "type": "ai",
+          "designation": "KNOCK3",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Knock Input 3"
+        },
+        {
+          "pin": 14,
+          "type": "ai",
+          "designation": "KNOCK4",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Knock Input 4"
+        },
+        {
+          "pin": 15,
+          "type": "di",
+          "designation": "DIG2",
+          "function": "Aux 2",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Digital Input 2"
+        },
+        {
+          "pin": 16,
+          "type": "di",
+          "designation": "DIG3",
+          "function": "Aux 4",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Digital Input 3"
+        },
+        {
+          "pin": 17,
+          "type": "di",
+          "designation": "DIG4",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Digital Input 4"
+        },
+        {
+          "pin": 18,
+          "type": "sup",
+          "designation": "SEN 5V0 C2",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 19,
+          "type": "sup",
+          "designation": "SEN 5V0 B2",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 20,
+          "type": "can",
+          "designation": "LIN",
+          "function": "LIN bus",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 21,
+          "type": "can",
+          "designation": "RS232 RX",
+          "function": "GPS serial",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 22,
+          "type": "can",
+          "designation": "RS232 TX",
+          "function": "GPS serial",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 23,
+          "type": "di",
+          "designation": "DIG1",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Digital Input 1"
+        },
+        {
+          "pin": 24,
+          "type": "gnd",
+          "designation": "BAT NEG3",
+          "function": "Battery negative",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 25,
+          "type": "gnd",
+          "designation": "BAT NEG4",
+          "function": "Battery negative",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 26,
+          "type": "gnd",
+          "designation": "SEN 0V C1",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 27,
+          "type": "gnd",
+          "designation": "SEN 0V C2",
+          "function": "Aux ground",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 28,
+          "type": "can",
+          "designation": "CAN3 HI",
+          "function": "AiM PDM32",
+          "wire": "",
+          "note": "single-terminated",
+          "flag": "warn",
+          "resource": ""
+        },
+        {
+          "pin": 29,
+          "type": "can",
+          "designation": "CAN3 LO",
+          "function": "AiM PDM32",
+          "wire": "",
+          "note": "single-terminated",
+          "flag": "warn",
+          "resource": ""
+        },
+        {
+          "pin": 30,
+          "type": "can",
+          "designation": "CAN2 HI",
+          "function": "Haltech EGT",
+          "wire": "green",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 31,
+          "type": "can",
+          "designation": "CAN2 LO",
+          "function": "Haltech EGT",
+          "wire": "blue",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 32,
+          "type": "gnd",
+          "designation": "BAT NEG5",
+          "function": "Battery negative",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 33,
+          "type": "gnd",
+          "designation": "SEN 0V B1",
+          "function": "Sensor ground",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 34,
+          "type": "gnd",
+          "designation": "SEN 0V A1",
+          "function": "Sensor ground",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        }
+      ]
     },
     {
-     "pin": 2,
-     "type": "hb",
-     "designation": "OUT HB10",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 10"
+      "id": "B",
+      "title": "Connector B — 26 way",
+      "sub": "Tyco Superseal 26 position, keying 3 · MoTeC #65068",
+      "pins": [
+        {
+          "pin": 1,
+          "type": "hb",
+          "designation": "OUT HB9",
+          "function": "Alternator control",
+          "wire": "Orange/blk",
+          "note": "→ bulkhead A",
+          "flag": "warn",
+          "resource": "Half Bridge Output 9"
+        },
+        {
+          "pin": 2,
+          "type": "hb",
+          "designation": "OUT HB10",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 10"
+        },
+        {
+          "pin": 3,
+          "type": "di",
+          "designation": "UDIG8",
+          "function": "VSS front",
+          "wire": "Blue/red/orange",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 8"
+        },
+        {
+          "pin": 4,
+          "type": "di",
+          "designation": "UDIG9",
+          "function": "VSS rear",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 9"
+        },
+        {
+          "pin": 5,
+          "type": "di",
+          "designation": "UDIG10",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 10"
+        },
+        {
+          "pin": 6,
+          "type": "di",
+          "designation": "UDIG11",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 11"
+        },
+        {
+          "pin": 7,
+          "type": "di",
+          "designation": "UDIG12",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 12"
+        },
+        {
+          "pin": 8,
+          "type": "inj",
+          "designation": "INJ LS5",
+          "function": "Injector 5",
+          "wire": "green",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Injector 5"
+        },
+        {
+          "pin": 9,
+          "type": "inj",
+          "designation": "INJ LS3",
+          "function": "Injector 3",
+          "wire": "Orange",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Injector 3"
+        },
+        {
+          "pin": 10,
+          "type": "ai",
+          "designation": "AV9",
+          "function": "TPS 1",
+          "wire": "Blu/brn/green",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 9"
+        },
+        {
+          "pin": 11,
+          "type": "ai",
+          "designation": "AV10",
+          "function": "TPS 2",
+          "wire": "Blu/gray/wht",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 10"
+        },
+        {
+          "pin": 12,
+          "type": "ai",
+          "designation": "AV11",
+          "function": "Steering wheel rotary knob",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 11"
+        },
+        {
+          "pin": 13,
+          "type": "pwr",
+          "designation": "BAT POS",
+          "function": "Battery positive",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 14,
+          "type": "inj",
+          "designation": "INJ LS6",
+          "function": "Injector 6",
+          "wire": "gray",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Injector 6"
+        },
+        {
+          "pin": 15,
+          "type": "inj",
+          "designation": "INJ LS4",
+          "function": "Injector 4",
+          "wire": "blue",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Injector 4"
+        },
+        {
+          "pin": 16,
+          "type": "ai",
+          "designation": "AV12",
+          "function": "APP 1",
+          "wire": "Purple/green",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 12"
+        },
+        {
+          "pin": 17,
+          "type": "ai",
+          "designation": "AV13",
+          "function": "APP 2",
+          "wire": "Purple/blue",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 13"
+        },
+        {
+          "pin": 18,
+          "type": "ai",
+          "designation": "AV14",
+          "function": "Aux 5",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 14"
+        },
+        {
+          "pin": 19,
+          "type": "pwr",
+          "designation": "BAT POS",
+          "function": "Battery positive",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 20,
+          "type": "hb",
+          "designation": "OUT HB7",
+          "function": "DBW 1",
+          "wire": "Orange/red",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 7"
+        },
+        {
+          "pin": 21,
+          "type": "hb",
+          "designation": "OUT HB8",
+          "function": "DBW 2",
+          "wire": "Orange/red",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 8"
+        },
+        {
+          "pin": 22,
+          "type": "inj",
+          "designation": "INJ PH9",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 9"
+        },
+        {
+          "pin": 23,
+          "type": "inj",
+          "designation": "INJ PH10",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 10"
+        },
+        {
+          "pin": 24,
+          "type": "inj",
+          "designation": "INJ PH11",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 11"
+        },
+        {
+          "pin": 25,
+          "type": "inj",
+          "designation": "INJ PH12",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 12"
+        },
+        {
+          "pin": 26,
+          "type": "sup",
+          "designation": "SEN 5V0 A",
+          "function": "APP / KMP / gear",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        }
+      ]
     },
     {
-     "pin": 3,
-     "type": "di",
-     "designation": "UDIG8",
-     "function": "VSS front",
-     "wire": "Blue/red/orange",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 8"
+      "id": "C",
+      "title": "Connector C — 34 way",
+      "sub": "Tyco Superseal 34 position, keying 1 · MoTeC #65044",
+      "pins": [
+        {
+          "pin": 1,
+          "type": "hb",
+          "designation": "OUT HB2",
+          "function": "Compressor relay trigger",
+          "wire": "Orange/blk",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 2"
+        },
+        {
+          "pin": 2,
+          "type": "sup",
+          "designation": "SEN 5V0 A",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 3,
+          "type": "ign",
+          "designation": "IGN LS1",
+          "function": "Coil 1",
+          "wire": "white",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 1"
+        },
+        {
+          "pin": 4,
+          "type": "ign",
+          "designation": "IGN LS2",
+          "function": "Coil 2",
+          "wire": "purple",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 2"
+        },
+        {
+          "pin": 5,
+          "type": "ign",
+          "designation": "IGN LS3",
+          "function": "Coil 3",
+          "wire": "Orange",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 3"
+        },
+        {
+          "pin": 6,
+          "type": "ign",
+          "designation": "IGN LS4",
+          "function": "Coil 4",
+          "wire": "Blue",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 4"
+        },
+        {
+          "pin": 7,
+          "type": "ign",
+          "designation": "IGN LS5",
+          "function": "Coil 5",
+          "wire": "Green",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 5"
+        },
+        {
+          "pin": 8,
+          "type": "ign",
+          "designation": "IGN LS6",
+          "function": "Coil 6",
+          "wire": "gray",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 6"
+        },
+        {
+          "pin": 9,
+          "type": "sup",
+          "designation": "SEN 5V0 B",
+          "function": "KMP press / gear 5 V",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 10,
+          "type": "gnd",
+          "designation": "BAT NEG1",
+          "function": "Battery negative",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 11,
+          "type": "gnd",
+          "designation": "BAT NEG2",
+          "function": "Battery negative",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 12,
+          "type": "ign",
+          "designation": "IGN LS7",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 7"
+        },
+        {
+          "pin": 13,
+          "type": "ign",
+          "designation": "IGN LS8",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Ignition 8"
+        },
+        {
+          "pin": 14,
+          "type": "ai",
+          "designation": "AV1",
+          "function": "Brake pressure",
+          "wire": "Blue/yellow",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 1"
+        },
+        {
+          "pin": 15,
+          "type": "ai",
+          "designation": "AV2",
+          "function": "Steering angle",
+          "wire": "Blue/red",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 2"
+        },
+        {
+          "pin": 16,
+          "type": "ai",
+          "designation": "AV3",
+          "function": "Gear 1",
+          "wire": "Blk/yellow",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 3"
+        },
+        {
+          "pin": 17,
+          "type": "ai",
+          "designation": "AV4",
+          "function": "Gear 2",
+          "wire": "Blk/red",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 4"
+        },
+        {
+          "pin": 18,
+          "type": "hb",
+          "designation": "OUT HB1",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 1"
+        },
+        {
+          "pin": 19,
+          "type": "inj",
+          "designation": "INJ PH1",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 1"
+        },
+        {
+          "pin": 20,
+          "type": "inj",
+          "designation": "INJ PH2",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 2"
+        },
+        {
+          "pin": 21,
+          "type": "inj",
+          "designation": "INJ PH3",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 3"
+        },
+        {
+          "pin": 22,
+          "type": "inj",
+          "designation": "INJ PH4",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 4"
+        },
+        {
+          "pin": 23,
+          "type": "inj",
+          "designation": "INJ LS1",
+          "function": "Injector 1",
+          "wire": "white",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Injector 1"
+        },
+        {
+          "pin": 24,
+          "type": "inj",
+          "designation": "INJ LS2",
+          "function": "Injector 2",
+          "wire": "purple",
+          "note": "",
+          "flag": "",
+          "resource": "Low Side Injector 2"
+        },
+        {
+          "pin": 25,
+          "type": "ai",
+          "designation": "AV5",
+          "function": "ECT pressure",
+          "wire": "Blue/brown",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 5"
+        },
+        {
+          "pin": 26,
+          "type": "pwr",
+          "designation": "BAT POS",
+          "function": "Battery positive",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 27,
+          "type": "inj",
+          "designation": "INJ PH5",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 5"
+        },
+        {
+          "pin": 28,
+          "type": "inj",
+          "designation": "INJ PH6",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 6"
+        },
+        {
+          "pin": 29,
+          "type": "inj",
+          "designation": "INJ PH7",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 7"
+        },
+        {
+          "pin": 30,
+          "type": "inj",
+          "designation": "INJ PH8",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Peak Hold Injector 8"
+        },
+        {
+          "pin": 31,
+          "type": "hb",
+          "designation": "OUT HB3",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 3"
+        },
+        {
+          "pin": 32,
+          "type": "hb",
+          "designation": "OUT HB4",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 4"
+        },
+        {
+          "pin": 33,
+          "type": "hb",
+          "designation": "OUT HB5",
+          "function": "KMP up valve",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 5"
+        },
+        {
+          "pin": 34,
+          "type": "hb",
+          "designation": "OUT HB6",
+          "function": "KMP down valve",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Half Bridge Output 6"
+        }
+      ]
     },
     {
-     "pin": 4,
-     "type": "di",
-     "designation": "UDIG9",
-     "function": "VSS rear",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 9"
-    },
-    {
-     "pin": 5,
-     "type": "di",
-     "designation": "UDIG10",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 10"
-    },
-    {
-     "pin": 6,
-     "type": "di",
-     "designation": "UDIG11",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 11"
-    },
-    {
-     "pin": 7,
-     "type": "di",
-     "designation": "UDIG12",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 12"
-    },
-    {
-     "pin": 8,
-     "type": "inj",
-     "designation": "INJ LS5",
-     "function": "Injector 5",
-     "wire": "green",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Injector 5"
-    },
-    {
-     "pin": 9,
-     "type": "inj",
-     "designation": "INJ LS3",
-     "function": "Injector 3",
-     "wire": "Orange",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Injector 3"
-    },
-    {
-     "pin": 10,
-     "type": "ai",
-     "designation": "AV9",
-     "function": "TPS 1",
-     "wire": "Blu/brn/green",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 9"
-    },
-    {
-     "pin": 11,
-     "type": "ai",
-     "designation": "AV10",
-     "function": "TPS 2",
-     "wire": "Blu/gray/wht",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 10"
-    },
-    {
-     "pin": 12,
-     "type": "ai",
-     "designation": "AV11",
-     "function": "Steering wheel rotary knob",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 11"
-    },
-    {
-     "pin": 13,
-     "type": "pwr",
-     "designation": "BAT POS",
-     "function": "Battery positive",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 14,
-     "type": "inj",
-     "designation": "INJ LS6",
-     "function": "Injector 6",
-     "wire": "gray",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Injector 6"
-    },
-    {
-     "pin": 15,
-     "type": "inj",
-     "designation": "INJ LS4",
-     "function": "Injector 4",
-     "wire": "blue",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Injector 4"
-    },
-    {
-     "pin": 16,
-     "type": "ai",
-     "designation": "AV12",
-     "function": "APP 1",
-     "wire": "Purple/green",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 12"
-    },
-    {
-     "pin": 17,
-     "type": "ai",
-     "designation": "AV13",
-     "function": "APP 2",
-     "wire": "Purple/blue",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 13"
-    },
-    {
-     "pin": 18,
-     "type": "ai",
-     "designation": "AV14",
-     "function": "Aux 5",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 14"
-    },
-    {
-     "pin": 19,
-     "type": "pwr",
-     "designation": "BAT POS",
-     "function": "Battery positive",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 20,
-     "type": "hb",
-     "designation": "OUT HB7",
-     "function": "DBW 1",
-     "wire": "Orange/red",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 7"
-    },
-    {
-     "pin": 21,
-     "type": "hb",
-     "designation": "OUT HB8",
-     "function": "DBW 2",
-     "wire": "Orange/red",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 8"
-    },
-    {
-     "pin": 22,
-     "type": "inj",
-     "designation": "INJ PH9",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 9"
-    },
-    {
-     "pin": 23,
-     "type": "inj",
-     "designation": "INJ PH10",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 10"
-    },
-    {
-     "pin": 24,
-     "type": "inj",
-     "designation": "INJ PH11",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 11"
-    },
-    {
-     "pin": 25,
-     "type": "inj",
-     "designation": "INJ PH12",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 12"
-    },
-    {
-     "pin": 26,
-     "type": "sup",
-     "designation": "SEN 5V0 A",
-     "function": "APP / KMP / gear",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
+      "id": "D",
+      "title": "Connector D — 26 way",
+      "sub": "Tyco Superseal 26 position, keying 1 · MoTeC #65045",
+      "pins": [
+        {
+          "pin": 1,
+          "type": "di",
+          "designation": "UDIG1",
+          "function": "Crank sensor (CKP)",
+          "wire": "white",
+          "note": "Hall — powered",
+          "flag": "",
+          "resource": "Universal Digital Input 1"
+        },
+        {
+          "pin": 2,
+          "type": "di",
+          "designation": "UDIG2",
+          "function": "Cam sensor (CMP)",
+          "wire": "white",
+          "note": "Hall — powered",
+          "flag": "",
+          "resource": "Universal Digital Input 2"
+        },
+        {
+          "pin": 3,
+          "type": "ai",
+          "designation": "AT1",
+          "function": "ECT",
+          "wire": "Blue/green",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Temperature Input 1"
+        },
+        {
+          "pin": 4,
+          "type": "ai",
+          "designation": "AT2",
+          "function": "Oil temp",
+          "wire": "Blue/white",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Temperature Input 2"
+        },
+        {
+          "pin": 5,
+          "type": "ai",
+          "designation": "AT3",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Temperature Input 3"
+        },
+        {
+          "pin": 6,
+          "type": "ai",
+          "designation": "AT4",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Temperature Input 4"
+        },
+        {
+          "pin": 7,
+          "type": "ai",
+          "designation": "KNOCK1",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Knock Input 1"
+        },
+        {
+          "pin": 8,
+          "type": "di",
+          "designation": "UDIG3",
+          "function": "Down shift paddle",
+          "wire": "Blk/green",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 3"
+        },
+        {
+          "pin": 9,
+          "type": "di",
+          "designation": "UDIG4",
+          "function": "Up shift paddle",
+          "wire": "Blk/orange",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 4"
+        },
+        {
+          "pin": 10,
+          "type": "di",
+          "designation": "UDIG5",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 5"
+        },
+        {
+          "pin": 11,
+          "type": "di",
+          "designation": "UDIG6",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 6"
+        },
+        {
+          "pin": 12,
+          "type": "pwr",
+          "designation": "BAT BAK",
+          "function": "Battery backup",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 13,
+          "type": "ai",
+          "designation": "KNOCK2",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Knock Input 2"
+        },
+        {
+          "pin": 14,
+          "type": "di",
+          "designation": "UDIG7",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Universal Digital Input 7"
+        },
+        {
+          "pin": 15,
+          "type": "gnd",
+          "designation": "SEN 0V A",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 16,
+          "type": "gnd",
+          "designation": "SEN 0V B",
+          "function": "KMP / paddle / gear ground",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 17,
+          "type": "can",
+          "designation": "CAN1 HI",
+          "function": "Racespec wideband",
+          "wire": "green",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 18,
+          "type": "can",
+          "designation": "CAN1 LO",
+          "function": "Racespec wideband",
+          "wire": "blue",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 19,
+          "type": "sup",
+          "designation": "SEN 6V3",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 20,
+          "type": "ai",
+          "designation": "AV6",
+          "function": "KMP pressure sensor",
+          "wire": "Blk/green",
+          "note": "0.5–4.5 V = 0–10 bar",
+          "flag": "",
+          "resource": "Analogue Voltage Input 6"
+        },
+        {
+          "pin": 21,
+          "type": "ai",
+          "designation": "AV7",
+          "function": "Clutch pressure",
+          "wire": "Blue/gray/yellow",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 7"
+        },
+        {
+          "pin": 22,
+          "type": "ai",
+          "designation": "AV8",
+          "function": "",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": "Analogue Voltage Input 8"
+        },
+        {
+          "pin": 23,
+          "type": "can",
+          "designation": "ETH TX+",
+          "function": "RJ45 pin 3",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 24,
+          "type": "can",
+          "designation": "ETH TX−",
+          "function": "RJ45 pin 6",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 25,
+          "type": "can",
+          "designation": "ETH RX+",
+          "function": "RJ45 pin 1",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        },
+        {
+          "pin": 26,
+          "type": "can",
+          "designation": "ETH RX−",
+          "function": "RJ45 pin 2",
+          "wire": "",
+          "note": "",
+          "flag": "",
+          "resource": ""
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "C",
-   "title": "Connector C — 34 way",
-   "sub": "Tyco Superseal 34 position, keying 1 · MoTeC #65044",
-   "pins": [
+  ],
+  "can": [
     {
-     "pin": 1,
-     "type": "hb",
-     "designation": "OUT HB2",
-     "function": "Compressor relay trigger",
-     "wire": "Orange/blk",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 2"
+      "bus": "CAN 1",
+      "pins": "D17 / D18",
+      "device": "Racespec wideband",
+      "term": "100 Ω each end",
+      "status": "non-standard value, functional"
     },
     {
-     "pin": 2,
-     "type": "sup",
-     "designation": "SEN 5V0 A",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
+      "bus": "CAN 2",
+      "pins": "A30 / A31",
+      "device": "Haltech EGT",
+      "term": "100 Ω each end",
+      "status": "non-standard value, functional"
     },
     {
-     "pin": 3,
-     "type": "ign",
-     "designation": "IGN LS1",
-     "function": "Coil 1",
-     "wire": "white",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 1"
+      "bus": "CAN 3",
+      "pins": "A28 / A29",
+      "device": "AiM PDM32 (PDM Black 30/31)",
+      "term": "AiM 120 Ω only",
+      "status": "single-terminated — add 120 Ω at the M150 end"
     },
     {
-     "pin": 4,
-     "type": "ign",
-     "designation": "IGN LS2",
-     "function": "Coil 2",
-     "wire": "purple",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 2"
-    },
-    {
-     "pin": 5,
-     "type": "ign",
-     "designation": "IGN LS3",
-     "function": "Coil 3",
-     "wire": "Orange",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 3"
-    },
-    {
-     "pin": 6,
-     "type": "ign",
-     "designation": "IGN LS4",
-     "function": "Coil 4",
-     "wire": "Blue",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 4"
-    },
-    {
-     "pin": 7,
-     "type": "ign",
-     "designation": "IGN LS5",
-     "function": "Coil 5",
-     "wire": "Green",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 5"
-    },
-    {
-     "pin": 8,
-     "type": "ign",
-     "designation": "IGN LS6",
-     "function": "Coil 6",
-     "wire": "gray",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 6"
-    },
-    {
-     "pin": 9,
-     "type": "sup",
-     "designation": "SEN 5V0 B",
-     "function": "KMP press / gear 5 V",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 10,
-     "type": "gnd",
-     "designation": "BAT NEG1",
-     "function": "Battery negative",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 11,
-     "type": "gnd",
-     "designation": "BAT NEG2",
-     "function": "Battery negative",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 12,
-     "type": "ign",
-     "designation": "IGN LS7",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 7"
-    },
-    {
-     "pin": 13,
-     "type": "ign",
-     "designation": "IGN LS8",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Ignition 8"
-    },
-    {
-     "pin": 14,
-     "type": "ai",
-     "designation": "AV1",
-     "function": "Brake pressure",
-     "wire": "Blue/yellow",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 1"
-    },
-    {
-     "pin": 15,
-     "type": "ai",
-     "designation": "AV2",
-     "function": "Steering angle",
-     "wire": "Blue/red",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 2"
-    },
-    {
-     "pin": 16,
-     "type": "ai",
-     "designation": "AV3",
-     "function": "Gear 1",
-     "wire": "Blk/yellow",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 3"
-    },
-    {
-     "pin": 17,
-     "type": "ai",
-     "designation": "AV4",
-     "function": "Gear 2",
-     "wire": "Blk/red",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 4"
-    },
-    {
-     "pin": 18,
-     "type": "hb",
-     "designation": "OUT HB1",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 1"
-    },
-    {
-     "pin": 19,
-     "type": "inj",
-     "designation": "INJ PH1",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 1"
-    },
-    {
-     "pin": 20,
-     "type": "inj",
-     "designation": "INJ PH2",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 2"
-    },
-    {
-     "pin": 21,
-     "type": "inj",
-     "designation": "INJ PH3",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 3"
-    },
-    {
-     "pin": 22,
-     "type": "inj",
-     "designation": "INJ PH4",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 4"
-    },
-    {
-     "pin": 23,
-     "type": "inj",
-     "designation": "INJ LS1",
-     "function": "Injector 1",
-     "wire": "white",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Injector 1"
-    },
-    {
-     "pin": 24,
-     "type": "inj",
-     "designation": "INJ LS2",
-     "function": "Injector 2",
-     "wire": "purple",
-     "note": "",
-     "flag": "",
-     "resource": "Low Side Injector 2"
-    },
-    {
-     "pin": 25,
-     "type": "ai",
-     "designation": "AV5",
-     "function": "ECT pressure",
-     "wire": "Blue/brown",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 5"
-    },
-    {
-     "pin": 26,
-     "type": "pwr",
-     "designation": "BAT POS",
-     "function": "Battery positive",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 27,
-     "type": "inj",
-     "designation": "INJ PH5",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 5"
-    },
-    {
-     "pin": 28,
-     "type": "inj",
-     "designation": "INJ PH6",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 6"
-    },
-    {
-     "pin": 29,
-     "type": "inj",
-     "designation": "INJ PH7",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 7"
-    },
-    {
-     "pin": 30,
-     "type": "inj",
-     "designation": "INJ PH8",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Peak Hold Injector 8"
-    },
-    {
-     "pin": 31,
-     "type": "hb",
-     "designation": "OUT HB3",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 3"
-    },
-    {
-     "pin": 32,
-     "type": "hb",
-     "designation": "OUT HB4",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 4"
-    },
-    {
-     "pin": 33,
-     "type": "hb",
-     "designation": "OUT HB5",
-     "function": "KMP up valve",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 5"
-    },
-    {
-     "pin": 34,
-     "type": "hb",
-     "designation": "OUT HB6",
-     "function": "KMP down valve",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Half Bridge Output 6"
+      "bus": "Ethernet",
+      "pins": "D23–D26",
+      "device": "Laptop / M1 Tune",
+      "term": "—",
+      "status": "RJ45 pins 3, 6, 1, 2"
     }
-   ]
-  },
-  {
-   "id": "D",
-   "title": "Connector D — 26 way",
-   "sub": "Tyco Superseal 26 position, keying 1 · MoTeC #65045",
-   "pins": [
-    {
-     "pin": 1,
-     "type": "di",
-     "designation": "UDIG1",
-     "function": "Crank sensor (CKP)",
-     "wire": "white",
-     "note": "Hall — powered",
-     "flag": "",
-     "resource": "Universal Digital Input 1"
-    },
-    {
-     "pin": 2,
-     "type": "di",
-     "designation": "UDIG2",
-     "function": "Cam sensor (CMP)",
-     "wire": "white",
-     "note": "Hall — powered",
-     "flag": "",
-     "resource": "Universal Digital Input 2"
-    },
-    {
-     "pin": 3,
-     "type": "ai",
-     "designation": "AT1",
-     "function": "ECT",
-     "wire": "Blue/green",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Temperature Input 1"
-    },
-    {
-     "pin": 4,
-     "type": "ai",
-     "designation": "AT2",
-     "function": "Oil temp",
-     "wire": "Blue/white",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Temperature Input 2"
-    },
-    {
-     "pin": 5,
-     "type": "ai",
-     "designation": "AT3",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Temperature Input 3"
-    },
-    {
-     "pin": 6,
-     "type": "ai",
-     "designation": "AT4",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Temperature Input 4"
-    },
-    {
-     "pin": 7,
-     "type": "ai",
-     "designation": "KNOCK1",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Knock Input 1"
-    },
-    {
-     "pin": 8,
-     "type": "di",
-     "designation": "UDIG3",
-     "function": "Down shift paddle",
-     "wire": "Blk/green",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 3"
-    },
-    {
-     "pin": 9,
-     "type": "di",
-     "designation": "UDIG4",
-     "function": "Up shift paddle",
-     "wire": "Blk/orange",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 4"
-    },
-    {
-     "pin": 10,
-     "type": "di",
-     "designation": "UDIG5",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 5"
-    },
-    {
-     "pin": 11,
-     "type": "di",
-     "designation": "UDIG6",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 6"
-    },
-    {
-     "pin": 12,
-     "type": "pwr",
-     "designation": "BAT BAK",
-     "function": "Battery backup",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 13,
-     "type": "ai",
-     "designation": "KNOCK2",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Knock Input 2"
-    },
-    {
-     "pin": 14,
-     "type": "di",
-     "designation": "UDIG7",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Universal Digital Input 7"
-    },
-    {
-     "pin": 15,
-     "type": "gnd",
-     "designation": "SEN 0V A",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 16,
-     "type": "gnd",
-     "designation": "SEN 0V B",
-     "function": "KMP / paddle / gear ground",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 17,
-     "type": "can",
-     "designation": "CAN1 HI",
-     "function": "Racespec wideband",
-     "wire": "green",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 18,
-     "type": "can",
-     "designation": "CAN1 LO",
-     "function": "Racespec wideband",
-     "wire": "blue",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 19,
-     "type": "sup",
-     "designation": "SEN 6V3",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 20,
-     "type": "ai",
-     "designation": "AV6",
-     "function": "KMP pressure sensor",
-     "wire": "Blk/green",
-     "note": "0.5–4.5 V = 0–10 bar",
-     "flag": "",
-     "resource": "Analogue Voltage Input 6"
-    },
-    {
-     "pin": 21,
-     "type": "ai",
-     "designation": "AV7",
-     "function": "Clutch pressure",
-     "wire": "Blue/gray/yellow",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 7"
-    },
-    {
-     "pin": 22,
-     "type": "ai",
-     "designation": "AV8",
-     "function": "",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": "Analogue Voltage Input 8"
-    },
-    {
-     "pin": 23,
-     "type": "can",
-     "designation": "ETH TX+",
-     "function": "RJ45 pin 3",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 24,
-     "type": "can",
-     "designation": "ETH TX−",
-     "function": "RJ45 pin 6",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 25,
-     "type": "can",
-     "designation": "ETH RX+",
-     "function": "RJ45 pin 1",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    },
-    {
-     "pin": 26,
-     "type": "can",
-     "designation": "ETH RX−",
-     "function": "RJ45 pin 2",
-     "wire": "",
-     "note": "",
-     "flag": "",
-     "resource": ""
-    }
-   ]
-  }
- ],
- "can": [
-  {
-   "bus": "CAN 1",
-   "pins": "D17 / D18",
-   "device": "Racespec wideband",
-   "term": "100 Ω each end",
-   "status": "non-standard value, functional"
-  },
-  {
-   "bus": "CAN 2",
-   "pins": "A30 / A31",
-   "device": "Haltech EGT",
-   "term": "100 Ω each end",
-   "status": "non-standard value, functional"
-  },
-  {
-   "bus": "CAN 3",
-   "pins": "A28 / A29",
-   "device": "AiM PDM32 (PDM Black 30/31)",
-   "term": "AiM 120 Ω only",
-   "status": "single-terminated — add 120 Ω at the M150 end"
-  },
-  {
-   "bus": "Ethernet",
-   "pins": "D23–D26",
-   "device": "Laptop / M1 Tune",
-   "term": "—",
-   "status": "RJ45 pins 3, 6, 1, 2"
-  }
- ]
+  ]
 }

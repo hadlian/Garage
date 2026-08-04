@@ -15,9 +15,37 @@ python3 build.py --date "14 Sep 2026" # override the date stamp
 | File | What it holds |
 |---|---|
 | `build.py` | The renderer. You should never need to edit this. |
+| `model.py` | The merge-and-report step: given several sources' claims about one field, what to show and what disagreed. Knows nothing about pins or MoTeC. |
+| `test_model.py` | `python3 schematic/test_model.py` — 31 checks, no framework needed |
 | `data/m150.json` | M150 connectors A–D — 120 pins, one entry each |
 | `data/pdm32.json` | PDM32 Black/Grey — 70 pins, plus keypad map and power feeds |
 | `data/ecu_resources.json` | The M1 calibration: resource name → assigned function |
+
+## Provenance
+
+Each data file declares, once at the top, where its contents came from:
+
+```json
+{ "source": "RMod ... REV 01, 18 Jan 2026", "provenance": "entered/confirmed" }
+```
+
+Two independent things, written `origin/confidence`. **Origin** is `parsed` (a
+parser read it and re-running reproduces it), `entered` (a human typed it from a
+document) or `inferred` (the pipeline computed it, so it is never authoritative
+and always recomputed). **Confidence** is `confirmed`, `probable` or `candidate`.
+
+They are not one axis: everything a binary parser emits is `parsed` and differs
+only in how well the offset behind it is understood, while a wire colour typed
+off the harness drawing is `entered` and may still be the most reliable fact on
+the page. When sources disagree, confidence outranks origin.
+
+A record overrides the file default only where it differs, and most never do:
+
+```json
+{ "pin": 1, "function": "IAT plenum", "prov": { "wire": "entered/candidate" } }
+```
+
+The full argument is in `ravin-z4/docs/01-model-provenance.md`.
 
 ## Updating the harness or PDM data
 
