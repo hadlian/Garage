@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Tests for the M1 package reader.
+
+    python3 tools/test_m1pkg.py
+
+Self-contained: it builds packages rather than reading one, because the sample
+this format was derived from is not in the repo. That was deliberate — the only
+M1 package to hand is labelled "FRANK M3 S54" and it has not been established
+that it is this car, so committing it under source/ would assert something
+unverified. The format is car-agnostic; the sample is not.
+
+No framework. Failures raise.
+"""
+import pathlib, struct, sys, zlib
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import m1pkg
+
+ok = 0
+
+
+def check(label, got, want):
+    global ok
+    if got != want:
+        raise AssertionError(f"{label}\n  got  {got!r}\n  want {want!r}")
+    ok += 1
+
+
+def rec(typ, sub, x, payload):
+    """One tree record, padded to the 4-byte alignment the format uses."""
+    body = struct.pack(">2sHBBHI", b"Mo", 0, typ, sub, x, len(payload)) + payload
+    return body + b"\x00" * ((-len(body)) & 3)
+
+
+def string(s, x=0):
+    return rec(0, 1, x, s.encode())
+
+
+def container(*children, x=10):
+    return rec(1, 0, x, b"".join(children))
+
+
+def archive(tree):
+    """Wrap a tree the way a .m1pkg-archive does."""
+    comp = zlib.compress(tree)
+    tail = struct.pack(">I", len(tree)) + comp
+    return (bytes.fromhex("ffff0000") + b"Mo" + struct.pack(">H", 30)
+            + bytes([1]) + (20).to_bytes(3, "big")
+            + struct.pack(">I", len(tail)) + tail)
+
+
+# ------------------------------------------------------------------ containers
+tree = container(
+    container(string("description"), string("A Car")),
+    container(string("Summary.Hardware"), string("M150")),
+)
+check("a bare tree needs no unwrapping", m1pkg.unwrap(tree), tree)
+check("an archive unwraps to its tree", m1pkg.unwrap(archive(tree)), tree)
+
+try:
+    m1pkg.unwrap(b"not a package at all")
+    raise AssertionError("garbage should not parse")
+except ValueError:
+    ok += 1
+
+# a declared size that disagrees with reality must fail loudly, not silently
+bad = bytearray(archive(tree))
+struct.pack_into(">I", bad, 16, len(tree) + 99)
+try:
+    m1pkg.unwrap(bytes(bad))
+    raise AssertionError("a wrong uncompressed size should raise")
+except ValueError:
+    ok += 1
+
+# ----------------------------------------------------------------- properties
+props = m1pkg.properties(tree)
+check("named properties are found", props.get("description"), "A Car")
+check("Summary fields are found", props.get("Summary.Hardware"), "M150")
+
+# The bug this guards. An embedded package is type 0/1 like a string, and is
+# told apart only by x: x=0 is text, x=7 is a blob whose content is a tree of
+# its own. Reading it as a string loses every property inside it.
+inner = container(container(string("Summary.Firmware"), string("GPRP Pro")))
+outer = container(container(string("name"), string("embedded.m1pkg")),
+                  string(inner.decode("latin1"), x=7))
+props = m1pkg.properties(outer)
+check("the embedded package is not mistaken for text",
+      props.get("Summary.Firmware"), "GPRP Pro")
+check("and its own wrapper property still reads",
+      props.get("name"), "embedded.m1pkg")
+
+check("x=0 is text", m1pkg.is_string({"type": 0, "sub": 1, "x": 0}), True)
+check("x=7 is not", m1pkg.is_string({"type": 0, "sub": 1, "x": 7}), False)
+
+# ---------------------------------------------------------------- walk safety
+# A length running past the end must stop the walk, not read adjacent memory.
+truncated = container(string("description"), string("A Car"))[:-6]
+check("a truncated record stops the walk rather than guessing",
+      list(m1pkg.records(truncated, 0, len(truncated)))[1:], [])
+
+check("an empty buffer yields nothing", list(m1pkg.records(b"", 0, 0)), [])
+
+# --------------------------------------------------------------- describe()
+import tempfile, os
+fd, path = tempfile.mkstemp(suffix=".m1pkg-archive")
+os.close(fd)
+try:
+    full = container(
+        container(string("description"), string("GPRP Pro (M150) T1")),
+        container(string("name"), string("abc.m1pkg")),
+        container(string("Summary.Hardware"), string("M150")),
+        container(string("Summary.Firmware Version"), string("01.06.0552")),
+    )
+    pathlib.Path(path).write_bytes(archive(full))
+    d = m1pkg.describe(path)
+    check("describe reports the description", d["description"], "GPRP Pro (M150) T1")
+    check("describe reports the embedded name", d["embedded"], "abc.m1pkg")
+    check("describe strips the Summary prefix",
+          d["summary"], {"Hardware": "M150", "Firmware Version": "01.06.0552"})
+    check("describe reports the uncompressed size", d["uncompressed"], len(full))
+finally:
+    os.unlink(path)
+
+print(f"{ok} checks passed")

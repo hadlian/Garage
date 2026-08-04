@@ -78,12 +78,16 @@ moved and you want to know why.
 
 ```bash
 python3 schematic/test_model.py
+python3 tools/test_m1pkg.py
 ```
 
 `schematic/model.py` decides what a field shows when several sources claim it,
 and what to report when they disagree. No dependencies, no framework — failures
 raise. Touching it without running these is how a reconciliation starts quietly
 agreeing with itself.
+
+`tools/m1pkg.py` reads a binary container, so its tests build packages rather
+than reading one. Neither suite needs a file from outside the repo.
 
 ## Don't edit source/
 

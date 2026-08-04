@@ -1,0 +1,76 @@
+{
+  "format": "MoTeC M1 package — .m1pkg and .m1pkg-archive",
+  "tool": "M1 Tune / M1 Build",
+  "about": [
+    "Container format for MoTeC M1 firmware packages. This describes a FORMAT, not a car:",
+    "any M1 package from any car reads with it, which is why it is kept alongside the parser",
+    "rather than in schematic/data/ with this car's own files. It belongs in formats/ when the",
+    "cars share one repo.",
+    "Derived by reading, not by controlled edit — the container is self-describing enough that",
+    "the declared sizes check the parse. Validated against 17 packages spanning M130, M142,",
+    "M150 and M182 hardware and both container forms."
+  ],
+  "status_meaning": {
+    "confirmed": "declared size or count checks out across every sample",
+    "probable": "structure holds but the meaning of a field is inferred",
+    "candidate": "observed but not verified"
+  },
+  "does_not_contain": {
+    "status": "confirmed",
+    "finding": "An M1 package holds FIRMWARE — the strategy, its calibration table definitions and the release notes. It does not hold the Input/Output resource assignments that schematic/data/ecu_resources.json needs.",
+    "evidence": "A fully decompressed 2.9 MB M150 package contains zero occurrences of 'Resource', 'Pin', 'Analogue', 'Half Bridge' or 'Input', and no nested compressed sections that could hide them. What it does contain is table definitions of the form <Table Name=\"Fuel.Injector.Primary.Linearisation\"> and HTML release notes.",
+    "consequence": "The 85 resource assignments have to be read off the ECU over Ethernet with M1 Tune. No file on the machine carries them: there is no .m1cal, the M1 Build project named 'Ravin M3' is an empty stub with only a Root group, and the M1 Tune workspace has <Resources/> empty."
+  },
+  "record_layouts": {
+    "ARCHIVE_HEADER": {
+      "status": "confirmed",
+      "base": "0x00",
+      "stride": "20 bytes, then a zlib stream",
+      "evidence": "Two independent .m1pkg-archive samples. In both, the u32 at +0x0C equals the file length minus 16, and the u32 at +0x10 equals the length of the zlib output exactly. The u24 at +0x09 is 20 in both, which is precisely where the zlib stream begins.",
+      "layout": [
+        "+0x00  u32   ff ff 00 00   magic",
+        "+0x04  2     'Mo'",
+        "+0x06  u16   30            format version (30 in every sample)",
+        "+0x08  u8    1",
+        "+0x09  u24   20            header length — where the zlib stream begins",
+        "+0x0C  u32   bytes from +0x10 to EOF",
+        "+0x10  u32   uncompressed size",
+        "+0x14  ...   zlib stream"
+      ],
+      "note": "A plain .m1pkg has no header and no compression — it is the record tree directly. Its outermost record length plus 12 equals the file size exactly."
+    },
+    "RECORD": {
+      "status": "confirmed",
+      "stride": "12-byte header, payload padded to a 4-byte boundary",
+      "evidence": "The outermost record's declared length plus its 12-byte header lands exactly on the end of the buffer, for every sample and for both container forms. Alignment was established from the 'version' property, whose 7-byte payload is followed by one pad byte before the next record.",
+      "layout": [
+        "+0x00  2     'Mo'",
+        "+0x02  u16   0",
+        "+0x04  u8    type      1 = container, 0 = leaf",
+        "+0x05  u8    subtype",
+        "+0x06  u16   x         encoding tag — see below",
+        "+0x08  u32   length    of the payload, excluding padding"
+      ],
+      "encoding_tag": "x distinguishes leaves that share type 0 / subtype 1. x=0 is text; x=7 is a binary blob whose content is a complete record tree of its own. The embedded .m1pkg is stored that way, so reading x=7 as a string silently loses every property inside it — which is 39 of the 43 on the M150 sample.",
+      "named_property": "A container holding exactly two children, the first a string, is a name/value pair. That is how every Summary.* identity field is stored."
+    }
+  },
+  "identity_fields": {
+    "status": "confirmed",
+    "description": "Summary.* properties give what a package is. The key set varies by firmware — most packages carry Summary.Hardware and Summary.Firmware Licence, while the Toyota 86 sample carries Summary.Product and Summary.Licence instead. The parser reports the keys that are present rather than assuming a fixed set.",
+    "typical": [
+      "Summary.Hardware              M150",
+      "Summary.Firmware              GPRP Pro (M150)",
+      "Summary.Firmware Version      01.06.0552",
+      "Summary.Firmware Version Name July 2022",
+      "Summary.System Version        01.04.00.0102",
+      "Summary.Comment               free text, often the car",
+      "Summary.VehicleId             free text"
+    ]
+  },
+  "open_questions": [
+    "The 5-byte values behind the archive's 'version' and 'destination' properties (type 1/1, x=8) are not decoded. They read 02 05 00 00 00 and 02 03 00 00 00 and were never varied, so nothing anchors them.",
+    "Summary.Firmware Description is HTML release notes for the firmware line, not for this build. It says what changed across versions, not what this package is configured to do.",
+    "The sample this was derived from is labelled 'FRANK M3 S54' and it is NOT established that it is the Ravin car. It is deliberately not committed under source/ for that reason. Confirm before treating its firmware version as this car's."
+  ]
+}
