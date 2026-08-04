@@ -144,7 +144,7 @@
         "+0x1FB4  u32     CAN id \u2014 low 11 bits are the base id, upper bits are flags"
       ],
       "evidence": "17 templates state their CAN id in their own name (FL_Temps_1 0x310 ... Bosch M4 ABS Rx 0x5C0) and the value at +0x1FB4 matches all 17. Two further anchors validate the low-11-bit mask on the templates that do not: ABS_M4_0x24A masks to 0x24A, matching its name, and MoTeC M800 (V3.3+) Set 1 masks to 0x5F0, MoTeC's documented base for that set.",
-      "unknown": "the upper bits at +0x1FB4 and the word at +0x1FB8 (0, 170, 65536, 65591, 65597, 262301) \u2014 direction, rate and extended-frame flags are in there somewhere, undecoded.",
+      "unknown": "Two things. (1) The message CONTENTS \u2014 which channel sits in which byte of each template. The names say '16 channels selected' for the tyre-temperature messages, but the per-channel layout inside the 0x2050 block is not decoded. (2) The upper bits at +0x1FB4 and the word at +0x1FB8 (0, 170, 65536, 65591, 65597, 262301), which carry direction, rate and frame format.",
       "result_note": "Transmitt to PDM resolves to 0x118, which is the id the PDM decodes as CDL3.*. That settles the CDL3-vs-C1212 question raised in the PDM audit."
     },
     "ALARM": {
@@ -189,7 +189,8 @@
     "Which channel is bound to which pin \u2014 the highest-value gap, and the reason for save 1 below.",
     "Which display field sits on which page.",
     "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8.",
-    "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config \u2014 they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4."
+    "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config \u2014 they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4.",
+    "CAN message layouts on the dash: the 28 template ids are decoded but not the channel positions within each message. Topology is complete; byte-level layout is not. A controlled edit \u2014 change one channel's position in one template \u2014 would locate it."
   ],
   "checklist": {
     "title": "C1212 mapping checklist \u2014 alarms, IO binding, display, CAN",
