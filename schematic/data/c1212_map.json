@@ -1,5 +1,5 @@
 {
-  "format": "MoTeC C1212 \u2014 Dash Manager 6.4 (.c1212v64)",
+  "format": "MoTeC C1212 — Dash Manager 6.4 (.c1212v64)",
   "file_size": 1438121,
   "tool": "C:\\Program Files (x86)\\MoTeC\\Dash\\C1212 Dash Manager 6.4",
   "about": [
@@ -7,7 +7,7 @@
     "self-describing: the last 7% is a sequence of tagged sections, and the record",
     "layouts below were derived from the file and hold across every record.",
     "What is NOT recoverable by reading alone is which channel sits on which pin, and",
-    "which display field sits on which page \u2014 those need controlled edits."
+    "which display field sits on which page — those need controlled edits."
   ],
   "status_meaning": {
     "confirmed": "structure verified across every record, or located by a controlled edit",
@@ -37,7 +37,7 @@
       "name": "CAN templates",
       "status": "confirmed",
       "stride": "0x2050",
-      "note": "28 templates, name at the head of each block: GPS, PDM transmit/receive, ABS, 16 tyre-temperature messages, MoTeC M800 (V3.3+) Set 1, Tire Pressure"
+      "note": "28 templates, name at the head of each block: GPS, PDM transmit/receive, ABS, 16 tyre-temperature messages, MoTeC M800 (V3.3+) Set 1, Tire Pressure Channel-to-byte binding decoded - see the CAN template record layout."
     },
     {
       "offset": "0x10D62C",
@@ -131,7 +131,7 @@
         "pin:         <guid><class><parentGuid><parentClass>, class in CInputPin / COutputPin / CSpeedPin",
         "calibration: <guid><calClass><ownerGuid><ownerClass>[<name>]"
       ],
-      "result": "63 pins across 2 devices \u2014 C1212 main (27 input, 4 speed, 4 output) and an E888 expander (20 input, 8 output)",
+      "result": "63 pins across 2 devices — C1212 main (27 input, 4 speed, 4 output) and an E888 expander (20 input, 8 output)",
       "limitation": "ordinal position only. The file carries no mapping from pin-manager order to connector pin number, and channel records hold no pin reference, so channel-to-pin binding is NOT recoverable by reading."
     },
     "CAN_TEMPLATE": {
@@ -141,10 +141,10 @@
       "count": 28,
       "fields": [
         "+0x0000  asciiz  template name",
-        "+0x1FB4  u32     CAN id \u2014 low 11 bits are the base id, upper bits are flags"
+        "+0x1FB4  u32     CAN id — low 11 bits are the base id, upper bits are flags"
       ],
       "evidence": "17 templates state their CAN id in their own name (FL_Temps_1 0x310 ... Bosch M4 ABS Rx 0x5C0) and the value at +0x1FB4 matches all 17. Two further anchors validate the low-11-bit mask on the templates that do not: ABS_M4_0x24A masks to 0x24A, matching its name, and MoTeC M800 (V3.3+) Set 1 masks to 0x5F0, MoTeC's documented base for that set.",
-      "unknown": "Two things. (1) The message CONTENTS \u2014 which channel sits in which byte of each template. The names say '16 channels selected' for the tyre-temperature messages, but the per-channel layout inside the 0x2050 block is not decoded. (2) The upper bits at +0x1FB4 and the word at +0x1FB8 (0, 170, 65536, 65591, 65597, 262301), which carry direction, rate and frame format.",
+      "unknown": "Two things. (1) The message CONTENTS — which channel sits in which byte of each template. The names say '16 channels selected' for the tyre-temperature messages, but the per-channel layout inside the 0x2050 block is not decoded. (2) The upper bits at +0x1FB4 and the word at +0x1FB8 (0, 170, 65536, 65591, 65597, 262301), which carry direction, rate and frame format.",
       "result_note": "Transmitt to PDM resolves to 0x118, which is the id the PDM decodes as CDL3.*. That settles the CDL3-vs-C1212 question raised in the PDM audit."
     },
     "ALARM": {
@@ -156,7 +156,7 @@
         "+0x00  asciiz  alarm name (OVER RPM, ENGINE HOT, BATTERY LOW)"
       ],
       "evidence": "the three names sit at exactly 0xF2 intervals",
-      "unknown": "every numeric field. Thresholds are in the record but which offset is which is not established \u2014 that is what save 2 of the checklist settles."
+      "unknown": "every numeric field. Thresholds are in the record but which offset is which is not established — that is what save 2 of the checklist settles."
     },
     "EVENT": {
       "status": "confirmed",
@@ -171,7 +171,7 @@
         "BATTERY LOW"
       ],
       "fields": [
-        "+0x000  u16     threshold (scaled \u2014 see alarm_scales)",
+        "+0x000  u16     threshold (scaled — see alarm_scales)",
         "+0x0A6  asciiz  name"
       ],
       "evidence": "a controlled edit setting the three alarm thresholds moved exactly three u16s, each at name-0xA6. That fixes the record base at 0x117728 and puts the name at +0xA6, which is why an earlier comparison keyed on the name position was skewed.",
@@ -183,25 +183,40 @@
       "evidence": "Creating a channel 'ZZTESTCHAN' (id 23068) and putting it on a pin made 23068 appear inside device-1 ordinal 7, which previously held 23003 'Rear Right Shock Pot'. All 20 bindings in the baseline are independently corroborated by the calibration already on each pin: ordinals 1 and 4 carry Eclipse 100mm and bind to the front shock pots, 6 and 7 carry Eclipse 150mm and bind to the rear ones, the six E888 thermocouple pins bind to TC1-TC6, and the pin with C1xx Internal Temperature binds to Dash Temp.",
       "false_positives": "Ignore ids <= 100. A counter at +0x0BA equals (ordinal - 1) and collides with low channel ids; a value of 4 appears at +0x035 in every object.",
       "limitation": "Works only where the pin's channel is a CHANL_D record. Pins carrying built-in channels are mis-bound: SPD1 and SPD3 hold 'Mode Button' and 'Brightness Switch' in the dash, neither of which is in the channel list, and the rule returns 'Drive Speed' (id 120) from a type field instead. 14 of 18 bindings are corroborated by the pin list; the speed and digital pins are not. Suppress rather than report those."
+    },
+    "CAN template channel binding": {
+      "status": "confirmed",
+      "base": "+0x00EA within a template block",
+      "stride": "0x1E",
+      "layout": [
+        "word 0  u16  byte position within the CAN message",
+        "word 9  u16  SOURCE channel id   (populated on a transmit template)",
+        "word 13 u16  DESTINATION channel id (populated on a receive template)",
+        "exactly one of word 9 / word 13 is non-zero; that is what gives direction"
+      ],
+      "evidence": "Located against a known answer, not guessed. The PDM's XML states it reads 0x118 as RPM at byte 0, engine temp at byte 2 and diff temp at byte 4; the dash's template for 0x118 holds ids 1, 5 and 3080 at exactly those byte positions, and the dash's own channel records name 5 as Engine Temp and 3080 as Diff Oil Temp.",
+      "result": "Confirmed by three checks nothing was fitted to: Speed Sensors 0x201 decodes as Wheel Speed FL/FR/RL/RR on bytes 0/2/4/6 (ids 170-173, consecutive); FL_Temps_1 0x310 resolves to FL Ch1-Ch3, matching its own name; and MoTeC M800 (V3.3+) Set 1 puts ids 3,4,5,6 on bytes 2,4,6,8, where MoTeC's published Set 1 layout has manifold pressure, air temperature, engine temperature and lambda 1. 154 of 180 entries across the 28 templates bind a channel id; 86 resolve to a name.",
+      "open_question": "Byte 0 of M800 Set 1 reads id 2 where the message starts with RPM, which is id 1 on the transmit side - the received copy is a different channel from the dash's own and which is not established. VCS TransmitCompound repeats byte positions, so a compound template carries several messages and the array spans them undivided.",
+      "cross_device_finding": "The PDM reads CDL3.Reverse Gear from 0x118 byte 6. The dash's transmit template for 0x118 binds bytes 0, 2 and 4 and nothing else, so that input can never receive real data. Every other byte the PDM reads is written by the dash."
     }
   },
   "open_questions": [
-    "Which channel is bound to which pin \u2014 the highest-value gap, and the reason for save 1 below.",
+    "Which channel is bound to which pin — the highest-value gap, and the reason for save 1 below.",
     "Which display field sits on which page.",
     "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8.",
-    "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config \u2014 they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4.",
-    "CAN message layouts on the dash: the 28 template ids are decoded but not the channel positions within each message. Topology is complete; byte-level layout is not. A controlled edit \u2014 change one channel's position in one template \u2014 would locate it."
+    "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config — they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4.",
+    "Built-in channel ids are shared with the M800 (id 1 = RPM, id 5 = Engine Temp resolve on both), but the dash names only its own user channels, so 68 of the 154 bound CAN entries stay bare ids. The id table is presumably inside C1212 Dash Manager 6.4."
   ],
   "checklist": {
-    "title": "C1212 mapping checklist \u2014 alarms, IO binding, display, CAN",
+    "title": "C1212 mapping checklist — alarms, IO binding, display, CAN",
     "intro": [
       "Four saves in C1212 Dash Manager 6.4 map the parts the binary will not give up by reading.",
-      "The dash file is 1.4 MB against the M800's 72 KB, so expect larger diffs \u2014 but the same rule applies: one deliberate change per field, distinct values, and write down what it read before."
+      "The dash file is 1.4 MB against the M800's 72 KB, so expect larger diffs — but the same rule applies: one deliberate change per field, distinct values, and write down what it read before."
     ],
     "protocol": [
       "Always start from the same baseline copy of C1212 Alsense.c1212v64. Never chain edits.",
       "Give every field in a save a DIFFERENT value, so runs can be matched to fields by value.",
-      "Write down what each field read BEFORE changing it \u2014 that is what decodes the field, not just locates it.",
+      "Write down what each field read BEFORE changing it — that is what decodes the field, not just locates it.",
       "Save As a new filename. Do not send to the dash.",
       "Run the diff after each save before moving on.",
       "First save only: change ONE thing and nothing else. If the diff comes back enormous, the format rewrites or compresses on save and the method needs rethinking before you spend four saves on it."
@@ -210,7 +225,7 @@
     "saves": [
       {
         "n": 1,
-        "title": "Channel-to-pin binding \u2014 the important one",
+        "title": "Channel-to-pin binding — the important one",
         "screens": "Inputs / pin setup",
         "note": "This is the gap the pin inventory cannot fill. Change which channel is assigned to ONE input pin, ideally one that already has a calibration so the record is fully populated. Change nothing else in this save.",
         "columns": [
@@ -235,7 +250,7 @@
         "n": 2,
         "title": "Alarms",
         "screens": "Alarms",
-        "note": "Three alarms exist: OVER RPM, ENGINE HOT, BATTERY LOW. Change a threshold on each \u2014 distinct, memorable values.",
+        "note": "Three alarms exist: OVER RPM, ENGINE HOT, BATTERY LOW. Change a threshold on each — distinct, memorable values.",
         "columns": [
           "Alarm",
           "Threshold now",
@@ -260,13 +275,13 @@
         ],
         "filename": "Alsense AlarmTest.c1212v64",
         "after": [
-          "Distinctive values make the stored encoding fall out directly \u2014 7777 is unmistakable in a hex dump whether stored raw, scaled by 10, or as a float.",
+          "Distinctive values make the stored encoding fall out directly — 7777 is unmistakable in a hex dump whether stored raw, scaled by 10, or as a float.",
           "If a threshold is stored scaled, two different alarms with known values give the scale factor immediately."
         ]
       },
       {
         "n": 3,
-        "title": "Channel rename \u2014 proves the pin/channel link and the CHANL_D layout at once",
+        "title": "Channel rename — proves the pin/channel link and the CHANL_D layout at once",
         "screens": "Channel list, then look at the pin list",
         "note": "The pin list shows AV 8 as 'Rear Right Shock Pot'. That name is also a CHANL_D record. Whether the pin holds a copy of the name or a reference to the record is the whole question, and renaming answers it by observation before any diffing: rename the channel, then look at the pin row. If AV 8 now reads ZZTESTCHAN the pin references the record by index and the binding is an index we can find. If AV 8 still reads the old name they are independent copies.",
         "columns": [
@@ -288,7 +303,7 @@
           [
             "THEN: what does the AV 8 pin row say?",
             "Rear Right Shock Pot",
-            "\u2190 tell me this"
+            "← tell me this"
           ]
         ],
         "filename": "Alsense NameTest.c1212v64",
@@ -328,7 +343,7 @@
     ],
     "footnotes": [
       "Also worth fixing while you are in there, unrelated to mapping: 'RF Tire Pressure' and 'LF Tire Pressure' share the short name LFTP, so the two are indistinguishable on the dash and in the log tree. 'RR Tire Pressure' has no short name at all.",
-      "The C1212 has no maths channels. If you need a computed value on the dash, it has to be computed upstream \u2014 an M800 user channel or aux table \u2014 and sent over CAN."
+      "The C1212 has no maths channels. If you need a computed value on the dash, it has to be computed upstream — an M800 user channel or aux table — and sent over CAN."
     ]
   },
   "fields": [
@@ -349,24 +364,24 @@
       "evidence": "changed from 'C1212 Alsense' to 'AlsensePinTest' on Save As"
     },
     {
-      "name": "UNATTRIBUTED \u2014 moved when a pin was assigned a channel",
+      "name": "UNATTRIBUTED — moved when a pin was assigned a channel",
       "offset": "0x136CE4",
       "end": "0x136CF0",
       "element": "u8",
       "status": "candidate",
-      "evidence": "the only substantive non-GUID run when AV SPD1 was set to 'Dig In 1 Speed'. Fields were cleared, not set: u32 0x02543448 -> 0, 0x4742 -> 0, 0x76 -> 0, while neighbouring 0x000A / 0x007D / 0x0604 held. Consistent with the pin losing a calibration \u2014 the new assignment reads 'Not Calibrated'.",
+      "evidence": "the only substantive non-GUID run when AV SPD1 was set to 'Dig In 1 Speed'. Fields were cleared, not set: u32 0x02543448 -> 0, 0x4742 -> 0, 0x76 -> 0, while neighbouring 0x000A / 0x007D / 0x0604 held. Consistent with the pin losing a calibration — the new assignment reads 'Not Calibrated'.",
       "next": "assign a DIFFERENT channel to the same pin and save again; two states of one pin isolate the field"
     }
   ],
   "save_behaviour": {
     "guid_regeneration": {
       "status": "confirmed",
-      "detail": "Dash Manager rewrites every object GUID in the VIMCOM section on save. One trivial edit produced 186 differing runs, of which 180 were pure GUID churn \u2014 6466 of 6576 bytes. tools/diff_e35.py suppresses these by default.",
+      "detail": "Dash Manager rewrites every object GUID in the VIMCOM section on save. One trivial edit produced 186 differing runs, of which 180 were pure GUID churn — 6466 of 6576 bytes. tools/diff_e35.py suppresses these by default.",
       "consequence": "VIMCOM cannot be diffed for content; changes there are invisible under the churn."
     },
     "verdict": {
       "status": "confirmed",
-      "detail": "The format IS diffable. File size was unchanged and only 6 runs survived GUID suppression, so controlled edits work on the dash \u2014 the earlier worry that a 1.4 MB file might be rewritten wholesale on save is answered: it is not."
+      "detail": "The format IS diffable. File size was unchanged and only 6 runs survived GUID suppression, so controlled edits work on the dash — the earlier worry that a 1.4 MB file might be rewritten wholesale on save is answered: it is not."
     }
   },
   "encodings": {
@@ -378,7 +393,7 @@
           "scale": "value * 6 = rpm",
           "observed": "1333 -> 1295",
           "reads": "7998 -> 7770 rpm",
-          "corroboration": "the old value is 8000 rpm rounded (8000/6 = 1333.33), and 7777/6 is not an integer \u2014 which is exactly why Dash Manager would not accept 7777 when 7770 was being entered"
+          "corroboration": "the old value is 8000 rpm rounded (8000/6 = 1333.33), and 7777/6 is not an integer — which is exactly why Dash Manager would not accept 7777 when 7770 was being entered"
         },
         "ENGINE HOT": {
           "scale": "value / 10 = degC, UI displays degF",
@@ -400,17 +415,17 @@
     "no_math_channels": {
       "status": "confirmed",
       "detail": "The C1212 has no user-programmable maths channels. MoTeC confirms the C12-series loggers do not support customised arithmetic channels, which is why Dash Manager has no Channel Maths menu.",
-      "consequence": "The 113 CHANL_D records are a channel *list* \u2014 user-supplied names and short names for channels the dash receives \u2014 not computed channels. Anything arithmetic has to happen upstream in the ECU or downstream in i2, not on the dash."
+      "consequence": "The 113 CHANL_D records are a channel *list* — user-supplied names and short names for channels the dash receives — not computed channels. Anything arithmetic has to happen upstream in the ECU or downstream in i2, not on the dash."
     },
     "pin_inventory_is_hardware": {
       "status": "confirmed",
-      "detail": "Across all 43 configs in the Dash Manager folder the pin count is 35 with the dash alone and 63 with the E888 expander attached \u2014 never anything else. The pin inventory is fixed by hardware, not by configuration.",
+      "detail": "Across all 43 configs in the Dash Manager folder the pin count is 35 with the dash alone and 63 with the E888 expander attached — never anything else. The pin inventory is fixed by hardware, not by configuration.",
       "consequence": "The configuration signal is the *calibrated* count, which ranges 11 to 25 across those configs. A pin with no calibration is simply unconfigured."
     },
     "pin_channel_binding_is_by_reference": {
       "status": "confirmed",
       "detail": "Renaming the channel 'Rear Right Shock Pot' to 'ZZTESTCHAN' in the channel list made the AV 8 pin row show the new name. The pin therefore holds a reference into the channel list, not its own copy of the name.",
-      "evidence": "observed in Dash Manager by Harry, 4 Aug 2026 \u2014 no decoding required",
+      "evidence": "observed in Dash Manager by Harry, 4 Aug 2026 — no decoding required",
       "consequence": "The binding is a small index or id stored in the pin's record. It is findable with one clean minimal pair: rename only, saved to a fresh file.",
       "not_yet_known": "where that index lives. The rename was observed in the UI but not captured in a saved file."
     },
@@ -436,7 +451,7 @@
         "14": "TC 6 (A20)"
       },
       "not_a_formula": "The offset is NOT uniform. Ordinals 1-4 are AV 1-4, but ordinal 5 is skipped and ordinal 6 is AV 5. Treat this as a lookup table, never as ordinal plus a constant.",
-      "correction": "This supersedes an entry that was first recorded as confirmed from a build warning, then retracted as CONTRADICTED. The original warning was right: ordinal 7 IS AV 6. The retraction was caused by me misreading a low-resolution screenshot as 'AV 8' \u2014 the C1212 has only AV 1-6. The warning was sound evidence and I overturned it on a bad reading."
+      "correction": "This supersedes an entry that was first recorded as confirmed from a build warning, then retracted as CONTRADICTED. The original warning was right: ordinal 7 IS AV 6. The retraction was caused by me misreading a low-resolution screenshot as 'AV 8' — the C1212 has only AV 1-6. The warning was sound evidence and I overturned it on a bad reading."
     }
   }
 }

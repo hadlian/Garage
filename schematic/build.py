@@ -496,10 +496,31 @@ def parse_dash(path):
             # 11 bits are the base id, the upper bits are undecoded flags
             raw = struct.unpack_from("<I", data, off + 0x1FB4)[0] \
                 if off + 0x1FB8 <= len(data) else 0
-            canmsgs.append({"name": s, "raw": raw, "id": raw & 0x7FF,
+            canmsgs.append({"name": s, "off": off, "raw": raw, "id": raw & 0x7FF,
                             "extended": raw > 0x7FF,
                             "flags": struct.unpack_from("<I", data, off + 0x1FB8)[0]
                             if off + 0x1FBC <= len(data) else 0})
+
+    # Channel bindings inside a template: a 0x1E-stride record array at +0x00EA.
+    # word0 is the byte position within the message; word9 is the SOURCE channel
+    # on a transmit template and word13 the DESTINATION on a receive one, with
+    # exactly one of the two populated. Located against a known answer rather
+    # than guessed: the PDM's XML says it reads 0x118 as RPM at byte 0, engine
+    # temp at 2 and diff temp at 4, and those three ids land exactly there.
+    def can_entries(base, limit=48):
+        out = []
+        for k in range(limit):
+            o = base + 0x00EA + k * 0x1E
+            if o + 0x1E > len(data):
+                break
+            w = [struct.unpack_from("<H", data, o + i)[0] for i in range(0, 0x1E, 2)]
+            if not any(w):
+                continue
+            out.append({"pos": w[0], "src": w[9], "dst": w[13]})
+        return out
+
+    for m in canmsgs:
+        m["chans"] = can_entries(m["off"])
 
     pairs, chan_recs = [], []
     for off, s in runs:
@@ -552,6 +573,16 @@ def parse_dash(path):
         if s not in fseen:
             fseen.add(s)
             fields.append(s)
+
+    # Resolve the ids the template records point at. Records name only the
+    # user channels, so a built-in falls back to the M800 anchor list — the two
+    # devices share the id space, which is what lets id 1 read as RPM here.
+    byid = {c["id"]: c["long"] for c in chan_recs}
+    for m in canmsgs:
+        for e in m["chans"]:
+            e["dir"] = "tx" if e["src"] else "rx" if e["dst"] else ""
+            e["chan"] = e["src"] or e["dst"]
+            e["label"] = byid.get(e["chan"]) or ANCHORS.get(e["chan"], "")
 
     return {
         "size": len(data),
@@ -656,8 +687,9 @@ def render_map(fn, label, m):
         blk = m.get(key) or {}
         for name, v in blk.items():
             bits = []
-            for k in ("status", "stride", "encoding", "description", "evidence",
-                      "result", "limitation", "known_defect", "open_question"):
+            for k in ("status", "base", "stride", "encoding", "description",
+                      "evidence", "result", "limitation", "known_defect",
+                      "cross_device_finding", "open_question"):
                 if v.get(k):
                     bits.append(f"<b>{esc(k.replace('_',' '))}:</b> {esc(v[k])}")
             for line in v.get("layout", []) + v.get("fields", []) + v.get("objects", []):
@@ -1050,11 +1082,67 @@ def build(date_str=None, out=None):
     can_rows_dash = ""
     for c in dash["can"]:
         stated = f"0x{c['id']:03x}" in c["name"].lower()
+        n_tx = sum(1 for e in c["chans"] if e["src"])
+        n_rx = sum(1 for e in c["chans"] if e["dst"] and not e["src"])
+        which = ", ".join(x for x in (f"{n_tx} sent" if n_tx else "",
+                                      f"{n_rx} received" if n_rx else "") if x)
         can_rows_dash += (
             f'<tr><td>{esc(c["name"])}</td><td><code>0x{c["id"]:03X}</code></td>'
             f'<td class=m><code>0x{c["raw"]:08X}</code>'
             f'{" &middot; flagged" if c["extended"] else ""}</td>'
-            f'<td class=m>{"yes &mdash; matches" if stated else "&mdash;"}</td></tr>')
+            f'<td class=m>{"yes &mdash; matches" if stated else "&mdash;"}</td>'
+            f'<td class=m>{which or "&mdash;"}</td></tr>')
+
+    # Per-template byte maps, for the templates that bind a channel at all.
+    layout_rows = ""
+    for c in dash["can"]:
+        if not any(e["chan"] for e in c["chans"]):
+            continue
+        def cell_label(e):
+            if e["label"]:
+                return esc(e["label"])
+            return f'<span class=none>id {e["chan"]}</span>'
+
+        cells = "".join(
+            f'<tr><td class=n>{e["pos"]}</td><td>{cell_label(e)}</td>'
+            f'<td class=m>{e["dir"] or "&mdash;"}</td></tr>'
+            for e in c["chans"] if e["chan"])
+        layout_rows += (f'<div class=card><b>{esc(c["name"])} &mdash; '
+                        f'<code>0x{c["id"]:03X}</code></b>'
+                        f'<table style="margin-top:8px"><thead><tr><th>Byte</th>'
+                        f'<th>Channel</th><th>Dir</th></tr></thead>'
+                        f'<tbody>{cells}</tbody></table></div>')
+
+    # Cross-check across two independently parsed files: every byte the PDM
+    # reads off an id the dash transmits must be a byte the dash actually
+    # writes. One the PDM reads and the dash never writes is a live fault.
+    slot_id = {s["slot"].split()[-1]: s["id"] for s in pdm["can_rx_ids"]}
+    dash_tx = {c["id"]: {e["pos"] for e in c["chans"] if e["src"]}
+               for c in dash["can"]}
+    can_gaps = []
+    for r in pdm["can_rx"]:
+        sid = slot_id.get(str(r["msg"]).strip())
+        if not sid:
+            continue
+        idn = int(sid, 16)
+        if not dash_tx.get(idn):
+            continue
+        if int(r["offset"]) not in dash_tx[idn]:
+            can_gaps.append((sid, r["offset"], r["chan"]))
+    gap_html = ""
+    if can_gaps:
+        gap_html = (
+            '<div class="note"><b>The PDM reads '
+            + ("a byte" if len(can_gaps) == 1 else f"{len(can_gaps)} bytes")
+            + ' the dash never writes.</b> '
+            + "; ".join(f'<code>{esc(c)}</code> is read from <code>{sid}</code> '
+                        f'byte&nbsp;{off}' for sid, off, c in can_gaps)
+            + '. The dash&rsquo;s transmit template for that id binds a channel to '
+            + ", ".join(f'byte&nbsp;{p}' for p in
+                        sorted(dash_tx[int(can_gaps[0][0], 16)]))
+            + ' and to nothing else, so that input can only ever read whatever the '
+              'message pads with. Found by cross-checking the PDM XML against the '
+              'dash binary &mdash; neither file is wrong on its own.</div>')
 
     event_rows = "".join(
         f'<tr><td>{esc(e["name"])}</td>'
@@ -1278,9 +1366,34 @@ further anchors check the mask: <code>ABS_M4_0x24A</code> gives 0x24A, matching 
 bits and the following word are flags &mdash; direction, rate, frame format &mdash; and are
 not decoded.</div>
 <table><thead><tr><th>Template</th><th>CAN id</th><th>Raw at +0x1FB4</th>
-<th>Name states it</th></tr></thead><tbody>
+<th>Name states it</th><th>Channels</th></tr></thead><tbody>
 {can_rows_dash}
 </tbody></table>
+
+<h3 class="sec">CAN message layouts</h3>
+<div class="note i"><b>Which channel sits in which byte, decoded.</b> Each template holds a
+{esc('0x1E')}-stride record array at <code>+0x00EA</code>: word&nbsp;0 is the byte position
+in the message, word&nbsp;9 the <i>source</i> channel on a transmit template and
+word&nbsp;13 the <i>destination</i> on a receive one, with exactly one of the two populated.
+It was located against a known answer rather than guessed &mdash; the PDM&rsquo;s XML
+states it reads <code>0x118</code> as RPM at byte&nbsp;0, engine temp at byte&nbsp;2 and
+diff temp at byte&nbsp;4, and those three channel ids sit exactly there. Three independent
+checks agree: <code>Speed Sensors</code> falls out as Wheel Speed FL/FR/RL/RR on bytes
+0/2/4/6 with nothing fitted to it; <code>FL_Temps_1</code> resolves to FL&nbsp;Ch1&ndash;Ch3,
+matching its own name; and <code>MoTeC M800 (V3.3+) Set&nbsp;1</code> puts ids 3, 4, 5 and 6
+on bytes 2, 4, 6 and 8, which is where MoTeC&rsquo;s published Set&nbsp;1 layout has manifold
+pressure, air temperature, engine temperature and lambda&nbsp;1. Ids resolve against the
+dash&rsquo;s own channel records first and the M800 anchor list second &mdash; the two
+devices share the id space. Ids with neither are shown bare.</div>
+{gap_html}
+<div class=cards>{layout_rows}</div>
+<div class="note w"><b>Two things this does not settle.</b>
+<code>VCS TransmitCompound full</code> repeats byte positions, so a compound template
+carries more than one message and the array spans all of them undivided &mdash; its rows
+below are not one 8-byte frame. And byte&nbsp;0 of <code>M800 Set&nbsp;1</code> reads
+id&nbsp;2 where the message should start with RPM, which is id&nbsp;1 on the transmit side;
+the received copy is evidently a different channel from the dash&rsquo;s own, and which is
+not established.</div>
 <h3 class="sec">User channel list ({len(dash['channels'])})</h3>
 <p>{chips(dash['channels'])}</p>
 <h3 class="sec">Display screens ({len(dash['screens'])})</h3>
