@@ -70,7 +70,11 @@
   },
   "open_questions": [
     "The 5-byte values behind the archive's 'version' and 'destination' properties (type 1/1, x=8) are not decoded. They read 02 05 00 00 00 and 02 03 00 00 00 and were never varied, so nothing anchors them.",
-    "Summary.Firmware Description is HTML release notes for the firmware line, not for this build. It says what changed across versions, not what this package is configured to do.",
-    "The sample this was derived from is labelled 'FRANK M3 S54' and it is NOT established that it is the Ravin car. It is deliberately not committed under source/ for that reason. Confirm before treating its firmware version as this car's."
-  ]
+    "Summary.Firmware Description is HTML release notes for the firmware line, not for this build. It says what changed across versions, not what this package is configured to do."
+  ],
+  "sample": {
+    "file": "source/GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive",
+    "status": "confirmed",
+    "note": "Confirmed by Harry as this car: Frank's M3 is the Ravin M3, and this is the ECU the RMod harness drawing documents. The package names it itself - Comment 'FRANK M3 S54', VehicleId 'T1'."
+  }
 }

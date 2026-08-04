@@ -39,9 +39,10 @@ it, which is why it sits here rather than in `schematic/data/`. Validated
 against 17 packages spanning M130, M142, M150 and M182 hardware. The evidence
 for every field is in `m1pkg_map.json`.
 
-No sample is committed under `source/`: the only M1 package to hand is labelled
-`FRANK M3 S54` and it has not been established that it is this car. Committing
-it would assert that.
+The car's own package is committed under `source/` — `FRANK M3 S54` is this
+car, confirmed. Its identity is recorded in `schematic/data/ecu_resources.json`
+and shown on the schematic. The tests still build packages rather than reading
+it, so they stay fast and cannot break when a new package arrives.
 
 ## `ravin_app.py` — the app
 

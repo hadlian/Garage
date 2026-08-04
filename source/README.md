@@ -10,6 +10,7 @@ to the document it came from.
 |---|---|
 | `Ravin M3 harness pinout REV01 2026-01-18.pdf` | RMod Wiring & Fabrication engine harness pinout — M150 connectors A–D, 61-pin bulkhead, sub-connectors, CAN termination |
 | `M3 PDM32.zconf2` | AiM RaceStudio configuration archive. A zip of XML and `.cff` files — output definitions, trigger math channels, keypad map, display pages |
+| `GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive` | The M1 package this ECU runs. Read by `tools/m1pkg.py`; identity lands in `schematic/data/ecu_resources.json`. Firmware only — see below |
 
 ## When a new revision arrives
 
@@ -26,10 +27,21 @@ without it a diff of `schematic/data/` has nothing to point back to.
 Then update `schematic/data/*.json` to match, note the new source in that file's
 `"source"` field, re-run `build.py`, and commit the whole lot together.
 
-## Not committed
+## The M1 package — what it is and is not
 
-The MoTeC package archive (`GPRP Pro M150 … .m1pkgarchive`) is not kept here. It
-is MoTeC's firmware rather than project data, contains nothing specific to this
-car, and its bundled calibration is a generic four-cylinder start file that has
-already caused one false alarm. The M150 calibration that matters lives in the
-ECU — see `schematic/data/ecu_resources.json`.
+It was previously left out of the repo on the grounds that it held nothing
+specific to this car. That is wrong, and the correction is worth stating because
+the reasoning was reasonable and still misled. Parsed, the package names the car
+itself: `Comment` is `FRANK M3 S54` and `VehicleId` is `T1` — Frank's M3 is this
+car, and this is the ECU the harness drawing documents. It also fixes the
+firmware the ECU is running, which nothing else in the repo recorded.
+
+The other half of the old reasoning was a mix-up. The "generic four-cylinder
+start file" is a **different** package — an M130 `GPR` package whose own comment
+reads `Generic 4 cylinder`. It is not this one, and this one is an M150.
+
+What the package genuinely does not hold is the **calibration**: no Input/Output
+resource assignments, verified rather than assumed — see the `does_not_contain`
+block in `tools/m1pkg_map.json`. So it tells you what this ECU *can* do, not what
+it has been told to do. The assignments still have to be read off the ECU over
+Ethernet with M1 Tune, into `schematic/data/ecu_resources.json`.

@@ -218,7 +218,26 @@ def build(date_str=None, out=None):
                  + (table(["Pin", "M1 resource", "Harness function", "ECU assignment", "Verdict"], rows)
                     if rows else ""))
     else:
-        recon = ('<h2>Harness ↔ ECU reconciliation</h2><div class="note w">'
+        # The firmware is parsed and the calibration is not, and the difference
+        # matters: knowing the package tells you what the ECU can do, not what
+        # it has been told to do. Both belong here, labelled.
+        fw = ecu.get("firmware") or {}
+        fw_html = ""
+        if fw:
+            bits = " · ".join(x for x in (
+                esc(fw.get("firmware")), esc(fw.get("version")),
+                esc(fw.get("version_name")),
+                f'system {esc(fw["system_version"])}' if fw.get("system_version") else "",
+                f'vehicle {esc(fw["vehicle_id"])}' if fw.get("vehicle_id") else "") if x)
+            fw_html = (f'<div class="note"><b>ECU firmware: {esc(fw.get("hardware"))} '
+                       f'running {bits}.</b> Read from '
+                       f'<code>{esc(fw.get("source"))}</code> by '
+                       f'<code>{esc(fw.get("read_by"))}</code>. An M1 package carries '
+                       f'firmware only &mdash; the strategy and its table definitions &mdash; '
+                       f'so it says what this ECU <i>can</i> do, not what it has been '
+                       f'configured to do. The resource assignments are not in it and are '
+                       f'not recoverable from any file on this car.</div>')
+        recon = ('<h2>Harness ↔ ECU reconciliation</h2>' + fw_html + '<div class="note w">'
                  '<b>No calibration loaded.</b> Fill in <code>data/ecu_resources.json</code> — '
                  'map each M1 resource name to the function the calibration assigns it — then '
                  're-run <code>build.py</code>. The M150 tables gain an ECU column and every '
