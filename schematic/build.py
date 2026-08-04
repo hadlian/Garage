@@ -480,6 +480,24 @@ def parse_dash(path):
     # buttons and alarms, which share a 0xF2-stride record type, so they are split
     # off rather than counted as a screen.
     EVENTS = ("Ref Lap Reset", "Session Reset", "OVER RPM", "ENGINE HOT", "BATTERY LOW")
+
+    # Event records: 5 at 0xF2 stride, name at +0xA6, threshold u16 at +0x00.
+    # Base and field offsets pinned by a controlled edit; the per-alarm scale
+    # follows the watched channel, so it is looked up rather than assumed.
+    SCALE = {"OVER RPM":    (lambda v: f"{v * 6} rpm"),
+             "ENGINE HOT":  (lambda v: f"{v / 10:g} °C ({v / 10 * 9 / 5 + 32:g} °F)"),
+             "BATTERY LOW": (lambda v: f"{v / 100:.2f} V")}
+    events = []
+    ebase = 0x117728
+    for i in range(5):
+        rec = ebase + i * 0xF2
+        nm = cstr(data, rec + 0xA6)
+        if not nm:
+            continue
+        raw = struct.unpack_from("<H", data, rec)[0]
+        events.append({"name": nm, "raw": raw, "offset": rec,
+                       "value": SCALE[nm](raw) if nm in SCALE else "",
+                       "kind": "alarm" if nm in SCALE else "button"})
     lab = [(o, s) for o, s in runs if 0x111000 <= o < 0x120000 and s not in EVENTS]
     screens, cur, prev = [], [], None
     for o, s in lab:
@@ -504,6 +522,7 @@ def parse_dash(path):
         "pairs": pairs,
         "fields": fields,
         "screens": screens,
+        "events": events,
         "devices": parse_pins(data),
         "alarms": [s for s in names if s in ("OVER RPM", "ENGINE HOT", "BATTERY LOW")],
         "buttons": [s for s in names if s in ("Ref Lap Reset", "Session Reset")],
@@ -969,6 +988,12 @@ def build(date_str=None, out=None):
             f'{" &middot; flagged" if c["extended"] else ""}</td>'
             f'<td class=m>{"yes &mdash; matches" if stated else "&mdash;"}</td></tr>')
 
+    event_rows = "".join(
+        f'<tr><td>{esc(e["name"])}</td>'
+        f'<td>{esc(e["value"]) or "&mdash;"}</td>'
+        f'<td class=m><code>{e["raw"]}</code> @ <code>0x{e["offset"]:06X}</code></td></tr>'
+        for e in dash["events"])
+
     maps = load_maps()
     maps_html = "".join(render_map(fn, label, m) for fn, label, m, _ in maps)
     lists_html = "".join(render_checklist(label, m) for _, label, m, _ in maps)
@@ -1208,8 +1233,7 @@ is the default, are not established either.</div>
 <p class="meta" style="margin-top:12px">{len(dash['fields'])} distinct labels across all
 screens &mdash; several repeat, which is why the totals differ.</p>
 <div class="cards">
-<div class=card><b>Alarms</b><p>{chips(dash['alarms'])}</p></div>
-<div class=card><b>Buttons</b><p>{chips(dash['buttons'])}</p></div>
+<div class=card><b>Alarms &amp; buttons</b><table style="margin-top:6px"><thead><tr><th>Name</th><th>Threshold</th><th>Raw</th></tr></thead><tbody>{event_rows}</tbody></table></div>
 <div class=card><b>Sensor calibrations referenced</b><p>{chips(dash['cals'])}</p></div>
 <div class=card><b>Display</b><p>{chips([dash['display']])}</p></div>
 </div>

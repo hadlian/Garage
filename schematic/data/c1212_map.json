@@ -160,7 +160,7 @@
     },
     "EVENT": {
       "status": "confirmed",
-      "base": "0x1177CE",
+      "base": "0x117728",
       "stride": "0xF2",
       "count": 5,
       "members": [
@@ -171,17 +171,16 @@
         "BATTERY LOW"
       ],
       "fields": [
-        "+0x00  asciiz  name"
+        "+0x000  u16     threshold (scaled \u2014 see alarm_scales)",
+        "+0x0A6  asciiz  name"
       ],
-      "evidence": "all five names sit at exact 0xF2 intervals from 0x1177CE. Buttons and alarms share one record type \u2014 the earlier reading of this as an alarms-only array of three was wrong and skewed the field comparison.",
-      "unknown": "every numeric field. Cross-comparing the five shows the value at +0x44 of a record equals the value at +0x0E of the next, so the field alignment is wrong and there are not enough constraints to fix it by inspection. A plausibility search for a threshold triple \u2014 something RPM-like for OVER RPM alongside something temperature-like for ENGINE HOT \u2014 found no consistent offset. Save 2 of the checklist resolves this in one edit."
+      "evidence": "a controlled edit setting the three alarm thresholds moved exactly three u16s, each at name-0xA6. That fixes the record base at 0x117728 and puts the name at +0xA6, which is why an earlier comparison keyed on the name position was skewed.",
+      "note": "buttons and alarms share this record type; the threshold field is only meaningful for alarms."
     }
   },
   "open_questions": [
     "Which channel is bound to which pin \u2014 the highest-value gap, and the reason for save 1 below.",
-    "Alarm thresholds and conditions: the three alarm names are readable, nothing numeric is.",
     "Which display field sits on which page.",
-    "Alarm thresholds: the record stride is known, the field offsets are not.",
     "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8.",
     "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config \u2014 they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4.",
     "Where a pin's channel assignment is stored. 0x136CE4 is the candidate but the observed edit only cleared fields."
@@ -360,6 +359,33 @@
     "verdict": {
       "status": "confirmed",
       "detail": "The format IS diffable. File size was unchanged and only 6 runs survived GUID suppression, so controlled edits work on the dash \u2014 the earlier worry that a 1.4 MB file might be rewritten wholesale on save is answered: it is not."
+    }
+  },
+  "encodings": {
+    "alarm_scales": {
+      "status": "confirmed",
+      "description": "The stored u16 is scaled, and the scale differs per alarm because it follows the watched channel, not the record. Each was pinned by a controlled edit with a known before and after.",
+      "alarms": {
+        "OVER RPM": {
+          "scale": "value * 6 = rpm",
+          "observed": "1333 -> 1295",
+          "reads": "7998 -> 7770 rpm",
+          "corroboration": "the old value is 8000 rpm rounded (8000/6 = 1333.33), and 7777/6 is not an integer \u2014 which is exactly why Dash Manager would not accept 7777 when 7770 was being entered"
+        },
+        "ENGINE HOT": {
+          "scale": "value / 10 = degC, UI displays degF",
+          "observed": "1000 -> 439",
+          "reads": "100.0 degC (212 degF) -> 43.9 degC (111.0 degF)",
+          "corroboration": "111.0 degF was the value typed, and the old 212 degF is a sensible engine-hot alarm"
+        },
+        "BATTERY LOW": {
+          "scale": "value / 100 = volts",
+          "observed": "1000 -> 990",
+          "reads": "10.00 V -> 9.90 V",
+          "corroboration": "9.90 V was the value typed"
+        }
+      },
+      "caution": "The scale is a property of the watched channel. Do not assume these three scales generalise to an alarm on a different channel."
     }
   }
 }
