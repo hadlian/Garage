@@ -6,7 +6,8 @@
     "ECU Manager, change one known field, Save As a new name, diff. Every entry below",
     "records what was changed and what moved, so nothing here rests on pattern-matching",
     "alone. diff_e35.py reads this file to annotate runs, and --record appends new ones.",
-    "Scope is IO and communications. Fuel/ignition tables are deliberately not mapped."
+    "Scope is IO and communications. Fuel/ignition tables are deliberately not mapped.",
+    "Naming: Frank is the OWNER, not a car. He owns both the Z4 and the Ravin M3, so a file called Frank.e35 says whose it is and nothing about which vehicle - the M3's MoTeC package is labelled FRANK M3 S54 in the other repo. Frank.e35 is treated as Z4-lineage on evidence, not on its name: its aux table reads 05 06 09 09 0B 03, byte-identical to the Z4 tunes, and it is 99.2% identical to Z4 config 12_19_25test.e35. The M3 runs an M150 and would not produce a .e35 at all."
   ],
   "status_meaning": {
     "confirmed": "located by a controlled edit with a known before/after value",
@@ -142,7 +143,7 @@
       "count": 2,
       "stride": 1,
       "status": "probable",
-      "evidence": "a controlled lambda edit moved 0x0603E 0x08 -> 0x00 and left 0x0603F alone. The pair moves together across files: 08 08 on all six Z4 tunes and Frank, 02 02 on the 4.0 litre, 00 00 factory. Two entries matches the car's two lambda sensors.",
+      "evidence": "a controlled lambda edit moved 0x0603E 0x08 -> 0x00 and left 0x0603F alone. The pair moves together across files: 08 08 on all six Z4 tunes and on Frank.e35 - which counts as a Z4 file because it is 99.2% identical to one, not because of its name; Frank is the owner of both cars - 02 02 on the 4.0 litre, 00 00 factory. Two entries matches the car's two lambda sensors.",
       "unknown": "which field on that screen - Sensor Type, Calibration Number and Air Calibration are all candidates. Location is solid, name is not."
     },
     {
@@ -154,7 +155,7 @@
       "count": 2,
       "stride": 1,
       "status": "candidate",
-      "evidence": "0x64 0x64 (100/100) on every Z4 tune, 00 00 on the 4.0 litre, 00 00 factory. Same 16-byte block as the field above and paired the same way.",
+      "evidence": "0x64 0x64 (100/100) on every Z4 tune including Frank.e35, 00 00 on the 4.0 litre, 00 00 factory. Same 16-byte block as the field above and paired the same way.",
       "unknown": "never touched by a controlled edit"
     },
     {
