@@ -183,7 +183,8 @@
     "Which display field sits on which page.",
     "Alarm thresholds: the record stride is known, the field offsets are not.",
     "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8.",
-    "Whether the C1212 file carries a checksum \u2014 unknown, and save 1 answers it as a side effect."
+    "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config \u2014 they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4.",
+    "Where a pin's channel assignment is stored. 0x136CE4 is the candidate but the observed edit only cleared fields."
   ],
   "checklist": {
     "title": "C1212 mapping checklist \u2014 alarms, math channels, IO binding, CAN",
@@ -322,5 +323,43 @@
     "footnotes": [
       "Also worth fixing while you are in there, unrelated to mapping: 'RF Tire Pressure' and 'LF Tire Pressure' share the short name LFTP, so the two are indistinguishable on the dash and in the log tree. 'RR Tire Pressure' has no short name at all."
     ]
+  },
+  "fields": [
+    {
+      "name": "File checksum or id",
+      "offset": "0x000000",
+      "end": "0x000003",
+      "element": "u32",
+      "status": "probable",
+      "evidence": "changes on every save; all 43 configs in the Dash Manager folder hold a distinct value, with no duplicates"
+    },
+    {
+      "name": "Config name string",
+      "offset": "0x000014",
+      "end": "0x000030",
+      "element": "asciiz",
+      "status": "confirmed",
+      "evidence": "changed from 'C1212 Alsense' to 'AlsensePinTest' on Save As"
+    },
+    {
+      "name": "UNATTRIBUTED \u2014 moved when a pin was assigned a channel",
+      "offset": "0x136CE4",
+      "end": "0x136CF0",
+      "element": "u8",
+      "status": "candidate",
+      "evidence": "the only substantive non-GUID run when AV SPD1 was set to 'Dig In 1 Speed'. Fields were cleared, not set: u32 0x02543448 -> 0, 0x4742 -> 0, 0x76 -> 0, while neighbouring 0x000A / 0x007D / 0x0604 held. Consistent with the pin losing a calibration \u2014 the new assignment reads 'Not Calibrated'.",
+      "next": "assign a DIFFERENT channel to the same pin and save again; two states of one pin isolate the field"
+    }
+  ],
+  "save_behaviour": {
+    "guid_regeneration": {
+      "status": "confirmed",
+      "detail": "Dash Manager rewrites every object GUID in the VIMCOM section on save. One trivial edit produced 186 differing runs, of which 180 were pure GUID churn \u2014 6466 of 6576 bytes. tools/diff_e35.py suppresses these by default.",
+      "consequence": "VIMCOM cannot be diffed for content; changes there are invisible under the churn."
+    },
+    "verdict": {
+      "status": "confirmed",
+      "detail": "The format IS diffable. File size was unchanged and only 6 runs survived GUID suppression, so controlled edits work on the dash \u2014 the earlier worry that a 1.4 MB file might be rewritten wholesale on save is answered: it is not."
+    }
   }
 }

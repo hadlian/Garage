@@ -91,6 +91,20 @@ def runs(a, b, join=8):
     return out
 
 
+# MoTeC Dash Manager regenerates every object GUID in the VIMCOM section on save,
+# which on the C1212 produces ~166 runs of pure churn — enough to bury the one
+# change you actually made. A run whose before and after are both nothing but
+# GUID characters is that churn, never a setting.
+GUID_CHARS = set(b"0123456789abcdefABCDEF-")
+
+
+def is_guid_churn(a, b, s, e):
+    if e - s + 1 < 8:
+        return False
+    return (all(c in GUID_CHARS for c in a[s:e + 1])
+            and all(c in GUID_CHARS for c in b[s:e + 1]))
+
+
 def report(a, b, r, m, survey, aux_decode):
     s, e = r
     n = e - s + 1
@@ -148,6 +162,8 @@ def main():
                     help="cross-check each run against every .e35 in DIR")
     ap.add_argument("--join", type=int, default=8,
                     help="merge differing bytes closer than this into one run (default 8)")
+    ap.add_argument("--show-guids", action="store_true",
+                    help="do not suppress GUID-regeneration runs (C1212 saves rewrite them all)")
     ap.add_argument("--no-decode", action="store_true",
                     help="skip decoding known encodings such as aux functions")
     args = ap.parse_args()
@@ -175,10 +191,19 @@ def main():
 
     rs = runs(a, b, args.join)
     total = sum(r[1] - r[0] + 1 for r in rs)
+    churn = [r for r in rs if is_guid_churn(a, b, r[0], r[1])]
+    if churn and not args.show_guids:
+        rs = [r for r in rs if r not in churn]
     print(f"{pathlib.Path(args.before).name}\n  vs {pathlib.Path(args.after).name}")
     if args.record:
         print(f"  change: {args.record}")
-    print(f"  {total} byte(s) differ in {len(rs)} run(s)\n")
+    print(f"  {total} byte(s) differ in {len(rs) + len(churn)} run(s)")
+    if churn:
+        cb = sum(r[1] - r[0] + 1 for r in churn)
+        print(f"  {len(churn)} run(s) / {cb} byte(s) are GUID regeneration"
+              + ("" if args.show_guids else " — suppressed, pass --show-guids to see them"))
+        print(f"  {len(rs)} run(s) left to explain")
+    print()
 
     fresh = [x for x in (report(a, b, r, m, survey, not args.no_decode) for r in rs) if x]
 
