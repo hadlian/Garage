@@ -183,7 +183,7 @@
     "Which display field sits on which page.",
     "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8.",
     "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config \u2014 they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4.",
-    "Where a pin's channel assignment is stored. 0x136CE4 is the candidate but the observed edit only cleared fields."
+    "Where the pin's channel index is stored. The binding is confirmed to be by reference; locating the field needs a rename-only save from a clean baseline."
   ],
   "checklist": {
     "title": "C1212 mapping checklist \u2014 alarms, IO binding, display, CAN",
@@ -399,6 +399,13 @@
       "status": "confirmed",
       "detail": "Across all 43 configs in the Dash Manager folder the pin count is 35 with the dash alone and 63 with the E888 expander attached \u2014 never anything else. The pin inventory is fixed by hardware, not by configuration.",
       "consequence": "The configuration signal is the *calibrated* count, which ranges 11 to 25 across those configs. A pin with no calibration is simply unconfigured."
+    },
+    "pin_channel_binding_is_by_reference": {
+      "status": "confirmed",
+      "detail": "Renaming the channel 'Rear Right Shock Pot' to 'ZZTESTCHAN' in the channel list made the AV 8 pin row show the new name. The pin therefore holds a reference into the channel list, not its own copy of the name.",
+      "evidence": "observed in Dash Manager by Harry, 4 Aug 2026 \u2014 no decoding required",
+      "consequence": "The binding is a small index or id stored in the pin's record. It is findable with one clean minimal pair: rename only, saved to a fresh file.",
+      "not_yet_known": "where that index lives. The rename was observed in the UI but not captured in a saved file."
     }
   }
 }
