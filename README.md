@@ -67,8 +67,12 @@ corroborated by the calibration already on that pin: the Eclipse 100mm pins bind
 to the front shock pots, the 150mm pins to the rears, the six E888 thermocouple
 pins to TC1–TC6. Alarm thresholds are decoded too.
 
-Still open: which *physical* AV number each VIMCOM ordinal is, and which display
-field sits on which page. See `docs/C1212_CHECKLIST.md`.
+**Connector mapping is solved too.** Fourteen VIMCOM ordinals are joined to real
+connector names — AV 1-6, AT1-2 and the six E888 thermocouple inputs, with their
+pin numbers — read off the Dash Manager pin list and matched by channel name.
+It is a lookup, not a formula: ordinal 5 is skipped between AV 4 and AV 5.
+
+Still open: which display field sits on which page. See `docs/C1212_CHECKLIST.md`.
 
 **M800 — IO partly mapped.** No pinout exists in the file as text. The auxiliary
 output table and the channel selection list were located by controlled edit; see

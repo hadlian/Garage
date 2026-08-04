@@ -119,6 +119,16 @@ DASH_LEGEND = {
     "dspd": {"label": "Speed input",            "light": "#2f8a68", "dark": "#4fbf94"},
     "dout": {"label": "Output",                 "light": "#c0492b", "dark": "#e0704f"},
 }
+# Connector names read off the Dash Manager Input Pins list and joined to the
+# parsed bindings by channel name. A lookup, not a formula — ordinal 5 is skipped
+# between AV 4 and AV 5, so the offset is not uniform.
+CONNECTOR = {
+    (1, 1): "AV 1 · pin 3",   (1, 2): "AV 2 · pin 4",   (1, 3): "AV 3 · pin 5",
+    (1, 4): "AV 4 · pin 6",   (1, 6): "AV 5 · pin 12",  (1, 7): "AV 6 · pin 13",
+    (1, 18): "AT1 · pin 16",  (1, 19): "AT2 · pin 17",
+    (2, 9): "TC 1 · A1+",  (2, 10): "TC 2 · A3+",  (2, 11): "TC 3 · A14",
+    (2, 12): "TC 4 · A12", (2, 13): "TC 5 · A18",  (2, 14): "TC 6 · A20",
+}
 KIND_CLS = {"input": "din", "speed": "dspd", "output": "dout"}
 
 
@@ -373,9 +383,14 @@ def parse_pins(data, chan_ids=None):
     # variable-length, so take the LAST id > 100 that exists in the channel
     # table within the pin's span. Ids <= 100 are false positives — a counter at
     # +0x0BA equals (ordinal - 1), and 4 appears at +0x035 in every object.
+    # Only CInputPin bindings are corroborated by the dash's own pin list. Speed
+    # and digital pins carry built-in channels that are not CHANL_D records, and
+    # the rule returns a type field instead — so do not report those.
     for i, p in enumerate(pins):
         end = pins[i + 1]["off"] if i + 1 < len(pins) else p["off"] + 0x400
         p["chan"] = ""
+        if p["kind"] != "input":
+            continue
         for o in range(p["off"], min(end, len(data)) - 1):
             v = struct.unpack_from("<H", data, o)[0]
             if v > 100 and chan_ids.get(v):
@@ -390,6 +405,7 @@ def parse_pins(data, chan_ids=None):
         cal = cals.get(p["guid"])
         d["pins"].append({
             "n": d["n"], "kind": p["kind"], "chan": p["chan"],
+            "conn": CONNECTOR.get((len(order), d["n"]), ""),
             "cal": CAL_LABEL.get(cal["cls"], cal["cls"]) if cal else "",
             "sensor": cal["name"] if cal else "",
         })
@@ -932,19 +948,17 @@ def build(date_str=None, out=None):
                 f'<div class="pin{" sp" if spare else ""}">'
                 f'<span class="pn">{p["n"]}</span>'
                 f'<span class="sw" style="background:var(--c-{KIND_CLS[p["kind"]]})"></span>'
-                f'<span class="ds">{esc(p["kind"])}</span>'
-                f'<span class="fn"><b>{esc(p["chan"])}</b></span>'
-                    if p["chan"] else f'<span class="ds">{esc(p["kind"])}</span>'
-                    f'<span class="fn"><span class=none>unbound</span></span>')
-            rows += (
-                f'<span class="fn">{esc(p["cal"]) or "<span class=none>no calibration</span>"}</span>'
-                f'<span class="fn">{esc(p["sensor"]) or "<span class=none>—</span>"}</span></div>')
+                f'<span class="ds">{esc(p["conn"]) or esc(p["kind"])}</span>'
+                + (f'<span class="fn"><b>{esc(p["chan"])}</b></span>' if p["chan"]
+                   else '<span class="fn"><span class=none>unbound</span></span>')
+                + f'<span class="fn">{esc(p["cal"]) or "<span class=none>no calibration</span>"}</span>'
+                + f'<span class="fn">{esc(p["sensor"]) or "<span class=none>—</span>"}</span></div>')
         used = sum(1 for p in dev["pins"] if p["cal"])
         dev_sections += (
             f'<section class="conn"><header><h3>{title}</h3>'
             f'<p>{note} &middot; {used} calibrated, {len(dev["pins"]) - used} spare</p></header>'
             f'<div class="grid pins"><div class="hd"><span class="pn">#</span>'
-            f'<span class="sw"></span><span class="ds">Type</span>'
+            f'<span class="sw"></span><span class="ds">Connector</span>'
             f'<span class="fn">Channel</span>'
             f'<span class="fn">Calibration</span><span class="fn">Sensor</span></div>'
             f'{rows}</div></section>')
@@ -1058,7 +1072,7 @@ break-inside:avoid;margin-bottom:16px}}
 grid-template-columns:30px 4px minmax(104px,148px) 52px 82px minmax(0,1fr);
 gap:10px;align-items:start;padding:6px 14px;font-size:12.5px;border-bottom:1px solid var(--gl)}}
 .grid.inp .pin,.grid.inp .hd{{grid-template-columns:30px 4px minmax(104px,148px) minmax(0,1fr)}}
-.grid.pins .pin,.grid.pins .hd{{grid-template-columns:30px 4px 58px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr)}}
+.grid.pins .pin,.grid.pins .hd{{grid-template-columns:30px 4px 104px minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.1fr)}}
 .pin.sp .ds,.pin.sp .fn{{opacity:.5}}
 .pin:last-child{{border-bottom:0}}
 .hd{{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tm);
