@@ -406,6 +406,13 @@
       "evidence": "observed in Dash Manager by Harry, 4 Aug 2026 \u2014 no decoding required",
       "consequence": "The binding is a small index or id stored in the pin's record. It is findable with one clean minimal pair: rename only, saved to a fresh file.",
       "not_yet_known": "where that index lives. The rename was observed in the UI but not captured in a saved file."
+    },
+    "vimcom_ordinal_7_is_AV6": {
+      "status": "confirmed",
+      "detail": "Dash Manager reported: 'AV 6 of (C1212) has no calibration or an invalid calibration. This input will be inactive until a valid calibration is assigned.' The only pin that lost its calibration in that save is VIMCOM device-1 ordinal 7, which held Eclipse 150mm. So ordinal 7 is AV 6.",
+      "evidence": "Dash Manager's own build warning, cross-referenced against the parsed pin inventory",
+      "significance": "The first hard link between VIMCOM ordinal position and a physical connector pin. Every pin table in this repo has carried the caveat that ordinals are not connector pins; this is one anchor against that.",
+      "caution": "ONE anchor. Do not extrapolate a whole ordinal-to-AV mapping from it \u2014 the offset need not be uniform, and ordinals 1 and 4 also carry shock-pot calibrations without a known pin. More anchors come free from build warnings: un-calibrate a pin, read which AV number Dash Manager names."
     }
   }
 }
