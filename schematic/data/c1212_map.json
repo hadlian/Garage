@@ -186,7 +186,7 @@
     "Where a pin's channel assignment is stored. 0x136CE4 is the candidate but the observed edit only cleared fields."
   ],
   "checklist": {
-    "title": "C1212 mapping checklist \u2014 alarms, math channels, IO binding, CAN",
+    "title": "C1212 mapping checklist \u2014 alarms, IO binding, display, CAN",
     "intro": [
       "Four saves in C1212 Dash Manager 6.4 map the parts the binary will not give up by reading.",
       "The dash file is 1.4 MB against the M800's 72 KB, so expect larger diffs \u2014 but the same rule applies: one deliberate change per field, distinct values, and write down what it read before."
@@ -259,9 +259,9 @@
       },
       {
         "n": 3,
-        "title": "Math channels",
-        "screens": "Math channels / user channels",
-        "note": "Add one new math channel with a distinctive name and a simple expression, and change one existing channel's name.",
+        "title": "Channel naming and display pages",
+        "screens": "Channel list \u00b7 display page editor",
+        "note": "Replaces an earlier save that asked for maths channels \u2014 the C1212 has none, so that experiment was impossible. These two edits close real gaps instead: the CHANL_D name offset end to end, and the display page grouping, which is currently inferred from label spacing rather than decoded.",
         "columns": [
           "Field",
           "Reads now",
@@ -269,25 +269,25 @@
         ],
         "rows": [
           [
-            "New math channel name",
-            "\u2014",
+            "An existing channel's long name",
+            "",
             "ZZTESTCHAN"
           ],
           [
-            "New math channel expression",
-            "\u2014",
-            "something trivial"
+            "The same channel's short name",
+            "",
+            "ZZT"
           ],
           [
-            "Existing channel long name",
+            "Move one field to a different display page",
             "",
-            "rename distinctively"
+            "note both pages"
           ]
         ],
-        "filename": "Alsense MathTest.c1212v64",
+        "filename": "Alsense NameTest.c1212v64",
         "after": [
-          "The rename should land in a CHANL_D record at +0x12 and confirm that layout end to end.",
-          "The new channel shows where math channels are stored and whether they are CHANL_D records or a separate section."
+          "The rename should land at +0x12 and +0x30 of one CHANL_D record, confirming that layout.",
+          "The moved field shows where page membership is stored, which would turn the 4 screens from inferred into decoded."
         ]
       },
       {
@@ -320,7 +320,8 @@
       }
     ],
     "footnotes": [
-      "Also worth fixing while you are in there, unrelated to mapping: 'RF Tire Pressure' and 'LF Tire Pressure' share the short name LFTP, so the two are indistinguishable on the dash and in the log tree. 'RR Tire Pressure' has no short name at all."
+      "Also worth fixing while you are in there, unrelated to mapping: 'RF Tire Pressure' and 'LF Tire Pressure' share the short name LFTP, so the two are indistinguishable on the dash and in the log tree. 'RR Tire Pressure' has no short name at all.",
+      "The C1212 has no maths channels. If you need a computed value on the dash, it has to be computed upstream \u2014 an M800 user channel or aux table \u2014 and sent over CAN."
     ]
   },
   "fields": [
@@ -386,6 +387,13 @@
         }
       },
       "caution": "The scale is a property of the watched channel. Do not assume these three scales generalise to an alarm on a different channel."
+    }
+  },
+  "device_facts": {
+    "no_math_channels": {
+      "status": "confirmed",
+      "detail": "The C1212 has no user-programmable maths channels. MoTeC confirms the C12-series loggers do not support customised arithmetic channels, which is why Dash Manager has no Channel Maths menu.",
+      "consequence": "The 113 CHANL_D records are a channel *list* \u2014 user-supplied names and short names for channels the dash receives \u2014 not computed channels. Anything arithmetic has to happen upstream in the ECU or downstream in i2, not on the dash."
     }
   }
 }

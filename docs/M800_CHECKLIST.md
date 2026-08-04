@@ -104,6 +104,6 @@ Save as `Z4 CommsTest.e35`.
 
 ---
 
-**Note.** Alarms and math channels are barely an M800 feature. What it has is User Channel 1-8, engine-protection limits, Aux Tables, and the Driver Warning Alarm aux function. Real alarms and math channels live in the C1212 — see the dash checklist.
+**Note.** Alarms are barely an M800 feature and maths channels are not a feature of either box. The M800 has User Channel 1-8, engine-protection limits, Aux Tables and the Driver Warning Alarm aux function; the C1212 has real alarms but no user-programmable arithmetic. A computed value that needs to reach the dash must be built in the ECU and sent over CAN.
 
 <!-- generated from e35_map.json — edit that, not this -->

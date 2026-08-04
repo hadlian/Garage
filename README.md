@@ -51,7 +51,7 @@ operator codes were recovered from PDM Manager 1.9 and every code the config use
 is accounted for.
 
 **C1212 dash — in progress.** Out of the binary so far: 63 pins with types and
-calibrations, 113 channels, 3 alarms, the tagged section layout, and **all 28 CAN
+calibrations, 113 named channels, 3 alarms, the tagged section layout, and **all 28 CAN
 template ids**. The id decode is self-checking — 17 templates state their id in
 their own name and the offset matches all 17, which is what licenses reading the
 ids off the ones that don't.

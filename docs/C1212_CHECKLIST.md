@@ -1,4 +1,4 @@
-# C1212 mapping checklist — alarms, math channels, IO binding, CAN
+# C1212 mapping checklist — alarms, IO binding, display, CAN
 
 Four saves in C1212 Dash Manager 6.4 map the parts the binary will not give up by reading.
 
@@ -59,23 +59,23 @@ Save as `Alsense AlarmTest.c1212v64`.
 
 ---
 
-## Save 3 — Math channels
+## Save 3 — Channel naming and display pages
 
-**Screens:** Math channels / user channels
+**Screens:** Channel list · display page editor
 
-Add one new math channel with a distinctive name and a simple expression, and change one existing channel's name.
+Replaces an earlier save that asked for maths channels — the C1212 has none, so that experiment was impossible. These two edits close real gaps instead: the CHANL_D name offset end to end, and the display page grouping, which is currently inferred from label spacing rather than decoded.
 
 | Field | Reads now | Set to |
 |---|---|---|
-| New math channel name | — | ZZTESTCHAN |
-| New math channel expression | — | something trivial |
-| Existing channel long name |  | rename distinctively |
+| An existing channel's long name |  | ZZTESTCHAN |
+| The same channel's short name |  | ZZT |
+| Move one field to a different display page |  | note both pages |
 
-Save as `Alsense MathTest.c1212v64`.
+Save as `Alsense NameTest.c1212v64`.
 
-→ The rename should land in a CHANL_D record at +0x12 and confirm that layout end to end.
+→ The rename should land at +0x12 and +0x30 of one CHANL_D record, confirming that layout.
 
-→ The new channel shows where math channels are stored and whether they are CHANL_D records or a separate section.
+→ The moved field shows where page membership is stored, which would turn the 4 screens from inferred into decoded.
 
 ---
 
@@ -99,5 +99,6 @@ Save as `Alsense CanTest.c1212v64`.
 ---
 
 **Note.** Also worth fixing while you are in there, unrelated to mapping: 'RF Tire Pressure' and 'LF Tire Pressure' share the short name LFTP, so the two are indistinguishable on the dash and in the log tree. 'RR Tire Pressure' has no short name at all.
+**Note.** The C1212 has no maths channels. If you need a computed value on the dash, it has to be computed upstream — an M800 user channel or aux table — and sent over CAN.
 
 <!-- generated from c1212_map.json — edit that, not this -->
