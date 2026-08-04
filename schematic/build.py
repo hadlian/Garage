@@ -325,21 +325,21 @@ CAL_LABEL = {
 
 
 def lp_strings(data, start):
-    """The VIMCOM blob is a <uint32 length><ascii> stream. Walk it."""
+    """The VIMCOM blob is a <uint32 length><ascii> stream. Yields (offset, text)."""
     out, i = [], start
     while i < len(data) - 4:
         n = struct.unpack_from("<I", data, i)[0]
         if 4 <= n <= 96 and i + 4 + n <= len(data):
             s = data[i + 4:i + 4 + n]
             if all(0x20 <= b <= 0x7e for b in s):
-                out.append(s.decode("ascii"))
+                out.append((i, s.decode("ascii")))
                 i += 4 + n
                 continue
         i += 1
     return out
 
 
-def parse_pins(data):
+def parse_pins(data, chan_ids=None):
     """C1212 pin objects, in serialised order, with any calibration attached.
 
     Each pin serialises as  <guid><class><parentGuid><parentClass>; each
@@ -347,7 +347,10 @@ def parse_pins(data):
     below are position within the device's pin manager, which is NOT the
     physical connector pin number — that mapping is not in the file.
     """
-    items = lp_strings(data, data.find(b"VIMCOM"))
+    chan_ids = chan_ids or {}
+    raw = lp_strings(data, data.find(b"VIMCOM"))
+    offs = [o for o, _ in raw]
+    items = [t for _, t in raw]
     pins, cals, seen = [], {}, set()
     for k in range(len(items) - 4):
         s, c = items[k], items[k + 1]
@@ -356,13 +359,27 @@ def parse_pins(data):
         if c in PIN_CLASSES and items[k + 3].startswith("CConcreteMotecDevice"):
             if s not in seen:
                 seen.add(s)
-                pins.append({"guid": s, "kind": PIN_CLASSES[c], "dev": items[k + 2]})
+                pins.append({"guid": s, "kind": PIN_CLASSES[c], "dev": items[k + 2],
+                             "off": offs[k]})
         elif "Calibration" in c:      # incl. CSpeedImplCalibration<...>, which ends in '>'
             nm = items[k + 4] if k + 4 < len(items) else ""
             # reject the next class name / guid; real cal names contain a space
             if GUID_RE.match(nm) or nm == "NULL_PTR" or (nm[:1] == "C" and " " not in nm):
                 nm = ""
             cals.setdefault(items[k + 2], {"cls": c, "name": nm})
+
+    # Channel binding: each pin object holds a u16 id into the CHANL_D table.
+    # The offset varies (+0x156 to +0x388) because the object stream is
+    # variable-length, so take the LAST id > 100 that exists in the channel
+    # table within the pin's span. Ids <= 100 are false positives — a counter at
+    # +0x0BA equals (ordinal - 1), and 4 appears at +0x035 in every object.
+    for i, p in enumerate(pins):
+        end = pins[i + 1]["off"] if i + 1 < len(pins) else p["off"] + 0x400
+        p["chan"] = ""
+        for o in range(p["off"], min(end, len(data)) - 1):
+            v = struct.unpack_from("<H", data, o)[0]
+            if v > 100 and chan_ids.get(v):
+                p["chan"] = chan_ids[v]
 
     devs, order = {}, []
     for p in pins:
@@ -372,7 +389,7 @@ def parse_pins(data):
         d["n"] += 1
         cal = cals.get(p["guid"])
         d["pins"].append({
-            "n": d["n"], "kind": p["kind"],
+            "n": d["n"], "kind": p["kind"], "chan": p["chan"],
             "cal": CAL_LABEL.get(cal["cls"], cal["cls"]) if cal else "",
             "sensor": cal["name"] if cal else "",
         })
@@ -464,13 +481,15 @@ def parse_dash(path):
                             "flags": struct.unpack_from("<I", data, off + 0x1FB8)[0]
                             if off + 0x1FBC <= len(data) else 0})
 
-    pairs = []
+    pairs, chan_recs = [], []
     for off, s in runs:
         if s == "CHANL_D":
             long = cstr(data, off + 0x12)
             short = cstr(data, off + 0x30)
             if long:
                 pairs.append((long, short))
+                chan_recs.append({"id": struct.unpack_from("<H", data, off + 0x10)[0],
+                                  "long": long})
     chans = [f"{l} ({s})" if s and s != l else l for l, s in pairs]
 
     # Display field labels, segmented into screens. Within a screen the labels sit
@@ -523,7 +542,7 @@ def parse_dash(path):
         "fields": fields,
         "screens": screens,
         "events": events,
-        "devices": parse_pins(data),
+        "devices": parse_pins(data, {c["id"]: c["long"] for c in chan_recs}),
         "alarms": [s for s in names if s in ("OVER RPM", "ENGINE HOT", "BATTERY LOW")],
         "buttons": [s for s in names if s in ("Ref Lap Reset", "Session Reset")],
         "cals": sorted({s for s in names if s in (
@@ -914,6 +933,10 @@ def build(date_str=None, out=None):
                 f'<span class="pn">{p["n"]}</span>'
                 f'<span class="sw" style="background:var(--c-{KIND_CLS[p["kind"]]})"></span>'
                 f'<span class="ds">{esc(p["kind"])}</span>'
+                f'<span class="fn"><b>{esc(p["chan"])}</b></span>'
+                    if p["chan"] else f'<span class="ds">{esc(p["kind"])}</span>'
+                    f'<span class="fn"><span class=none>unbound</span></span>')
+            rows += (
                 f'<span class="fn">{esc(p["cal"]) or "<span class=none>no calibration</span>"}</span>'
                 f'<span class="fn">{esc(p["sensor"]) or "<span class=none>—</span>"}</span></div>')
         used = sum(1 for p in dev["pins"] if p["cal"])
@@ -922,6 +945,7 @@ def build(date_str=None, out=None):
             f'<p>{note} &middot; {used} calibrated, {len(dev["pins"]) - used} spare</p></header>'
             f'<div class="grid pins"><div class="hd"><span class="pn">#</span>'
             f'<span class="sw"></span><span class="ds">Type</span>'
+            f'<span class="fn">Channel</span>'
             f'<span class="fn">Calibration</span><span class="fn">Sensor</span></div>'
             f'{rows}</div></section>')
 
@@ -1034,7 +1058,7 @@ break-inside:avoid;margin-bottom:16px}}
 grid-template-columns:30px 4px minmax(104px,148px) 52px 82px minmax(0,1fr);
 gap:10px;align-items:start;padding:6px 14px;font-size:12.5px;border-bottom:1px solid var(--gl)}}
 .grid.inp .pin,.grid.inp .hd{{grid-template-columns:30px 4px minmax(104px,148px) minmax(0,1fr)}}
-.grid.pins .pin,.grid.pins .hd{{grid-template-columns:30px 4px 62px minmax(0,1.1fr) minmax(0,1.4fr)}}
+.grid.pins .pin,.grid.pins .hd{{grid-template-columns:30px 4px 58px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr)}}
 .pin.sp .ds,.pin.sp .fn{{opacity:.5}}
 .pin:last-child{{border-bottom:0}}
 .hd{{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tm);

@@ -176,6 +176,12 @@
       ],
       "evidence": "a controlled edit setting the three alarm thresholds moved exactly three u16s, each at name-0xA6. That fixes the record base at 0x117728 and puts the name at +0xA6, which is why an earlier comparison keyed on the name position was skewed.",
       "note": "buttons and alarms share this record type; the threshold field is only meaningful for alarms."
+    },
+    "PIN_CHANNEL_BINDING": {
+      "status": "confirmed",
+      "detail": "Each VIMCOM pin object contains a u16 channel id pointing into the CHANL_D table. The offset within the object varies (+0x156 to +0x388) because the object stream is variable-length; the rule that works is: the LAST id greater than 100 that exists in the channel table, within the pin's byte span.",
+      "evidence": "Creating a channel 'ZZTESTCHAN' (id 23068) and putting it on a pin made 23068 appear inside device-1 ordinal 7, which previously held 23003 'Rear Right Shock Pot'. All 20 bindings in the baseline are independently corroborated by the calibration already on each pin: ordinals 1 and 4 carry Eclipse 100mm and bind to the front shock pots, 6 and 7 carry Eclipse 150mm and bind to the rear ones, the six E888 thermocouple pins bind to TC1-TC6, and the pin with C1xx Internal Temperature binds to Dash Temp.",
+      "false_positives": "Ignore ids <= 100. A counter at +0x0BA equals (ordinal - 1) and collides with low channel ids; a value of 4 appears at +0x035 in every object."
     }
   },
   "open_questions": [
@@ -183,7 +189,7 @@
     "Which display field sits on which page.",
     "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8.",
     "Built-in channel names (e.g. 'Dig In 1 Speed') are not stored as text in the config \u2014 they are referenced by id, like the M800's channels. The id table is presumably inside C1212 Dash Manager 6.4.",
-    "Where the pin's channel index is stored. The binding is confirmed to be by reference; locating the field needs a rename-only save from a clean baseline."
+    "The VIMCOM ordinal to AV connector-pin mapping. The channel binding is solved, but which physical AV number each ordinal is remains open and currently has contradictory evidence."
   ],
   "checklist": {
     "title": "C1212 mapping checklist \u2014 alarms, IO binding, display, CAN",
@@ -408,11 +414,10 @@
       "not_yet_known": "where that index lives. The rename was observed in the UI but not captured in a saved file."
     },
     "vimcom_ordinal_7_is_AV6": {
-      "status": "confirmed",
-      "detail": "Dash Manager reported: 'AV 6 of (C1212) has no calibration or an invalid calibration. This input will be inactive until a valid calibration is assigned.' The only pin that lost its calibration in that save is VIMCOM device-1 ordinal 7, which held Eclipse 150mm. So ordinal 7 is AV 6.",
-      "evidence": "Dash Manager's own build warning, cross-referenced against the parsed pin inventory",
-      "significance": "The first hard link between VIMCOM ordinal position and a physical connector pin. Every pin table in this repo has carried the caveat that ordinals are not connector pins; this is one anchor against that.",
-      "caution": "ONE anchor. Do not extrapolate a whole ordinal-to-AV mapping from it \u2014 the offset need not be uniform, and ordinals 1 and 4 also carry shock-pot calibrations without a known pin. More anchors come free from build warnings: un-calibrate a pin, read which AV number Dash Manager names."
+      "status": "CONTRADICTED \u2014 do not use",
+      "detail": "Retracted. A Dash Manager warning named AV 6 as having lost its calibration, and ordinal 7 was the only pin whose calibration changed in that save, so this was recorded as ordinal 7 = AV 6. Two later observations contradict it: the pin row screenshot shows AV 8 as 'Rear Right Shock Pot', and ordinal 7 binds to exactly that channel; and after the rename Harry reported AV 8 reading ZZTESTCHAN, which is also ordinal 7.",
+      "resolution": "Ordinal 7 is most likely AV 8, on two independent observations against one. But the warning is real, so something un-calibrated AV 6 in that save and the accumulated edits make it unsafe to say which pin. Re-test cleanly: from the untouched baseline, un-calibrate ONE named pin and read which AV number the build warning gives.",
+      "lesson": "The warning was one data point and it was recorded as confirmed too quickly."
     }
   }
 }

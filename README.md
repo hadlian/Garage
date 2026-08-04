@@ -60,9 +60,15 @@ That closed an open question from the PDM work: `Transmitt to PDM` is `0x118`,
 exactly the id the PDM decodes as `CDL3.*`. The C1212 is the source and those
 `CDL3` names are stale labels from a previous dash.
 
-Still missing: which channel sits on which pin, which display field is on which
-page, and the alarm thresholds. All need controlled edits — see
-`docs/C1212_CHECKLIST.md`.
+**Channel-to-pin binding is solved.** Each VIMCOM pin object holds a `u16`
+channel id into the `CHANL_D` table, so the schematic now shows which channel
+sits on which pin — 18 bound pins across the two devices. Every one is
+corroborated by the calibration already on that pin: the Eclipse 100mm pins bind
+to the front shock pots, the 150mm pins to the rears, the six E888 thermocouple
+pins to TC1–TC6. Alarm thresholds are decoded too.
+
+Still open: which *physical* AV number each VIMCOM ordinal is, and which display
+field sits on which page. See `docs/C1212_CHECKLIST.md`.
 
 **M800 — IO partly mapped.** No pinout exists in the file as text. The auxiliary
 output table and the channel selection list were located by controlled edit; see
