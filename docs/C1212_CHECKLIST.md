@@ -59,23 +59,23 @@ Save as `Alsense AlarmTest.c1212v64`.
 
 ---
 
-## Save 3 — Channel naming and display pages
+## Save 3 — Channel rename — proves the pin/channel link and the CHANL_D layout at once
 
-**Screens:** Channel list · display page editor
+**Screens:** Channel list, then look at the pin list
 
-Replaces an earlier save that asked for maths channels — the C1212 has none, so that experiment was impossible. These two edits close real gaps instead: the CHANL_D name offset end to end, and the display page grouping, which is currently inferred from label spacing rather than decoded.
+The pin list shows AV 8 as 'Rear Right Shock Pot'. That name is also a CHANL_D record. Whether the pin holds a copy of the name or a reference to the record is the whole question, and renaming answers it by observation before any diffing: rename the channel, then look at the pin row. If AV 8 now reads ZZTESTCHAN the pin references the record by index and the binding is an index we can find. If AV 8 still reads the old name they are independent copies.
 
 | Field | Reads now | Set to |
 |---|---|---|
-| An existing channel's long name |  | ZZTESTCHAN |
-| The same channel's short name |  | ZZT |
-| Move one field to a different display page |  | note both pages |
+| Channel long name 'Rear Right Shock Pot' | Rear Right Shock Pot | ZZTESTCHAN |
+| Its short name | RRSP | ZZT |
+| THEN: what does the AV 8 pin row say? | Rear Right Shock Pot | ← tell me this |
 
 Save as `Alsense NameTest.c1212v64`.
 
-→ The rename should land at +0x12 and +0x30 of one CHANL_D record, confirming that layout.
+→ The rename should land at +0x12 and +0x30 of one CHANL_D record, confirming that layout end to end.
 
-→ The moved field shows where page membership is stored, which would turn the 4 screens from inferred into decoded.
+→ Whatever the pin row says settles how pin-to-channel binding works, without needing to decode anything.
 
 ---
 

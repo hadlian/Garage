@@ -259,9 +259,9 @@
       },
       {
         "n": 3,
-        "title": "Channel naming and display pages",
-        "screens": "Channel list \u00b7 display page editor",
-        "note": "Replaces an earlier save that asked for maths channels \u2014 the C1212 has none, so that experiment was impossible. These two edits close real gaps instead: the CHANL_D name offset end to end, and the display page grouping, which is currently inferred from label spacing rather than decoded.",
+        "title": "Channel rename \u2014 proves the pin/channel link and the CHANL_D layout at once",
+        "screens": "Channel list, then look at the pin list",
+        "note": "The pin list shows AV 8 as 'Rear Right Shock Pot'. That name is also a CHANL_D record. Whether the pin holds a copy of the name or a reference to the record is the whole question, and renaming answers it by observation before any diffing: rename the channel, then look at the pin row. If AV 8 now reads ZZTESTCHAN the pin references the record by index and the binding is an index we can find. If AV 8 still reads the old name they are independent copies.",
         "columns": [
           "Field",
           "Reads now",
@@ -269,25 +269,25 @@
         ],
         "rows": [
           [
-            "An existing channel's long name",
-            "",
+            "Channel long name 'Rear Right Shock Pot'",
+            "Rear Right Shock Pot",
             "ZZTESTCHAN"
           ],
           [
-            "The same channel's short name",
-            "",
+            "Its short name",
+            "RRSP",
             "ZZT"
           ],
           [
-            "Move one field to a different display page",
-            "",
-            "note both pages"
+            "THEN: what does the AV 8 pin row say?",
+            "Rear Right Shock Pot",
+            "\u2190 tell me this"
           ]
         ],
         "filename": "Alsense NameTest.c1212v64",
         "after": [
-          "The rename should land at +0x12 and +0x30 of one CHANL_D record, confirming that layout.",
-          "The moved field shows where page membership is stored, which would turn the 4 screens from inferred into decoded."
+          "The rename should land at +0x12 and +0x30 of one CHANL_D record, confirming that layout end to end.",
+          "Whatever the pin row says settles how pin-to-channel binding works, without needing to decode anything."
         ]
       },
       {
@@ -394,6 +394,11 @@
       "status": "confirmed",
       "detail": "The C1212 has no user-programmable maths channels. MoTeC confirms the C12-series loggers do not support customised arithmetic channels, which is why Dash Manager has no Channel Maths menu.",
       "consequence": "The 113 CHANL_D records are a channel *list* \u2014 user-supplied names and short names for channels the dash receives \u2014 not computed channels. Anything arithmetic has to happen upstream in the ECU or downstream in i2, not on the dash."
+    },
+    "pin_inventory_is_hardware": {
+      "status": "confirmed",
+      "detail": "Across all 43 configs in the Dash Manager folder the pin count is 35 with the dash alone and 63 with the E888 expander attached \u2014 never anything else. The pin inventory is fixed by hardware, not by configuration.",
+      "consequence": "The configuration signal is the *calibrated* count, which ranges 11 to 25 across those configs. A pin with no calibration is simply unconfigured."
     }
   }
 }
