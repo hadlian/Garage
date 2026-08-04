@@ -1,5 +1,5 @@
 {
-  "format": "MoTeC M800 \u2014 ECU Manager 3.5 (.e35)",
+  "format": "MoTeC M800 — ECU Manager 3.5 (.e35)",
   "file_size": 73728,
   "about": [
     "Offset map for the M800 calibration file, built by controlled edits: open a tune in",
@@ -103,20 +103,26 @@
   },
   "fields": [
     {
-      "name": "Custom data set / channel selection list",
+      "name": "Custom data sets - channel selection, 8 sets of 16",
       "screen": "Communications > Setup Custom Data Sets",
       "offset": "0x0003A",
       "end": "0x00139",
       "element": "u16",
       "empty_marker": "0x7FFF",
       "status": "confirmed",
-      "evidence": "Z4 config 2_1_25.e35 and Z4 config 2_1_25test.e35 are byte-identical apart from this region, the config name, and 0x06FE6. 12_19_25test extends 2_1_25test by 15 entries, pure append, nothing reordered. Factory Start.e35 leaves it empty.",
+      "evidence": "128 slots at 0x3A, exactly 8 x 16. Three observations rule out one flat list: a partly-filled set keeps its empty slots at the end of the set (set 5 of 12_19_25test is 15/16); a whole 16-slot run is empty with populated sets either side (set 3 of 12_19_25test); and the same id occurs in two sets (5 and 6 in sets 0 and 2), which a single selection list cannot contain. Z4 config 2_1_25.e35 and 2_1_25test.e35 are byte-identical apart from this region, the config name, and 0x06FE6. Factory Start.e35 leaves it empty.",
       "decode": "channel ids; validated 6/6 against Layouts/Z4.cml ChannelId/Caption pairs up to id 26. Beyond id 26 the dash master list and ECU Manager's internal table disagree - do not name those without a new anchor.",
       "observed": {
-        "Z4 config 12_19_25test": "77 entries",
-        "Z4 config 2_1_25test": "62 entries",
+        "Z4 config 12_19_25test": "79 entries; sets 0,1,2 full, 3 empty, 4 full, 5 has 15",
+        "Z4 config 2_1_25test": "64 entries; sets 0-3 full, 4-7 empty",
+        "Z4 LambdaChange": "79 entries; same sets as 12_19_25test, derived from it",
         "Start": "empty"
-      }
+      },
+      "count": 8,
+      "stride": 32,
+      "set_len": 16,
+      "corrected": "Earlier reading called 12_19_25test a pure append of 2_1_25test extending it by 15 entries, nothing reordered. Set-aware, that is wrong: sets 0-2 are identical, 2_1_25test's set 3 re-appears unchanged as set 4, and set 5 is new. A moved set is indistinguishable from an append when the region is read flat. The counts were also two too low throughout - build.py scanned from 0x3E, skipping slot 0 (holds 0) and slot 1 (holds id 391), so 79/64 were reported as 77/62.",
+      "open_question": "Slot 0 of set 0 holds 0 rather than the 0x7FFF empty marker on both populated tunes. Whether that is channel id 0 or a 'none' placeholder is not established. Id 391 in slot 1 occurs nowhere else below 0x8000; ids in the 300s are otherwise normal here (311 sits in set 2), so it is most likely a genuine id."
     },
     {
       "name": "Config name string",
@@ -194,14 +200,14 @@
     "evidence": "the lambda-only save changed 0x0603E and the name and nothing else. A checksummed format would rewrite a common byte on every save. This is what keeps diffs clean."
   },
   "checklist": {
-    "title": "M800 mapping checklist \u2014 IO and communications",
+    "title": "M800 mapping checklist — IO and communications",
     "intro": [
       "Four saves in ECU Manager map the parts you care about. Nothing here touches the fuel or ignition tables."
     ],
     "protocol": [
-      "Always start from the same baseline \u2014 source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file. Z4 LambdaChange.e35 already holds two edits, which is why its diff shows four runs instead of one. Save new tunes into source/m800-tunes/.",
+      "Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file. Z4 LambdaChange.e35 already holds two edits, which is why its diff shows four runs instead of one. Save new tunes into source/m800-tunes/.",
       "Give every field in a save a DIFFERENT value. The diff shows one run per field; you match run to field by the value you typed. Same value twice and the two runs become indistinguishable.",
-      "Write down what each field read BEFORE you change it. The before/after pair is what pins the encoding \u2014 that is how 101 to 0 proved the aux byte is a list position rather than a function number.",
+      "Write down what each field read BEFORE you change it. The before/after pair is what pins the encoding — that is how 101 to 0 proved the aux byte is a list position rather than a function number.",
       "Save As a new filename. Do not overwrite, do not send to the ECU.",
       "One save per section, then run the diff before moving on."
     ],
@@ -274,8 +280,8 @@
       {
         "n": 2,
         "title": "Analog inputs and sensors",
-        "screens": "Sensor Setup \u00b7 Input Setup \u00b7 Wide Band Lambda Setup",
-        "note": "This is the save that produces the actual pinout \u2014 which analog pin carries which sensor. Change as many analog inputs as the screen exposes, each to a different sensor.",
+        "screens": "Sensor Setup · Input Setup · Wide Band Lambda Setup",
+        "note": "This is the save that produces the actual pinout — which analog pin carries which sensor. Change as many analog inputs as the screen exposes, each to a different sensor.",
         "columns": [
           "Field",
           "Reads now",
@@ -283,7 +289,7 @@
         ],
         "rows": [
           [
-            "AV1 \u2013 AV8 function",
+            "AV1 – AV8 function",
             "",
             ""
           ],
@@ -298,12 +304,12 @@
             ""
           ],
           [
-            "Wide Band Lambda \u2014 Sensor Type (LA1)",
+            "Wide Band Lambda — Sensor Type (LA1)",
             "",
             ""
           ],
           [
-            "Wide Band Lambda \u2014 Calibration Number (LA1)",
+            "Wide Band Lambda — Calibration Number (LA1)",
             "",
             ""
           ]
@@ -316,7 +322,7 @@
       },
       {
         "n": 3,
-        "title": "Auxiliary outputs 1, 2, 3, 4, 6 \u2014 do this one first",
+        "title": "Auxiliary outputs 1, 2, 3, 4, 6 — do this one first",
         "screens": "Aux Output Setup",
         "note": "The table at 0x06F8E is located and aux 5 is confirmed. This save settles whether the run really starts at aux 1, and decodes the rest. The expected bytes assume the position+1 rule holds.",
         "columns": [
@@ -361,14 +367,14 @@
         "after": [
           "If they land as predicted, the encoding is proven across the whole table and every aux decodes.",
           "If they land shifted by one position, the run starts somewhere other than aux 1 and the map gets corrected.",
-          "The 'reads now' column matters most here \u2014 it directly answers whether aux 2 is really Drive by Wire, which ECU Manager says is Aux1-only."
+          "The 'reads now' column matters most here — it directly answers whether aux 2 is really Drive by Wire, which ECU Manager says is Aux1-only."
         ]
       },
       {
         "n": 4,
         "title": "Communications",
-        "screens": "Communications > CAN Setup \u00b7 RS232 Telemetry Setup \u00b7 Setup Custom Data Sets \u00b7 MDD Setup",
-        "note": "The custom data set is very likely the 77-entry list already mapped at 0x0003A \u2014 adding one channel there confirms it and tells us which screen owns it.",
+        "screens": "Communications > CAN Setup · RS232 Telemetry Setup · Setup Custom Data Sets · MDD Setup",
+        "note": "The custom data set is very likely the 77-entry list already mapped at 0x0003A — adding one channel there confirms it and tells us which screen owns it.",
         "columns": [
           "Field",
           "Reads now",
@@ -404,6 +410,6 @@
     ]
   },
   "open_questions": [
-    "The M800's own CAN setup has not been located in the file. It is documented from the consumers' side instead \u2014 the dash expects 'MoTeC M800 (V3.3+) Set 1' at 0x5F0 and the PDM reads 0x118. Save 4 of the checklist would locate the ECU-side configuration."
+    "The M800's own CAN setup has not been located in the file. It is documented from the consumers' side instead — the dash expects 'MoTeC M800 (V3.3+) Set 1' at 0x5F0 and the PDM reads 0x118. Save 4 of the checklist would locate the ECU-side configuration."
   ]
 }

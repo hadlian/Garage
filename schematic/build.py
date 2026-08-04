@@ -435,35 +435,39 @@ def parse_master_chl(path=None):
     return {int(k): v for k, v in (_CH.get("names") or {}).items()}
 
 
-def parse_id_tables(data, start=0x3E, limit=0x400, gap=8):
-    """M800: a region of 16-bit slots holding small IDs, 0x7FFF meaning empty.
+DSET_BASE, DSET_COUNT, DSET_LEN = 0x3A, 8, 16
 
-    Below `start` the words are mixed-magnitude parameters (8500, 4020, 1520);
-    from `start` they become small ordered IDs, which is why the boundary is
-    fixed here rather than sniffed. Blocks are split on a run of `gap` or more
-    consecutive empties. What the IDs index is NOT established — see the note
-    rendered alongside this table in the output.
+
+def parse_datasets(data, base=DSET_BASE, count=DSET_COUNT, size=DSET_LEN):
+    """M800 custom data sets: `count` fixed sets of `size` 16-bit channel ids.
+
+    The region is 0x3A–0x139 — 128 slots, exactly 8 x 16 — and 0x7FFF marks an
+    unused slot. The structure is fixed, not sniffed, because three independent
+    observations rule out reading it as one flat list:
+
+      * a partly-filled set has its empties at the END of the set, never
+        scattered (set 5 of 12_19_25test is 15/16);
+      * a whole 16-slot run can be empty with populated sets on both sides of
+        it, which a flat list cannot produce;
+      * the same id appears in more than one set (ids 5 and 6 are in sets 0 and
+        2), which a single selection list cannot contain.
+
+    Set boundaries are what make the 2_1_25test -> 12_19_25test change legible:
+    set 3 was cleared and its 16 entries re-appear as set 4. Read flat, that
+    looks like a pure append; read as sets, it is a move.
+
+    Slot 0 of set 0 holds 0 rather than 0x7FFF on both populated tunes. It is
+    kept — 0 is not the empty marker here — but see the map's open question:
+    whether it is channel id 0 or a "none" placeholder is not established.
     """
-    blocks, cur, off, empties = [], [], start, 0
-    i = start
-    while i < limit:
-        x = struct.unpack_from("<H", data, i)[0]
-        if x == EMPTY:
-            empties += 1
-        elif 0 < x < 0x400:
-            if empties >= gap and cur:
-                blocks.append({"off": off, "ids": cur})
-                cur, off = [], i
-            elif cur:
-                cur += [EMPTY] * empties
-            empties = 0
-            cur.append(x)
-        else:
-            break
-        i += 2
-    if cur:
-        blocks.append({"off": off, "ids": cur})
-    return [b for b in blocks if len(b["ids"]) >= 8]
+    sets = []
+    for s in range(count):
+        off = base + s * size * 2
+        slots = [struct.unpack_from("<H", data, off + 2 * i)[0] for i in range(size)]
+        ids = [x for x in slots if x != EMPTY]
+        sets.append({"n": s, "off": off, "ids": ids,
+                     "trailing_gap": ids != [x for x in slots[:len(ids)]]})
+    return sets
 
 
 def cstr(data, off, limit=48):
@@ -579,17 +583,15 @@ def parse_ecu(path):
              if (o < 0x80f0 or o >= 0x8200)
              and re.fullmatch(r"[A-Za-z][\w ]{3,}", s)
              and len(set(s.strip())) >= 5 and s != name]
-    tables = parse_id_tables(data)
+    sets = parse_datasets(data)
     chl = parse_master_chl()
     chans, n = [], 0
-    for ti, t in enumerate(tables):
+    for t in sets:
         for x in t["ids"]:
-            if x in (EMPTY, 0):
-                continue
             n += 1
-            chans.append({"n": n, "run": ti + 1, "id": x,
-                          "name": chl.get(x, "") if x <= ANCHOR_MAX else "",
-                          "beyond": x > ANCHOR_MAX})
+            chans.append({"n": n, "set": t["n"], "id": x,
+                          "name": chl.get(x, "") if 0 < x <= ANCHOR_MAX else "",
+                          "beyond": x > ANCHOR_MAX, "zero": x == 0})
 
     # sibling tunes in the ECU Manager folder: how many channels each selects.
     # This is what establishes the region as a user-built list rather than
@@ -597,15 +599,16 @@ def parse_ecu(path):
     peers = []
     for p in sorted(ECU_MGR_DIR.glob("*.e35")) if ECU_MGR_DIR.exists() else []:
         try:
-            pd = p.read_bytes()
-            ids = [x for tt in parse_id_tables(pd) for x in tt["ids"]
-                   if x not in (EMPTY, 0)]
-            peers.append({"file": p.name, "n": len(ids), "ids": ids})
+            ps = parse_datasets(p.read_bytes())
+            peers.append({"file": p.name,
+                          "n": sum(len(t["ids"]) for t in ps),
+                          "sets": [t["ids"] for t in ps],
+                          "ids": [x for t in ps for x in t["ids"]]})
         except OSError:
             pass
 
     return {"size": len(data), "name": name, "notes": notes, "other": ident,
-            "tables": tables, "channels": chans, "peers": peers,
+            "sets": sets, "channels": chans, "peers": peers,
             "have_chl": bool(chl)}
 
 
@@ -637,10 +640,16 @@ def render_map(fn, label, m):
         span = esc(f.get("offset", ""))
         if f.get("end") and f["end"] != f.get("offset"):
             span += "&ndash;" + esc(f["end"])
-        detail = f.get("evidence") or f.get("note") or f.get("hypothesis") or ""
+        detail = esc(f.get("evidence") or f.get("note") or f.get("hypothesis") or "")
+        # A correction or an open question that lives only in the JSON is a way
+        # for the data and the drawing to disagree. Both belong on the page.
+        for k, lbl in (("corrected", "Corrected"), ("open_question", "Open question"),
+                       ("unknown", "Not established")):
+            if f.get(k):
+                detail += f'<br><b>{lbl}:</b> {esc(f[k])}'
         rows += (f'<tr><td><code>{span}</code></td><td>{esc(f.get("name"))}</td>'
                  f'<td class="cf-{f.get("status","candidate")}">{esc(f.get("status"))}</td>'
-                 f'<td class=m>{esc(detail)}</td></tr>')
+                 f'<td class=m>{detail}</td></tr>')
     extra = ""
     for key, title in (("record_layouts", "Record layouts"),
                        ("encodings", "Encodings")):
@@ -966,28 +975,49 @@ def build(date_str=None, out=None):
     # ---- M800 channel selection list
     ecu_rows = ""
     for c in ecu["channels"]:
-        label = (esc(c["name"]) if c["name"]
+        label = ('<span class=none>0 &mdash; not established</span>' if c["zero"]
+                 else esc(c["name"]) if c["name"]
                  else '<span class=none>not resolved</span>')
         ecu_rows += (f'<tr><td class=n>{c["n"]}</td><td>{c["id"]}</td>'
-                     f'<td>{label}</td><td class=m>run {c["run"]}</td></tr>')
+                     f'<td>{label}</td><td class=m>set {c["set"]}</td></tr>')
 
     peers = ecu["peers"]
     this_n = len(ecu["channels"])
     empties = [p for p in peers if p["n"] == 0]
     filled = [p for p in peers if p["n"] > 0]
+    def peer_note(p):
+        if not p["n"]:
+            return "region empty"
+        return "sets " + ", ".join(str(i) for i, s in enumerate(p["sets"]) if s)
+
     peer_rows = "".join(
         f'<tr><td>{esc(p["file"])}</td><td class=n>{p["n"] or "—"}</td>'
-        f'<td class=m>{"selection built" if p["n"] else "region empty"}</td></tr>'
+        f'<td class=m>{peer_note(p)}</td></tr>'
         for p in peers)
-    # is this file a pure append of a shorter sibling?
-    append_of = ""
-    mine = [c["id"] for c in ecu["channels"]]
+    # How this file's sets relate to a shorter sibling's. Set-aware on purpose:
+    # read as one flat list, a set that moved is indistinguishable from an
+    # append, which is the error this section used to state as fact.
+    mine_sets = {t["n"]: t["ids"] for t in ecu["sets"] if t["ids"]}
+    rel = "The lists differ between configs."
     for p in filled:
-        if p["ids"] != mine and mine[:len(p["ids"])] == p["ids"]:
-            append_of = (f'{esc(p["file"])} holds the first {len(p["ids"])} of these '
-                         f'entries in the same order, with the remaining '
-                         f'{len(mine) - len(p["ids"])} appended after it &mdash; nothing '
-                         f'reordered, nothing removed.')
+        peer_sets = {i: s for i, s in enumerate(p["sets"]) if s}
+        if peer_sets == mine_sets or not peer_sets:
+            continue
+        same = [i for i in peer_sets if mine_sets.get(i) == peer_sets[i]]
+        moved = [(i, j) for i in peer_sets if i not in same
+                 for j in mine_sets if mine_sets[j] == peer_sets[i]]
+        added = [j for j in mine_sets if j not in same and j not in [m[1] for m in moved]]
+        if not moved and not added:
+            continue
+        bits = [f'sets {", ".join(str(i) for i in sorted(same))} are identical'] if same else []
+        bits += [f'its set {i} re-appears unchanged as set {j} here'
+                 for i, j in sorted(moved)]
+        bits += [f'set {j} ({len(mine_sets[j])} entries) is new'
+                 for j in sorted(added)]
+        rel = (f'Against <code>{esc(p["file"])}</code>: ' + "; ".join(bits) +
+               '. Read as one flat list that looks like a plain append, which is '
+               'what the set boundaries correct.')
+        break
 
     # ---- system CAN topology, cross-referenced across all three files
     topo = [
@@ -1283,8 +1313,9 @@ axis labels in the file.</p>
 <div class="note w"><b>This file is a test configuration, and one section of it reflects that.</b>
 <code>{esc(ECU_FILE)}</code> is byte-identical to the copy in the ECU Manager folder, so it is
 the file it claims to be &mdash; but it is a &ldquo;test&rdquo; save, and that matters for
-exactly one thing. The <b>channel selection list is populated only in test configs</b> (77
-here, 62 in the February save, empty in every other Z4 tune), so that section describes a
+exactly one thing. The <b>channel selection list is populated only in test configs</b> ({this_n}
+here, {next((p["n"] for p in peers if p["n"] and p["n"] != this_n), 0)} in the February save,
+empty in every other Z4 tune), so that section describes a
 datalogging session rather than how the car normally runs. Everything else is common
 property: the auxiliary output table reads <code>05 06 09 09 0B 03</code> and the lambda
 byte reads <code>0x08</code> in <i>every</i> Z4 calibration from 2021 to 2025, test or not.
@@ -1297,13 +1328,23 @@ drives, is not recoverable here. ECU Manager shows it directly; see the note at 
 this section. The <code>.e35</code> extension is the ECU Manager 3.5 file format, matching
 the <code>M800-v35</code> install.</div>
 
-<h3 class="sec">Channel selection list &mdash; {this_n} entries</h3>
+<h3 class="sec">Custom data sets &mdash; {this_n} entries across
+{len(mine_sets)} of {DSET_COUNT} sets</h3>
+<div class="note i"><b>The region is eight fixed sets of {DSET_LEN}, not one list.</b>
+<code>0x3A&ndash;0x139</code> is 128 slots, exactly {DSET_COUNT}&nbsp;&times;&nbsp;{DSET_LEN},
+and three things rule out reading it flat: a partly-filled set keeps its empty slots at the
+<i>end</i>; a whole {DSET_LEN}-slot run can be empty with populated sets either side of it;
+and the same id appears in two different sets (5 and 6 are in sets 0 and 2), which one
+selection list cannot do. The screen name is plural &mdash; <i>Setup Custom Data
+Set<b>s</b></i> &mdash; and this is why.</div>
 <div class="note i"><b>What this region is, is now settled by evidence rather than shape.</b>
 Comparing the {len(peers)} tunes in the ECU Manager folder: the factory
-<code>Start.e35</code> and {len(empties) - 1} others leave the region empty, and only the two
-&ldquo;test&rdquo; configs populate it. {append_of or "The lists differ between configs."}
-A region that is blank in the factory file, filled in only on test tunes, and extended by
-appending is a user-built ordered channel selection &mdash; a logging or telemetry set. It
+<code>Start.e35</code> and {len(empties) - 1} others leave the region empty, and {len(filled)}
+populate it &mdash; the two &ldquo;test&rdquo; saves, plus
+<code>Z4 LambdaChange.e35</code>, which was derived from one of them and carries its sets
+unchanged. {rel}
+A region that is blank in the factory file, filled in only on test tunes, and edited a set
+at a time is a user-built channel selection &mdash; a logging or telemetry set. It
 is not fixed data. The region is bounded exactly: <code>Z4 config 2_1_25.e35</code> and
 <code>Z4 config 2_1_25test.e35</code> are byte-identical apart from
 <code>0x3A&ndash;0xB9</code>, the config-name string, and one byte at
