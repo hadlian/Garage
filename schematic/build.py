@@ -6,9 +6,9 @@ Reads the three configuration files in this directory and writes one
 self-contained HTML schematic. Same house style as the Ravin M3 schematic:
 plain Python 3, no dependencies, works offline, prints two-up.
 
-    python3 build_z4_schematic.py                  # -> z4_motec_schematic.html
-    python3 build_z4_schematic.py --out foo.html
-    python3 build_z4_schematic.py --date "14 Sep 2026"
+    python3 build.py                  # -> z4_pinout_schematic.html
+    python3 build.py --out foo.html
+    python3 build.py --date "14 Sep 2026"
 
 Sources, all read at build time — nothing is transcribed by hand:
 
@@ -1338,23 +1338,28 @@ are decoded bit-by-bit in the receive table above.</p>
 {fin_html}
 
 <h2>C1212 dash logger &mdash; {esc(dash['name'])}</h2>
-<p class="meta">{dash['size']:,} bytes. Binary, no published schema &mdash; the sections below
-are the embedded string tables, read literally. Nothing numeric in this file has been
-decoded, so no thresholds, scaling or channel bindings are claimed.</p>
+<p class="meta">{dash['size']:,} bytes. Binary, no published schema. Much of what follows is
+still the embedded string tables read literally, but no longer all of it: the CAN ids, the
+alarm thresholds and their per-channel scaling, the pin-to-channel bindings and the CAN
+message byte layouts are decoded, each against an anchor stated where it is claimed. Every
+section below says which it is, and the offset map records the evidence.</p>
 
 <h3 class="sec">Pin inventory
 ({sum(len(d['pins']) for d in dash['devices'])} across {len(dash['devices'])} devices)</h3>
-<div class="note w"><b>These are ordinal positions, not connector pin numbers.</b>
-The config serialises its pins in pin-manager order; the file contains no mapping from that
-order to the physical connector, and none is invented here. Use the C1212 and expander
-pinout sheets to go from <i>#</i> to a wire. What <i>is</i> from the file: how many pins of
-each type exist, which carry a calibration, and which sensor is on them.</div>
+<div class="note w"><b><i>#</i> is an ordinal position, not a connector pin number.</b>
+The config serialises its pins in pin-manager order. The <i>Connector</i> column is filled
+where a Dash Manager warning tied a VIMCOM ordinal to a named connector pin and is blank
+where nothing anchors it &mdash; blank means unknown, not unused. Use the C1212 and expander
+pinout sheets for the rest.</div>
 <div class="legend">{''.join(f'<span class="lg"><i style="background:var(--c-{k})"></i>{esc(x["label"])}</span>' for k, x in DASH_LEGEND.items())}</div>
 {dev_sections}
-<div class="note i">A pin with no calibration is unconfigured &mdash; that is the only
-in-use signal the file gives, since the channel records carry no pin reference, so which
-named channel sits on which pin is not recoverable. The three accelerometer axes and the
-two internal C1xx channels are the dash&rsquo;s own hardware, not harness pins.</div>
+<div class="note i">A pin with no calibration is unconfigured, and that remains the
+clearest in-use signal the file gives. Channel-to-pin binding <i>is</i> recoverable &mdash;
+each pin object carries a channel id pointing into the channel table &mdash; but only where
+the channel is a user record; pins holding built-in channels are suppressed rather than
+guessed at, which is why some rows read <i>unbound</i>. See the pin-binding record layout
+for what corroborates each one. The three accelerometer axes and the two internal C1xx
+channels are the dash&rsquo;s own hardware, not harness pins.</div>
 
 <h3 class="sec">CAN templates ({len(dash['can'])})</h3>
 <div class="note i"><b>CAN ids decoded.</b> Each template is a {esc('0x2050')}-byte block with
@@ -1598,10 +1603,11 @@ edit revealed a seven-entry table.</div>
 
 <footer>Colour marks the signal class and is a scanning aid only &mdash; every pin carries
 its designation and function in text, so nothing depends on colour alone. The PDM section is
-parsed from the XML and is complete. The dash and ECU sections are string extractions from
-undocumented binaries and are deliberately partial: absence of an item here means it was not
-readable as text, not that it is absent from the configuration.
-Built by <code>build_z4_schematic.py</code> from the three source files in this directory.
+parsed from the XML and is complete. The dash and ECU sections come from undocumented
+binaries and are partial: part string extraction, part decoded structure, with each decode
+stated where it is claimed and evidenced in the offset map. Absence of an item still means
+it was not readable, not that it is absent from the configuration.
+Built by <code>build.py</code> from the three source files in this directory.
 </footer>
 </div></body></html>"""
 
