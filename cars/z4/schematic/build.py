@@ -179,12 +179,16 @@ def write_checklist_md(fn, m, out):
     if c.get("command"):
         L += ["", "After each save:", "", "```bash", c["command"], "```"]
     for s in c["saves"]:
-        L += ["", "---", "", f"## Save {s['n']} — {s['title']}", "",
+        L += ["", "---", "", f"## {'Save' if s.get('filename') else 'Item'} {s['n']} — {s['title']}", "",
               f"**Screens:** {s['screens']}", "", s.get("note", ""), ""]
         cols = s.get("columns", [])
         L += ["| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]
         L += ["| " + " | ".join(r) + " |" for r in s.get("rows", [])]
-        L += ["", f"Save as `{s['filename']}`."]
+        # Not every item is a save. The cheapest thing on a checklist can be a
+        # reading that needs no file at all, and a renderer that always prints
+        # "Save as" cannot express that.
+        if s.get("filename"):
+            L += ["", f"Save as `{s['filename']}`."]
         for a in s.get("after", []):
             L += ["", f"→ {a}"]
     if c.get("footnotes"):
@@ -216,11 +220,11 @@ def render_checklist(label, m):
             f'<td>{esc(v) if v else "<span class=none>&nbsp;</span>"}</td>' for v in r)
             + "</tr>" for r in s.get("rows", []))
         out.append(
-            f'<div class="save"><b>Save {s.get("n")} &mdash; {esc(s.get("title"))}</b>'
+            f'<div class="save"><b>{"Save" if s.get("filename") else "Item"} {s.get("n")} &mdash; {esc(s.get("title"))}</b>'
             f'<p class=m><b>Screens:</b> {esc(s.get("screens"))}</p>'
             f'<p class=m>{esc(s.get("note"))}</p>'
             f'<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
-            f'<p class=m>Save as <code>{esc(s.get("filename"))}</code></p>'
+            + (f'<p class=m>Save as <code>{esc(s.get("filename"))}</code></p>' if s.get("filename") else "")
             + "".join(f'<p class=m>&rarr; {esc(x)}</p>' for x in s.get("after", []))
             + "</div>")
     for f in c.get("footnotes", []):

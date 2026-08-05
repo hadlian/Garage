@@ -207,7 +207,8 @@
   "checklist": {
     "title": "M800 mapping checklist — IO and communications",
     "intro": [
-      "Four saves in ECU Manager map the parts you care about. Nothing here touches the fuel or ignition tables."
+      "Six items in ECU Manager. The first needs no save at all and is the cheapest thing on this list — do it while the tune is open for anything else.",
+      "Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose."
     ],
     "protocol": [
       "Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file. Z4 LambdaChange.e35 already holds two edits, which is why its diff shows four runs instead of one. Save new tunes into source/m800-tunes/.",
@@ -408,10 +409,69 @@
           ]
         ],
         "filename": "Z4 CommsTest.e35"
+      },
+      {
+        "n": 5,
+        "title": "Read two things off the logging setup — no save needed",
+        "screens": "Communications > Setup Custom Data Sets, or the logging setup list",
+        "note": "This settles 392 channel names for the price of looking at a screen. ECU Manager's own channel list has been extracted from WinEMP.exe and the .e35's selection ids demonstrably index into it — 51 of 51 consecutive id pairs land on consecutive names. What is not known is whether id N is the Nth name or the N+1th, and the car's own data argues both ways. Either answer below fixes it.",
+        "columns": [
+          "Question",
+          "Answer"
+        ],
+        "rows": [
+          [
+            "What is the FIRST channel in the selected list?",
+            "if RPM, ids are 0-based; if something else, note what"
+          ],
+          [
+            "Is 'Aux Out1 Duty Cycle' among the selected channels?",
+            "yes means 1-based, no means 0-based"
+          ]
+        ],
+        "filename": "",
+        "after": [
+          "Those two answers disagree only if something else is going on, in which case write down both and stop — that is a finding in itself.",
+          "With the offset fixed, the 60 channels the schematic currently prints as bare ids all resolve, and the leading 0 in the selection list stops being a mystery."
+        ]
+      },
+      {
+        "n": 6,
+        "title": "Identify one table — the only way in",
+        "screens": "any table you can name: main fuel, main ignition",
+        "note": "The tuning tables ARE in the file, unencrypted and table-shaped: 173 ascending u16 runs, an axis at 0x01004 reading 0, 500, 550, 600 on this car against 0, 673, 704, 753 on the factory file, and a block at 0x01FBA of ten rows of twenty at a 0x28 stride. What is missing is any statement of WHICH table is which. Change ONE cell, in a table you can name, to a distinctive value — and write down what it read before, because the before/after pair is what decodes it rather than merely locating it.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "Table name (write it down exactly)",
+            "",
+            ""
+          ],
+          [
+            "Which cell — its RPM site and its load site",
+            "",
+            ""
+          ],
+          [
+            "The value in that cell",
+            "",
+            "something unmistakable"
+          ]
+        ],
+        "filename": "Z4 TableTest.e35",
+        "after": [
+          "One changed u16 in a 73,728-byte file is unmissable in the diff, and it gives the table, its stride and both its axes at once — the same way one aux edit gave the whole aux table.",
+          "Repeat per table. Each is cheap once the first has shown you the shape."
+        ]
       }
     ],
     "footnotes": [
-      "Alarms are barely an M800 feature and maths channels are not a feature of either box. The M800 has User Channel 1-8, engine-protection limits, Aux Tables and the Driver Warning Alarm aux function; the C1212 has real alarms but no user-programmable arithmetic. A computed value that needs to reach the dash must be built in the ECU and sent over CAN."
+      "Alarms are barely an M800 feature and maths channels are not a feature of either box. The M800 has User Channel 1-8, engine-protection limits, Aux Tables and the Driver Warning Alarm aux function; the C1212 has real alarms but no user-programmable arithmetic. A computed value that needs to reach the dash must be built in the ECU and sent over CAN.",
+      "Item 5 is free and item 6 costs one save. Between them they are worth more than the other four combined: one resolves every unnamed channel on the schematic, the other opens the part of the file nothing has read."
     ]
   },
   "open_questions": [
