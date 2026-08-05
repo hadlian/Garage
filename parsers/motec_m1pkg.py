@@ -7,13 +7,18 @@
 
 What this gets you, and what it does not.
 
-A .m1pkg is FIRMWARE — the strategy, its calibration table definitions and the
-release notes. It is not the car's calibration, and in particular it does NOT
-contain the Input/Output resource assignments that
-cars/m3/schematic/data/ecu_resources.json is waiting for. That was checked rather than
-assumed: no occurrence of "Resource", "Pin", "Analogue", "Half Bridge" or
-"Input" anywhere in a fully decompressed 2.9 MB package, and no nested
-compressed sections hiding them. The resource map has to be read off the ECU.
+A .m1pkg is FIRMWARE — the parameter dictionary and the memory map, not the
+values. It does NOT contain the Input/Output resource assignments that
+cars/m3/schematic/data/ecu_resources.json is waiting for, and the reason is
+sharper than "the names are not in it": the names ARE in it. Four XZ streams are
+embedded in the tree, and the largest decompresses to 15.7 MB of <TuneConfig>
+XML declaring 333 IO resource parameters, 9,228 addresses and 13,328 typed
+values — with not one literal value among them. Every parameter states where its
+value lives; what is stored there is the calibration, and that is in the ECU.
+
+This reader walks the outer tree only, which is all the package identity needs.
+The XZ payloads are located and described in formats/m1pkg_map.json but not
+parsed.
 
 So this parser is here for what it does give — which package a car is running,
 by name, version and firmware identity — and because the container format is

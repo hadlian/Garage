@@ -18,8 +18,9 @@
   "does_not_contain": {
     "status": "confirmed",
     "finding": "An M1 package holds FIRMWARE — the strategy, its calibration table definitions and the release notes. It does not hold the Input/Output resource assignments that schematic/data/ecu_resources.json needs.",
-    "evidence": "A fully decompressed 2.9 MB M150 package contains zero occurrences of 'Resource', 'Pin', 'Analogue', 'Half Bridge' or 'Input', and no nested compressed sections that could hide them. What it does contain is table definitions of the form <Table Name=\"Fuel.Injector.Primary.Linearisation\"> and HTML release notes.",
-    "consequence": "The 85 resource assignments have to be read off the ECU over Ethernet with M1 Tune. No file on the machine carries them: there is no .m1cal, the M1 Build project named 'Ravin M3' is an empty stub with only a Root group, and the M1 Tune workspace has <Resources/> empty."
+    "evidence": "The package carries a parameter dictionary and a memory map, not values. 333 distinct IO resource parameters (Airbox.Pressure.Sensor Resource, Alternator.Actuator Output Resource, ...) across 1,676 BuiltIn.IOResourceValueInput elements; 9,228 <Address> elements and 13,328 typed <Value> elements - and not one literal value among them. Every parameter states its type and where its value lives; what is actually stored there is the calibration. The resource names that do appear are in help text and enum members, not in an assignment table.",
+    "consequence": "The 85 resource assignments still have to be read off the ECU over Ethernet with M1 Tune. No file on the machine carries them: there is no .m1cal, the M1 Build project named 'Ravin M3' is an empty stub with only a Root group, and the M1 Tune workspace has <Resources/> empty.",
+    "corrected": "The evidence previously recorded here was wrong, though the conclusion was not. It claimed the package contains no occurrence of 'Resource' or 'Analogue' and no nested compressed sections. Both are false: there are four XZ streams inside (the earlier scan looked only for zlib), and the largest decompresses to 15.7 MB of <TuneConfig> XML in which 40 of the 85 M1 resource names do appear."
   },
   "record_layouts": {
     "ARCHIVE_HEADER": {
@@ -53,6 +54,13 @@
       ],
       "encoding_tag": "x distinguishes leaves that share type 0 / subtype 1. x=0 is text; x=7 is a binary blob whose content is a complete record tree of its own. The embedded .m1pkg is stored that way, so reading x=7 as a string silently loses every property inside it — which is 39 of the 43 on the M150 sample.",
       "named_property": "A container holding exactly two children, the first a string, is a name/value pair. That is how every Summary.* identity field is stored."
+    },
+    "XZ_PAYLOAD": {
+      "status": "confirmed",
+      "detail": "Four XZ streams are embedded in the record tree, magic FD 37 7A 58 5A 00. They decompress to 436,597 / 15,727,917 / 324,722 / 1,157,800 bytes. The largest is the TuneConfig: XML declaring every parameter the firmware exposes, its type, its address, its validator, its help text and its enum members.",
+      "evidence": "lzma.LZMADecompressor().decompress() from each magic offset; the largest begins with a Mo record wrapping '<?xml version=\"1.0\"?><TuneConfig ...'.",
+      "why_it_matters": "This is where the package's real content is - 68% of it by size. A scan of the outer tree alone sees compressed noise and concludes the package is nearly empty, which is the mistake recorded above.",
+      "open_question": "The other three streams are not identified. motec_m1pkg.py does not decompress any of them yet; it reads the outer tree only, which is enough for the package identity it reports."
     }
   },
   "identity_fields": {
