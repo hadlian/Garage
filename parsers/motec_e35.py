@@ -13,7 +13,7 @@ agreeing. Do not extend it without a new anchor.
 """
 import json, pathlib, re, struct
 
-from .binary import ascii_runs
+from .binary import ascii_runs, cstr
 
 FORMATS = pathlib.Path(__file__).parents[1] / "formats"
 
@@ -73,6 +73,62 @@ def parse_datasets(data, base=DSET_BASE, count=DSET_COUNT, size=DSET_LEN):
                      "trailing_gap": ids != [x for x in slots[:len(ids)]]})
     return sets
 
+
+
+_SIZES = {"u8": 1, "u16": 2}
+
+
+def read_mapped(data, map_path=None):
+    """Read every simple field the offset map locates, using the map as the spec.
+
+    This is the map earning its keep. Its offsets, element types and counts were
+    won by controlled edit and written down as documentation; here they are used
+    as the reader, so a page showing "the aux table reads 05 06 09 09 0B 03"
+    shows what is in the file in front of it rather than what someone typed
+    after looking once. Open a different tune and the numbers follow.
+
+    Fields whose stride is not their element size are skipped — the custom data
+    sets are 8 groups of 16 at a 32-byte stride and have parse_datasets for
+    exactly that reason. Skipped fields are returned with values=None rather
+    than dropped, so nothing goes quiet.
+    """
+    spec = json.loads((pathlib.Path(map_path) if map_path else
+                       FORMATS / "e35_map.json").read_text(encoding="utf-8"))
+    out = {}
+    for f in spec.get("fields", []):
+        elem, off = f.get("element"), f.get("offset")
+        rec = {"offset": off, "element": elem, "status": f.get("status"),
+               "encoding": f.get("encoding"), "index_base": f.get("index_base", 0),
+               "values": None}
+        try:
+            base = int(str(off), 16)
+        except (TypeError, ValueError):
+            out[f["name"]] = rec
+            continue
+        size = _SIZES.get(elem)
+        stride = f.get("stride", size)
+        count = f.get("count", 1)
+        if elem == "asciiz":
+            rec["values"] = [cstr(data, base, 64)]
+        elif size and stride == size and base + count * size <= len(data):
+            fmt = "<B" if size == 1 else "<H"
+            rec["values"] = [struct.unpack_from(fmt, data, base + i * stride)[0]
+                             for i in range(count)]
+        out[f["name"]] = rec
+    return out
+
+
+def aux_function_names(map_path=None):
+    """The auxiliary-output function list, in the order the stored byte indexes.
+
+    The byte is a 1-based position in ECU Manager's list, not the function
+    number — the manual's numbering (0-9 then 101-129) maps every output wrong.
+    See formats/e35_map.json, encodings.aux_function.
+    """
+    spec = json.loads((pathlib.Path(map_path) if map_path else
+                       FORMATS / "e35_map.json").read_text(encoding="utf-8"))
+    enc = (spec.get("encodings") or {}).get("aux_function") or {}
+    return enc.get("order") or []
 
 
 def parse_ecu(path, tunes_dir=None):

@@ -1,0 +1,58 @@
+{
+  "about": [
+    "What the M800 is configured to do, as far as a human has read it off ECU Manager.",
+    "The Z4's counterpart to the M3's ecu/resources.json, and it exists for the same reason:",
+    "the file cannot tell you. The M800 carries not one channel, sensor or output name as",
+    "text — 72 KB of packed numbers — so which analog input holds which sensor, and what each",
+    "auxiliary output drives, is only in the vendor tool.",
+    "What IS in the file is read straight from it, using the offsets in formats/e35_map.json.",
+    "Where both sides exist they are reconciled, and a disagreement is reported rather than",
+    "resolved."
+  ],
+  "device": "MoTeC M800",
+  "provenance": "entered/candidate",
+  "provenance_note": "Everything here is typed from an ECU Manager screen and unverifiable from any file, so it is entered. Candidate until someone has actually read it; promote to confirmed per entry with a prov override once it has been.",
+  "read_from": "",
+  "analog_voltage": {
+    "AV1": "",
+    "AV2": "",
+    "AV3": "",
+    "AV4": "",
+    "AV5": "",
+    "AV6": "",
+    "AV7": "",
+    "AV8": ""
+  },
+  "analog_temp": {
+    "AT1": "",
+    "AT2": ""
+  },
+  "digital": {
+    "Dig In 1": "",
+    "Dig In 2": "",
+    "Dig In 3": "",
+    "Dig In 4": "",
+    "Sw In 1": "",
+    "Sw In 2": "",
+    "Sw In 3": "",
+    "Sw In 4": "",
+    "Sw In 5": "",
+    "Sw In 6": ""
+  },
+  "lambda": {
+    "LA1": "",
+    "LA2": ""
+  },
+  "aux": {
+    "1": "",
+    "2": "",
+    "3": "",
+    "4": "",
+    "5": "",
+    "6": "",
+    "7": "",
+    "8": ""
+  },
+  "how_to_fill": "Open the tune named in car.json in ECU Manager 3.5. Sensor Setup and Input Setup give the analog and digital assignments; Aux Output Setup gives the auxiliary functions. Put what the screen says here. Blank means Not in Use, which is meaningful rather than missing.",
+  "why_it_matters": "The aux table decodes from the file, but only aux 5 is anchored by a controlled edit. Applying the position+1 rule to the rest yields aux 2 = Drive by Wire, which ECU Manager states is Aux1-only, and three idle-control functions on one engine. One reading off the screen settles whether the run starts where it is assumed to."
+}

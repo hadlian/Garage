@@ -37,6 +37,7 @@ and the limits on it.
 | `formats/` (repo root) | The offset maps, the operator legend and the derived channel reference — plus the prose about them. Shared: they describe formats, not this car. |
 | `parsers/` (repo root) | The readers for `.pdm`, `.c1212v64` and `.e35`. Shared for the same reason. |
 | `schematic/z4_pinout_schematic.html` | **Generated.** The pinout — open this at the car. |
+| `ecu/` | What the M800 is configured to do, and the worksheet for reading it off ECU Manager. |
 | `docs/` | Analysis and findings, numbered. Some generated, marked as such. |
 | `tools/diff_e35.py` | Locates settings in an undocumented binary by comparing two configs. |
 | `tmp/` | Scratch. Not tracked. |

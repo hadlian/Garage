@@ -176,7 +176,11 @@
         "4.0 litre (aux 1-7)": "09 09 0F 04 0B 07 02",
         "Start": "all zero"
       },
-      "open_question": "Only aux 5 is anchored. Decoding the rest with the position+1 rule yields aux 2 = Drive by Wire, which ECU Manager states is Aux1-only, and three idle-control functions on one engine. Either the run starts somewhere other than aux 1, or low positions encode differently. Resolve by editing aux 1 and noting its previous reading."
+      "open_question": "Only aux 5 is anchored. Decoding the rest with the position+1 rule yields aux 2 = Drive by Wire, which ECU Manager states is Aux1-only, and three idle-control functions on one engine. Either the run starts somewhere other than aux 1, or low positions encode differently. Resolve by editing aux 1 and noting its previous reading.",
+      "anchored": [
+        5
+      ],
+      "anchored_note": "Which entries are pinned by a controlled edit, 1-based. Only aux 5 is: it read 101 (Fuel Pump) and was set to 0 (Off), moving the byte 0x0B -> 0x01. Everything else decodes by the position+1 rule alone and is candidate however plausible it reads. Machine-readable so a page cannot present the difference as a matter of tone."
     },
     {
       "name": "Unattributed - moved with the aux 5 edit",
