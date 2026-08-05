@@ -42,6 +42,6 @@ reads `Generic 4 cylinder`. It is not this one, and this one is an M150.
 
 What the package genuinely does not hold is the **calibration**: no Input/Output
 resource assignments, verified rather than assumed — see the `does_not_contain`
-block in `tools/m1pkg_map.json`. So it tells you what this ECU *can* do, not what
+block in `formats/m1pkg_map.json`. So it tells you what this ECU *can* do, not what
 it has been told to do. The assignments still have to be read off the ECU over
 Ethernet with M1 Tune, into `schematic/data/ecu_resources.json`.

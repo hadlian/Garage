@@ -15,7 +15,7 @@ What is left is narrower. Three saves, in value order, and only the first is wor
 After each save:
 
 ```bash
-python tools/diff_e35.py "source/C1212 Alsense.c1212v64" "source/<new>.c1212v64" --map schematic/data/c1212_map.json --record "save 1 - display page"
+python cars/z4/tools/diff_e35.py "cars/z4/source/C1212 Alsense.c1212v64" "cars/z4/source/<new>.c1212v64" --map formats/c1212_map.json --record "save 1 - display page"
 ```
 
 ---

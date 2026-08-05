@@ -212,7 +212,7 @@
       "Save As a new filename. Do not overwrite, do not send to the ECU.",
       "One save per section, then run the diff before moving on."
     ],
-    "command": "python tools/diff_e35.py \"source/Z4 config 12_19_25test.e35\" \"source/m800-tunes/<newfile>.e35\" --survey source/m800-tunes --map schematic/data/e35_map.json --record \"save 1 - digital inputs\"",
+    "command": "python cars/z4/tools/diff_e35.py \"cars/z4/source/Z4 config 12_19_25test.e35\" \"cars/z4/source/m800-tunes/<newfile>.e35\" --survey cars/z4/source/m800-tunes --map formats/e35_map.json --record \"save 1 - digital inputs\"",
     "saves": [
       {
         "n": 1,

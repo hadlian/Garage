@@ -13,7 +13,7 @@ Four saves in ECU Manager map the parts you care about. Nothing here touches the
 After each save:
 
 ```bash
-python tools/diff_e35.py "source/Z4 config 12_19_25test.e35" "source/m800-tunes/<newfile>.e35" --survey source/m800-tunes --map schematic/data/e35_map.json --record "save 1 - digital inputs"
+python cars/z4/tools/diff_e35.py "cars/z4/source/Z4 config 12_19_25test.e35" "cars/z4/source/m800-tunes/<newfile>.e35" --survey cars/z4/source/m800-tunes --map formats/e35_map.json --record "save 1 - digital inputs"
 ```
 
 ---

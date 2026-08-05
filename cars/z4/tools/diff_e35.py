@@ -27,7 +27,7 @@ import json, struct, argparse, pathlib, sys
 
 EMPTY = 0x7FFF
 HERE = pathlib.Path(__file__).parent
-MAP_FILE = HERE / "e35_map.json"          # overridden by --map
+MAP_FILE = HERE.parents[2] / "formats" / "e35_map.json"   # overridden by --map
 
 # used only if e35_map.json is missing
 FALLBACK = [(0x0003A, 0x00139, "channel selection list"),

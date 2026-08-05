@@ -31,12 +31,18 @@ import re, html, json, struct, argparse, datetime, pathlib
 # Everything the build reads lives inside the repo. Nothing here depends on a
 # MoTeC install, a drive letter or a machine — clone it anywhere and it renders
 # byte-identically. Reference data that started life inside MoTeC's software has
-# been derived into data/*.json and committed; see data/m800_channels.json.
-HERE = pathlib.Path(__file__).parent          # schematic/
-ROOT = HERE.parent                            # repo root
+# been derived into formats/*.json and committed; see formats/m800_channels.json.
+HERE = pathlib.Path(__file__).parent          # cars/z4/schematic/
+ROOT = HERE.parent                            # cars/z4/ — this car
+GARAGE = HERE.parents[2]                      # the repo root, shared by every car
 SOURCE = ROOT / "source"
 DATA = HERE / "data"
 DOCS = ROOT / "docs"
+# Offset maps describe FORMATS, not cars: e35_map.json is the layout of ECU
+# Manager 3.5's file and applies to any M800 in any vehicle. They live once, at
+# the root, so the next car with one of these devices inherits every controlled
+# edit already paid for.
+FORMATS = GARAGE / "formats"
 TUNES = SOURCE / "m800-tunes"                 # sibling M800 calibrations, for differencing
 
 PDM_FILE = "BMW_Z4_18_2026_01_01_diff-pump_reverse.pdm"
@@ -416,9 +422,9 @@ def parse_pins(data, chan_ids=None):
 EMPTY = 0x7FFF
 
 # Reference data, committed rather than read from a MoTeC install. See
-# data/m800_channels.json for how it was derived and why names stop where they do.
+# formats/m800_channels.json for how it was derived and why names stop where they do.
 ECU_MGR_DIR = TUNES
-CHANNELS_JSON = DATA / "m800_channels.json"
+CHANNELS_JSON = FORMATS / "m800_channels.json"
 _CH = (json.loads(CHANNELS_JSON.read_text(encoding="utf-8"))
        if CHANNELS_JSON.exists() else {})
 # Names are published only up to ANCHOR_MAX: past the furthest validated anchor
@@ -656,7 +662,7 @@ MAPS = [("e35_map.json", "M800 calibration", "M800_CHECKLIST.md"),
 def load_maps():
     out = []
     for fn, label, mdname in MAPS:
-        p = DATA / fn
+        p = FORMATS / fn
         if p.exists():
             try:
                 out.append((fn, label, json.loads(p.read_text(encoding="utf-8")), mdname))

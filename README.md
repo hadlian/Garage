@@ -35,7 +35,7 @@ byte-identical, it changed nothing it should not have.
 | | |
 |---|---|
 | `source/` | the originals — exports, drawings, packages. Read-only |
-| `schematic/data/` | data derived from them, plus the offset maps for the binary formats |
+| `schematic/data/` | data derived from them — this car's own facts |
 | `schematic/build.py` | renders the schematic |
 | `docs/` | analysis and findings |
 | `tools/` | readers and audits for that car's formats |

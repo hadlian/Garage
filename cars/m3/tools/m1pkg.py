@@ -20,7 +20,7 @@ by name, version and firmware identity — and because the container format is
 knowledge worth keeping. It is keyed to the FORMAT, not to a car: any M1 package
 from any car reads with it.
 
-Format, validated against two independent samples (see data/m1pkg_map.json):
+Format, validated against two independent samples (see formats/m1pkg_map.json):
 
   .m1pkg-archive   20-byte header, then a zlib stream
       +0x00  u32   ff ff 00 00      magic

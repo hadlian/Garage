@@ -22,7 +22,7 @@ cd schematic && python3 build.py
 Plain Python 3, no dependencies. **Everything the build reads lives in this repo** —
 no MoTeC install, no drive letter, no machine assumptions. Clone it anywhere and it
 renders the same. Reference data that originated inside MoTeC's software has been
-derived into `schematic/data/` and committed; see `data/m800_channels.json` for how
+derived into `formats/` and committed; see `formats/m800_channels.json` for how
 and the limits on it.
 
 ## Layout
@@ -32,7 +32,7 @@ and the limits on it.
 | `source/` | The configs, as exported. Read-only inputs — never edited in place. |
 | `source/m800-tunes/` | Sibling M800 calibrations, kept for differencing. This is what proves a region is user-configured rather than fixed. |
 | `schematic/build.py` | The renderer. Reads `source/` and `data/`, writes the schematic and the generated docs. |
-| `schematic/data/` | Hand-editable JSON: the two binary offset maps, and the derived channel reference. |
+| `formats/` (repo root) | The two binary offset maps and the derived channel reference. Shared — they describe formats, not this car. |
 | `schematic/z4_pinout_schematic.html` | **Generated.** The pinout — open this at the car. |
 | `docs/` | Analysis and findings, numbered. Some generated, marked as such. |
 | `tools/diff_e35.py` | Locates settings in an undocumented binary by comparing two configs. |

@@ -220,7 +220,7 @@
       "Save As a new filename. Do not send to the dash.",
       "Run the diff after each save before moving on."
     ],
-    "command": "python tools/diff_e35.py \"source/C1212 Alsense.c1212v64\" \"source/<new>.c1212v64\" --map schematic/data/c1212_map.json --record \"save 1 - display page\"",
+    "command": "python cars/z4/tools/diff_e35.py \"cars/z4/source/C1212 Alsense.c1212v64\" \"cars/z4/source/<new>.c1212v64\" --map formats/c1212_map.json --record \"save 1 - display page\"",
     "saves": [
       {
         "n": 1,

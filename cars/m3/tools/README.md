@@ -10,7 +10,6 @@
 | `aim_diff.py` | compares two archives |
 | `audit_profile.json` | what this car should have — the only file with car knowledge in it |
 | `m1pkg.py` | reads a MoTeC M1 package — what firmware an ECU is running |
-| `m1pkg_map.json` | the M1 package container format, and the evidence for it |
 | `test_m1pkg.py` | `python3 tools/test_m1pkg.py` — 16 checks, no framework |
 
 ## `m1pkg.py` — read a MoTeC M1 package
@@ -35,9 +34,9 @@ M150 package contains no occurrence of `Resource`, `Pin`, `Analogue`,
 them. The resource map has to be read off the ECU with M1 Tune.
 
 This describes a **format, not a car** — any M1 package from any car reads with
-it, which is why it sits here rather than in `schematic/data/`. Validated
+it, which is why its map lives in `formats/` at the repo root. Validated
 against 17 packages spanning M130, M142, M150 and M182 hardware. The evidence
-for every field is in `m1pkg_map.json`.
+for every field is in `formats/m1pkg_map.json`.
 
 The car's own package is committed under `source/` — `FRANK M3 S54` is this
 car, confirmed. Its identity is recorded in `schematic/data/ecu_resources.json`
