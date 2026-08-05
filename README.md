@@ -35,7 +35,8 @@ byte-identical, it changed nothing it should not have.
 | | |
 |---|---|
 | `source/` | the originals — exports, drawings, packages. Read-only |
-| `schematic/data/` | data derived from them — this car's own facts |
+| `data/` | what is wired: the harness and the PDM, derived from `source/` |
+| `ecu/` | what the ECU is configured to do — kept apart, it is a different fact |
 | `schematic/build.py` | renders the schematic |
 | `docs/` | analysis and findings |
 | `tools/` | readers and audits for that car's formats |

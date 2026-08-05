@@ -10,18 +10,22 @@ Reads the JSON data files in ./data/ and writes a self-contained HTML schematic.
 
 To update the schematic, edit the JSON — you should never need to touch this file.
 
-  data/m150.json           M150 connectors A–D, one entry per pin
-  data/pdm32.json          PDM32 Black/Grey connectors, keypad, power feeds
-  data/ecu_resources.json  M1 calibration: resource name -> assigned function
+  ../data/m150.json     M150 connectors A–D, one entry per pin
+  ../data/pdm32.json    PDM32 Black/Grey connectors, keypad, power feeds
+  ../ecu/resources.json M1 calibration — what the ECU is configured to do, kept
+                        apart from the harness because it is a different fact
+                        about the car and this builder is only one of its readers
 
-When data/ecu_resources.json has any assignments filled in, the M150 tables gain
+When ../ecu/resources.json has any assignments filled in, the M150 tables gain
 an "ECU assignment" column and a reconciliation summary appears, automatically
 flagging pins that are wired but unassigned, or assigned but unwired.
 """
 import json, html, argparse, datetime, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).parent
-DATA = HERE / "data"
+CAR = HERE.parent                             # cars/m3/
+DATA = CAR / "data"                           # what is wired: harness and PDM
+ECU = CAR / "ecu"                             # what the ECU is configured to do
 
 # model.py is shared by every car and lives at the repo root — cars/<car>/schematic/
 # is three levels down from it. Everything else here resolves from __file__ too, so
@@ -39,8 +43,25 @@ FLAG_ORDER = {"crit": 0, "warn": 1, "": 2}
 def load():
     m150 = json.loads((DATA / "m150.json").read_text(encoding="utf-8"))
     pdm = json.loads((DATA / "pdm32.json").read_text(encoding="utf-8"))
-    ecu_path = DATA / "ecu_resources.json"
+    ecu_path = ECU / "resources.json"
     ecu = json.loads(ecu_path.read_text(encoding="utf-8")) if ecu_path.exists() else {}
+    # The list of assignable functions is firmware knowledge and lives once, in
+    # formats/. The car records only which resource each is bound to. Checked
+    # rather than trusted: nothing else would notice the two drifting apart.
+    fw_key = (ecu.get("functions") or {}).get("from")
+    if fw_key:
+        fw = json.loads((ROOT / "formats" / "m1_io_resources.json")
+                        .read_text(encoding="utf-8"))["firmwares"].get(fw_key)
+        if fw is None:
+            raise SystemExit(f"ecu/resources.json names firmware {fw_key!r}, which "
+                             f"formats/m1_io_resources.json does not describe")
+        bound, declared = set(ecu["functions"]["bound"]), set(fw["parameters"])
+        if bound != declared:
+            raise SystemExit(
+                f"ecu/resources.json disagrees with the {fw_key} parameter list: "
+                f"{len(bound - declared)} not in the firmware, "
+                f"{len(declared - bound)} missing. Regenerate with "
+                f"parsers/motec_m1pkg.py --resources.")
     return m150, pdm, ecu
 
 
@@ -279,7 +300,7 @@ def build(date_str=None, out=None):
                        f'configured to do. The resource assignments are not in it and are '
                        f'not recoverable from any file on this car.</div>')
         recon = ('<h2>Harness ↔ ECU reconciliation</h2>' + fw_html + '<div class="note w">'
-                 '<b>No calibration loaded.</b> Fill in <code>data/ecu_resources.json</code> — '
+                 '<b>No calibration loaded.</b> Fill in <code>ecu/resources.json</code> — '
                  'map each M1 resource name to the function the calibration assigns it — then '
                  're-run <code>build.py</code>. The M150 tables gain an ECU column and every '
                  'wired-but-unassigned or assigned-but-unwired pin is listed here automatically.'

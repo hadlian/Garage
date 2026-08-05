@@ -126,7 +126,7 @@ when the tool is unsure rather than up.
 ### The profile
 
 Every judgement about *this car* lives in `audit_profile.json`, not in the
-script — the same split as `schematic/build.py` and `schematic/data/`:
+script — the same split as `schematic/build.py` and `data/`:
 
 - `redline_rpm` — what the shift-light check measures against
 - `inductive_loads` — output names that should carry the inductive flag
@@ -162,7 +162,7 @@ whether it is recovering.
   configuration is what was flashed — which is why the flash-state check is the
   first thing it prints.
 - Output IDs are the PDM's own numbering. It does not map them to connector
-  pins; `schematic/data/pdm32.json` does that.
+  pins; `data/pdm32.json` does that.
 - Thresholds are shown in display units only where the configuration records
   what the engineer typed. Where it does not, the raw value is printed with no
   unit rather than a converted guess.

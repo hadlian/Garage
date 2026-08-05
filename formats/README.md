@@ -16,6 +16,7 @@ Kept here once, it inherits every controlled edit already paid for.
 | `m1pkg_map.json` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | container decoded; holds firmware only, not the pinout |
 | `m800_channels.json` | MoTeC's master channel list, derived from `master.chl` | names trustworthy only to id 26 — see the file |
 | `pdm_operators.json` | MoTeC PDM operator codes | 20 codes, 8 pinned by vendor samples, the rest interpolated |
+| `m1_io_resources.json` | MoTeC M1 firmware — assignable IO parameters | keyed by firmware and version, not by hardware |
 
 ## Prose lives here too
 

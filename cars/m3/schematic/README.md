@@ -16,9 +16,16 @@ python3 build.py --date "14 Sep 2026" # override the date stamp
 |---|---|
 | `build.py` | The renderer. You should never need to edit this. |
 | `test_apply_ecu.py` | `python3 cars/m3/schematic/test_apply_ecu.py` — 12 checks on this car's reconciliation |
-| `data/m150.json` | M150 connectors A–D — 120 pins, one entry each |
-| `data/pdm32.json` | PDM32 Black/Grey — 70 pins, plus keypad map and power feeds |
-| `data/ecu_resources.json` | The M1 calibration. `assignments` is keyed by physical resource; `functions.bound` is the 333 assignable functions parsed out of the package, keyed the way M1 Tune shows them |
+
+The data itself is no longer under here. `schematic/` is the builder and its
+output; what it reads lives beside it, because the schematic is only one of its
+readers:
+
+| Path | What it holds |
+|---|---|
+| `../data/m150.json` | M150 connectors A–D — 120 pins, one entry each |
+| `../data/pdm32.json` | PDM32 Black/Grey — 70 pins, plus keypad map and power feeds |
+| `../ecu/resources.json` | What the ECU is configured to do. `assignments` is keyed by physical resource; `functions.bound` records what each assignable function is bound to |
 
 ## Provenance
 
@@ -70,7 +77,7 @@ RaceStudio change, update `trigger` for the outputs you altered and update
 
 ## Loading the ECU calibration — the part you're waiting on
 
-`data/ecu_resources.json` starts as a template with all 85 assignable M1 resources
+`../ecu/resources.json` starts as a template with all 85 assignable M1 resources
 and empty values:
 
 ```json
@@ -82,6 +89,11 @@ and empty values:
     ...
   } }
 ```
+
+The list of assignable functions is **firmware** knowledge and lives once, in
+`formats/m1_io_resources.json` — every M150 on GPRP Pro 01.06.0552 exposes the
+same 333. This car records only what each is bound to, and `build.py` refuses to
+run if the two disagree.
 
 Go online to the M150 in M1 Tune, open **Input/Output Resources**, and copy each
 resource's assignment into the matching value. A resource that M1 shows as

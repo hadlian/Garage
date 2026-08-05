@@ -9,7 +9,7 @@ What this gets you, and what it does not.
 
 A .m1pkg is FIRMWARE — the parameter dictionary and the memory map, not the
 values. It does NOT contain the Input/Output resource assignments that
-cars/m3/schematic/data/ecu_resources.json is waiting for, and the reason is
+cars/m3/ecu/resources.json is waiting for, and the reason is
 sharper than "the names are not in it": the names ARE in it. Four XZ streams are
 embedded in the tree, and the largest decompresses to 15.7 MB of <TuneConfig>
 XML declaring 333 IO resource parameters, 9,228 addresses and 13,328 typed

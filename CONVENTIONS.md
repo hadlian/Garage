@@ -70,7 +70,7 @@ at the car — no toolchain, no network:
 
 | Generated file | From | Rebuild with |
 |---|---|---|
-| `cars/m3/schematic/ravin_m3_pinout_schematic.html` | `cars/m3/schematic/data/*.json` | `python3 cars/m3/schematic/build.py` |
+| `cars/m3/schematic/ravin_m3_pinout_schematic.html` | `cars/m3/data/*.json`, `cars/m3/ecu/resources.json` | `python3 cars/m3/schematic/build.py` |
 | `cars/m3/docs/04-config-audit.md` and `.html` | `cars/m3/source/M3 PDM32.zconf2`, `tools/audit_profile.json` | `python3 cars/m3/tools/aim_audit.py …` |
 | `cars/z4/schematic/z4_pinout_schematic.html` | `cars/z4/source/*`, `formats/*.json` | `python3 cars/z4/schematic/build.py` |
 | `cars/z4/docs/M800_CHECKLIST.md`, `C1212_CHECKLIST.md` | `formats/e35_map.json`, `formats/c1212_map.json` | the same build |

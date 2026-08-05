@@ -7,9 +7,9 @@ This repo tracks three things that drift apart from each other:
 
 | | What it is | Where it lives here | Status |
 |---|---|---|---|
-| **The harness as built** | RMod engine harness, REV 01, 18 Jan 2026 | `schematic/data/m150.json` ← `source/…REV01….pdf` | Transcribed, complete |
-| **The PDM32 configuration** | AiM RaceStudio config | `schematic/data/pdm32.json` ← `source/M3 PDM32.zconf2`, and read directly by `tools/aim_audit.py` | Decoded, complete — but **not what is on the device**, see below |
-| **The M150 calibration** | What the ECU actually assigns each resource | `schematic/data/ecu_resources.json` | **Empty template — not yet read out** |
+| **The harness as built** | RMod engine harness, REV 01, 18 Jan 2026 | `data/m150.json` ← `source/…REV01….pdf` | Transcribed, complete |
+| **The PDM32 configuration** | AiM RaceStudio config | `data/pdm32.json` ← `source/M3 PDM32.zconf2`, and read directly by `tools/aim_audit.py` | Decoded, complete — but **not what is on the device**, see below |
+| **The M150 calibration** | What the ECU actually assigns each resource | `ecu/resources.json` | **Empty template — not yet read out** |
 
 The point of keeping all three is that a wire existing, a PDM output driving it, and
 the ECU expecting a signal on it are three separate facts. Any two can agree while
@@ -23,7 +23,7 @@ can open at the car.
   is generated from the JSON and kept in the repo deliberately — it's the file you open
   in the garage, offline, and it prints two-up.
 - **The ECU calibration has not been read out.** All 85 assignable M1 resources in
-  `ecu_resources.json` are `""`. Until they're filled in, the harness ↔ ECU
+  `ecu/resources.json` are `""`. Until they're filled in, the harness ↔ ECU
   reconciliation in the schematic stays dormant and `docs/03` cannot be trusted —
   see the open questions below.
 - **The PDM32 archive is not what is running.** `source/M3 PDM32.zconf2` records
@@ -141,7 +141,7 @@ is named for an S54. That is question 7 below.
 In rough priority order. The first is the one everything else is queued behind.
 
 1. **Read the M150 resource map out of the ECU.** Go online in M1 Tune →
-   Input/Output Resources, copy each assignment into `ecu_resources.json`, and fill in
+   Input/Output Resources, copy each assignment into `ecu/resources.json`, and fill in
    `calibration` and `read_from`. The moment any value is non-empty the schematic grows
    an ECU column and auto-lists every wired-but-unassigned and assigned-but-unwired pin.
    **Fill it completely** — a blank means "not in use", so a partial map reports false
@@ -195,4 +195,4 @@ python3 build.py            # -> ravin_m3_pinout_schematic.html, prints "190 pin
 ```
 
 No dependencies. Regenerate and commit the HTML in the same commit as any
-`schematic/data/` change — see `CONVENTIONS.md`.
+`data/` or `ecu/` change — see `CONVENTIONS.md`.

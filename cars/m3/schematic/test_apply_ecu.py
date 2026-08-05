@@ -30,11 +30,11 @@ def check(label, got, want):
 
 
 def m150():
-    return json.loads((HERE / "data" / "m150.json").read_text(encoding="utf-8"))
+    return json.loads((HERE.parent / "data" / "m150.json").read_text(encoding="utf-8"))
 
 
 # ------------------------------------------- against the real data files
-ecu = json.loads((HERE / "data" / "ecu_resources.json").read_text(encoding="utf-8"))
+ecu = json.loads((HERE.parent / "ecu" / "resources.json").read_text(encoding="utf-8"))
 has, found = build.apply_ecu(m150(), ecu)
 check("no calibration loaded means nothing to reconcile", (has, found), (False, []))
 

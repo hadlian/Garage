@@ -4,7 +4,7 @@
   "about": [
     "Container format for MoTeC M1 firmware packages. This describes a FORMAT, not a car:",
     "any M1 package from any car reads with it, which is why it is kept alongside the parser",
-    "rather than in schematic/data/ with this car's own files. It belongs in formats/ when the",
+    "rather than with any one car's files. Format knowledge lives at the root, and the",
     "cars share one repo.",
     "Derived by reading, not by controlled edit — the container is self-describing enough that",
     "the declared sizes check the parse. Validated against 17 packages spanning M130, M142,",
@@ -17,7 +17,7 @@
   },
   "does_not_contain": {
     "status": "confirmed",
-    "finding": "An M1 package holds FIRMWARE — the strategy, its calibration table definitions and the release notes. It does not hold the Input/Output resource assignments that schematic/data/ecu_resources.json needs.",
+    "finding": "An M1 package holds FIRMWARE — the strategy, its calibration table definitions and the release notes. It does not hold the Input/Output resource assignments that a car's ecu/resources.json needs.",
     "evidence": "The package carries a parameter dictionary and a memory map, not values. 333 distinct IO resource parameters (Airbox.Pressure.Sensor Resource, Alternator.Actuator Output Resource, ...) across 1,676 BuiltIn.IOResourceValueInput elements; 9,228 <Address> elements and 13,328 typed <Value> elements - and not one literal value among them. Every parameter states its type and where its value lives; what is actually stored there is the calibration. The resource names that do appear are in help text and enum members, not in an assignment table.",
     "consequence": "The 85 resource assignments still have to be read off the ECU over Ethernet with M1 Tune. No file on the machine carries them: there is no .m1cal, the M1 Build project named 'Ravin M3' is an empty stub with only a Root group, and the M1 Tune workspace has <Resources/> empty.",
     "corrected": "The evidence previously recorded here was wrong, though the conclusion was not. It claimed the package contains no occurrence of 'Resource' or 'Analogue' and no nested compressed sections. Both are false: there are four XZ streams inside (the earlier scan looked only for zlib), and the largest decompresses to 15.7 MB of <TuneConfig> XML in which 40 of the 85 M1 resource names do appear. A second correction, same day: the claim that the calibration is simply not in the package was also too strong. There is an encrypted section (see ENCRYPTED_SECTION), so the values may well be present and unreadable rather than missing. What is demonstrably true is narrower - nothing readable in this package states which resource is assigned to which function."

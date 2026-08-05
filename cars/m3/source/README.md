@@ -2,7 +2,7 @@
 
 Originals. **Do not edit anything in here.**
 
-These are the files the data under `schematic/data/` was transcribed or decoded
+These are the files the data under `data/` and `ecu/` was transcribed or decoded
 from. They are committed so that any figure in the schematic can be traced back
 to the document it came from.
 
@@ -10,7 +10,7 @@ to the document it came from.
 |---|---|
 | `Ravin M3 harness pinout REV01 2026-01-18.pdf` | RMod Wiring & Fabrication engine harness pinout — M150 connectors A–D, 61-pin bulkhead, sub-connectors, CAN termination |
 | `M3 PDM32.zconf2` | AiM RaceStudio configuration archive. A zip of XML and `.cff` files — output definitions, trigger math channels, keypad map, display pages |
-| `GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive` | The M1 package this ECU runs. Read by `parsers/motec_m1pkg.py`; identity lands in `schematic/data/ecu_resources.json`. Firmware only — see below |
+| `GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive` | The M1 package this ECU runs. Read by `parsers/motec_m1pkg.py`; identity lands in `ecu/resources.json`. Firmware only — see below |
 
 ## When a new revision arrives
 
@@ -22,9 +22,9 @@ M3 PDM32 2026-11-03.zconf2
 ```
 
 Do not overwrite. The superseded file is the record of what was true before, and
-without it a diff of `schematic/data/` has nothing to point back to.
+without it a diff of `data/` has nothing to point back to.
 
-Then update `schematic/data/*.json` to match, note the new source in that file's
+Then update `data/*.json` to match, note the new source in that file's
 `"source"` field, re-run `build.py`, and commit the whole lot together.
 
 ## The M1 package — what it is and is not
@@ -50,4 +50,4 @@ types, addresses and help text — and separately an encrypted section that very
 likely holds the values. Nothing readable in it says which resource is assigned
 to which function. See `does_not_contain` and `ENCRYPTED_SECTION` in
 `formats/m1pkg_map.json`. The assignments still have to be read off the ECU over
-Ethernet with M1 Tune, into `schematic/data/ecu_resources.json`.
+Ethernet with M1 Tune, into `ecu/resources.json`.
