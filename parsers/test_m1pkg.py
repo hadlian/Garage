@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the M1 package reader.
 
-    python3 tools/test_m1pkg.py
+    python3 parsers/test_m1pkg.py
 
 Self-contained: it builds packages rather than reading one, because the sample
 this format was derived from is not in the repo. That was deliberate — the only
@@ -13,8 +13,8 @@ No framework. Failures raise.
 """
 import pathlib, struct, sys, zlib
 
-sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import m1pkg
+sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
+from parsers import motec_m1pkg as m1pkg
 
 ok = 0
 

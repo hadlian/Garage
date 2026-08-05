@@ -10,7 +10,7 @@ to the document it came from.
 |---|---|
 | `Ravin M3 harness pinout REV01 2026-01-18.pdf` | RMod Wiring & Fabrication engine harness pinout — M150 connectors A–D, 61-pin bulkhead, sub-connectors, CAN termination |
 | `M3 PDM32.zconf2` | AiM RaceStudio configuration archive. A zip of XML and `.cff` files — output definitions, trigger math channels, keypad map, display pages |
-| `GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive` | The M1 package this ECU runs. Read by `tools/m1pkg.py`; identity lands in `schematic/data/ecu_resources.json`. Firmware only — see below |
+| `GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive` | The M1 package this ECU runs. Read by `parsers/motec_m1pkg.py`; identity lands in `schematic/data/ecu_resources.json`. Firmware only — see below |
 
 ## When a new revision arrives
 

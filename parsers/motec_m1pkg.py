@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Read a MoTeC M1 package — .m1pkg and the zlib-wrapped .m1pkg-archive.
 
-    python3 tools/m1pkg.py <file.m1pkg-archive|file.m1pkg>
-    python3 tools/m1pkg.py <file> --json
-    python3 tools/m1pkg.py <file> --tree 3
+    python3 parsers/motec_m1pkg.py <file.m1pkg-archive|file.m1pkg>
+    python3 parsers/motec_m1pkg.py <file> --json
+    python3 parsers/motec_m1pkg.py <file> --tree 3
 
 What this gets you, and what it does not.
 
 A .m1pkg is FIRMWARE — the strategy, its calibration table definitions and the
 release notes. It is not the car's calibration, and in particular it does NOT
 contain the Input/Output resource assignments that
-schematic/data/ecu_resources.json is waiting for. That was checked rather than
+cars/m3/schematic/data/ecu_resources.json is waiting for. That was checked rather than
 assumed: no occurrence of "Resource", "Pin", "Analogue", "Half Bridge" or
 "Input" anywhere in a fully decompressed 2.9 MB package, and no nested
 compressed sections hiding them. The resource map has to be read off the ECU.

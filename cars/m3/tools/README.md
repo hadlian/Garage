@@ -9,39 +9,10 @@
 | `aim_audit.py` | decodes an AiM archive and audits it |
 | `aim_diff.py` | compares two archives |
 | `audit_profile.json` | what this car should have — the only file with car knowledge in it |
-| `m1pkg.py` | reads a MoTeC M1 package — what firmware an ECU is running |
-| `test_m1pkg.py` | `python3 tools/test_m1pkg.py` — 16 checks, no framework |
 
-## `m1pkg.py` — read a MoTeC M1 package
-
-```
-python3 tools/m1pkg.py "GPRP Pro (M150) [01.06.0552, July 2022] T1.m1pkg-archive"
-python3 tools/m1pkg.py <file> --json
-python3 tools/m1pkg.py <file> --tree 3
-```
-
-Reads both forms: a `.m1pkg` is the record tree directly, a `.m1pkg-archive`
-wraps the same tree in a 20-byte header and a zlib stream. Out comes the
-package identity — hardware, firmware, version, and whatever free text the
-author left in `Comment` and `VehicleId`.
-
-**It will not fill in `ecu_resources.json`, and that is not a limitation of the
-parser.** An M1 package holds firmware: the strategy, its calibration table
-definitions and the release notes. It does not hold Input/Output resource
-assignments. That was checked rather than assumed — a fully decompressed 2.9 MB
-M150 package contains no occurrence of `Resource`, `Pin`, `Analogue`,
-`Half Bridge` or `Input`, and no nested compressed sections that could hide
-them. The resource map has to be read off the ECU with M1 Tune.
-
-This describes a **format, not a car** — any M1 package from any car reads with
-it, which is why its map lives in `formats/` at the repo root. Validated
-against 17 packages spanning M130, M142, M150 and M182 hardware. The evidence
-for every field is in `formats/m1pkg_map.json`.
-
-The car's own package is committed under `source/` — `FRANK M3 S54` is this
-car, confirmed. Its identity is recorded in `schematic/data/ecu_resources.json`
-and shown on the schematic. The tests still build packages rather than reading
-it, so they stay fast and cannot break when a new package arrives.
+The MoTeC M1 package reader that used to live here is now `parsers/motec_m1pkg.py`
+at the repo root — it reads a format, not this car, so any car with an M1 ECU
+uses it. Its evidence is in `formats/m1pkg_map.json`.
 
 ## `ravin_app.py` — the app
 

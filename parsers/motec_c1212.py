@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""MoTeC C1212 dash logger (.c1212v64).
+
+Undocumented binary, 1.4 MB, no schema published. The last 7% is a sequence of
+tagged sections which is what made it tractable; everything located in it, and
+the evidence for each entry, is in formats/c1212_map.json.
+
+Returns plain data. Confidence markers belong to the map, not to this file.
+"""
+import re, struct
+
+from . import binary
+from .binary import ascii_runs, cstr, lp_strings, GUID_RE
+# The C1212 and the M800 share a channel id space — id 1 resolves to RPM and id 5
+# to Engine Temp on both, confirmed against the dash's own channel records. So the
+# M800's anchor list names dash ids that the dash itself never stores as text.
+# A real dependency between two formats, not an accident of layout.
+from .motec_e35 import ANCHORS
+
+
+PIN_CLASSES = {"CInputPin": "input", "COutputPin": "output", "CSpeedPin": "speed"}
+CAL_LABEL = {
+    "CBasicCalTableStyleCalibration": "table",
+    "CAvLinearAccCalibration": "linear (accelerometer)",
+    "CDigBoolCalibration": "digital on/off",
+    "CSpeedImplCalibration<CDigBoolCalibration>": "speed (digital pickup)",
+}
+
+
+
+# Connector names read off the Dash Manager Input Pins list and joined to the
+# parsed bindings by channel name. A lookup, not a formula — ordinal 5 is skipped
+# between AV 4 and AV 5, so the offset is not uniform.
+CONNECTOR = {
+    (1, 1): "AV 1 · pin 3",   (1, 2): "AV 2 · pin 4",   (1, 3): "AV 3 · pin 5",
+    (1, 4): "AV 4 · pin 6",   (1, 6): "AV 5 · pin 12",  (1, 7): "AV 6 · pin 13",
+    (1, 18): "AT1 · pin 16",  (1, 19): "AT2 · pin 17",
+    (2, 9): "TC 1 · A1+",  (2, 10): "TC 2 · A3+",  (2, 11): "TC 3 · A14",
+    (2, 12): "TC 4 · A12", (2, 13): "TC 5 · A18",  (2, 14): "TC 6 · A20",
+}
+
+
+def parse_pins(data, chan_ids=None):
+    """C1212 pin objects, in serialised order, with any calibration attached.
+
+    Each pin serialises as  <guid><class><parentGuid><parentClass>; each
+    calibration as <guid><calClass><ownerGuid><ownerClass>[<name>]. Ordinals
+    below are position within the device's pin manager, which is NOT the
+    physical connector pin number — that mapping is not in the file.
+    """
+    chan_ids = chan_ids or {}
+    raw = lp_strings(data, data.find(b"VIMCOM"))
+    offs = [o for o, _ in raw]
+    items = [t for _, t in raw]
+    pins, cals, seen = [], {}, set()
+    for k in range(len(items) - 4):
+        s, c = items[k], items[k + 1]
+        if not GUID_RE.match(s):
+            continue
+        if c in PIN_CLASSES and items[k + 3].startswith("CConcreteMotecDevice"):
+            if s not in seen:
+                seen.add(s)
+                pins.append({"guid": s, "kind": PIN_CLASSES[c], "dev": items[k + 2],
+                             "off": offs[k]})
+        elif "Calibration" in c:      # incl. CSpeedImplCalibration<...>, which ends in '>'
+            nm = items[k + 4] if k + 4 < len(items) else ""
+            # reject the next class name / guid; real cal names contain a space
+            if GUID_RE.match(nm) or nm == "NULL_PTR" or (nm[:1] == "C" and " " not in nm):
+                nm = ""
+            cals.setdefault(items[k + 2], {"cls": c, "name": nm})
+
+    # Channel binding: each pin object holds a u16 id into the CHANL_D table.
+    # The offset varies (+0x156 to +0x388) because the object stream is
+    # variable-length, so take the LAST id > 100 that exists in the channel
+    # table within the pin's span. Ids <= 100 are false positives — a counter at
+    # +0x0BA equals (ordinal - 1), and 4 appears at +0x035 in every object.
+    # Only CInputPin bindings are corroborated by the dash's own pin list. Speed
+    # and digital pins carry built-in channels that are not CHANL_D records, and
+    # the rule returns a type field instead — so do not report those.
+    for i, p in enumerate(pins):
+        end = pins[i + 1]["off"] if i + 1 < len(pins) else p["off"] + 0x400
+        p["chan"] = ""
+        if p["kind"] != "input":
+            continue
+        for o in range(p["off"], min(end, len(data)) - 1):
+            v = struct.unpack_from("<H", data, o)[0]
+            if v > 100 and chan_ids.get(v):
+                p["chan"] = chan_ids[v]
+
+    devs, order = {}, []
+    for p in pins:
+        d = devs.setdefault(p["dev"], {"pins": [], "n": 0})
+        if not d["pins"]:
+            order.append(p["dev"])
+        d["n"] += 1
+        cal = cals.get(p["guid"])
+        d["pins"].append({
+            "n": d["n"], "kind": p["kind"], "chan": p["chan"],
+            "conn": CONNECTOR.get((len(order), d["n"]), ""),
+            "cal": CAL_LABEL.get(cal["cls"], cal["cls"]) if cal else "",
+            "sensor": cal["name"] if cal else "",
+        })
+    # biggest device first — that is the C1212 itself, the rest are expanders
+    return [{"key": k, "pins": devs[k]["pins"]} for k in order]
+
+
+def parse_dash(path):
+    """C1212 config. Record layout is not published; the two offsets used here
+    (+0x12 long name, +0x30 short name after a CHANL_D tag) were derived from the
+    file itself and hold for every one of the 120 records. Everything else is a
+    plain string scan, so treat this section as indicative, not authoritative."""
+    data, runs = ascii_runs(path)
+    names = [s for _, s in runs]
+
+    # CAN templates head each 0x2050-byte block in the first third of the file
+    canmsgs, seen = [], set()
+    for off, s in runs:
+        if 0x1000 < off < 0x110000 and s not in seen and not s.startswith("ges selected"):
+            seen.add(s)
+            # CAN id lives at +0x1FB4 in the 0x2050-byte template block; the low
+            # 11 bits are the base id, the upper bits are undecoded flags
+            raw = struct.unpack_from("<I", data, off + 0x1FB4)[0] \
+                if off + 0x1FB8 <= len(data) else 0
+            canmsgs.append({"name": s, "off": off, "raw": raw, "id": raw & 0x7FF,
+                            "extended": raw > 0x7FF,
+                            "flags": struct.unpack_from("<I", data, off + 0x1FB8)[0]
+                            if off + 0x1FBC <= len(data) else 0})
+
+    # Channel bindings inside a template: a 0x1E-stride record array at +0x00EA.
+    # word0 is the byte position within the message; word9 is the SOURCE channel
+    # on a transmit template and word13 the DESTINATION on a receive one, with
+    # exactly one of the two populated. Located against a known answer rather
+    # than guessed: the PDM's XML says it reads 0x118 as RPM at byte 0, engine
+    # temp at 2 and diff temp at 4, and those three ids land exactly there.
+    def can_entries(base, limit=48):
+        out = []
+        for k in range(limit):
+            o = base + 0x00EA + k * 0x1E
+            if o + 0x1E > len(data):
+                break
+            w = [struct.unpack_from("<H", data, o + i)[0] for i in range(0, 0x1E, 2)]
+            if not any(w):
+                continue
+            out.append({"pos": w[0], "src": w[9], "dst": w[13]})
+        return out
+
+    for m in canmsgs:
+        m["chans"] = can_entries(m["off"])
+
+    pairs, chan_recs = [], []
+    for off, s in runs:
+        if s == "CHANL_D":
+            long = cstr(data, off + 0x12)
+            short = cstr(data, off + 0x30)
+            if long:
+                pairs.append((long, short))
+                chan_recs.append({"id": struct.unpack_from("<H", data, off + 0x10)[0],
+                                  "long": long})
+    chans = [f"{l} ({s})" if s and s != l else l for l, s in pairs]
+
+    # Display field labels, segmented into screens. Within a screen the labels sit
+    # at a regular 0x3E–0x44 spacing; between screens the gap jumps by an order of
+    # magnitude. Segmenting on that is what recovers the grouping — the file has no
+    # explicit page header. The five records at the end of the region are the
+    # buttons and alarms, which share a 0xF2-stride record type, so they are split
+    # off rather than counted as a screen.
+    EVENTS = ("Ref Lap Reset", "Session Reset", "OVER RPM", "ENGINE HOT", "BATTERY LOW")
+
+    # Event records: 5 at 0xF2 stride, name at +0xA6, threshold u16 at +0x00.
+    # Base and field offsets pinned by a controlled edit; the per-alarm scale
+    # follows the watched channel, so it is looked up rather than assumed.
+    SCALE = {"OVER RPM":    (lambda v: f"{v * 6} rpm"),
+             "ENGINE HOT":  (lambda v: f"{v / 10:g} °C ({v / 10 * 9 / 5 + 32:g} °F)"),
+             "BATTERY LOW": (lambda v: f"{v / 100:.2f} V")}
+    events = []
+    ebase = 0x117728
+    for i in range(5):
+        rec = ebase + i * 0xF2
+        nm = cstr(data, rec + 0xA6)
+        if not nm:
+            continue
+        raw = struct.unpack_from("<H", data, rec)[0]
+        events.append({"name": nm, "raw": raw, "offset": rec,
+                       "value": SCALE[nm](raw) if nm in SCALE else "",
+                       "kind": "alarm" if nm in SCALE else "button"})
+    lab = [(o, s) for o, s in runs if 0x111000 <= o < 0x120000 and s not in EVENTS]
+    screens, cur, prev = [], [], None
+    for o, s in lab:
+        if prev is not None and o - prev > 0x300 and cur:
+            screens.append(cur)
+            cur = []
+        cur.append(s)
+        prev = o
+    if cur:
+        screens.append(cur)
+    fields, fseen = [], set()
+    for _, s in lab:
+        if s not in fseen:
+            fseen.add(s)
+            fields.append(s)
+
+    # Resolve the ids the template records point at. Records name only the
+    # user channels, so a built-in falls back to the M800 anchor list — the two
+    # devices share the id space, which is what lets id 1 read as RPM here.
+    byid = {c["id"]: c["long"] for c in chan_recs}
+    for m in canmsgs:
+        for e in m["chans"]:
+            e["dir"] = "tx" if e["src"] else "rx" if e["dst"] else ""
+            e["chan"] = e["src"] or e["dst"]
+            e["label"] = byid.get(e["chan"]) or ANCHORS.get(e["chan"], "")
+
+    return {
+        "size": len(data),
+        "name": next((s for o, s in runs if o == 0x14), "?"),
+        "can": canmsgs,
+        "channels": chans,
+        "pairs": pairs,
+        "fields": fields,
+        "screens": screens,
+        "events": events,
+        "devices": parse_pins(data, {c["id"]: c["long"] for c in chan_recs}),
+        "alarms": [s for s in names if s in ("OVER RPM", "ENGINE HOT", "BATTERY LOW")],
+        "buttons": [s for s in names if s in ("Ref Lap Reset", "Session Reset")],
+        "cals": sorted({s for s in names if s in (
+            "Eclipse 100mm", "Eclipse 150mm", "Bosch 0 280 130 026",
+            "E888 Expander Thermocouple", "C1xx Internal Battery Voltage",
+            "C1xx Internal Temperature")}),
+        "display": next((s for s in names if "Fixed Layout" in s), ""),
+    }
+

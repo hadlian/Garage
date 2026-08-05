@@ -96,7 +96,7 @@ point back to.
 ```bash
 python3 test_model.py                        # the shared model, 19 checks
 python3 cars/m3/schematic/test_apply_ecu.py  # the M3's reconciliation, 12
-python3 cars/m3/tools/test_m1pkg.py          # the M1 package reader, 16
+python3 parsers/test_m1pkg.py                # the M1 package reader, 16
 ```
 
 `model.py` at the root decides what a field shows when several sources claim it,
@@ -108,7 +108,7 @@ agreeing with itself.
 car exists, or it is not shared. A car's own reconciliation is tested beside that
 car.
 
-`m1pkg.py` reads a binary container, so its tests build packages rather than
+`motec_m1pkg.py` reads a binary container, so its tests build packages rather than
 reading one. No suite needs a file from outside the repo.
 
 ## Statements belong next to their evidence
