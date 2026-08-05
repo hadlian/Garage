@@ -20,7 +20,7 @@
     "finding": "An M1 package holds FIRMWARE — the strategy, its calibration table definitions and the release notes. It does not hold the Input/Output resource assignments that schematic/data/ecu_resources.json needs.",
     "evidence": "The package carries a parameter dictionary and a memory map, not values. 333 distinct IO resource parameters (Airbox.Pressure.Sensor Resource, Alternator.Actuator Output Resource, ...) across 1,676 BuiltIn.IOResourceValueInput elements; 9,228 <Address> elements and 13,328 typed <Value> elements - and not one literal value among them. Every parameter states its type and where its value lives; what is actually stored there is the calibration. The resource names that do appear are in help text and enum members, not in an assignment table.",
     "consequence": "The 85 resource assignments still have to be read off the ECU over Ethernet with M1 Tune. No file on the machine carries them: there is no .m1cal, the M1 Build project named 'Ravin M3' is an empty stub with only a Root group, and the M1 Tune workspace has <Resources/> empty.",
-    "corrected": "The evidence previously recorded here was wrong, though the conclusion was not. It claimed the package contains no occurrence of 'Resource' or 'Analogue' and no nested compressed sections. Both are false: there are four XZ streams inside (the earlier scan looked only for zlib), and the largest decompresses to 15.7 MB of <TuneConfig> XML in which 40 of the 85 M1 resource names do appear."
+    "corrected": "The evidence previously recorded here was wrong, though the conclusion was not. It claimed the package contains no occurrence of 'Resource' or 'Analogue' and no nested compressed sections. Both are false: there are four XZ streams inside (the earlier scan looked only for zlib), and the largest decompresses to 15.7 MB of <TuneConfig> XML in which 40 of the 85 M1 resource names do appear. A second correction, same day: the claim that the calibration is simply not in the package was also too strong. There is an encrypted section (see ENCRYPTED_SECTION), so the values may well be present and unreadable rather than missing. What is demonstrably true is narrower - nothing readable in this package states which resource is assigned to which function."
   },
   "record_layouts": {
     "ARCHIVE_HEADER": {
@@ -61,6 +61,11 @@
       "evidence": "lzma.LZMADecompressor().decompress() from each magic offset; the largest begins with a Mo record wrapping '<?xml version=\"1.0\"?><TuneConfig ...'.",
       "why_it_matters": "This is where the package's real content is - 68% of it by size. A scan of the outer tree alone sees compressed noise and concludes the package is nearly empty, which is the mistake recorded above.",
       "open_question": "The other three streams are not identified. motec_m1pkg.py does not decompress any of them yet; it reads the outer tree only, which is enough for the package identity it reports."
+    },
+    "ENCRYPTED_SECTION": {
+      "status": "confirmed",
+      "detail": "One label, 'GPRP Pro (M150).M1.Package.July 2022:Encrypt', followed by data at 7.999 bits/byte - indistinguishable from random. The outer tree as a whole measures 6.711, so this is a distinct high-entropy region and not the general texture of the file.",
+      "consequence": "The package almost certainly does carry calibration, encrypted. It cannot be read outside MoTeC's tools, so the practical conclusion is unchanged - the resource assignments come off the ECU with M1 Tune - but the reason is 'encrypted', not 'absent'."
     }
   },
   "identity_fields": {
@@ -84,5 +89,10 @@
     "file": "source/GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive",
     "status": "confirmed",
     "note": "Confirmed by Harry as this car: Frank's M3 is the Ravin M3, and this is the ECU the RMod harness drawing documents. The package names it itself - Comment 'FRANK M3 S54', VehicleId 'T1'."
+  },
+  "migration_history": {
+    "status": "confirmed",
+    "finding": "The package records where its calibration came from: \"Auto Migration from Package 'GPRP Pro (M150) [01.06.0523, July 2022] GPRP Pro - Generic 4 Cyl Start File - Non Turbo bench'\".",
+    "note": "This is provenance, not the current identity - the calibration was migrated from a generic four-cylinder start file and then developed. cars/m3/docs/03 read that string correctly. An earlier note in this repo dismissed it as a mix-up with a different M130 package; that dismissal was wrong and is retracted."
   }
 }

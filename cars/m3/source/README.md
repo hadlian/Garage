@@ -36,12 +36,18 @@ itself: `Comment` is `FRANK M3 S54` and `VehicleId` is `T1` — Frank's M3 is th
 car, and this is the ECU the harness drawing documents. It also fixes the
 firmware the ECU is running, which nothing else in the repo recorded.
 
-The other half of the old reasoning was a mix-up. The "generic four-cylinder
-start file" is a **different** package — an M130 `GPR` package whose own comment
-reads `Generic 4 cylinder`. It is not this one, and this one is an M150.
+The other half of the old reasoning was **not** a mix-up, and a note here
+previously said it was. That is retracted. This package really does contain the
+string, in a migration record: *"Auto Migration from Package 'GPRP Pro (M150)
+[01.06.0523, July 2022] GPRP Pro - Generic 4 Cyl Start File - Non Turbo bench'"*.
+The calibration was migrated from a generic four-cylinder start file and then
+developed for this car. It is provenance, not the current tune's identity — but
+the string is real and `docs/03` read it correctly.
 
-What the package genuinely does not hold is the **calibration**: no Input/Output
-resource assignments, verified rather than assumed — see the `does_not_contain`
-block in `formats/m1pkg_map.json`. So it tells you what this ECU *can* do, not what
-it has been told to do. The assignments still have to be read off the ECU over
+What the package does not give you is the **calibration in readable form**. It
+holds a parameter dictionary and a memory map — 333 IO resource parameters, their
+types, addresses and help text — and separately an encrypted section that very
+likely holds the values. Nothing readable in it says which resource is assigned
+to which function. See `does_not_contain` and `ENCRYPTED_SECTION` in
+`formats/m1pkg_map.json`. The assignments still have to be read off the ECU over
 Ethernet with M1 Tune, into `schematic/data/ecu_resources.json`.
