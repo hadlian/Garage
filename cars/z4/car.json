@@ -1,0 +1,35 @@
+{
+  "car": "BMW Z4",
+  "about": [
+    "Which device is which file. This is the car's own fact and the only thing that makes",
+    "cars/z4/ about a Z4 rather than about MoTeC equipment in general - everything else here",
+    "is a parser keyed to a format or a renderer keyed to the house style.",
+    "It used to be three constants inside schematic/build.py, which meant changing the",
+    "calibration the car runs on meant editing a builder."
+  ],
+  "provenance": "parsed/confirmed",
+  "devices": {
+    "pdm": {
+      "device": "MoTeC PDM",
+      "format": "motec_pdm",
+      "file": "BMW_Z4_18_2026_01_01_diff-pump_reverse.pdm",
+      "reflects": "as-exported",
+      "note": "XML, and the only structured format of the three. It states which channel it reads from which byte of a CAN message, which is what the dash binary was solved against."
+    },
+    "dash": {
+      "device": "MoTeC C1212 dash logger + E888 expander",
+      "format": "motec_c1212",
+      "file": "C1212 Alsense.c1212v64",
+      "reflects": "as-exported"
+    },
+    "ecu": {
+      "device": "MoTeC M800",
+      "format": "motec_e35",
+      "file": "Z4 config 12_19_25test.e35",
+      "reflects": "as-exported",
+      "siblings": "m800-tunes",
+      "note": "A test save. Its custom data sets are a datalogging session rather than how the car normally runs; nothing else depends on that. The IO reads the same in every Z4 tune from 2021 to 2025. If a different file is the one flashed to the car, change it here and say so in the commit message with the date."
+    }
+  },
+  "not_established": "No device here records whether its file matches what is on the hardware. reflects is 'as-exported' for all three because that is all the files support - see CONVENTIONS.md, which asks the commit message to carry the flashing date."
+}

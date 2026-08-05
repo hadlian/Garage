@@ -1,9 +1,0 @@
-# Keep LF in the working tree so a rebuild reproduces byte-identically.
-# build.py writes newline="\n"; CRLF checkout would show generated files as
-# modified the moment you re-run it.
-* text=auto eol=lf
-
-# source/ holds exported artefacts. Never touch a byte of them — the .pdm is
-# XML and would otherwise be line-ending converted, changing the file the
-# documentation claims to describe.
-source/** -text

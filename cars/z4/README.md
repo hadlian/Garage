@@ -10,8 +10,9 @@ different electronics — so a separate repo and its own pipeline.
 | Power | AiM PDM32 | MoTeC PDM |
 | Dash / logger | — | MoTeC C1212 + E888 expander |
 
-No parser is shared between the two. `ravin-m3/tools/aim_audit.py` reads AiM
-`.zconf2`; nothing here does.
+The two cars share no device, but they now share every parser: `parsers/` at the
+repo root reads AiM `.zconf2` for the M3 and the three MoTeC formats for this
+car. Nothing in `cars/z4/` decodes anything.
 
 ## Build
 
@@ -29,17 +30,19 @@ and the limits on it.
 
 | Path | What it is |
 |---|---|
+| `car.json` | Which device is which file. The car's own fact, and the only thing here that makes this folder about a Z4. |
 | `source/` | The configs, as exported. Read-only inputs — never edited in place. |
 | `source/m800-tunes/` | Sibling M800 calibrations, kept for differencing. This is what proves a region is user-configured rather than fixed. |
-| `schematic/build.py` | The renderer. Reads `source/` and `data/`, writes the schematic and the generated docs. |
-| `formats/` (repo root) | The two binary offset maps and the derived channel reference. Shared — they describe formats, not this car. |
+| `schematic/build.py` | The renderer. Reads `car.json` and `source/`, writes the schematic and the generated docs. It refuses to run if the manifest names a file `source/` does not have. |
+| `formats/` (repo root) | The offset maps, the operator legend and the derived channel reference — plus the prose about them. Shared: they describe formats, not this car. |
+| `parsers/` (repo root) | The readers for `.pdm`, `.c1212v64` and `.e35`. Shared for the same reason. |
 | `schematic/z4_pinout_schematic.html` | **Generated.** The pinout — open this at the car. |
 | `docs/` | Analysis and findings, numbered. Some generated, marked as such. |
 | `tools/diff_e35.py` | Locates settings in an undocumented binary by comparing two configs. |
 | `tmp/` | Scratch. Not tracked. |
 
-`Z4/` in the parent folder is the untracked drop folder for new exports, the same
-way `SCANS/` and the loose copies sit outside `ravin-m3`. Copy into `source/` to
+`Z4/` alongside the repo is the untracked drop folder for new exports, the same
+way `SCANS/` and the loose copies sit outside it. Copy into `source/` to
 track a revision — add alongside the old with revision and date in the filename,
 never overwrite.
 

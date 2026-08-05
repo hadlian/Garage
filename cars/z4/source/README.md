@@ -4,6 +4,8 @@ The configurations as exported from their MoTeC tools. Read-only inputs — the
 pipeline never writes here. New revisions are added **alongside** the old with
 revision and date in the filename, never overwritten.
 
+Which file is which device is declared in `../car.json`, not in the builder.
+
 | File | Device | Tool |
 |---|---|---|
 | `BMW_Z4_18_2026_01_01_diff-pump_reverse.pdm` | MoTeC PDM | PDM Manager 1.9 |
@@ -35,8 +37,10 @@ Nothing else depends on it. The auxiliary output table reads `05 06 09 09 0B 03`
 and the lambda byte reads `0x08` in *every* Z4 calibration from 2021 to 2025, test
 or not — so the IO documentation holds whichever Z4 file you open.
 
-If a different file is the one flashed to the car, change `ECU_FILE` in
-`schematic/build.py` and note it here with the date it was flashed.
+If a different file is the one flashed to the car, change it in `../car.json`
+and say so in the commit message with the date it was flashed. It used to say
+edit `schematic/build.py`, which is a renderer and has no business knowing which
+calibration a car runs.
 
 ## m800-tunes/
 

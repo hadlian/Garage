@@ -45,7 +45,6 @@ from parsers.motec_pdm import parse_pdm, OPS, OPS_SOURCE, SYMBOL, UNARY_TEXT
 from parsers.motec_c1212 import parse_dash
 from parsers.motec_e35 import parse_ecu, ANCHORS, ANCHOR_MAX, DSET_COUNT, DSET_LEN
 SOURCE = ROOT / "source"
-DATA = HERE / "data"
 DOCS = ROOT / "docs"
 # Offset maps describe FORMATS, not cars: e35_map.json is the layout of ECU
 # Manager 3.5's file and applies to any M800 in any vehicle. They live once, at
@@ -62,11 +61,25 @@ def _narrative(name):
 PDM_NARR = _narrative("pdm_operators.json")
 DASH_NARR = _narrative("c1212_map.json")
 ECU_NARR = _narrative("e35_map.json")
-TUNES = SOURCE / "m800-tunes"                 # sibling M800 calibrations, for differencing
 
-PDM_FILE = "BMW_Z4_18_2026_01_01_diff-pump_reverse.pdm"
-DASH_FILE = "C1212 Alsense.c1212v64"
-ECU_FILE = "Z4 config 12_19_25test.e35"
+# Which device is which file is the CAR's fact, not the builder's. It lives in
+# car.json so that changing the calibration this car runs on does not mean
+# editing a renderer — which is what source/README used to tell you to do.
+CAR = json.loads((ROOT / "car.json").read_text(encoding="utf-8"))
+DEVICES = CAR["devices"]
+PDM_FILE = DEVICES["pdm"]["file"]
+DASH_FILE = DEVICES["dash"]["file"]
+ECU_FILE = DEVICES["ecu"]["file"]
+TUNES = SOURCE / DEVICES["ecu"]["siblings"]   # sibling calibrations, for differencing
+
+# A manifest that names a file nobody has is worse than no manifest: the parsers
+# would return empty and the page would render, missing whole sections, looking
+# fine. Fail here instead, naming what is absent.
+_missing = [f'{k}: {v["file"]}' for k, v in DEVICES.items()
+            if not (SOURCE / v["file"]).exists()]
+if _missing:
+    raise SystemExit("car.json names files that are not in source/:" + chr(10) +
+                     chr(10).join("  " + m for m in _missing))
 
 
 LEGEND = {
