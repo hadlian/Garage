@@ -45,7 +45,7 @@ Format, validated against two independent samples (see formats/m1pkg_map.json):
                    holding [string, value] is a named property, which is how the
                    Summary.* identity fields are stored.
 """
-import argparse, json, pathlib, struct, sys, zlib
+import argparse, json, lzma, pathlib, re, struct, sys, zlib
 
 MAGIC = bytes.fromhex("ffff0000")
 HDR = 12                       # size of a tree record header
@@ -126,6 +126,54 @@ def properties(buf, off=0, end=None, depth=0, maxdepth=12, out=None):
     return out
 
 
+XZ_MAGIC = bytes([0xFD]) + b"7zXZ" + bytes([0x00])
+
+
+def payloads(data):
+    """Every XZ stream embedded in the tree, largest last.
+
+    Most of a package is in here — 68% of the M150 sample — and a scan of the
+    outer tree alone reads as nearly empty. That mistake has been made in this
+    repo once already; see formats/m1pkg_map.json.
+    """
+    out = []
+    for mm in re.finditer(re.escape(XZ_MAGIC), data):
+        try:
+            out.append(lzma.LZMADecompressor().decompress(data[mm.start():]))
+        except lzma.LZMAError:
+            pass
+    return sorted(out, key=len)
+
+
+def tune_config(data):
+    """The TuneConfig payload: XML declaring every parameter the firmware has.
+
+    A dictionary and a memory map, not a tune. Each parameter states its type
+    and the address its value lives at; the values themselves are calibration
+    and are not readable here.
+    """
+    for blob in reversed(payloads(data)):
+        if b"<TuneConfig" in blob[:4096]:
+            return blob
+    return b""
+
+
+def io_resources(data):
+    """Every IO resource parameter this firmware exposes, sorted.
+
+    These are the assignable functions — the side of the reconciliation that
+    says WHAT wants a pin. The other side, which physical pin each one is bound
+    to, is the calibration and has to come off the ECU.
+
+    A trailing '.Value' is the leaf node of a Resource parameter and is dropped,
+    so the names match what M1 Tune displays. On the M150 sample that maps 333
+    raw references onto 333 distinct names with no collisions.
+    """
+    tc = tune_config(data)
+    names = {m.group(1).decode() for m in re.finditer(rb'IOResourceNameItem="([^"]+)"', tc)}
+    return sorted(re.sub(r"[.]Value$", "", n) for n in names)
+
+
 def describe(path):
     """Identity of a package: what it is, which firmware, who built it."""
     raw = unwrap(pathlib.Path(path).read_bytes())
@@ -164,10 +212,23 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="machine-readable identity")
     ap.add_argument("--tree", type=int, metavar="DEPTH",
                     help="dump the record tree to DEPTH")
+    ap.add_argument("--resources", action="store_true",
+                    help="list the IO resource parameters the firmware exposes")
     a = ap.parse_args(argv)
 
     if a.tree is not None:
         tree(a.path, a.tree)
+        return 0
+
+    if a.resources:
+        names = io_resources(unwrap(pathlib.Path(a.path).read_bytes()))
+        if a.json:
+            print(json.dumps(names, indent=2))
+        else:
+            for n in names:
+                print(n)
+            print(f"{chr(10)}{len(names)} IO resource parameters. Which physical resource "
+                  f"each is bound to{chr(10)}is calibration and is not in the package.")
         return 0
 
     d = describe(a.path)

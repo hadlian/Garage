@@ -253,6 +253,15 @@ def build(date_str=None, out=None):
         # The firmware is parsed and the calibration is not, and the difference
         # matters: knowing the package tells you what the ECU can do, not what
         # it has been told to do. Both belong here, labelled.
+        # The assignable-function list, parsed out of the M1 package. Counted
+        # rather than asserted, so the page cannot claim a number the data does
+        # not have.
+        bound = (ecu.get("functions") or {}).get("bound") or {}
+        fn_total = len(bound)
+        fn_filled = sum(1 for v in bound.values() if str(v).strip())
+        groups = sorted({k.split(".")[0] for k in bound})
+        fn_groups = len(groups)
+        fn_top = groups[:3]
         fw = ecu.get("firmware") or {}
         fw_html = ""
         if fw:
@@ -273,7 +282,14 @@ def build(date_str=None, out=None):
                  '<b>No calibration loaded.</b> Fill in <code>data/ecu_resources.json</code> — '
                  'map each M1 resource name to the function the calibration assigns it — then '
                  're-run <code>build.py</code>. The M150 tables gain an ECU column and every '
-                 'wired-but-unassigned or assigned-but-unwired pin is listed here automatically.</div>')
+                 'wired-but-unassigned or assigned-but-unwired pin is listed here automatically.'
+                 + (f' The <b>{fn_total} assignable functions</b> this firmware exposes are '
+                    f'listed under <code>functions.bound</code>, parsed out of the package '
+                    f'rather than typed, across {fn_groups} groups '
+                    f'({esc(", ".join(fn_top))}, …). That is the screen you read in M1 Tune, '
+                    f'so filling that side and inverting it is less error-prone than working '
+                    f'from the resource names. {fn_filled} of them are filled in.'
+                    if fn_total else "") + '</div>')
 
     can_rows = [[c["bus"], c["pins"], c["device"], c["term"],
                  (c["status"], "crit") if "single-terminated" in c["status"] else c["status"]]

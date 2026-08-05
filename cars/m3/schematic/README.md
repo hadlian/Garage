@@ -18,7 +18,7 @@ python3 build.py --date "14 Sep 2026" # override the date stamp
 | `test_apply_ecu.py` | `python3 cars/m3/schematic/test_apply_ecu.py` — 12 checks on this car's reconciliation |
 | `data/m150.json` | M150 connectors A–D — 120 pins, one entry each |
 | `data/pdm32.json` | PDM32 Black/Grey — 70 pins, plus keypad map and power feeds |
-| `data/ecu_resources.json` | The M1 calibration: resource name → assigned function |
+| `data/ecu_resources.json` | The M1 calibration. `assignments` is keyed by physical resource; `functions.bound` is the 333 assignable functions parsed out of the package, keyed the way M1 Tune shows them |
 
 ## Provenance
 

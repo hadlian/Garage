@@ -9,7 +9,7 @@ and lists, and what to draw with them is somebody else's problem.
 | `motec_pdm.py` | MoTeC PDM configuration (`.pdm`) | XML — structured |
 | `motec_c1212.py` | MoTeC C1212 dash (`.c1212v64`) | undocumented binary |
 | `motec_e35.py` | MoTeC M800 calibration (`.e35`) | undocumented binary |
-| `motec_m1pkg.py` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | zlib + tagged tree |
+| `motec_m1pkg.py` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | zlib + tagged tree + XZ payloads |
 | `aim_zconf.py` | AiM RaceStudio 3 archive (`.zconf2`, `.zconfig`) | zip of XML + compiled `.cff` |
 | `binary.py` | helpers the binary formats share | — |
 
@@ -21,6 +21,11 @@ Every format the garage reads is now here. What is *not* here, deliberately, is
 judgement: `aim_zconf.py` will tell you a trigger is a constant zero, and
 `cars/m3/tools/aim_audit.py` is what decides that means an output can never turn
 on and says so in red.
+
+**Look inside the compressed parts before concluding anything.** 68% of an M1
+package sits behind four XZ streams, and a scan of the outer tree alone reads as
+nearly empty — which produced a confidently wrong negative result in this repo
+once already. `motec_m1pkg.payloads()` exists because of it.
 
 ## Two things worth knowing before adding one
 

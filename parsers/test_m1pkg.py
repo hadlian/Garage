@@ -11,7 +11,7 @@ unverified. The format is car-agnostic; the sample is not.
 
 No framework. Failures raise.
 """
-import pathlib, struct, sys, zlib
+import lzma, pathlib, struct, sys, zlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 from parsers import motec_m1pkg as m1pkg
@@ -120,5 +120,28 @@ try:
     check("describe reports the uncompressed size", d["uncompressed"], len(full))
 finally:
     os.unlink(path)
+
+# ------------------------------------------------- XZ payloads and resources
+# The package's real content sits behind XZ, and a scan that only knows about
+# zlib reads the file as nearly empty. That mistake was made once; these fail
+# if the extraction ever silently returns nothing again.
+TUNE = (b'<?xml version="1.0"?>' + chr(10).encode() + b'<TuneConfig FileVersion="104">'
+        b'<Properties IOResourceNameItem="Airbox.Pressure.Sensor Resource"/>'
+        b'<Properties IOResourceNameItem="Fuel.Pump.Output Resource.Value"/>'
+        b'<Properties IOResourceNameItem="Airbox.Pressure.Sensor Resource"/>'
+        b'</TuneConfig>')
+pkg = container(string("description"), string("A Car")) + lzma.compress(TUNE)
+
+check("XZ payloads are found", [len(b) for b in m1pkg.payloads(pkg)], [len(TUNE)])
+check("the TuneConfig payload is picked out", m1pkg.tune_config(pkg)[:21],
+      b'<?xml version="1.0"?>')
+check("a package with no XZ yields none", m1pkg.payloads(container(string("a", 0))), [])
+check("io_resources are de-duplicated and sorted, with .Value dropped",
+      m1pkg.io_resources(pkg),
+      ["Airbox.Pressure.Sensor Resource", "Fuel.Pump.Output Resource"])
+
+# a corrupt stream must be skipped, not crash the walk
+broken = container(string("x")) + m1pkg.XZ_MAGIC + b"not really xz"
+check("a corrupt XZ stream is skipped", m1pkg.payloads(broken), [])
 
 print(f"{ok} checks passed")

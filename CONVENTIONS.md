@@ -96,7 +96,7 @@ point back to.
 ```bash
 python3 test_model.py                        # the shared model, 19 checks
 python3 cars/m3/schematic/test_apply_ecu.py  # the M3's reconciliation, 12
-python3 parsers/test_m1pkg.py                # the M1 package reader, 16
+python3 parsers/test_m1pkg.py                # the M1 package reader, 21
 ```
 
 `model.py` at the root decides what a field shows when several sources claim it,
