@@ -1,0 +1,122 @@
+# Conventions
+
+These apply to every car in `cars/`. Anything specific to one car lives in that
+car's own `README.md`.
+
+## One commit per real-world change
+
+A commit should correspond to something that happened to a car or to a
+document — not to an editing session. If you change a PDM trigger and also fix a
+typo, that's two commits.
+
+## Message format
+
+```
+<area>: <what changed on the car>
+
+<why, and anything that has to happen next>
+```
+
+Areas: `pdm`, `harness`, `ecu`, `can`, `docs`, `schematic`, `tools`, `garage`.
+
+`tools` is for the things that read and render the rest — the audit, the diff,
+the app. A change there is a change to how a car is *described*, never to the
+car. `garage` is for the shared structure itself: the model, the parsers, the
+layout.
+
+When more than one car could be meant, say which in the first line.
+
+Good:
+
+```
+pdm: PCM12Vpwr2 (HB3, Grey 24/25) now triggers on ignition ON
+
+Was inverted — MoTeC/coil/inj/VSS feed was dead with the ignition on and
+live with it off. Flashed to the device 14 Sep 2026.
+```
+
+```
+ecu: resource map read from ECU, calibration "M3 S52 street v4"
+
+Read online over Ethernet. 6 wires the loom runs that the calibration
+does not use — see the reconciliation section of the schematic.
+```
+
+Bad: `updated json`, `fixes`, `wip`.
+
+## Say when it reached the hardware
+
+Config that exists in a file and config that is flashed to the device are
+different things. If a change has been sent to the PDM or the ECU, say so in the
+message with the date. If it hasn't, say that too.
+
+## Tag what's on the car
+
+When a configuration is flashed and a car is running on it, tag it — **with the
+car in the tag name**, because there is more than one:
+
+```
+git tag -a m3-2026-09-14 -m "PDM config as flashed 14 Sep 2026"
+git tag -a z4-2026-09-14 -m "M800 calibration as flashed 14 Sep 2026"
+```
+
+That gives you a way back to "what was actually on the M3 in September" without
+reading through history.
+
+## Regenerate generated files in the same commit
+
+Some files here are output, committed deliberately because they're what you open
+at the car — no toolchain, no network:
+
+| Generated file | From | Rebuild with |
+|---|---|---|
+| `cars/m3/schematic/ravin_m3_pinout_schematic.html` | `cars/m3/schematic/data/*.json` | `python3 cars/m3/schematic/build.py` |
+| `cars/m3/docs/04-config-audit.md` and `.html` | `cars/m3/source/M3 PDM32.zconf2`, `tools/audit_profile.json` | `python3 cars/m3/tools/aim_audit.py …` |
+| `cars/z4/schematic/z4_pinout_schematic.html` | `cars/z4/source/*`, `cars/z4/schematic/data/*_map.json` | `python3 cars/z4/schematic/build.py` |
+| `cars/z4/docs/M800_CHECKLIST.md`, `C1212_CHECKLIST.md` | `cars/z4/schematic/data/*_map.json` | the same build |
+
+Change an input, rebuild the output, and put both in the same commit, so the
+data and the drawing never disagree. Never hand-edit a generated file — the next
+rebuild silently discards it.
+
+Every builder is deterministic: rebuilding without changing an input leaves the
+tree clean. If `git status` is dirty after a rebuild you didn't intend, an input
+moved and you want to know why.
+
+## Don't edit source/
+
+`cars/<car>/source/` holds the originals the data was transcribed or decoded
+from. If a new harness revision or config export arrives, add it alongside with
+the revision and date in the filename — don't overwrite. The old one is the
+record of what was true before, and without it a diff of the data has nothing to
+point back to.
+
+## Run the tests when you touch the merge
+
+```bash
+python3 cars/m3/schematic/test_model.py
+python3 cars/m3/tools/test_m1pkg.py
+```
+
+`model.py` decides what a field shows when several sources claim it, and what to
+report when they disagree. No dependencies, no framework — failures raise.
+Touching it without running these is how a reconciliation starts quietly
+agreeing with itself.
+
+`m1pkg.py` reads a binary container, so its tests build packages rather than
+reading one. Neither suite needs a file from outside the repo.
+
+Both still live under `cars/m3/` because that is where their first caller was.
+They are shared code and they move to the root in the next phase.
+
+## Statements belong next to their evidence
+
+A claim about a car or a format goes in data — with the evidence that supports
+it — not in the prose of a renderer. Prose written when something was true does
+not re-check itself when the facts move, and both cars have already had claims
+go stale that way: a dash section that said nothing in the file had been decoded
+sitting above tables of decoded values, and a checklist asking for four
+controlled edits that had already been made.
+
+The offset maps show the pattern: `status`, `evidence`, `corrected` and
+`open_question` per field, rendered from the JSON. Follow it.
