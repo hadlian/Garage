@@ -12,7 +12,7 @@ which the audit can only tell you exists. Export the live configuration from the
 PDM next to the tracked one — CONVENTIONS.md says add alongside, never overwrite
 — and diff them.
 
-Decoding is entirely aim_audit.py's. This module only compares two of its
+Decoding is entirely parsers/aim_zconf.py's. This module only compares two of its
 results, so a trigger that reads "RPM 01 > 50 rpm OR Fuel Pump == ON" in the
 audit reads the same here.
 """
@@ -23,7 +23,8 @@ import json
 import pathlib
 import sys
 
-import aim_audit
+sys.path.insert(0, str(pathlib.Path(__file__).parents[3]))   # the repo root
+from parsers.aim_zconf import parse
 
 # What gets compared, and what a change to it means. Fields not listed are
 # ignored — file paths, timestamps and internal UIDs differ on every export.
@@ -276,7 +277,7 @@ def main():
             pass
 
     date_str = args.date or datetime.date.today().strftime("%d %b %Y").lstrip("0")
-    a, b = aim_audit.parse(args.a), aim_audit.parse(args.b)
+    a, b = parse(args.a), parse(args.b)
     if a["device"] != b["device"]:
         print(f'note: comparing a {a["device"]} against a {b["device"]} — '
               f"most sections will differ wholesale.", file=sys.stderr)

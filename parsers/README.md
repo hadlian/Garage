@@ -10,15 +10,17 @@ and lists, and what to draw with them is somebody else's problem.
 | `motec_c1212.py` | MoTeC C1212 dash (`.c1212v64`) | undocumented binary |
 | `motec_e35.py` | MoTeC M800 calibration (`.e35`) | undocumented binary |
 | `motec_m1pkg.py` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | zlib + tagged tree |
+| `aim_zconf.py` | AiM RaceStudio 3 archive (`.zconf2`, `.zconfig`) | zip of XML + compiled `.cff` |
 | `binary.py` | helpers the binary formats share | — |
 
 What each has located, and the evidence for it, is in `formats/`. Confidence
 markers belong to the map, not to the parser: a parser reports what the bytes
 say, and how much to trust that is recorded next to the offset that produced it.
 
-Still outside this package: the AiM `.zconf2` reader, which is entangled with an
-audit and a renderer in `cars/m3/tools/aim_audit.py` and wants separating on its
-own.
+Every format the garage reads is now here. What is *not* here, deliberately, is
+judgement: `aim_zconf.py` will tell you a trigger is a constant zero, and
+`cars/m3/tools/aim_audit.py` is what decides that means an output can never turn
+on and says so in red.
 
 ## Two things worth knowing before adding one
 

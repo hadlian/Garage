@@ -6,7 +6,7 @@
 | `ravin_app.py` | one window: pick an archive, build the pages, compare two configs |
 | `make_shortcut.ps1` | puts a Desktop shortcut to the launcher, with the icon |
 | `ravin.ico` | the icon — a shift-light bar in the repo's palette |
-| `aim_audit.py` | decodes an AiM archive and audits it |
+| `aim_audit.py` | audits an AiM archive against this car's profile |
 | `aim_diff.py` | compares two archives |
 | `audit_profile.json` | what this car should have — the only file with car knowledge in it |
 
@@ -71,9 +71,10 @@ you have to pair up yourself.
 
 ## `aim_audit.py` — AiM configuration audit
 
-Reads an AiM RaceStudio 3 archive out of `source/` and reports what is
-configured, what is missing, and what to add. No dependencies, plain Python 3,
-same as `schematic/build.py`.
+Reports what is configured, what is missing, and what to add. The reading is
+`parsers/aim_zconf.py`'s at the repo root — a format, not a car. What stays here
+is the judgement: every claim about what *this* car should have comes from
+`audit_profile.json`. No dependencies, plain Python 3.
 
 ```
 python3 tools/aim_audit.py "source/M3 PDM32.zconf2"

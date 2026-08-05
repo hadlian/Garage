@@ -68,7 +68,8 @@ on its own.
 
 Today: a folder under `cars/`, its source exports, and a builder. If its devices
 are ones already read — AiM `.zconf2`, MoTeC `.pdm`, `.c1212v64`, `.e35`,
-`.m1pkg` — the format knowledge already exists and travels to the new car.
+`.m1pkg` — the parser already exists in `parsers/` and the format knowledge in
+`formats/` and travels to the new car.
 
 That last point is the reason these are one repo rather than several. The offset
 maps describe **formats, not cars**: `e35_map.json` is the layout of ECU Manager
