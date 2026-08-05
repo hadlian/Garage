@@ -18,12 +18,17 @@ When data/ecu_resources.json has any assignments filled in, the M150 tables gain
 an "ECU assignment" column and a reconciliation summary appears, automatically
 flagging pins that are wired but unassigned, or assigned but unwired.
 """
-import json, html, argparse, datetime, pathlib, re
-
-import model
+import json, html, argparse, datetime, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).parent
 DATA = HERE / "data"
+
+# model.py is shared by every car and lives at the repo root — cars/<car>/schematic/
+# is three levels down from it. Everything else here resolves from __file__ too, so
+# the tree can be moved without editing anything.
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT))
+import model
 
 FLAG_ORDER = {"crit": 0, "warn": 1, "": 2}
 

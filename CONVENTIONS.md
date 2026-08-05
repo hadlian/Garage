@@ -94,20 +94,22 @@ point back to.
 ## Run the tests when you touch the merge
 
 ```bash
-python3 cars/m3/schematic/test_model.py
-python3 cars/m3/tools/test_m1pkg.py
+python3 test_model.py                        # the shared model, 19 checks
+python3 cars/m3/schematic/test_apply_ecu.py  # the M3's reconciliation, 12
+python3 cars/m3/tools/test_m1pkg.py          # the M1 package reader, 16
 ```
 
-`model.py` decides what a field shows when several sources claim it, and what to
-report when they disagree. No dependencies, no framework — failures raise.
-Touching it without running these is how a reconciliation starts quietly
+`model.py` at the root decides what a field shows when several sources claim it,
+and what to report when they disagree. No dependencies, no framework — failures
+raise. Touching it without running these is how a reconciliation starts quietly
 agreeing with itself.
 
-`m1pkg.py` reads a binary container, so its tests build packages rather than
-reading one. Neither suite needs a file from outside the repo.
+`test_model.py` reads no car, on purpose: the shared model has to work before any
+car exists, or it is not shared. A car's own reconciliation is tested beside that
+car.
 
-Both still live under `cars/m3/` because that is where their first caller was.
-They are shared code and they move to the root in the next phase.
+`m1pkg.py` reads a binary container, so its tests build packages rather than
+reading one. No suite needs a file from outside the repo.
 
 ## Statements belong next to their evidence
 

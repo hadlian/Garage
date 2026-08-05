@@ -95,6 +95,6 @@ The design is written up and should be read before that work starts:
 - `cars/z4/docs/01-model-provenance.md` — how a field carries where it came from,
   which is the problem that had to be solved first and now is
 
-`cars/m3/schematic/model.py` is that model, with tests. It already merges a
+`model.py` at the root is that model, with tests. It already merges a
 hand-transcribed harness drawing against a parsed calibration, and the same
 primitive expresses the Z4's PDM-against-dash cross-check.

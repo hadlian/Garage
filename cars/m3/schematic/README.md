@@ -15,8 +15,7 @@ python3 build.py --date "14 Sep 2026" # override the date stamp
 | File | What it holds |
 |---|---|
 | `build.py` | The renderer. You should never need to edit this. |
-| `model.py` | The merge-and-report step: given several sources' claims about one field, what to show and what disagreed. Knows nothing about pins or MoTeC. |
-| `test_model.py` | `python3 schematic/test_model.py` — 31 checks, no framework needed |
+| `test_apply_ecu.py` | `python3 cars/m3/schematic/test_apply_ecu.py` — 12 checks on this car's reconciliation |
 | `data/m150.json` | M150 connectors A–D — 120 pins, one entry each |
 | `data/pdm32.json` | PDM32 Black/Grey — 70 pins, plus keypad map and power feeds |
 | `data/ecu_resources.json` | The M1 calibration: resource name → assigned function |
