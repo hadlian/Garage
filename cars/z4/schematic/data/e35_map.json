@@ -1,0 +1,416 @@
+{
+  "format": "MoTeC M800 — ECU Manager 3.5 (.e35)",
+  "file_size": 73728,
+  "about": [
+    "Offset map for the M800 calibration file, built by controlled edits: open a tune in",
+    "ECU Manager, change one known field, Save As a new name, diff. Every entry below",
+    "records what was changed and what moved, so nothing here rests on pattern-matching",
+    "alone. diff_e35.py reads this file to annotate runs, and --record appends new ones.",
+    "Scope is IO and communications. Fuel/ignition tables are deliberately not mapped.",
+    "Naming: Frank is the OWNER, not a car. He owns both the Z4 and the Ravin M3, so a file called Frank.e35 says whose it is and nothing about which vehicle - the M3's MoTeC package is labelled FRANK M3 S54 in the other repo. Frank.e35 is treated as Z4-lineage on evidence, not on its name: its aux table reads 05 06 09 09 0B 03, byte-identical to the Z4 tunes, and it is 99.2% identical to Z4 config 12_19_25test.e35. The M3 runs an M150 and would not produce a .e35 at all."
+  ],
+  "status_meaning": {
+    "confirmed": "located by a controlled edit with a known before/after value",
+    "probable": "location confirmed, but the field name or meaning is inferred",
+    "candidate": "moved during an edit but not yet attributed to a specific field"
+  },
+  "encodings": {
+    "aux_function": {
+      "description": "1-based position in the ECU Manager auxiliary-output function list. NOT the function number, which jumps 0-9 then 101-129. Stored 0 means unconfigured, distinct from Off (stored 1).",
+      "status": "confirmed",
+      "evidence": "aux 5 read 101 (Fuel Pump) stored as 0x0B; set to 0 (Off) stored as 0x01. Both fit position+1 and nothing else.",
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129
+      ],
+      "names": {
+        "0": "Off",
+        "1": "Boost Control",
+        "2": "PWM Idle Speed Control",
+        "3": "Aux Table",
+        "4": "Tacho Signal (not suitable for Aux 5,6,7,8)",
+        "5": "Drive by Wire (Aux1 only - uses Aux2 also)",
+        "6": "Drive by Wire Idle Speed Control (Aux2 only)",
+        "7": "Idle Slave",
+        "8": "Stepper Idle Speed Control (Aux5 or Inj5 only, uses 6,7,8)",
+        "9": "Lambda Sensor Heater",
+        "101": "Fuel Pump",
+        "102": "Thermatic Fan",
+        "103": "Air Conditioner Fan",
+        "104": "Air Conditioner Clutch",
+        "105": "RPM / Load 1",
+        "106": "RPM / Load 2",
+        "107": "Gear Change Light",
+        "108": "Driver Warning Alarm",
+        "109": "Fuel Used Pulse",
+        "111": "Gear Change Light 2",
+        "112": "Slip Warning",
+        "113": "Alternator Control",
+        "114": "Spray Bars",
+        "115": "Status Output",
+        "116": "DC Servo Motor Control (Aux1 only - uses Aux2 also)",
+        "117": "Cam Control 1",
+        "118": "Power Hold",
+        "119": "Servo Stepper Motor Control (Aux5 or Inj5 only)",
+        "120": "Not Used",
+        "121": "Not Used",
+        "122": "Knock Window (Inj/Ign outputs only)",
+        "123": "Cam Control 2",
+        "124": "Fuel Pressure Control",
+        "125": "DBW Clutch/Error",
+        "126": "Mazda RX8 OMP (Aux5 or Inj5 only)",
+        "127": "Mazda RX8 APU Servo (Aux 5,6 or 7 only)",
+        "128": "Gearbox Up Shift",
+        "129": "Gearbox Down Shift"
+      },
+      "note_110_absent": "ECU Manager's list has no function 110; the order array reflects that."
+    }
+  },
+  "fields": [
+    {
+      "name": "Custom data sets - channel selection, 8 sets of 16",
+      "screen": "Communications > Setup Custom Data Sets",
+      "offset": "0x0003A",
+      "end": "0x00139",
+      "element": "u16",
+      "empty_marker": "0x7FFF",
+      "status": "confirmed",
+      "evidence": "128 slots at 0x3A, exactly 8 x 16. Three observations rule out one flat list: a partly-filled set keeps its empty slots at the end of the set (set 5 of 12_19_25test is 15/16); a whole 16-slot run is empty with populated sets either side (set 3 of 12_19_25test); and the same id occurs in two sets (5 and 6 in sets 0 and 2), which a single selection list cannot contain. Z4 config 2_1_25.e35 and 2_1_25test.e35 are byte-identical apart from this region, the config name, and 0x06FE6. Factory Start.e35 leaves it empty.",
+      "decode": "channel ids; validated 6/6 against Layouts/Z4.cml ChannelId/Caption pairs up to id 26. Beyond id 26 the dash master list and ECU Manager's internal table disagree - do not name those without a new anchor.",
+      "observed": {
+        "Z4 config 12_19_25test": "79 entries; sets 0,1,2 full, 3 empty, 4 full, 5 has 15",
+        "Z4 config 2_1_25test": "64 entries; sets 0-3 full, 4-7 empty",
+        "Z4 LambdaChange": "79 entries; same sets as 12_19_25test, derived from it",
+        "Start": "empty"
+      },
+      "count": 8,
+      "stride": 32,
+      "set_len": 16,
+      "corrected": "Earlier reading called 12_19_25test a pure append of 2_1_25test extending it by 15 entries, nothing reordered. Set-aware, that is wrong: sets 0-2 are identical, 2_1_25test's set 3 re-appears unchanged as set 4, and set 5 is new. A moved set is indistinguishable from an append when the region is read flat. The counts were also two too low throughout - build.py scanned from 0x3E, skipping slot 0 (holds 0) and slot 1 (holds id 391), so 79/64 were reported as 77/62.",
+      "open_question": "Slot 0 of set 0 holds 0 rather than the 0x7FFF empty marker on both populated tunes. Whether that is channel id 0 or a 'none' placeholder is not established. Id 391 in slot 1 occurs nowhere else below 0x8000; ids in the 300s are otherwise normal here (311 sits in set 2), so it is most likely a genuine id."
+    },
+    {
+      "name": "Config name string",
+      "screen": "File > Save As",
+      "offset": "0x02C39",
+      "end": "0x02C6F",
+      "element": "asciiz",
+      "status": "confirmed",
+      "evidence": "changes on every Save As; noise in all diffs"
+    },
+    {
+      "name": "Lambda sensor setting, per sensor",
+      "screen": "Sensor Setup > Wide Band Lambda Setup (most likely Sensor Type)",
+      "offset": "0x0603E",
+      "end": "0x0603F",
+      "element": "u8",
+      "count": 2,
+      "stride": 1,
+      "status": "probable",
+      "evidence": "a controlled lambda edit moved 0x0603E 0x08 -> 0x00 and left 0x0603F alone. The pair moves together across files: 08 08 on all six Z4 tunes and on Frank.e35 - which counts as a Z4 file because it is 99.2% identical to one, not because of its name; Frank is the owner of both cars - 02 02 on the 4.0 litre, 00 00 factory. Two entries matches the car's two lambda sensors.",
+      "unknown": "which field on that screen - Sensor Type, Calibration Number and Air Calibration are all candidates. Location is solid, name is not."
+    },
+    {
+      "name": "Lambda block, second paired value",
+      "screen": "Sensor Setup > Wide Band Lambda Setup",
+      "offset": "0x06046",
+      "end": "0x06047",
+      "element": "u8",
+      "count": 2,
+      "stride": 1,
+      "status": "candidate",
+      "evidence": "0x64 0x64 (100/100) on every Z4 tune including Frank.e35, 00 00 on the 4.0 litre, 00 00 factory. Same 16-byte block as the field above and paired the same way.",
+      "unknown": "never touched by a controlled edit"
+    },
+    {
+      "name": "Auxiliary output function",
+      "screen": "Aux Output Setup",
+      "offset": "0x06F8E",
+      "end": "0x06F95",
+      "element": "u8",
+      "count": 8,
+      "stride": 1,
+      "index_base": 1,
+      "encoding": "aux_function",
+      "status": "confirmed",
+      "evidence": "aux 5 set from 101 (Fuel Pump) to 0 (Off) moved the fifth byte 0x0B -> 0x01. Factory Start.e35 has every byte zero.",
+      "observed": {
+        "Z4 (aux 1-6)": "05 06 09 09 0B 03",
+        "Z4 after edit": "05 06 09 09 01 03",
+        "4.0 litre (aux 1-7)": "09 09 0F 04 0B 07 02",
+        "Start": "all zero"
+      },
+      "open_question": "Only aux 5 is anchored. Decoding the rest with the position+1 rule yields aux 2 = Drive by Wire, which ECU Manager states is Aux1-only, and three idle-control functions on one engine. Either the run starts somewhere other than aux 1, or low positions encode differently. Resolve by editing aux 1 and noting its previous reading."
+    },
+    {
+      "name": "Unattributed - moved with the aux 5 edit",
+      "offset": "0x00330",
+      "element": "u8",
+      "status": "candidate",
+      "evidence": "0x1E -> 0x10 (30 -> 16) when aux 5 changed function. Did NOT move for the lambda-only edit, so it is not a global checksum. 0x1E on all Z4 tunes and the 4.0 litre, 0x00 factory.",
+      "hypothesis": "a parameter belonging to the aux function that was deselected - changing a function appears to rewrite its parameter block"
+    },
+    {
+      "name": "Unattributed - toggles 0x00 <-> 0x03",
+      "offset": "0x06FD5",
+      "end": "0x06FE6",
+      "element": "u8",
+      "status": "candidate",
+      "evidence": "0x06FE6 went 00 -> 03 between Z4 config 2_1_25 and 2_1_25test; 0x06FD5-0x06FD7 went 00 00 00 -> 03 03 03 between Z4QRW23 and its AFTERCLASS save. Stable across unrelated tunes.",
+      "hypothesis": "possibly UI or display state rather than calibration; low priority"
+    }
+  ],
+  "no_global_checksum": {
+    "status": "confirmed",
+    "evidence": "the lambda-only save changed 0x0603E and the name and nothing else. A checksummed format would rewrite a common byte on every save. This is what keeps diffs clean."
+  },
+  "checklist": {
+    "title": "M800 mapping checklist — IO and communications",
+    "intro": [
+      "Four saves in ECU Manager map the parts you care about. Nothing here touches the fuel or ignition tables."
+    ],
+    "protocol": [
+      "Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file. Z4 LambdaChange.e35 already holds two edits, which is why its diff shows four runs instead of one. Save new tunes into source/m800-tunes/.",
+      "Give every field in a save a DIFFERENT value. The diff shows one run per field; you match run to field by the value you typed. Same value twice and the two runs become indistinguishable.",
+      "Write down what each field read BEFORE you change it. The before/after pair is what pins the encoding — that is how 101 to 0 proved the aux byte is a list position rather than a function number.",
+      "Save As a new filename. Do not overwrite, do not send to the ECU.",
+      "One save per section, then run the diff before moving on."
+    ],
+    "command": "python tools/diff_e35.py \"source/Z4 config 12_19_25test.e35\" \"source/m800-tunes/<newfile>.e35\" --survey source/m800-tunes --map schematic/data/e35_map.json --record \"save 1 - digital inputs\"",
+    "saves": [
+      {
+        "n": 1,
+        "title": "Digital and switch inputs",
+        "screens": "Input Setup > digital inputs",
+        "note": "Ten fields sharing one function list (Gear Shift Up, Gear Shift Down, Monitor, Pulse Measure (Scaled), Start/Stop Switch, ...). Pick ten different functions; if the list is shorter, use each once and leave the rest.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "Dig In 1",
+            "",
+            ""
+          ],
+          [
+            "Dig In 2",
+            "",
+            ""
+          ],
+          [
+            "Dig In 3",
+            "",
+            ""
+          ],
+          [
+            "Dig In 4",
+            "",
+            ""
+          ],
+          [
+            "Sw In 1",
+            "",
+            ""
+          ],
+          [
+            "Sw In 2",
+            "",
+            ""
+          ],
+          [
+            "Sw In 3",
+            "",
+            ""
+          ],
+          [
+            "Sw In 4",
+            "",
+            ""
+          ],
+          [
+            "Sw In 5",
+            "",
+            ""
+          ],
+          [
+            "Sw In 6",
+            "",
+            ""
+          ]
+        ],
+        "filename": "Z4 DigTest.e35"
+      },
+      {
+        "n": 2,
+        "title": "Analog inputs and sensors",
+        "screens": "Sensor Setup · Input Setup · Wide Band Lambda Setup",
+        "note": "This is the save that produces the actual pinout — which analog pin carries which sensor. Change as many analog inputs as the screen exposes, each to a different sensor.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "AV1 – AV8 function",
+            "",
+            ""
+          ],
+          [
+            "AT1, AT2 function",
+            "",
+            ""
+          ],
+          [
+            "Throttle Position Hi/Lo",
+            "",
+            ""
+          ],
+          [
+            "Wide Band Lambda — Sensor Type (LA1)",
+            "",
+            ""
+          ],
+          [
+            "Wide Band Lambda — Calibration Number (LA1)",
+            "",
+            ""
+          ]
+        ],
+        "filename": "Z4 SensorTest.e35",
+        "after": [
+          "If LA1 Sensor Type moves 0x0603E, that field is confirmed as Sensor Type rather than merely 'a lambda setting'.",
+          "If LA1 Calibration Number moves 0x06046, the 0x64 0x64 pair is confirmed too."
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Auxiliary outputs 1, 2, 3, 4, 6 — do this one first",
+        "screens": "Aux Output Setup",
+        "note": "The table at 0x06F8E is located and aux 5 is confirmed. This save settles whether the run really starts at aux 1, and decodes the rest. The expected bytes assume the position+1 rule holds.",
+        "columns": [
+          "Aux",
+          "Reads now",
+          "Set to",
+          "Expected byte"
+        ],
+        "rows": [
+          [
+            "1",
+            "",
+            "Spray Bars (114)",
+            "0x17"
+          ],
+          [
+            "2",
+            "",
+            "Slip Warning (112)",
+            "0x15"
+          ],
+          [
+            "3",
+            "",
+            "Gear Change Light (107)",
+            "0x11"
+          ],
+          [
+            "4",
+            "",
+            "A/C Clutch (104)",
+            "0x0E"
+          ],
+          [
+            "6",
+            "",
+            "Power Hold (118)",
+            "0x1B"
+          ]
+        ],
+        "filename": "Z4 AuxTest.e35",
+        "after": [
+          "If they land as predicted, the encoding is proven across the whole table and every aux decodes.",
+          "If they land shifted by one position, the run starts somewhere other than aux 1 and the map gets corrected.",
+          "The 'reads now' column matters most here — it directly answers whether aux 2 is really Drive by Wire, which ECU Manager says is Aux1-only."
+        ]
+      },
+      {
+        "n": 4,
+        "title": "Communications",
+        "screens": "Communications > CAN Setup · RS232 Telemetry Setup · Setup Custom Data Sets · MDD Setup",
+        "note": "The custom data set is very likely the 77-entry list already mapped at 0x0003A — adding one channel there confirms it and tells us which screen owns it.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "CAN address / base ID",
+            "",
+            "something distinctive, e.g. 0x7A0"
+          ],
+          [
+            "CAN baud rate",
+            "",
+            "any other rate"
+          ],
+          [
+            "CAN mode / data set",
+            "",
+            ""
+          ],
+          [
+            "RS232 telemetry enable or rate",
+            "",
+            ""
+          ]
+        ],
+        "filename": "Z4 CommsTest.e35"
+      }
+    ],
+    "footnotes": [
+      "Alarms are barely an M800 feature and maths channels are not a feature of either box. The M800 has User Channel 1-8, engine-protection limits, Aux Tables and the Driver Warning Alarm aux function; the C1212 has real alarms but no user-programmable arithmetic. A computed value that needs to reach the dash must be built in the ECU and sent over CAN."
+    ]
+  },
+  "open_questions": [
+    "The M800's own CAN setup has not been located in the file. It is documented from the consumers' side instead — the dash expects 'MoTeC M800 (V3.3+) Set 1' at 0x5F0 and the PDM reads 0x118. Save 4 of the checklist would locate the ECU-side configuration."
+  ]
+}
