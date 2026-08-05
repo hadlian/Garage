@@ -29,6 +29,8 @@ DATA = HERE / "data"
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 import model
+from render.page import document
+from render.style import stylesheet
 
 FLAG_ORDER = {"crit": 0, "warn": 1, "": 2}
 
@@ -188,6 +190,31 @@ def table(headers, rows, widths=None):
     return f"<table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>"
 
 
+EXTRA_CSS = """
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(__MINW__px,1fr));gap:16px}
+.conn{background:var(--s1);border:1px solid var(--bd);border-radius:8px;overflow:hidden;break-inside:avoid}
+.pin,.hd{display:grid;grid-template-columns:__GRID__;gap:10px;
+align-items:baseline;padding:5px 14px;font-size:12.5px;border-bottom:1px solid var(--gl)}
+.sw{width:4px;height:11px;border-radius:2px;align-self:center}
+.ds{font-weight:600;color:var(--tp)}
+.fn{color:var(--ts);text-wrap:balance}
+.wc,.nt{font-size:11px;color:var(--tm);line-height:1.3}
+.ec{font-size:11.5px;color:var(--ts);line-height:1.3}
+.ec.v-unassigned,.ec.v-unwired{color:var(--crit);font-weight:600}
+.ec.v-ok{color:var(--ts)}
+.none{color:var(--bl);font-weight:400}
+.f-crit .nt{color:var(--crit);font-weight:600}
+.f-warn .nt{color:var(--ts);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--s1);border:1px solid var(--bd);
+border-radius:8px;overflow:hidden;font-size:12.5px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.k{background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:8px 11px;font-size:12.5px}
+.k b{display:block;font-size:11px;color:var(--tm);font-weight:600}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}
+.cols{grid-template-columns:1fr 1fr}.conn{page-break-inside:avoid}}
+"""
+
+
 def build(date_str=None, out=None):
     m150, pdm, ecu = load()
     has_ecu, findings = apply_ecu(m150, ecu)
@@ -254,73 +281,11 @@ def build(date_str=None, out=None):
     feed_rows = [[f["pins"], f["circuit"], f["output"], f["rating"],
                   (f["trigger"], f["flag"])] for f in pdm["feeds"]]
 
-    doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ravin M3 — MoTeC M150 &amp; AiM PDM32 pinout schematic</title>
-<style>
-:root{{color-scheme:light;--s1:#fcfcfb;--pg:#f9f9f7;--tp:#0b0b0b;--ts:#52514e;--tm:#898781;
---gl:#e1e0d9;--bl:#c3c2b7;--bd:rgba(11,11,11,.10);--crit:#d03b3b;--warn:#fab219;--good:#0ca30c;{l_light}}}
-@media(prefers-color-scheme:dark){{:root:where(:not([data-theme=light])){{color-scheme:dark;
---s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;--tm:#898781;--gl:#2c2c2a;--bl:#383835;
---bd:rgba(255,255,255,.10);{l_dark}}}}}
-:root[data-theme=dark]{{color-scheme:dark;--s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;
---tm:#898781;--gl:#2c2c2a;--bl:#383835;--bd:rgba(255,255,255,.10);{l_dark}}}
-*{{box-sizing:border-box}}
-body{{margin:0;background:var(--pg);color:var(--tp);
-font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}}
-.wrap{{max-width:1400px;margin:0 auto;padding:32px 24px 64px}}
-h1{{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}}
-.sub{{color:var(--ts);margin:0 0 4px}}
-.meta{{color:var(--tm);font-size:12px;margin:0 0 24px}}
-h2{{font-size:16px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--gl)}}
-.legend{{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 14px;background:var(--s1);
-border:1px solid var(--bd);border-radius:8px;margin-bottom:20px}}
-.lg{{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ts);white-space:nowrap}}
-.lg i{{width:11px;height:11px;border-radius:3px;flex:none}}
-.cols{{display:grid;grid-template-columns:repeat(auto-fit,minmax({minw}px,1fr));gap:16px}}
-.conn{{background:var(--s1);border:1px solid var(--bd);border-radius:8px;overflow:hidden;break-inside:avoid}}
-.conn header{{padding:11px 14px;border-bottom:1px solid var(--gl)}}
-.conn h3{{margin:0;font-size:14px}}
-.conn header p{{margin:2px 0 0;font-size:11.5px;color:var(--tm)}}
-.grid{{display:flex;flex-direction:column}}
-.pin,.hd{{display:grid;grid-template-columns:{grid};gap:10px;
-align-items:baseline;padding:5px 14px;font-size:12.5px;border-bottom:1px solid var(--gl)}}
-.pin:last-child{{border-bottom:0}}
-.hd{{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tm);
-background:var(--pg);padding-top:6px;padding-bottom:6px}}
-.pn{{font-variant-numeric:tabular-nums;color:var(--tm);text-align:right}}
-.sw{{width:4px;height:11px;border-radius:2px;align-self:center}}
-.ds{{font-weight:600;color:var(--tp)}}
-.fn{{color:var(--ts);text-wrap:balance}}
-.wc,.nt{{font-size:11px;color:var(--tm);line-height:1.3}}
-.ec{{font-size:11.5px;color:var(--ts);line-height:1.3}}
-.ec.v-unassigned,.ec.v-unwired{{color:var(--crit);font-weight:600}}
-.ec.v-ok{{color:var(--ts)}}
-.none{{color:var(--bl);font-weight:400}}
-.f-crit{{background:color-mix(in srgb,var(--crit) 11%,transparent)}}
-.f-warn{{background:color-mix(in srgb,var(--warn) 13%,transparent)}}
-.f-crit .nt{{color:var(--crit);font-weight:600}}
-.f-warn .nt{{color:var(--ts);font-weight:600}}
-.note{{background:var(--s1);border:1px solid var(--bd);border-left:3px solid var(--crit);
-border-radius:8px;padding:12px 15px;margin:0 0 16px;font-size:13px;color:var(--ts)}}
-.note b{{color:var(--tp)}} .note.w{{border-left-color:var(--warn)}}
-code{{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pg);
-padding:1px 5px;border-radius:4px;border:1px solid var(--gl)}}
-table{{width:100%;border-collapse:collapse;background:var(--s1);border:1px solid var(--bd);
-border-radius:8px;overflow:hidden;font-size:12.5px}}
-th{{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
-color:var(--tm);padding:8px 12px;background:var(--pg);border-bottom:1px solid var(--gl)}}
-td{{padding:5px 12px;border-bottom:1px solid var(--gl);color:var(--ts);vertical-align:top}}
-td:first-child{{font-weight:600;color:var(--tp);white-space:nowrap}}
-tr:last-child td{{border-bottom:0}}
-.kp{{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}}
-.k{{background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:8px 11px;font-size:12.5px}}
-.k b{{display:block;font-size:11px;color:var(--tm);font-weight:600}}
-footer{{margin-top:44px;padding-top:14px;border-top:1px solid var(--gl);font-size:11.5px;color:var(--tm)}}
-@media print{{body{{background:#fff}}.wrap{{max-width:none;padding:0}}
-.cols{{grid-template-columns:1fr 1fr}}.conn{{page-break-inside:avoid}}}}
-</style></head><body><div class="wrap">
-
+    doc = document(f"Ravin M3 — MoTeC M150 &amp; AiM PDM32 pinout schematic",
+                   stylesheet(l_light, l_dark,
+                              EXTRA_CSS.replace("__GRID__", grid)
+                                       .replace("__MINW__", str(minw))),
+                   f"""
 <h1>Ravin M3 — pinout schematic</h1>
 <p class="sub">MoTeC M150 engine harness · AiM PDM32 power distribution</p>
 <p class="meta">M150 side from {esc(m150['source'])} · PDM32 side decoded from
@@ -359,7 +324,7 @@ layout sheet · keypad K11 “Compressor power” is not referenced by any outpu
 designation and function in text, so nothing depends on colour alone. Palette validated for
 colour-vision deficiency (worst adjacent ΔE 9.1 protan, normal-vision floor 19.6).
 Prints to A4/Letter in two columns. Built by <code>build.py</code> from <code>data/*.json</code>.</footer>
-</div></body></html>"""
+""")
 
     out = pathlib.Path(out or (HERE / "ravin_m3_pinout_schematic.html"))
     out.write_text(doc, encoding="utf-8", newline="\n")

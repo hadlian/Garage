@@ -39,6 +39,8 @@ sys.path.insert(0, str(GARAGE))
 # The parsers are keyed to formats, not to this car, and live at the root. This
 # file is now what remains once they are taken out: the house style, and the
 # things that are true of the Z4 in particular.
+from render.page import document
+from render.style import stylesheet
 from parsers.motec_pdm import parse_pdm, OPS, OPS_SOURCE, SYMBOL, UNARY_TEXT
 from parsers.motec_c1212 import parse_dash
 from parsers.motec_e35 import parse_ecu, ANCHORS, ANCHOR_MAX, DSET_COUNT, DSET_LEN
@@ -216,6 +218,70 @@ def trigger_html(groups, unresolved):
     if unresolved:
         body += ' <span class="q" title="contains an operator code this build could not resolve">?</span>'
     return body
+
+
+EXTRA_CSS = """
+h3.sec{font-size:13px;margin:20px 0 8px;color:var(--tm);font-weight:600;
+letter-spacing:.04em;text-transform:uppercase}
+.conn{background:var(--s1);border:1px solid var(--bd);border-radius:8px;overflow:hidden;
+break-inside:avoid;margin-bottom:16px}
+.pin,.hd{display:grid;
+grid-template-columns:30px 4px minmax(104px,148px) 52px 82px minmax(0,1fr);
+gap:10px;align-items:start;padding:6px 14px;font-size:12.5px;border-bottom:1px solid var(--gl)}
+.grid.inp .pin,.grid.inp .hd{grid-template-columns:30px 4px minmax(104px,148px) minmax(0,1fr)}
+.grid.pins .pin,.grid.pins .hd{grid-template-columns:30px 4px 104px minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.1fr)}
+.pin.sp .ds,.pin.sp .fn{opacity:.5}
+.sw{width:4px;border-radius:2px;align-self:stretch;min-height:12px}
+.hd .sw{background:none!important}
+.ds{font-weight:600;color:var(--tp);overflow-wrap:anywhere}
+.fn{color:var(--ts)}
+.am{font-variant-numeric:tabular-nums;color:var(--ts);text-align:right;white-space:nowrap}
+.rt{font-size:11px;color:var(--tm);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tg{font-size:11.5px;color:var(--ts);line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.grp{display:block}
+.grp+.grp{margin-top:2px}
+.grp em{font-style:normal;font-size:9.5px;letter-spacing:.08em;color:var(--tm);
+font-weight:700;margin-right:6px;text-transform:uppercase}
+.never{color:var(--crit);font-weight:600}
+.q{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;
+border-radius:50%;background:var(--gl);color:var(--tm);font-size:10px;font-weight:700;cursor:help}
+.note.i{border-left-color:var(--tm)}
+.f{background:var(--s1);border:1px solid var(--bd);border-left:3px solid var(--tm);
+border-radius:8px;padding:11px 14px;margin:0 0 10px}
+.f.crit{border-left-color:var(--crit)}
+.f.warn{border-left-color:var(--warn)}
+.f p{margin:4px 0 0;color:var(--ts);font-size:12.5px}
+.fix{color:var(--tm)!important}
+table{width:100%;border-collapse:collapse;background:var(--s1);border:1px solid var(--bd);
+border-radius:8px;overflow:hidden;font-size:12.5px;margin-bottom:10px}
+td.m{color:var(--tm);font-size:11.5px;font-weight:400}
+.cf-structural{color:var(--good)}
+.cf-strong{color:var(--good)}
+.cf-weak{color:var(--warn)}
+.cf-none{color:var(--crit);font-weight:600}
+.cf-confirmed{color:var(--good);font-weight:600}
+.cf-probable{color:var(--warn)}
+.cf-candidate{color:var(--tm)}
+pre.cmd{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:10px 13px;
+font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ts);overflow-x:auto;
+white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px}
+.save{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:12px 15px;
+margin:0 0 12px;break-inside:avoid}
+.save>b{font-size:13px}
+.save table{margin-top:8px}
+.save p{margin:5px 0 0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.k{background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:8px 11px;
+font-size:12px;color:var(--ts);line-height:1.5}
+.k b{display:block;font-size:11px;color:var(--tp);font-weight:600;margin-bottom:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:11px 14px}
+.card p{margin:6px 0 0}
+.m{color:var(--tm);font-size:11.5px}
+.chip{display:inline-block;background:var(--pg);border:1px solid var(--gl);border-radius:4px;
+padding:1px 7px;margin:2px 3px 2px 0;font-size:11.5px;color:var(--ts)}
+@media print{body{background:#fff}.wrap{max-width:none;padding:0}.conn{page-break-inside:avoid}}
+"""
 
 
 def build(date_str=None, out=None):
@@ -587,104 +653,9 @@ def build(date_str=None, out=None):
     lists_html = "".join(render_checklist(label, m) for _, label, m, _ in maps)
     written_md = [x for x in (write_checklist_md(fn, m, md) for fn, _, m, md in maps) if x]
 
-    doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BMW Z4 &mdash; MoTeC PDM, C1212 dash &amp; M800 configuration</title>
-<style>
-:root{{color-scheme:light;--s1:#fcfcfb;--pg:#f9f9f7;--tp:#0b0b0b;--ts:#52514e;--tm:#898781;
---gl:#e1e0d9;--bl:#c3c2b7;--bd:rgba(11,11,11,.10);--crit:#d03b3b;--warn:#fab219;--good:#0ca30c;{l_light}}}
-@media(prefers-color-scheme:dark){{:root:where(:not([data-theme=light])){{color-scheme:dark;
---s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;--tm:#898781;--gl:#2c2c2a;--bl:#383835;
---bd:rgba(255,255,255,.10);{l_dark}}}}}
-:root[data-theme=dark]{{color-scheme:dark;--s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;
---tm:#898781;--gl:#2c2c2a;--bl:#383835;--bd:rgba(255,255,255,.10);{l_dark}}}
-*{{box-sizing:border-box}}
-body{{margin:0;background:var(--pg);color:var(--tp);
-font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}}
-.wrap{{max-width:1400px;margin:0 auto;padding:32px 24px 64px}}
-h1{{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}}
-.sub{{color:var(--ts);margin:0 0 4px}}
-.meta{{color:var(--tm);font-size:12px;margin:0 0 24px}}
-h2{{font-size:16px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--gl)}}
-h3.sec{{font-size:13px;margin:20px 0 8px;color:var(--tm);font-weight:600;
-letter-spacing:.04em;text-transform:uppercase}}
-.legend{{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 14px;background:var(--s1);
-border:1px solid var(--bd);border-radius:8px;margin-bottom:20px}}
-.lg{{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ts);white-space:nowrap}}
-.lg i{{width:11px;height:11px;border-radius:3px;flex:none}}
-.conn{{background:var(--s1);border:1px solid var(--bd);border-radius:8px;overflow:hidden;
-break-inside:avoid;margin-bottom:16px}}
-.conn header{{padding:11px 14px;border-bottom:1px solid var(--gl)}}
-.conn h3{{margin:0;font-size:14px}}
-.conn header p{{margin:2px 0 0;font-size:11.5px;color:var(--tm)}}
-.grid{{display:flex;flex-direction:column}}
-.pin,.hd{{display:grid;
-grid-template-columns:30px 4px minmax(104px,148px) 52px 82px minmax(0,1fr);
-gap:10px;align-items:start;padding:6px 14px;font-size:12.5px;border-bottom:1px solid var(--gl)}}
-.grid.inp .pin,.grid.inp .hd{{grid-template-columns:30px 4px minmax(104px,148px) minmax(0,1fr)}}
-.grid.pins .pin,.grid.pins .hd{{grid-template-columns:30px 4px 104px minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.1fr)}}
-.pin.sp .ds,.pin.sp .fn{{opacity:.5}}
-.pin:last-child{{border-bottom:0}}
-.hd{{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tm);
-background:var(--pg);padding-top:6px;padding-bottom:6px}}
-.pn{{font-variant-numeric:tabular-nums;color:var(--tm);text-align:right}}
-.sw{{width:4px;border-radius:2px;align-self:stretch;min-height:12px}}
-.hd .sw{{background:none!important}}
-.ds{{font-weight:600;color:var(--tp);overflow-wrap:anywhere}}
-.fn{{color:var(--ts)}}
-.am{{font-variant-numeric:tabular-nums;color:var(--ts);text-align:right;white-space:nowrap}}
-.rt{{font-size:11px;color:var(--tm);white-space:nowrap;font-variant-numeric:tabular-nums}}
-.tg{{font-size:11.5px;color:var(--ts);line-height:1.5;min-width:0;overflow-wrap:anywhere}}
-.grp{{display:block}}
-.grp+.grp{{margin-top:2px}}
-.grp em{{font-style:normal;font-size:9.5px;letter-spacing:.08em;color:var(--tm);
-font-weight:700;margin-right:6px;text-transform:uppercase}}
-.never{{color:var(--crit);font-weight:600}}
-.q{{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;
-border-radius:50%;background:var(--gl);color:var(--tm);font-size:10px;font-weight:700;cursor:help}}
-.f-crit{{background:color-mix(in srgb,var(--crit) 11%,transparent)}}
-.f-warn{{background:color-mix(in srgb,var(--warn) 13%,transparent)}}
-.note{{background:var(--s1);border:1px solid var(--bd);border-left:3px solid var(--crit);
-border-radius:8px;padding:12px 15px;margin:0 0 16px;font-size:13px;color:var(--ts)}}
-.note b{{color:var(--tp)}} .note.w{{border-left-color:var(--warn)}}
-.note.i{{border-left-color:var(--tm)}}
-.f{{background:var(--s1);border:1px solid var(--bd);border-left:3px solid var(--tm);
-border-radius:8px;padding:11px 14px;margin:0 0 10px}}
-.f.crit{{border-left-color:var(--crit)}}.f.warn{{border-left-color:var(--warn)}}
-.f p{{margin:4px 0 0;color:var(--ts);font-size:12.5px}}.fix{{color:var(--tm)!important}}
-code{{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pg);
-padding:1px 5px;border-radius:4px;border:1px solid var(--gl)}}
-table{{width:100%;border-collapse:collapse;background:var(--s1);border:1px solid var(--bd);
-border-radius:8px;overflow:hidden;font-size:12.5px;margin-bottom:10px}}
-th{{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
-color:var(--tm);padding:8px 12px;background:var(--pg);border-bottom:1px solid var(--gl)}}
-td{{padding:5px 12px;border-bottom:1px solid var(--gl);color:var(--ts);vertical-align:top}}
-td:first-child{{font-weight:600;color:var(--tp);white-space:nowrap}}
-tr:last-child td{{border-bottom:0}} td.m{{color:var(--tm);font-size:11.5px;font-weight:400}}
-.cf-structural{{color:var(--good)}}.cf-strong{{color:var(--good)}}
-.cf-weak{{color:var(--warn)}}.cf-none{{color:var(--crit);font-weight:600}}
-.cf-confirmed{{color:var(--good);font-weight:600}}.cf-probable{{color:var(--warn)}}
-.cf-candidate{{color:var(--tm)}}
-pre.cmd{{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:10px 13px;
-font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ts);overflow-x:auto;
-white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px}}
-.save{{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:12px 15px;
-margin:0 0 12px;break-inside:avoid}}
-.save>b{{font-size:13px}}.save table{{margin-top:8px}}
-.save p{{margin:5px 0 0}}
-.kp{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}}
-.k{{background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:8px 11px;
-font-size:12px;color:var(--ts);line-height:1.5}}
-.k b{{display:block;font-size:11px;color:var(--tp);font-weight:600;margin-bottom:2px}}
-.cards{{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}}
-.card{{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:11px 14px}}
-.card p{{margin:6px 0 0}}.m{{color:var(--tm);font-size:11.5px}}
-.chip{{display:inline-block;background:var(--pg);border:1px solid var(--gl);border-radius:4px;
-padding:1px 7px;margin:2px 3px 2px 0;font-size:11.5px;color:var(--ts)}}
-footer{{margin-top:44px;padding-top:14px;border-top:1px solid var(--gl);font-size:11.5px;color:var(--tm)}}
-@media print{{body{{background:#fff}}.wrap{{max-width:none;padding:0}}.conn{{page-break-inside:avoid}}}}
-</style></head><body><div class="wrap">
-
+    doc = document("BMW Z4 &mdash; MoTeC PDM, C1212 dash &amp; M800 configuration",
+                   stylesheet(l_light, l_dark, EXTRA_CSS),
+                   f"""
 <h1>BMW Z4 &mdash; MoTeC configuration schematic</h1>
 <p class="sub">MoTeC PDM (type {esc(pdm['pdmtype'])}, serial {esc(pdm['serial'])}) &middot;
 MoTeC C1212 dash logger &middot; MoTeC M800 engine calibration</p>
@@ -1041,7 +1012,7 @@ stated where it is claimed and evidenced in the offset map. Absence of an item s
 it was not readable, not that it is absent from the configuration.
 Built by <code>build.py</code> from the three source files in this directory.
 </footer>
-</div></body></html>"""
+""")
 
     out = pathlib.Path(out or (HERE / "z4_pinout_schematic.html"))
     out.write_text(doc, encoding="utf-8", newline="\n")

@@ -83,19 +83,38 @@ binaries carrying no field names, and everything known about them was won by
 controlled edit — change one setting in the vendor tool, save under a new name,
 diff. A new car with a new opaque format costs that again, whoever made it.
 
-## Where this is going
+## What is shared, and what is left
 
-`cars/` is populated; the root is not yet. The shared pieces — the normalised
-model, one parser per *format*, one renderer in the house style — are still
-inside the two cars and get lifted out incrementally, each step verified by both
-schematics rebuilding byte-identically.
+```
+model.py     the normalised model — what a field shows when sources disagree
+parsers/     one module per FILE FORMAT, never per car
+formats/     what has been located inside each format, and the evidence
+render/      the house style: one stylesheet, one page skeleton
+cars/        a car is its sources, its own data, and what only it needs
+```
 
-The design is written up and should be read before that work starts:
+Each piece was lifted out of a car one step at a time, and every step was held
+to the same test: rebuild all four generated files and compare. Where a page had
+to change, the change was shown to be exactly the intended one rather than
+asserted — for the stylesheet that meant checking every selector's effective
+declarations were unchanged and only the rule order had moved.
+
+Still inside the cars, and honestly so: each still has its own `build.py` that
+lays out its own sections. The M3 has an ECU-assignment column and a
+reconciliation block; the Z4 has confidence markers, offset maps and generated
+checklists. Those are different pages, not one page rendered twice, and pretending
+otherwise would cost more than it saves. What they no longer duplicate is the
+style, the skeleton, the parsers or the model.
+
+The remaining duplication worth removing is the prose: several hundred lines of
+narrative still sit inside the Z4's template, and much of it is about *formats*
+rather than the Z4 — which means it belongs in `formats/` as evidence-bearing
+data, next to the offsets it describes. That is also the fix for the failure this
+repo keeps hitting, where a paragraph written when it was true goes on being
+printed after it stops being true.
+
+The design behind all of it:
 
 - `cars/z4/docs/00-multi-car-proposal.md` — the shape, and what not to promise
 - `cars/z4/docs/01-model-provenance.md` — how a field carries where it came from,
-  which is the problem that had to be solved first and now is
-
-`model.py` at the root is that model, with tests. It already merges a
-hand-transcribed harness drawing against a parsed calibration, and the same
-primitive expresses the Z4's PDM-against-dash cross-check.
+  which was the problem that had to be solved first
