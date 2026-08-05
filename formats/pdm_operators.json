@@ -1,0 +1,173 @@
+{
+  "format": "MoTeC PDM configuration (.pdm) — operator codes",
+  "tool": "PDM Manager 1.9",
+  "about": [
+    "The .pdm file is XML and needs no offset map, but it stores comparison and logic",
+    "operators as bare integers with no legend anywhere in the file. This is that legend.",
+    "It describes a FORMAT: any MoTeC PDM configuration decodes with it.",
+    "Recovered from the vendor's own software rather than from documentation - the names",
+    "are the enum string table inside PDM Manager.exe, and the codes were pinned by the",
+    "three sample configurations it ships with. Those samples are a stronger source than",
+    "a manual, because they were written by the software itself."
+  ],
+  "source": {
+    "install": "C:\\Program Files (x86)\\MoTeC\\PDM Manager\\1.9",
+    "evidence": "PDM Manager.exe enum strings + Samples\\*.pdm"
+  },
+  "status_meaning": {
+    "confirmed": "pinned directly by a sample configuration whose meaning is not in doubt",
+    "derived": "interpolated between two confirmed anchors, following the enum string order"
+  },
+  "method": "The samples use 0, 1, 3, 8, 9, 13, 14 and 17 in contexts whose meaning is not in doubt - a 0.5 s/0.5 s indicator flasher, a battery-voltage threshold, the standard 4.155 V / 3.561 V input-pin threshold, CAN input scaling. All eight anchors land exactly on the string-table order, at both ends and through the middle, so the codes between them follow the same order.",
+  "operators": {
+    "0": {
+      "name": "True",
+      "render": "unary",
+      "status": "confirmed",
+      "evidence": "Indicators/Wiper samples: bare switch test, Constant ignored"
+    },
+    "1": {
+      "name": "False",
+      "render": "unary",
+      "status": "confirmed",
+      "evidence": "Wiper sample: wiper.parked, PDM15: switch.off"
+    },
+    "2": {
+      "name": "Less Than",
+      "render": "cmp",
+      "status": "derived",
+      "evidence": "between True/False and Greater Than"
+    },
+    "3": {
+      "name": "Greater Than",
+      "render": "cmp",
+      "status": "confirmed",
+      "evidence": "PDM15: auxillary.output on PDM.Battery Voltage > 7.54"
+    },
+    "4": {
+      "name": "Less Than or Equal to",
+      "render": "cmp",
+      "status": "derived",
+      "evidence": "between Greater Than and And"
+    },
+    "5": {
+      "name": "Greater Than or Equal to",
+      "render": "cmp",
+      "status": "derived",
+      "evidence": "between Greater Than and And"
+    },
+    "6": {
+      "name": "Equal to",
+      "render": "cmp",
+      "status": "derived",
+      "evidence": "between Greater Than and And"
+    },
+    "7": {
+      "name": "Not Equal to",
+      "render": "cmp",
+      "status": "derived",
+      "evidence": "between Greater Than and And"
+    },
+    "8": {
+      "name": "And",
+      "render": "join",
+      "status": "confirmed",
+      "evidence": "joins operations within a group in every sample"
+    },
+    "9": {
+      "name": "Or",
+      "render": "join",
+      "status": "confirmed",
+      "evidence": "Indicators sample: LH switch OR hazard switch; also the group join"
+    },
+    "10": {
+      "name": "Bitwise And",
+      "render": "cmp",
+      "status": "derived",
+      "evidence": "between Or and Flash"
+    },
+    "11": {
+      "name": "Toggle",
+      "render": "unary",
+      "status": "confirmed",
+      "evidence": "17 uses in this config, every one a momentary button with LeftInput only — a Set Reset with no reset source is not a thing"
+    },
+    "12": {
+      "name": "Set Reset",
+      "render": "setrst",
+      "status": "confirmed",
+      "evidence": "the one use pairs LeftInput 'wiper bt' with RightInput 'wiper ign bt'; Toggle has nowhere to put a second channel"
+    },
+    "13": {
+      "name": "Flash",
+      "render": "flash",
+      "status": "confirmed",
+      "evidence": "Indicators sample: 0.5 s / 0.5 s indicator flasher; PDM15 lights.flash.pulse"
+    },
+    "14": {
+      "name": "Hysteresis",
+      "render": "hyst",
+      "status": "confirmed",
+      "evidence": "PDM15: every input pin, on above 4.155 V / off below 3.561 V"
+    },
+    "15": {
+      "name": "Pulse",
+      "render": "pulse",
+      "status": "derived",
+      "evidence": "between Hysteresis and Divide"
+    },
+    "16": {
+      "name": "Exclusive Or",
+      "render": "cmp",
+      "status": "derived",
+      "evidence": "between Hysteresis and Divide"
+    },
+    "17": {
+      "name": "Divide",
+      "render": "cmp",
+      "status": "confirmed",
+      "evidence": "PDM15: CAN input scaling"
+    },
+    "18": {
+      "name": "Counter",
+      "render": "unary",
+      "status": "derived",
+      "evidence": "after Divide"
+    },
+    "19": {
+      "name": "Function",
+      "render": "unary",
+      "status": "derived",
+      "evidence": "after Divide"
+    }
+  },
+  "symbols": {
+    "2": "<",
+    "3": ">",
+    "4": "≤",
+    "5": "≥",
+    "6": "=",
+    "7": "≠",
+    "8": "AND",
+    "9": "OR",
+    "10": "bit-and",
+    "16": "xor",
+    "17": "÷"
+  },
+  "unary_text": {
+    "0": "is ON",
+    "1": "is OFF",
+    "11": "toggles",
+    "18": "counts",
+    "19": "function"
+  },
+  "caution": {
+    "hysteresis": "Operator 14 is NOT a range test. It latches on when the channel goes above Constant and releases only when it falls below Constant2 - it does not require the value to stay between them. A fan trigger reads 'on above 86, off below 81', not 'on while between 81 and 86'."
+  },
+  "narrative": {
+    "resolved": "<b>Operator codes are resolved.</b> The PDM file stores operators as bare\nintegers and carries no legend, so they were recovered from PDM Manager 1.9 &mdash; names\nfrom the enum string table in the executable, codes pinned by the three sample\nconfigurations it ships with. Every code used in this configuration is accounted for; see\nthe operator legend for the evidence behind each one.",
+    "legend_footnote": "The operator names come from the enum string table inside\n<code>PDM Manager.exe</code>; the codes come from the three sample configurations shipped\nwith it. Those samples use 0, 1, 3, 8, 9, 13, 14 and 17 in contexts whose meaning is not in\ndoubt &mdash; a 0.5&nbsp;s/0.5&nbsp;s indicator flasher, a battery-voltage threshold, the\nstandard 4.155&nbsp;V/3.561&nbsp;V input-pin threshold, CAN input scaling. All eight anchors\nland exactly on the string-table order, at both ends and through the middle, so the codes\nbetween them follow the same order. <b>confirmed</b> = pinned directly by a sample;\n<b>derived</b> = interpolated between two confirmed anchors.",
+    "hysteresis": "<b>Hysteresis is not a range test.</b> <code>14</code> latches on when the\nchannel goes above <i>Constant</i> and releases only when it falls below <i>Constant2</i>\n&mdash; it does not require the value to stay between them. The fan triggers read\n&ldquo;on above 86, off below 81&rdquo;, not &ldquo;on while between 81 and 86&rdquo;.",
+    "timeouts": "Both timeout columns are the raw stored values. The file states no units\nfor either, so they are reproduced rather than converted &mdash; the engine channels carry\n10 and 120, the keypad bits and Reverse Gear carry 0."
+  }
+}

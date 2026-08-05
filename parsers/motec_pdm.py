@@ -9,7 +9,25 @@ searched for exactly that.
 
 What it does NOT carry is a legend for its own operator codes; see OPS.
 """
+import json, pathlib
 import xml.etree.ElementTree as ET
+
+
+# The operator legend is FORMAT knowledge, not code: twenty codes, each with the
+# evidence that pinned it and whether it was confirmed or interpolated between
+# anchors. It lives in formats/pdm_operators.json with everything else of that
+# kind, so it can be corrected without editing a parser and so the next car with
+# a MoTeC PDM inherits it.
+_OPS_MAP = json.loads((pathlib.Path(__file__).parents[1] / "formats" /
+                       "pdm_operators.json").read_text(encoding="utf-8"))
+
+OPS_SOURCE = (_OPS_MAP["source"]["install"], _OPS_MAP["source"]["evidence"])
+OPS = {c: (o["name"], o["render"], o["status"], o["evidence"])
+       for c, o in _OPS_MAP["operators"].items()}
+SYMBOL = dict(_OPS_MAP["symbols"])
+UNARY_TEXT = dict(_OPS_MAP["unary_text"])
+
+
 
 
 # ---------------------------------------------------------------- operator map
@@ -22,44 +40,6 @@ import xml.etree.ElementTree as ET
 # spread across both ends and the middle of the table and all land exactly, so
 # the codes between them follow the same order. "confirmed" below = pinned by a
 # sample; "derived" = interpolated between confirmed anchors.
-OPS_SOURCE = (r"C:\Program Files (x86)\MoTeC\PDM Manager\1.9",
-              "PDM Manager.exe enum strings + Samples\\*.pdm")
-#      code:  (name,                      render,  confidence,  basis)
-OPS = {
-    "0":  ("True",                     "unary",  "confirmed",
-           "Indicators/Wiper samples: bare switch test, Constant ignored"),
-    "1":  ("False",                    "unary",  "confirmed",
-           "Wiper sample: wiper.parked, PDM15: switch.off"),
-    "2":  ("Less Than",                "cmp",    "derived", "between True/False and Greater Than"),
-    "3":  ("Greater Than",             "cmp",    "confirmed",
-           "PDM15: auxillary.output on PDM.Battery Voltage > 7.54"),
-    "4":  ("Less Than or Equal to",    "cmp",    "derived", "between Greater Than and And"),
-    "5":  ("Greater Than or Equal to", "cmp",    "derived", "between Greater Than and And"),
-    "6":  ("Equal to",                 "cmp",    "derived", "between Greater Than and And"),
-    "7":  ("Not Equal to",             "cmp",    "derived", "between Greater Than and And"),
-    "8":  ("And",                      "join",   "confirmed",
-           "joins operations within a group in every sample"),
-    "9":  ("Or",                       "join",   "confirmed",
-           "Indicators sample: LH switch OR hazard switch; also the group join"),
-    "10": ("Bitwise And",              "cmp",    "derived", "between Or and Flash"),
-    "11": ("Toggle",                   "unary",  "confirmed",
-           "17 uses in this config, every one a momentary button with LeftInput "
-           "only — a Set Reset with no reset source is not a thing"),
-    "12": ("Set Reset",                "setrst", "confirmed",
-           "the one use pairs LeftInput 'wiper bt' with RightInput 'wiper ign bt'; "
-           "Toggle has nowhere to put a second channel"),
-    "13": ("Flash",                    "flash",  "confirmed",
-           "Indicators sample: 0.5 s / 0.5 s indicator flasher; PDM15 lights.flash.pulse"),
-    "14": ("Hysteresis",               "hyst",   "confirmed",
-           "PDM15: every input pin, on above 4.155 V / off below 3.561 V"),
-    "15": ("Pulse",                    "pulse",  "derived", "between Hysteresis and Divide"),
-    "16": ("Exclusive Or",             "cmp",    "derived", "between Hysteresis and Divide"),
-    "17": ("Divide",                   "cmp",    "confirmed", "PDM15: CAN input scaling"),
-    "18": ("Counter",                  "unary",  "derived", "after Divide"),
-    "19": ("Function",                 "unary",  "derived", "after Divide"),
-}
-SYMBOL = {"2": "<", "3": ">", "4": "≤", "5": "≥", "6": "=", "7": "≠",
-          "8": "AND", "9": "OR", "10": "bit-and", "16": "xor", "17": "÷"}
 
 
 # output pin -> signal class, for the colour stripe
@@ -107,8 +87,6 @@ def secs(x):
     return f"{f:g}s"
 
 
-UNARY_TEXT = {"0": "is ON", "1": "is OFF", "11": "toggles",
-              "18": "counts", "19": "function"}
 
 
 def fmt_operation(o):

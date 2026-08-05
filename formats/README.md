@@ -15,6 +15,24 @@ Kept here once, it inherits every controlled edit already paid for.
 | `c1212_map.json` | MoTeC C1212 dash | IO and CAN complete, including message byte layouts |
 | `m1pkg_map.json` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | container decoded; holds firmware only, not the pinout |
 | `m800_channels.json` | MoTeC's master channel list, derived from `master.chl` | names trustworthy only to id 26 — see the file |
+| `pdm_operators.json` | MoTeC PDM operator codes | 20 codes, 8 pinned by vendor samples, the rest interpolated |
+
+## Prose lives here too
+
+Each map carries a `narrative` block: the paragraphs that appear on a car's
+schematic explaining what this format is and how it was worked out. They are
+here rather than in a renderer for the same reason the evidence is — so a claim
+sits next to what supports it. A paragraph written when something was true does
+not re-check itself when the facts move, and this repo has had three claims go
+stale exactly that way: a dash section insisting nothing in the file had been
+decoded, above tables of decoded values; a pin inventory saying the connector
+mapping was not recoverable, above the mapping; and a checklist asking for four
+controlled edits that had already been made.
+
+Placeholders in those strings are plain names like `{set_len}`, filled by the
+builder. Keep them to format constants and to the few numbers that are facts
+about one car's file. Anything that needs a real expression is a sign the
+sentence is about a car, and it belongs with that car instead.
 
 ## How to read an entry
 

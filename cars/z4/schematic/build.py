@@ -52,6 +52,16 @@ DOCS = ROOT / "docs"
 # the root, so the next car with one of these devices inherits every controlled
 # edit already paid for.
 FORMATS = GARAGE / "formats"
+# Prose about a FORMAT belongs with the evidence for it, not in a renderer.
+# A paragraph written when something was true does not re-check itself when the
+# facts move, and this repo has been bitten by that three times.
+def _narrative(name):
+    return json.loads((FORMATS / name).read_text(encoding="utf-8"))["narrative"]
+
+
+PDM_NARR = _narrative("pdm_operators.json")
+DASH_NARR = _narrative("c1212_map.json")
+ECU_NARR = _narrative("e35_map.json")
 TUNES = SOURCE / "m800-tunes"                 # sibling M800 calibrations, for differencing
 
 PDM_FILE = "BMW_Z4_18_2026_01_01_diff-pump_reverse.pdm"
@@ -667,11 +677,7 @@ ECU from <code>{esc(ECU_FILE)}</code> &middot; generated {esc(date_str)}</p>
 Pin 6 &ldquo;ABS power 40/2&rdquo; and pin 7 &ldquo;ABS power 25&rdquo; are configured at 25 A
 each with a completely empty condition array &mdash; no operations, not even a constant.
 Their sister feed on pin 5 is driven by <code>kill sw is ON</code>. Rows marked in red below.</div>
-<div class="note i"><b>Operator codes are resolved.</b> The PDM file stores operators as bare
-integers and carries no legend, so they were recovered from PDM Manager 1.9 &mdash; names
-from the enum string table in the executable, codes pinned by the three sample
-configurations it ships with. Every code used in this configuration is accounted for; see
-the operator legend for the evidence behind each one.</div>
+<div class="note i">{PDM_NARR['resolved']}</div>
 
 <h2>Signal legend</h2>
 <div class="legend">{''.join(f'<span class="lg"><i style="background:var(--c-{k})"></i>{esc(x["label"])}</span>' for k, x in LEGEND.items())}</div>
@@ -701,18 +707,8 @@ from. <code>toggles</code> marks a latch flipped by a momentary press.</p>
 <h2>PDM &mdash; operator legend</h2>
 <p class="meta">Resolved against {esc(OPS_SOURCE[0])} &mdash; {esc(OPS_SOURCE[1])}.</p>
 {'<table><thead><tr><th>Code</th><th>Operator</th><th>Shown as</th><th>Confidence</th><th>Basis</th><th>In this config</th></tr></thead><tbody>' + op_rows + '</tbody></table>'}
-<div class="note i">The operator names come from the enum string table inside
-<code>PDM Manager.exe</code>; the codes come from the three sample configurations shipped
-with it. Those samples use 0, 1, 3, 8, 9, 13, 14 and 17 in contexts whose meaning is not in
-doubt &mdash; a 0.5&nbsp;s/0.5&nbsp;s indicator flasher, a battery-voltage threshold, the
-standard 4.155&nbsp;V/3.561&nbsp;V input-pin threshold, CAN input scaling. All eight anchors
-land exactly on the string-table order, at both ends and through the middle, so the codes
-between them follow the same order. <b>confirmed</b> = pinned directly by a sample;
-<b>derived</b> = interpolated between two confirmed anchors.</div>
-<div class="note w"><b>Hysteresis is not a range test.</b> <code>14</code> latches on when the
-channel goes above <i>Constant</i> and releases only when it falls below <i>Constant2</i>
-&mdash; it does not require the value to stay between them. The fan triggers read
-&ldquo;on above 86, off below 81&rdquo;, not &ldquo;on while between 81 and 86&rdquo;.</div>
+<div class="note i">{PDM_NARR['legend_footnote']}</div>
+<div class="note w">{PDM_NARR['hysteresis']}</div>
 
 <h2>PDM &mdash; CAN receive</h2>
 <h3 class="sec">Message slots</h3>
@@ -721,9 +717,7 @@ channel goes above <i>Constant</i> and releases only when it falls below <i>Cons
 <h3 class="sec">Decoded channels</h3>
 <table><thead><tr><th>Channel</th><th>Slot</th><th>Offset</th><th>Mask</th>
 <th>Ch. timeout</th></tr></thead><tbody>{rx_rows}</tbody></table>
-<div class="note i">Both timeout columns are the raw stored values. The file states no units
-for either, so they are reproduced rather than converted &mdash; the engine channels carry
-10 and 120, the keypad bits and Reverse Gear carry 0.</div>
+<div class="note i">{PDM_NARR['timeouts']}</div>
 
 <h2>PDM &mdash; CAN transmit</h2>
 <div class="note i"><b>Standard telemetry set</b> at base {esc(pdm['std']['base'])}
@@ -749,72 +743,27 @@ section below says which it is, and the offset map records the evidence.</p>
 
 <h3 class="sec">Pin inventory
 ({sum(len(d['pins']) for d in dash['devices'])} across {len(dash['devices'])} devices)</h3>
-<div class="note w"><b><i>#</i> is an ordinal position, not a connector pin number.</b>
-The config serialises its pins in pin-manager order. The <i>Connector</i> column is filled
-where a Dash Manager warning tied a VIMCOM ordinal to a named connector pin and is blank
-where nothing anchors it &mdash; blank means unknown, not unused. Use the C1212 and expander
-pinout sheets for the rest.</div>
+<div class="note w">{DASH_NARR['pin_ordinals']}</div>
 <div class="legend">{''.join(f'<span class="lg"><i style="background:var(--c-{k})"></i>{esc(x["label"])}</span>' for k, x in DASH_LEGEND.items())}</div>
 {dev_sections}
-<div class="note i">A pin with no calibration is unconfigured, and that remains the
-clearest in-use signal the file gives. Channel-to-pin binding <i>is</i> recoverable &mdash;
-each pin object carries a channel id pointing into the channel table &mdash; but only where
-the channel is a user record; pins holding built-in channels are suppressed rather than
-guessed at, which is why some rows read <i>unbound</i>. See the pin-binding record layout
-for what corroborates each one. The three accelerometer axes and the two internal C1xx
-channels are the dash&rsquo;s own hardware, not harness pins.</div>
+<div class="note i">{DASH_NARR['pin_calibration']}</div>
 
 <h3 class="sec">CAN templates ({len(dash['can'])})</h3>
-<div class="note i"><b>CAN ids decoded.</b> Each template is a {esc('0x2050')}-byte block with
-its id as a <code>u32</code> at <code>+0x1FB4</code>; the low 11 bits are the base id.
-Seventeen of these templates state their id in their own name, and the decode matches all
-seventeen &mdash; which is what licenses reading the ids off the ones that do not. Two
-further anchors check the mask: <code>ABS_M4_0x24A</code> gives 0x24A, matching its name, and
-<code>MoTeC M800 (V3.3+) Set 1</code> gives 0x5F0, MoTeC&rsquo;s documented base. The upper
-bits and the following word are flags &mdash; direction, rate, frame format &mdash; and are
-not decoded.</div>
+<div class="note i">{DASH_NARR['can_ids']}</div>
 <table><thead><tr><th>Template</th><th>CAN id</th><th>Raw at +0x1FB4</th>
 <th>Name states it</th><th>Channels</th></tr></thead><tbody>
 {can_rows_dash}
 </tbody></table>
 
 <h3 class="sec">CAN message layouts</h3>
-<div class="note i"><b>Which channel sits in which byte, decoded.</b> Each template holds a
-{esc('0x1E')}-stride record array at <code>+0x00EA</code>: word&nbsp;0 is the byte position
-in the message, word&nbsp;9 the <i>source</i> channel on a transmit template and
-word&nbsp;13 the <i>destination</i> on a receive one, with exactly one of the two populated.
-It was located against a known answer rather than guessed &mdash; the PDM&rsquo;s XML
-states it reads <code>0x118</code> as RPM at byte&nbsp;0, engine temp at byte&nbsp;2 and
-diff temp at byte&nbsp;4, and those three channel ids sit exactly there. Three independent
-checks agree: <code>Speed Sensors</code> falls out as Wheel Speed FL/FR/RL/RR on bytes
-0/2/4/6 with nothing fitted to it; <code>FL_Temps_1</code> resolves to FL&nbsp;Ch1&ndash;Ch3,
-matching its own name; and <code>MoTeC M800 (V3.3+) Set&nbsp;1</code> puts ids 3, 4, 5 and 6
-on bytes 2, 4, 6 and 8, which is where MoTeC&rsquo;s published Set&nbsp;1 layout has manifold
-pressure, air temperature, engine temperature and lambda&nbsp;1. Ids resolve against the
-dash&rsquo;s own channel records first and the M800 anchor list second &mdash; the two
-devices share the id space. Ids with neither are shown bare.</div>
+<div class="note i">{DASH_NARR['can_layouts']}</div>
 {gap_html}
 <div class=cards>{layout_rows}</div>
-<div class="note w"><b>Two things this does not settle.</b>
-<code>VCS TransmitCompound full</code> repeats byte positions, so a compound template
-carries more than one message and the array spans all of them undivided &mdash; its rows
-below are not one 8-byte frame. And byte&nbsp;0 of <code>M800 Set&nbsp;1</code> reads
-id&nbsp;2 where the message should start with RPM, which is id&nbsp;1 on the transmit side;
-the received copy is evidently a different channel from the dash&rsquo;s own, and which is
-not established.</div>
+<div class="note w">{DASH_NARR['can_unsettled']}</div>
 <h3 class="sec">User channel list ({len(dash['channels'])})</h3>
 <p>{chips(dash['channels'])}</p>
 <h3 class="sec">Display screens ({len(dash['screens'])})</h3>
-<div class="note i">The file carries no page header, so the grouping below is recovered from
-layout spacing: within a screen the labels sit at a regular
-{esc('0x3E')}&ndash;{esc('0x44')} pitch, and between screens the gap jumps by an order of
-magnitude. Segmenting at a {esc('0x300')} threshold gives {len(dash['screens'])}.
-<b>Treat the count as indicative.</b> The gaps run 0x2C8, 0x4AA, 0xA08, 0xBC6, 0x144A
-against a within-screen pitch of about 0x40 &mdash; roughly 11&times; to 80&times; the pitch,
-with no clean break between "field spacing" and "screen break". A lower threshold splits
-screens 2 and 3 further. Nothing in the file marks a boundary, so this is a reading of the
-layout, not a decode of it. Which screen is which in the dash&rsquo;s page order, and which
-is the default, are not established either.</div>
+<div class="note i">{DASH_NARR['display_screens'].format(screens=len(dash['screens']))}</div>
 <div class="cards">
 {''.join(f'<div class=card><b>Screen {i+1}</b> <span class=m>{len(sc)} fields</span>'
          f'<p>{chips(sc)}</p></div>' for i, sc in enumerate(dash['screens']))}
@@ -842,22 +791,11 @@ property: the auxiliary output table reads <code>05 06 09 09 0B 03</code> and th
 byte reads <code>0x08</code> in <i>every</i> Z4 calibration from 2021 to 2025, test or not.
 The IO mapping below does not depend on which Z4 file was opened.</div>
 
-<div class="note"><b>Still no pinout in this file.</b> The M800 carries not one channel,
-sensor or output name as text &mdash; {ecu['size']:,} bytes of packed numbers plus a
-five-line comment block. Which analog input is which sensor, and what each auxiliary output
-drives, is not recoverable here. ECU Manager shows it directly; see the note at the end of
-this section. The <code>.e35</code> extension is the ECU Manager 3.5 file format, matching
-the <code>M800-v35</code> install.</div>
+<div class="note">{ECU_NARR['no_pinout'].format(size=f"{ecu['size']:,}")}</div>
 
 <h3 class="sec">Custom data sets &mdash; {this_n} entries across
 {len(mine_sets)} of {DSET_COUNT} sets</h3>
-<div class="note i"><b>The region is eight fixed sets of {DSET_LEN}, not one list.</b>
-<code>0x3A&ndash;0x139</code> is 128 slots, exactly {DSET_COUNT}&nbsp;&times;&nbsp;{DSET_LEN},
-and three things rule out reading it flat: a partly-filled set keeps its empty slots at the
-<i>end</i>; a whole {DSET_LEN}-slot run can be empty with populated sets either side of it;
-and the same id appears in two different sets (5 and 6 are in sets 0 and 2), which one
-selection list cannot do. The screen name is plural &mdash; <i>Setup Custom Data
-Set<b>s</b></i> &mdash; and this is why.</div>
+<div class="note i">{ECU_NARR['data_sets'].format(set_len=DSET_LEN, set_count=DSET_COUNT)}</div>
 <div class="note i"><b>What this region is, is now settled by evidence rather than shape.</b>
 Comparing the {len(peers)} tunes in the ECU Manager folder: the factory
 <code>Start.e35</code> and {len(empties) - 1} others leave the region empty, and {len(filled)}
@@ -874,84 +812,17 @@ touched.</div>
 <table><thead><tr><th>File</th><th>Channels</th><th></th></tr></thead>
 <tbody>{peer_rows}</tbody></table>
 
-<div class="note w"><b>Names are published only where they are anchored.</b> The IDs are
-resolved against MoTeC&rsquo;s master channel list, which was validated
-{len(ANCHORS)}/{len(ANCHORS)} against the <code>ChannelId</code>/<code>Caption</code> pairs
-in ECU Manager&rsquo;s own <code>Layouts\\Z4.cml</code> &mdash;
-{esc(', '.join(f'{k}={v}' for k, v in sorted(ANCHORS.items())))}. The furthest anchor is
-id&nbsp;{ANCHOR_MAX}, and past roughly there the master list and ECU Manager&rsquo;s internal
-table stop agreeing: both begin with MoTeC&rsquo;s standard channel order, which is why the
-head matches, but they are not the same numbering further out. Entries above
-id&nbsp;{ANCHOR_MAX} are therefore left as bare IDs rather than given names that would read
-as fact. Confirmed independently by the engine itself &mdash; this is a six-cylinder with
-two lambda sensors, so the master list&rsquo;s names for those IDs (&ldquo;Lambda Cyl
-3/4/5&rdquo;, &ldquo;La Rel Temp Cyl 4&ndash;11&rdquo;, &ldquo;Head Temp 2&ndash;6&rdquo;)
-describe hardware the car does not have.</div>
+<div class="note w">{ECU_NARR['channel_names'].format(n_anchors=len(ANCHORS), anchor_max=ANCHOR_MAX, anchor_list=esc(', '.join(f'{k}={v}' for k, v in sorted(ANCHORS.items()))))}</div>
 <table><thead><tr><th>#</th><th>ID</th><th>Channel</th><th></th></tr></thead>
 <tbody>{ecu_rows}</tbody></table>
 
 <h3 class="sec">Located by controlled edit &mdash; lambda sensor setup</h3>
-<div class="note i">A minimal pair made in ECU Manager (one lambda setting changed, saved under a
-new name) differs from this tune by <b>one byte outside the config-name string</b>:
-<code>0x0603E</code>, <code>0x08&nbsp;&rarr;&nbsp;0x00</code>. Its neighbour
-<code>0x0603F</code> holds the same value, and the two move as a pair across every file
-&mdash; one entry per lambda sensor, matching the car&rsquo;s two sensors.
-<table style="margin-top:10px"><thead><tr><th>Tune</th><th>0x603E</th><th>0x603F</th>
-<th>Reading</th></tr></thead><tbody>
-<tr><td>all six Z4 tunes, and Frank</td><td><code>08</code></td><td><code>08</code></td>
-<td class=m>both sensors set the same way</td></tr>
-<tr><td>the 4.0 litre tune</td><td><code>02</code></td><td><code>02</code></td>
-<td class=m>both sensors, different value &mdash; a different sensor type</td></tr>
-<tr><td>factory Start.e35</td><td><code>00</code></td><td><code>00</code></td>
-<td class=m>nothing configured</td></tr>
-<tr><td>the controlled edit</td><td><code>00</code></td><td><code>08</code></td>
-<td class=m>sensor 1 changed, sensor 2 untouched</td></tr>
-</tbody></table>
-This is the per-sensor configuration table, found the way the channel list was: by
-difference, not by inference. The same 16-byte block holds another paired value at
-<code>0x06046/47</code> (<code>0x64 0x64</code> = 100/100 here, <code>00 00</code> on the
-4.0), so the region is laid out as short per-sensor arrays. What the values <i>mean</i>
-&mdash; sensor type, or enable &mdash; needs one more pair, or the ECU Manager screen.</div>
+<div class="note i">{ECU_NARR['lambda_edit']}</div>
 
 <h3 class="sec">Located by controlled edit &mdash; auxiliary output table</h3>
-<div class="note i">A second pair (auxiliary output 5 set to 1) moved the <b>fifth byte</b> of a
-run at <code>0x06F8E</code> from <code>0x0B</code> to <code>0x01</code> &mdash; the right
-position and the exact value. That fixes the table: <b>one byte per auxiliary output,
-starting at <code>0x06F8E</code>, holding a function index.</b> Index 0 is <code>Off</code>,
-confirmed by the factory <code>Start.e35</code>, where every aux byte is zero.
-<table style="margin-top:10px"><thead><tr><th>Aux</th><th>Z4</th><th>4.0 litre</th>
-<th>Factory</th></tr></thead><tbody>
-<tr><td>1</td><td><code>05</code></td><td><code>09</code></td><td><code>00</code></td></tr>
-<tr><td>2</td><td><code>06</code></td><td><code>09</code></td><td><code>00</code></td></tr>
-<tr><td>3</td><td><code>09</code></td><td><code>0F</code></td><td><code>00</code></td></tr>
-<tr><td>4</td><td><code>09</code></td><td><code>04</code></td><td><code>00</code></td></tr>
-<tr><td>5</td><td><code>0B</code> &rarr; <code>01</code></td><td><code>0B</code></td>
-<td><code>00</code></td></tr>
-<tr><td>6</td><td><code>03</code></td><td><code>07</code></td><td><code>00</code></td></tr>
-<tr><td>7</td><td>&mdash;</td><td><code>02</code></td><td><code>00</code></td></tr>
-</tbody></table>
-Aux&nbsp;5 is the confirmed one: it read <b>101 &mdash; Fuel Pump</b> in ECU Manager and was
-set to <b>0 &mdash; Off</b>, which moved the byte <code>0x0B&nbsp;&rarr;&nbsp;0x01</code>.
-The Z4 uses six outputs, the 4.0 litre uses seven.</div>
-<div class="note i"><b>The encoding is not the function number.</b> ECU Manager numbers these
-functions 0&ndash;9 then 101&ndash;129, and the stored byte is neither. The controlled edit
-gives two calibration points &mdash; function&nbsp;101 stored as <code>0x0B</code>,
-function&nbsp;0 stored as <code>0x01</code> &mdash; and both fit one rule: <b>the stored byte
-is the 1-based position in the function list.</b> Off&nbsp;=&nbsp;1, Boost Control&nbsp;=&nbsp;2,
-&hellip; Lambda Sensor Heater&nbsp;=&nbsp;10, Fuel Pump&nbsp;(101)&nbsp;=&nbsp;11, Thermatic
-Fan&nbsp;(102)&nbsp;=&nbsp;12. A stored <code>0x00</code> is not Off but unconfigured, which
-is why every byte is zero in the factory file.
-<b>Aux&nbsp;5 = Fuel Pump, confirmed</b> against the ECU Manager screen.</div>
-<div class="note w"><b>Do not read auxiliaries 1&ndash;4 off that rule yet.</b> It rests on a
-single calibration point, at aux&nbsp;5, and applying it to the others gives a configuration
-that does not hold together: aux&nbsp;1 Tacho, <b>aux&nbsp;2 Drive by Wire</b> &mdash; which
-ECU Manager states is Aux1-only &mdash; and aux&nbsp;3, aux&nbsp;4 and aux&nbsp;6 all landing
-on idle-control functions on an engine that needs one at most. Either the run starts
-somewhere other than aux&nbsp;1, or positions below 5 encode differently. Extrapolating one
-data point across five positions is the same move that produced wrong channel names earlier
-in this document, so the raw bytes stand and the names wait. <b>One more controlled edit on
-aux&nbsp;1</b> &mdash; note what it read before and what you set it to &mdash; resolves
-it.</div>
+<div class="note i">{ECU_NARR['aux_edit']}</div>
+<div class="note i">{ECU_NARR['aux_encoding']}</div>
+<div class="note w">{ECU_NARR['aux_caution']}</div>
 
 <h3 class="sec">Readable text</h3>
 <div class="cards">
@@ -976,18 +847,7 @@ order, which confirms or kills this whole reading in one look and names every en
 id&nbsp;{ANCHOR_MAX}. <b>2 &mdash; the sensor and auxiliary output setup screens</b> give the
 pinout: which analog input carries which sensor, what each auxiliary output drives. Export or
 screenshot either and this section can be rebuilt from fact instead of inference.</div>
-<div class="note w"><b>Why the sensor configuration could not be located by differencing.</b>
-The method that pinned the channel list &mdash; find two files that differ by one known
-change &mdash; needs a minimal pair, and none of the 11 tunes differs by a sensor change.
-Nine of them share one calibration lineage: <code>Frank.e35</code> is 99.2% identical to this
-file, and the Z4 tunes are 98.8&ndash;99.9% identical to each other. Only
-<code>Start.e35</code> and the 4.0&nbsp;litre tune are genuinely different, and they differ
-in ~15,000 places at once. Filtering for regions constant across all six Z4 tunes and
-different in both of those leaves 18,256 bytes in 188 runs &mdash; the Z4-specific
-calibration, but with no way to tell a sensor table from a fuel table inside it.
-<b>You can make the missing pair in half a minute:</b> open this tune in ECU Manager, change
-one sensor assignment, Save&nbsp;As a new file. The diff between the two then points at the
-exact bytes, the same way the pair above bounded the channel list.</div>
+<div class="note w">{ECU_NARR['why_not_differencing']}</div>
 
 <h2>Binary offset maps</h2>
 <p class="meta">What has been located inside the two undocumented binaries, and the evidence
@@ -998,10 +858,7 @@ observed but not attributed. Rendered from the JSON maps, which
 {maps_html}
 
 <h2>Mapping checklists</h2>
-<div class="note i">Neither binary is documented, so the only reliable way to locate a setting
-is a minimal pair: two files differing by one deliberate change. These are the saves left to
-make. The value of each is not the byte it finds but the array it exposes &mdash; one aux
-edit revealed a seven-entry table.</div>
+<div class="note i">{ECU_NARR['minimal_pair']}</div>
 {lists_html}
 
 <footer>Colour marks the signal class and is a scanning aid only &mdash; every pin carries
