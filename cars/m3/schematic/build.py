@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))
 import model
 from render.page import document
 from render.style import stylesheet
+from parsers import motec_m1pkg
 
 FLAG_ORDER = {"crit": 0, "warn": 1, "": 2}
 
@@ -68,13 +69,11 @@ def load():
         if fw is None:
             raise SystemExit(f"ecu/resources.json names firmware {fw_key!r}, which "
                              f"formats/m1_io_resources.json does not describe")
-        bound, declared = set(ecu["functions"]["bound"]), set(fw["parameters"])
-        if bound != declared:
-            raise SystemExit(
-                f"ecu/resources.json disagrees with the {fw_key} parameter list: "
-                f"{len(bound - declared)} not in the firmware, "
-                f"{len(declared - bound)} missing. Regenerate with "
-                f"parsers/motec_m1pkg.py --resources.")
+        bad = motec_m1pkg.check_bindings(ecu["functions"]["bound"], fw["parameters"])
+        if bad:
+            raise SystemExit(f"ecu/resources.json disagrees with the {fw_key} parameter "
+                             f"list: " + "; ".join(bad) +
+                             ". Regenerate with parsers/motec_m1pkg.py --resources.")
     return m150, pdm, ecu
 
 

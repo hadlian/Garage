@@ -174,6 +174,26 @@ def io_resources(data):
     return sorted(re.sub(r"[.]Value$", "", n) for n in names)
 
 
+def check_bindings(bound, parameters):
+    """Complaints about a car's bindings against a firmware's parameter list.
+
+    Empty list means they agree. Returned rather than raised so the caller
+    decides what to do with it — and shared so that every reader of a car's
+    bindings applies the same check. Two builders read the M3's, and for a
+    while only one of them validated; the other rendered a parameter the
+    firmware does not have and said nothing.
+    """
+    have, want = set(bound), set(parameters)
+    out = []
+    if have - want:
+        out.append(f"{len(have - want)} not in the firmware: "
+                   + ", ".join(sorted(have - want)[:3]) + ("..." if len(have - want) > 3 else ""))
+    if want - have:
+        out.append(f"{len(want - have)} missing: "
+                   + ", ".join(sorted(want - have)[:3]) + ("..." if len(want - have) > 3 else ""))
+    return out
+
+
 def describe(path):
     """Identity of a package: what it is, which firmware, who built it."""
     raw = unwrap(pathlib.Path(path).read_bytes())
