@@ -7,6 +7,9 @@ This repo tracks three things that drift apart from each other:
 
 | | What it is | Where it lives here | Status |
 |---|---|---|---|
+Which device is which file is declared in `car.json`; `build.py` reads it and
+refuses to run if it names a file that is not there.
+
 | **The harness as built** | RMod engine harness, REV 01, 18 Jan 2026 | `data/m150.json` ← `source/…REV01….pdf` | Transcribed, complete |
 | **The PDM32 configuration** | AiM RaceStudio config | `data/pdm32.json` ← `source/M3 PDM32.zconf2`, and read directly by `tools/aim_audit.py` | Decoded, complete — but **not what is on the device**, see below |
 | **The M150 calibration** | What the ECU actually assigns each resource | `ecu/resources.json` | **Empty template — not yet read out** |

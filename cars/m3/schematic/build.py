@@ -41,9 +41,22 @@ FLAG_ORDER = {"crit": 0, "warn": 1, "": 2}
 
 # ---------------------------------------------------------------- data loading
 def load():
-    m150 = json.loads((DATA / "m150.json").read_text(encoding="utf-8"))
-    pdm = json.loads((DATA / "pdm32.json").read_text(encoding="utf-8"))
-    ecu_path = ECU / "resources.json"
+    # car.json says which device is which file. Driving the build off it rather
+    # than off hard-coded names means the manifest cannot quietly describe a
+    # different car from the one being rendered.
+    car = json.loads((CAR / "car.json").read_text(encoding="utf-8"))
+    devices = car["devices"]
+    missing = [f'{k}: source/{v["file"]}' for k, v in devices.items()
+               if not (CAR / "source" / v["file"]).exists()]
+    missing += [f'{k}: {v["data"]}' for k, v in devices.items()
+                if v.get("data") and not (CAR / v["data"]).exists()]
+    if missing:
+        raise SystemExit("car.json names files that do not exist:" + chr(10) +
+                         chr(10).join("  " + m for m in missing))
+
+    m150 = json.loads((CAR / devices["harness"]["data"]).read_text(encoding="utf-8"))
+    pdm = json.loads((CAR / devices["pdm"]["data"]).read_text(encoding="utf-8"))
+    ecu_path = CAR / devices["ecu"]["data"]
     ecu = json.loads(ecu_path.read_text(encoding="utf-8")) if ecu_path.exists() else {}
     # The list of assignable functions is firmware knowledge and lives once, in
     # formats/. The car records only which resource each is bound to. Checked

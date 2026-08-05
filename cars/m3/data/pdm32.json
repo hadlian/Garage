@@ -1,5 +1,5 @@
 {
-  "source": "M3 PDM32 .zconf2 — AiM RaceStudio configuration (decoded)",
+  "source": "M3 PDM32.zconf2 — AiM RaceStudio configuration (decoded)",
   "provenance": "parsed/confirmed",
   "provenance_note": "Decoded from source/M3 PDM32 .zconf2 by tools/aim_audit.py.",
   "legend": {

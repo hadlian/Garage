@@ -23,6 +23,7 @@ readers:
 
 | Path | What it holds |
 |---|---|
+| `../car.json` | Which device is which file, and which data file carries what was read out of it. This drives the build. |
 | `../data/m150.json` | M150 connectors A–D — 120 pins, one entry each |
 | `../data/pdm32.json` | PDM32 Black/Grey — 70 pins, plus keypad map and power feeds |
 | `../ecu/resources.json` | What the ECU is configured to do. `assignments` is keyed by physical resource; `functions.bound` records what each assignable function is bound to |

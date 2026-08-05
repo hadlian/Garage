@@ -1,0 +1,41 @@
+{
+  "car": "BMW E46 M3",
+  "about": [
+    "Which device is which file, and which data file carries what was read out of it.",
+    "The car's own fact — everything else in cars/m3/ is a parser keyed to a format, a",
+    "renderer keyed to the house style, or data these devices produced.",
+    "The Z4's equivalent names source files only, because its builder parses them at build",
+    "time. This car's harness cannot be parsed at all, so it has a derived file too."
+  ],
+  "provenance": "entered/confirmed",
+  "devices": {
+    "harness": {
+      "device": "RMod Wiring & Fabrication engine harness, REV 01",
+      "format": null,
+      "file": "Ravin M3 harness pinout REV01 2026-01-18.pdf",
+      "data": "data/m150.json",
+      "reflects": "as-built",
+      "origin": "entered",
+      "note": "Not parseable and never will be: 21 pages of CCITT bilevel scans with zero embedded fonts. There is no text in it. Wire colours and bulkhead routing are physical facts about the loom that no ECU config records, which is why 'entered' is a first-class origin in the model rather than a gap."
+    },
+    "pdm": {
+      "device": "AiM PDM32",
+      "format": "aim_zconf",
+      "file": "M3 PDM32.zconf2",
+      "data": "data/pdm32.json",
+      "reflects": "as-exported",
+      "origin": "parsed",
+      "audited_by": "cars/m3/tools/aim_audit.py against tools/audit_profile.json"
+    },
+    "ecu": {
+      "device": "MoTeC M150",
+      "format": "motec_m1pkg",
+      "file": "GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive",
+      "data": "ecu/resources.json",
+      "reflects": "as-exported",
+      "origin": "parsed",
+      "note": "The package gives firmware identity and the list of assignable parameters, not the calibration — those values are behind an encrypted section and have to be read off the ECU with M1 Tune. See formats/m1pkg_map.json."
+    }
+  },
+  "not_established": "No device here records whether its file matches what is on the hardware; reflects is 'as-exported' because that is all the files support. CONVENTIONS.md asks the commit message to carry the flashing date instead."
+}

@@ -34,6 +34,7 @@ byte-identical, it changed nothing it should not have.
 
 | | |
 |---|---|
+| `car.json` | which device is which file — the car's own fact, and what drives its build |
 | `source/` | the originals — exports, drawings, packages. Read-only |
 | `data/` | what is wired: the harness and the PDM, derived from `source/` |
 | `ecu/` | what the ECU is configured to do — kept apart, it is a different fact |
@@ -67,7 +68,8 @@ on its own.
 
 ## Adding a car
 
-Today: a folder under `cars/`, its source exports, and a builder. If its devices
+Today: a folder under `cars/`, a `car.json` saying which device is which file,
+its source exports, and a builder. If its devices
 are ones already read — AiM `.zconf2`, MoTeC `.pdm`, `.c1212v64`, `.e35`,
 `.m1pkg` — the parser already exists in `parsers/` and the format knowledge in
 `formats/` and travels to the new car.
