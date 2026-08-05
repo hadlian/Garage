@@ -438,6 +438,16 @@
       "0x01FBA  10 rows of 20 u16 at a 0x28 stride, every row ascending, each starting ~100 above the last. Followed by ten identical rows, which is what an unused half of a block looks like."
     ],
     "evidence_that_it_is_calibration": "Cross-tune behaviour, which is stronger than shape. Row 0 of the 0x1FBA block is identical on two Z4 tunes, entirely different on the 4.0 litre, and flat at 3200 across the whole row on the factory Start.e35 — uniform default, shaped once tuned. 20% of the file (15,264 bytes) differs between the Z4 and the 4.0 litre.",
-    "what_is_missing": "An anchor. Nothing here says WHICH table any block is. Naming them from shape and plausible values is precisely the move that produced per-cylinder lambda channels 3, 4 and 5 on a six-cylinder engine with two sensors. One controlled edit — change a single known cell in ECU Manager, save, diff — identifies a table and its axes at once, the same way the aux table was pinned."
+    "what_is_missing": "An anchor. Nothing here says WHICH table any block is. Naming them from shape and plausible values is precisely the move that produced per-cylinder lambda channels 3, 4 and 5 on a six-cylinder engine with two sensors. One controlled edit — change a single known cell in ECU Manager, save, diff — identifies a table and its axes at once, the same way the aux table was pinned.",
+    "minimal_pairs_available": {
+      "status": "confirmed",
+      "finding": "The twelve tunes were searched pairwise for a near-minimal pair that would identify a table without needing the vendor tool. None does. The most minimal pairs isolate things already mapped, or things nobody labelled.",
+      "pairs": [
+        "Frank.e35 vs Z4QRWTune.e35 - 9 bytes, all inside the config name string. The SAME calibration saved twice under different names; 'Fran2' against 'Z4QRWTune'. Identical everywhere else.",
+        "Z4QRW23.e35 vs its AFTERCLASS save - 17 bytes: the name, and 0x06FD5-0x06FD7, which is the already-recorded unattributed field that toggles 00 <-> 03. A whole session and nothing in the calibration moved.",
+        "Z4 config 2_1_25.e35 vs Z4-3.4Stroker404whp.e35TC.e35 - 62 bytes in six small runs, three of them at 0x0230A, 0x02358 and 0x023A8, spaced about 0x50 apart, which is the shape of rows in one table. Targeted edits by someone who knew what they were changing - but nothing records what that was, so it anchors nothing."
+      ],
+      "conclusion": "Identifying a table needs an edit whose meaning is known at the time it is made. Diffing files somebody else saved locates regions and names none of them. ECU Manager is not installed on this machine either, so the edit has to be made where the tool is."
+    }
   }
 }

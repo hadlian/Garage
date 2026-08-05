@@ -20,11 +20,12 @@ same name turns up in the other repo: the Ravin M3's MoTeC package is labelled
 `FRANK M3 S54`. Two cars, one owner, and the two devices are not even the same —
 the M3 runs an M150 and the Z4 an M800.
 
-So never place a file by its name. `Frank.e35` is treated as Z4-lineage here on
-evidence, not on the label: its auxiliary output table reads `05 06 09 09 0B 03`,
-byte-identical to the Z4 tunes, and it is 99.2% identical to `Z4 config
-12_19_25test.e35`. That is what earns it a place in the comparisons — had it been
-the M3's it would be an M150 file and would not open in ECU Manager at all.
+So never place a file by its name. `Frank.e35` is settled beyond doubt: it and
+`Z4QRWTune.e35` differ by **nine bytes, all of them inside the config name
+string** — `Fran2` against `Z4QRWTune` — and are byte-identical everywhere else.
+It is not merely Z4-lineage; it is one particular Z4 tune saved twice under two
+names. Had it been the M3's it would be an M150 file and would not open in ECU
+Manager at all.
 
 ## Which M800 file is the car's
 
