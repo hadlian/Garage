@@ -287,15 +287,15 @@
       "hypothesis": "a cranking or initial fuel enrichment curve, plausibly vs engine temp — a 3.4 needs more starting fuel than a 3.2, and 4x-then-decay is what cold-start enrichment looks like. Name it from the ECU Manager cold start / cranking screens with the merge open."
     },
     {
-      "name": "Ign EMAP / Comp 1 / Comp 2 — three one-row comp tables",
+      "name": "Ign Comp 2 / Comp 1 / EMAP Comp — three one-row tables, REVERSED menu order",
       "offset": "0x047BB",
       "end": "0x04808",
       "element": "u8",
       "count": 78,
       "stride": 1,
-      "status": "probable",
-      "evidence": "checklist save 7: three single-byte edits at 0x047BB (0x02), 0x047D5 (0x01) and 0x047EF (0x04) — three 26-byte rows immediately after Ign MAP Comp's allocation, matching the remaining three edited screens (EMAP Comp, Comp 1, Comp 2, menu order). Comp 1 = 1 storing 0x01 and Comp 2 = 2 storing 0x04 imply different scales (x1 and x0.5); EMAP was set to 4.5 but stored 0x02, which no simple scale explains — the owner's report of what each cell now DISPLAYS untangles which table is which and what snapped.",
-      "unknown": "per-row attribution and scales, pending displayed values"
+      "status": "confirmed",
+      "evidence": "checklist save 7 plus the owner's displayed-value report: the cells DISPLAY EMAP=4 (the typed 4.5 snapped — integer field like Gear Comp), Comp 1=1, Comp 2=2, against stored bytes 0x02 at 0x047BB, 0x01 at 0x047D5, 0x04 at 0x047EF. Stored equals displayed at x1 exactly once: 0x047BB = Comp 2, 0x047D5 = Comp 1, 0x047EF = EMAP Comp — the FILE ORDER IS THE MENU ORDER REVERSED. All three are integer degrees x1; the 2-D temperature comps are s8 x0.5. Three distinct values made the reversal unambiguous, which is what the every-field-different rule is for.",
+      "unknown": ""
     },
     {
       "name": "Gear Comp — per-gear ignition trim",
