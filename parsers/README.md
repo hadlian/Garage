@@ -18,6 +18,42 @@ What each has located, and the evidence for it, is in `formats/`. Confidence
 markers belong to the map, not to the parser: a parser reports what the bytes
 say, and how much to trust that is recorded next to the offset that produced it.
 
+## How far to trust `motec_e35.py` (the M800)
+
+The most exercised parser in the repo, and the one asked to be reliable. What
+it reads, and the evidence:
+
+- **Eight calibration tables, read and verified.** `read_tables` returns Fuel
+  Main, Ign Main, the Lambda aim table, Fuel AT/ET Comp and Ign AT/ET/MAP Comp,
+  each anchored to an ECU Manager screenshot and matching it cell for cell.
+  `write_table_cell` is **round-trip proven**: a cell written by this code opens
+  in ECU Manager showing the value written, nothing else moved.
+- **The IO and comms fields.** Rev limit, CAN 0/1/2 addresses, auxiliary output
+  functions, the lambda sensor config, the digital/analog input function table
+  with its filter and diagnostic arrays, the custom data sets, the config name —
+  each located by a controlled edit (change one field in ECU Manager, save,
+  diff) or a screen anchor.
+- **~59% of the file structurally typed.** `formats/e35_schema.json` is ECU
+  Manager's own parameter table, mined from `WinEMP.exe` and validated 12/12
+  against the screenshot and log anchors; `read_block` serves any typed record
+  by offset. Typed is not named — the schema gives shape and scale, never
+  meaning.
+- **Verified against the live config.** On 2026-08-09 the file the car runs was
+  read end to end: byte-identical to the tracked copy, every read path clean
+  (0 errors, 0 warnings), every anchor value matching ECU Manager.
+
+The honest limits, because reliable means saying them: ~40% of the file is
+unmapped; a few tables are located but unnamed (a 20×11 fuel-ish table at
+`0x57B4` among them); and the logs show a warm-up ignition advance no visible
+compensation table accounts for. Every field carries `confirmed` / `probable`
+/ `candidate`, and the parser never presents a guess as fact — the two times
+this project *did* guess a table's name, the anchors caught it.
+
+For the standing purpose — comparing a fresh log against the tune the car is
+running — the tables that matter (Fuel Main, Lambda aim, Ign Main) are
+confirmed and verified, and `cars/z4/tools/fuel_correction.py` reads exactly
+those straight from the live config.
+
 Every format the garage reads is now here. What is *not* here, deliberately, is
 judgement: `aim_zconf.py` will tell you a trigger is a constant zero, and
 `cars/m3/tools/aim_audit.py` is what decides that means an output can never turn
@@ -47,8 +83,11 @@ The MoTeC PDM's operator codes are documented nowhere and were recovered from th
 vendor's own sample configurations. `master.chl`, the documentation-shaped route,
 gave confident wrong answers — per-cylinder lambda channels on an engine with two
 sensors. The M800 aux encoding is a case where the manual actively misleads:
-ECU Manager numbers the functions 0–9 then 101–129 and the file stores the list
-position.
+ECU Manager numbers the functions 0–9 then 101–129, and the file stores the
+function number — directly for 0–9, minus 90 for the 100-series (101 → 0x0B).
+Reading the manual's numbers as the stored bytes maps every output wrong; so
+does the "list position" rule this repo briefly believed, which fit the single
+aux-5 anchor by coincidence and was corrected once every output was named.
 
 And the cheapest decode in this repo needed no controlled edit at all. The
 C1212's CAN message layouts fell out of solving the dash binary against the PDM's

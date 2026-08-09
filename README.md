@@ -54,10 +54,17 @@ Three results from this repo, all arguing the same way:
   sensors. Parsing the file and anchoring to the car's own layout caught it.
 - The M800 **aux output encoding** is a case where the documentation actively
   misleads. ECU Manager numbers the functions 0–9 then 101–129; the file stores
-  the *list position*. Reading the manual and then the bytes maps every auxiliary
-  output wrong.
+  the *function number* (directly for 0–9, minus 90 above). Reading the manual's
+  numbers as the bytes maps every output wrong — and so did the "list position"
+  rule this repo first inferred from one anchor, until every output was named
+  and corrected it.
 
 Parse the device. Anchor to something car-specific. State the confidence.
+
+How far to trust the result is documented per format: see
+`parsers/README.md`, which records what the M800 `.e35` parser reads, what is
+verified against ECU Manager, and — the point of stating confidence — what
+remains unmapped.
 
 The strongest results come from reading two devices at once. The C1212's CAN
 message layouts were decoded without a single controlled edit, because the PDM
