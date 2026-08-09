@@ -89,16 +89,18 @@ def lookup(m, start, end):
 
 
 def decode_aux(m, value):
-    """Stored byte -> ECU Manager function number and name, via the map's encoding."""
+    """Stored byte -> ECU Manager function number and name, via the map's encoding.
+
+    Corrected 2026-08-09: the byte IS the function number for 0-9 and function
+    minus 90 for the 100-series; 0 is unconfigured, a selected Off stores 1.
+    """
     enc = (m.get("encodings") or {}).get("aux_function")
     if not enc or value == 0:
         return None
-    order, names = enc["order"], enc["names"]
-    pos = value - 1                       # stored is 1-based into the list
-    if 0 <= pos < len(order):
-        fn = order[pos]
-        return fn, names.get(str(fn), "?")
-    return None
+    if value == 1:
+        return 0, enc["names"].get("0", "Off")
+    fn = value if value <= 9 else value + 90
+    return fn, enc["names"].get(str(fn), "?")
 
 
 def runs(a, b, join=8):

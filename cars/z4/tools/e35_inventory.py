@@ -122,22 +122,19 @@ def main():
             continue
         vals = f["values"]
         if f.get("encoding") == "aux_function":
-            # Only anchored entries get names — decoding the rest by the
-            # position rule yields aux 2 = Drive by Wire on an output that
-            # cannot be, which is the map's own warning. Raw bytes stand.
-            names = json.loads((FORMATS / "e35_map.json").read_text(encoding="utf-8"))[
-                "encodings"]["aux_function"]["names"]
-            anchored = set(next(x for x in spec["fields"]
-                                if x.get("encoding") == "aux_function").get("anchored", []))
+            # Corrected rule (all eight anchored 2026-08-09): byte = function
+            # number for 0-9, function - 90 for the 100-series; 0 unset, 1 Off.
+            names = spec["encodings"]["aux_function"]["names"]
             dec = []
             for i, v in enumerate(vals, 1):
-                if i in anchored and 0 < v <= len(aux_order):
-                    fn = aux_order[v - 1]
-                    dec.append(f"aux{i}=0x{v:02X} → **{names.get(str(fn), '?')}** (anchored)")
+                if v == 0:
+                    dec.append(f"aux{i}: unset")
+                elif v == 1:
+                    dec.append(f"aux{i}: Off")
                 else:
-                    dec.append(f"aux{i}=0x{v:02X}")
-            show = ("; ".join(dec)
-                    + " — bytes 1-4 and 6 undecoded on purpose; see the map's aux caution")
+                    fn = v if v <= 9 else v + 90
+                    dec.append(f"aux{i}: **{names.get(str(fn), '?')}**")
+            show = "; ".join(dec)
         else:
             show = " ".join(f"0x{v:02X}" if f["element"] == "u8" else str(v) for v in vals)
         print(f"| {fname} | `{f['offset']}` | {f['status']} | {show} |")

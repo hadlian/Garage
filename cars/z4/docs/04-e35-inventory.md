@@ -8,8 +8,8 @@ Generated 2026-08-09 by `tools/e35_inventory.py` from `C:\Motec\M800-v35\Z4 conf
 - internal config name: **Z4 config 12_19_25test**
 - vs `Z4 config 12_19_25test.e35`: identical
 - vs `Z4 LambdaChange.e35`: 21 bytes differ
-- vs `Z4 config 2_1_25test.e35`: 107 bytes differ
-- vs `Z4 config 2_1_25.e35`: 172 bytes differ
+- vs `save4.e35`: 26 bytes differ
+- vs `DigTest.e35`: 39 bytes differ
 - rev limit: **8500 RPM** *(status: probable)*
 
 ## Fuel Main
@@ -141,7 +141,7 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | Input Diag Lo / Diag Hi arrays (millivolts), sentinel 0x8000/0x7FFF when unset | `0x08B36` | probable | 100 |
 | Lambda sensor setting, per sensor | `0x0603E` | probable | 0x08 0x08 |
 | Lambda block, second paired value | `0x06046` | candidate | 0x64 0x64 |
-| Auxiliary output function | `0x06F8E` | confirmed | aux1=0x05; aux2=0x06; aux3=0x09; aux4=0x09; aux5=0x0B → **Fuel Pump** (anchored); aux6=0x03; aux7=0x00; aux8=0x00 — bytes 1-4 and 6 undecoded on purpose; see the map's aux caution |
+| Auxiliary output function | `0x06F8E` | confirmed | aux1: **Drive by Wire (Aux1 only - uses Aux2 also)**; aux2: **Drive by Wire Idle Speed Control (Aux2 only)**; aux3: **Lambda Sensor Heater**; aux4: **Lambda Sensor Heater**; aux5: **Fuel Pump**; aux6: **Aux Table**; aux7: unset; aux8: unset |
 | Unattributed - moved with the aux 5 edit | `0x00330` | candidate | 0x1E |
 | Unattributed - toggles 0x00 <-> 0x03 | `0x06FD5` | candidate | 0x00 |
 | Unattributed — stroker branch, 11-site u16 axis | `0x0BD8E` | candidate | 900 1000 1100 1200 1300 1400 1500 1600 1700 1800 0 |

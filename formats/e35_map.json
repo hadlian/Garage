@@ -16,9 +16,19 @@
   },
   "encodings": {
     "aux_function": {
-      "description": "1-based position in the ECU Manager auxiliary-output function list. NOT the function number, which jumps 0-9 then 101-129. Stored 0 means unconfigured, distinct from Off (stored 1).",
+      "description": "CORRECTED 2026-08-09: the stored byte is the FUNCTION NUMBER for functions 0-9, and function minus 90 for the 100-series (101 stores 0x0B). Stored 0 means never-configured; a deliberately selected Off stores 0x01. The old 'position+1' rule is retired — it fit aux 5 by numeric coincidence (101 is both the 11th list entry and 101-90=11), which is why one anchor could not tell the rules apart.",
       "status": "confirmed",
-      "evidence": "aux 5 read 101 (Fuel Pump) stored as 0x0B; set to 0 (Off) stored as 0x01. Both fit position+1 and nothing else.",
+      "evidence": "the Auxiliary Output Functions submenu names every output's current function (screenshot 2026-08-09): aux 1-8 = Drive by Wire (5), DBW Idle (6), Lambda Heater (9), Lambda Heater (9), Fuel Pump (101), Aux Table (3), Off, Off — against stored bytes 05 06 09 09 0B 03 00 00. Function-number matches 6/6 configured outputs where position+1 matched only aux 5. The decode also finally makes physical sense: DBW on aux 1 (which IS Aux1-only, and matches TPD/TPD2 being configured on AV5/AV6), one heater per lambda sensor, and no phantom idle controllers.",
+      "byte_map_observed": {
+        "0": "never configured",
+        "1": "Off (selected)",
+        "3": "Aux Table (3)",
+        "5": "Drive by Wire (5)",
+        "6": "DBW Idle (6)",
+        "9": "Lambda Sensor Heater (9)",
+        "11": "Fuel Pump (101)"
+      },
+      "open_edge": "how a selected Off (stored 1) is distinguished from Boost Control (function 1) is unobserved — no output here uses Boost. One edit setting an aux to Boost Control would settle the only remaining ambiguity.",
       "order": [
         0,
         1,
@@ -354,18 +364,24 @@
       "index_base": 1,
       "encoding": "aux_function",
       "status": "confirmed",
-      "evidence": "aux 5 set from 101 (Fuel Pump) to 0 (Off) moved the fifth byte 0x0B -> 0x01. Factory Start.e35 has every byte zero.",
+      "evidence": "aux 5's controlled edit located the run (0x0B -> 0x01 when set to Off); the Auxiliary Output Functions submenu (2026-08-09) then named every output and settled the encoding — see encodings.aux_function. Factory Start.e35 has every byte zero.",
       "observed": {
-        "Z4 (aux 1-6)": "05 06 09 09 0B 03",
-        "Z4 after edit": "05 06 09 09 01 03",
-        "4.0 litre (aux 1-7)": "09 09 0F 04 0B 07 02",
+        "Z4 (aux 1-8)": "05 06 09 09 0B 03 00 00 = Drive by Wire, DBW Idle, Lambda Heater, Lambda Heater, Fuel Pump, Aux Table, unset, unset",
+        "Z4 after aux5 edit": "05 06 09 09 01 03 (aux 5 explicitly Off)",
+        "4.0 litre (aux 1-7)": "09 09 0F 04 0B 07 02 = La Heater x2, Gear Change Light (105?), Tacho, Fuel Pump, DBW Idle?, PWM Idle? — decoded by the corrected rule, not re-verified",
         "Start": "all zero"
       },
-      "open_question": "Only aux 5 is anchored. Decoding the rest with the position+1 rule yields aux 2 = Drive by Wire, which ECU Manager states is Aux1-only, and three idle-control functions on one engine. Either the run starts somewhere other than aux 1, or low positions encode differently. Resolve by editing aux 1 and noting its previous reading.",
       "anchored": [
-        5
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
       ],
-      "anchored_note": "Which entries are pinned by a controlled edit, 1-based. Only aux 5 is: it read 101 (Fuel Pump) and was set to 0 (Off), moving the byte 0x0B -> 0x01. Everything else decodes by the position+1 rule alone and is candidate however plausible it reads. Machine-readable so a page cannot present the difference as a matter of tone."
+      "anchored_note": "All eight pinned 2026-08-09: aux 5 by its controlled edit, the rest by the Auxiliary Output Functions submenu naming each output's current function against the stored bytes."
     },
     {
       "name": "Unattributed - moved with the aux 5 edit",
@@ -743,8 +759,8 @@
     "channel_names": "<b>Names are published only where they are anchored.</b> The IDs are\nresolved against MoTeC&rsquo;s master channel list, which was validated\n{n_anchors}/{n_anchors} against the <code>ChannelId</code>/<code>Caption</code> pairs\nin ECU Manager&rsquo;s own <code>Layouts\\Z4.cml</code> &mdash;\n{anchor_list}. The furthest anchor is\nid&nbsp;{anchor_max}, and past roughly there the master list and ECU Manager&rsquo;s internal\ntable stop agreeing: both begin with MoTeC&rsquo;s standard channel order, which is why the\nhead matches, but they are not the same numbering further out. Entries above\nid&nbsp;{anchor_max} are therefore left as bare IDs rather than given names that would read\nas fact. Confirmed independently by the engine itself &mdash; this is a six-cylinder with\ntwo lambda sensors, so the master list&rsquo;s names for those IDs (&ldquo;Lambda Cyl\n3/4/5&rdquo;, &ldquo;La Rel Temp Cyl 4&ndash;11&rdquo;, &ldquo;Head Temp 2&ndash;6&rdquo;)\ndescribe hardware the car does not have.",
     "lambda_edit": "A minimal pair made in ECU Manager (one lambda setting changed, saved under a\nnew name) differs from this tune by <b>one byte outside the config-name string</b>:\n<code>0x0603E</code>, <code>0x08&nbsp;&rarr;&nbsp;0x00</code>. Its neighbour\n<code>0x0603F</code> holds the same value, and the two move as a pair across every file\n&mdash; one entry per lambda sensor, matching the car&rsquo;s two sensors.\n<table style=\"margin-top:10px\"><thead><tr><th>Tune</th><th>0x603E</th><th>0x603F</th>\n<th>Reading</th></tr></thead><tbody>\n<tr><td>all six Z4 tunes, and Frank</td><td><code>08</code></td><td><code>08</code></td>\n<td class=m>both sensors set the same way</td></tr>\n<tr><td>the 4.0 litre tune</td><td><code>02</code></td><td><code>02</code></td>\n<td class=m>both sensors, different value &mdash; a different sensor type</td></tr>\n<tr><td>factory Start.e35</td><td><code>00</code></td><td><code>00</code></td>\n<td class=m>nothing configured</td></tr>\n<tr><td>the controlled edit</td><td><code>00</code></td><td><code>08</code></td>\n<td class=m>sensor 1 changed, sensor 2 untouched</td></tr>\n</tbody></table>\nThis is the per-sensor configuration table, found the way the channel list was: by\ndifference, not by inference. The same 16-byte block holds another paired value at\n<code>0x06046/47</code> (<code>0x64 0x64</code> = 100/100 here, <code>00 00</code> on the\n4.0), so the region is laid out as short per-sensor arrays. What the values <i>mean</i>\n&mdash; sensor type, or enable &mdash; needs one more pair, or the ECU Manager screen.",
     "aux_edit": "A second pair (auxiliary output 5 set to 1) moved the <b>fifth byte</b> of a\nrun at <code>0x06F8E</code> from <code>0x0B</code> to <code>0x01</code> &mdash; the right\nposition and the exact value. That fixes the table: <b>one byte per auxiliary output,\nstarting at <code>0x06F8E</code>, holding a function index.</b> Index 0 is <code>Off</code>,\nconfirmed by the factory <code>Start.e35</code>, where every aux byte is zero.\n<table style=\"margin-top:10px\"><thead><tr><th>Aux</th><th>Z4</th><th>4.0 litre</th>\n<th>Factory</th></tr></thead><tbody>\n<tr><td>1</td><td><code>05</code></td><td><code>09</code></td><td><code>00</code></td></tr>\n<tr><td>2</td><td><code>06</code></td><td><code>09</code></td><td><code>00</code></td></tr>\n<tr><td>3</td><td><code>09</code></td><td><code>0F</code></td><td><code>00</code></td></tr>\n<tr><td>4</td><td><code>09</code></td><td><code>04</code></td><td><code>00</code></td></tr>\n<tr><td>5</td><td><code>0B</code> &rarr; <code>01</code></td><td><code>0B</code></td>\n<td><code>00</code></td></tr>\n<tr><td>6</td><td><code>03</code></td><td><code>07</code></td><td><code>00</code></td></tr>\n<tr><td>7</td><td>&mdash;</td><td><code>02</code></td><td><code>00</code></td></tr>\n</tbody></table>\nAux&nbsp;5 is the confirmed one: it read <b>101 &mdash; Fuel Pump</b> in ECU Manager and was\nset to <b>0 &mdash; Off</b>, which moved the byte <code>0x0B&nbsp;&rarr;&nbsp;0x01</code>.\nThe Z4 uses six outputs, the 4.0 litre uses seven.",
-    "aux_encoding": "<b>The encoding is not the function number.</b> ECU Manager numbers these\nfunctions 0&ndash;9 then 101&ndash;129, and the stored byte is neither. The controlled edit\ngives two calibration points &mdash; function&nbsp;101 stored as <code>0x0B</code>,\nfunction&nbsp;0 stored as <code>0x01</code> &mdash; and both fit one rule: <b>the stored byte\nis the 1-based position in the function list.</b> Off&nbsp;=&nbsp;1, Boost Control&nbsp;=&nbsp;2,\n&hellip; Lambda Sensor Heater&nbsp;=&nbsp;10, Fuel Pump&nbsp;(101)&nbsp;=&nbsp;11, Thermatic\nFan&nbsp;(102)&nbsp;=&nbsp;12. A stored <code>0x00</code> is not Off but unconfigured, which\nis why every byte is zero in the factory file.\n<b>Aux&nbsp;5 = Fuel Pump, confirmed</b> against the ECU Manager screen.",
-    "aux_caution": "<b>Do not read auxiliaries 1&ndash;4 off that rule yet.</b> It rests on a\nsingle calibration point, at aux&nbsp;5, and applying it to the others gives a configuration\nthat does not hold together: aux&nbsp;1 Tacho, <b>aux&nbsp;2 Drive by Wire</b> &mdash; which\nECU Manager states is Aux1-only &mdash; and aux&nbsp;3, aux&nbsp;4 and aux&nbsp;6 all landing\non idle-control functions on an engine that needs one at most. Either the run starts\nsomewhere other than aux&nbsp;1, or positions below 5 encode differently. Extrapolating one\ndata point across five positions is the same move that produced wrong channel names earlier\nin this document, so the raw bytes stand and the names wait. <b>One more controlled edit on\naux&nbsp;1</b> &mdash; note what it read before and what you set it to &mdash; resolves\nit.",
+    "aux_encoding": "<b>The stored byte is the function number</b> for functions 0&ndash;9, and\nfunction&nbsp;minus&nbsp;90 for the 100-series &mdash; Fuel Pump&nbsp;(101) stores\n<code>0x0B</code>. A stored <code>0x00</code> is not Off but unconfigured, which is why\nevery byte is zero in the factory file; a deliberately selected Off stores\n<code>0x01</code>. The earlier &ldquo;1-based list position&rdquo; reading fitted aux&nbsp;5 by\npure numeric coincidence: 101 is both the 11th list entry <i>and</i>\n101&nbsp;&minus;&nbsp;90&nbsp;=&nbsp;11, and one anchor cannot tell two rules apart.",
+    "aux_caution": "<b>Resolved 2026-08-09.</b> The Auxiliary Output Functions submenu names every\noutput&rsquo;s current function, and against the stored bytes the corrected rule matches\n6/6 configured outputs: <b>aux&nbsp;1 Drive by Wire</b> (which is legal &mdash; DBW <i>is</i>\nAux1-only, and TPD/TPD2 are configured on AV5/AV6), aux&nbsp;2 DBW Idle, aux&nbsp;3 and 4 one\nlambda heater per sensor, aux&nbsp;5 Fuel Pump, aux&nbsp;6 Aux Table. The nonsense the old\nrule produced &mdash; Tacho on aux&nbsp;1, three idle controllers &mdash; was the rule&rsquo;s\nfault, not the car&rsquo;s. The one unobserved edge: a selected Off (stored&nbsp;1) against\nBoost Control (function&nbsp;1); no output here uses Boost, and one edit would settle\nit.",
     "why_not_differencing": "<b>Why the sensor configuration could not be located by differencing.</b>\nThe method that pinned the channel list &mdash; find two files that differ by one known\nchange &mdash; needs a minimal pair, and none of the 11 tunes differs by a sensor change.\nNine of them share one calibration lineage: <code>Frank.e35</code> is 99.2% identical to this\nfile, and the Z4 tunes are 98.8&ndash;99.9% identical to each other. Only\n<code>Start.e35</code> and the 4.0&nbsp;litre tune are genuinely different, and they differ\nin ~15,000 places at once. Filtering for regions constant across all six Z4 tunes and\ndifferent in both of those leaves 18,256 bytes in 188 runs &mdash; the Z4-specific\ncalibration, but with no way to tell a sensor table from a fuel table inside it.\n<b>You can make the missing pair in half a minute:</b> open this tune in ECU Manager, change\none sensor assignment, Save&nbsp;As a new file. The diff between the two then points at the\nexact bytes, the same way the pair above bounded the channel list.",
     "minimal_pair": "Neither binary is documented, so the only reliable way to locate a setting\nis a minimal pair: two files differing by one deliberate change. These are the saves left to\nmake. The value of each is not the byte it finds but the array it exposes &mdash; one aux\nedit revealed a seven-entry table."
   },
