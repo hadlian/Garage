@@ -9,6 +9,7 @@ and lists, and what to draw with them is somebody else's problem.
 | `motec_pdm.py` | MoTeC PDM configuration (`.pdm`) | XML — structured |
 | `motec_c1212.py` | MoTeC C1212 dash (`.c1212v64`) | undocumented binary |
 | `motec_e35.py` | MoTeC M800 calibration (`.e35`) | undocumented binary |
+| `motec_ld.py` | MoTeC logged data (`.ld`) | binary, self-describing channel list |
 | `motec_m1pkg.py` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | zlib + tagged tree + XZ payloads |
 | `aim_zconf.py` | AiM RaceStudio 3 archive (`.zconf2`, `.zconfig`) | zip of XML + compiled `.cff` |
 | `binary.py` | helpers the binary formats share | — |
