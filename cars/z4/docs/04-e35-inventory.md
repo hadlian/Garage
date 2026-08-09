@@ -122,6 +122,9 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 
 | Field | Offset | Status | Value |
 |---|---|---|---|
+| CAN 0 Address | `0x00034` | confirmed | 1520 |
+| CAN 1 Address | `0x0014C` | confirmed | 1522 |
+| CAN 2 Address | `0x0014E` | probable | 240 |
 | Rev limit (RPM) | `0x00002` | probable | 8500 |
 | Fuel Injection Timing — 1-D vs RPM | `0x01F92` | confirmed | 1000 1000 1100 1400 1800 2400 2800 2800 2900 2900 3200 3200 3200 3200 3200 3200 3200 3200 3200 3300 |
 | Ign Accel Clamp — 1-D vs RPM | `0x05351` | confirmed | 0x00 0x00 0x0A 0x12 0x14 0x12 0x0F 0x00 |
@@ -132,6 +135,10 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | LA2 characteristic table — lambda values | `0x0103A` | probable | 500 550 600 650 700 750 800 850 900 950 1000 1050 1100 1150 1200 1250 1300 1350 1400 1450 1500 1550 1600 1650 1700 1750 |
 | Unattributed — lambda-shaped pair before Ign Main | `0x0106E` | candidate | 935 895 |
 | Unattributed — stroker branch, descending u8 decay curve | `0x057B4` | candidate | 0x3C 0x2E 0x24 0x1F 0x1B 0x18 0x15 0x13 0x12 0x11 0x00 |
+| Digital and switch input function table | `0x08933` | probable | 0x07 0x03 0x02 0x04 0x0C 0x0E 0x00 0x00 0x00 0x00 0x0F 0x08 0x0D |
+| Unattributed — analog input config bytes moved by SensorTest | `0x08944` | candidate | 0x05 |
+| Input filter array — one byte per channel, index = channel id - 2 | `0x08973` | confirmed | 0x03 0x03 0x08 0x0A 0x08 0x08 0x01 0x01 0x0A 0x0A 0x05 0x05 0x02 0x05 |
+| Input Diag Lo / Diag Hi arrays (millivolts), sentinel 0x8000/0x7FFF when unset | `0x08B36` | probable | 100 |
 | Lambda sensor setting, per sensor | `0x0603E` | probable | 0x08 0x08 |
 | Lambda block, second paired value | `0x06046` | candidate | 0x64 0x64 |
 | Auxiliary output function | `0x06F8E` | confirmed | aux1=0x05; aux2=0x06; aux3=0x09; aux4=0x09; aux5=0x0B → **Fuel Pump** (anchored); aux6=0x03; aux7=0x00; aux8=0x00 — bytes 1-4 and 6 undecoded on purpose; see the map's aux caution |
@@ -385,6 +392,7 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 - `0x00FDA` Unattributed — 8-value RPM-shaped curve after the Lambda Table: an idle-target-RPM-vs-temperature curve, or another small 1-D RPM function; one ECU Manager screen showing 825/882 would name it
 - `0x0106E` Unattributed — lambda-shaped pair before Ign Main: aim-related per-sensor values, or the tail of the lambda block
 - `0x057B4` Unattributed — stroker branch, descending u8 decay curve: a cranking or initial fuel enrichment curve, plausibly vs engine temp — a 3.4 needs more starting fuel than a 3.2, and 4x-then-decay is what cold-start enrichment looks like. Name it from the ECU Manager cold start / cranking screens with the merge open.
+- `0x08944` Unattributed — analog input config bytes moved by SensorTest: checklist save 2 (Z4 SensorTest, 2026-08-09 — chained off DigTest, isolated by diffing against it): three runs. 0x08944-46: 05->0b, 10->03. 0x08954: 06->08. 0x08968-6B: 11 12 13 14 -> 15 16 17 18, four consecutive bytes each +4. All inside the input-configuration region, just before the filter array. The lambda byte 0x0603E did NOT move, so LA1 Sensor Type either was not changed in this save or does not live there.
 - `0x06046` Lambda block, second paired value: 0x64 0x64 (100/100) on every Z4 tune including Frank.e35, 00 00 on the 4.0 litre, 00 00 factory. Same 16-byte block as the field above and paired the same way.
 - `0x00330` Unattributed - moved with the aux 5 edit: a parameter belonging to the aux function that was deselected - changing a function appears to rewrite its parameter block
 - `0x06FD5` Unattributed - toggles 0x00 <-> 0x03: possibly UI or display state rather than calibration; low priority
@@ -392,4 +400,4 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 
 ## Coverage — the honest numbers
 
-NAMED regions — the map's fields, tables and axes — account for **6989 of 73728 bytes (9.5%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43278 bytes (58.7%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.
+NAMED regions — the map's fields, tables and axes — account for **7336 of 73728 bytes (10.0%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43625 bytes (59.2%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.

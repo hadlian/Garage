@@ -104,6 +104,36 @@
   },
   "fields": [
     {
+      "name": "CAN 0 Address",
+      "screen": "Communications > CAN Setup",
+      "offset": "0x00034",
+      "end": "0x00035",
+      "element": "u16",
+      "status": "confirmed",
+      "evidence": "checklist save 4 (save4.e35, 2026-08-09): read 1520 (0x5F0) — the exact ID the dash template expects, photographed on the CAN Setup screen — and moved to the value typed in. Sits immediately before the custom data sets, which CAN 1's config sends. This resolves the map's oldest open question: the ECU side of the CAN link is in the file after all.",
+      "observed": {"Z4": "1520 (0x5F0), Data = ADL Dash Logger, rate 50"}
+    },
+    {
+      "name": "CAN 1 Address",
+      "screen": "Communications > CAN Setup",
+      "offset": "0x0014C",
+      "end": "0x0014D",
+      "element": "u16",
+      "status": "confirmed",
+      "evidence": "same save: read 1522 (0x5F2, Data = Custom Data Set 1 CRC 32 per the screen) and moved to the value typed in. Sits immediately after the custom data-set region it transmits.",
+      "observed": {"Z4": "1522 (0x5F2), rate 50"}
+    },
+    {
+      "name": "CAN 2 Address",
+      "screen": "Communications > CAN Setup",
+      "offset": "0x0014E",
+      "end": "0x0014F",
+      "element": "u16",
+      "status": "probable",
+      "evidence": "reads 240 (0xF0) in the adjacent slot to CAN 1 Address — the screen shows CAN 2 Address 240, Data = Telemetry Monitor. Not moved by an edit, hence probable.",
+      "observed": {"Z4": "240 (0xF0)"}
+    },
+    {
       "name": "Rev limit (RPM)",
       "offset": "0x00002",
       "end": "0x00003",
@@ -704,7 +734,7 @@
     ]
   },
   "open_questions": [
-    "The M800's own CAN setup has not been located in the file. It is documented from the consumers' side instead — the dash expects 'MoTeC M800 (V3.3+) Set 1' at 0x5F0 and the PDM reads 0x118. Save 4 of the checklist would locate the ECU-side configuration."
+    "RESOLVED 2026-08-09 by checklist save 4: the ECU-side CAN config is at 0x34 (CAN 0 Address, 0x5F0 = the dash's expected ID) and 0x14C/0x14E (CAN 1/2 Addresses, 0x5F2 custom-set and 0xF0 telemetry), bracketing the custom data-set region. Remaining: the Data-selector and Transfer Rate fields for each channel were not edited and are not yet pinned."
   ],
   "narrative_note": "Prose about this format, rendered onto a car's schematic. It lives here rather than in a renderer so that it sits beside the evidence it describes: a paragraph written when something was true does not re-check itself when the facts move, and this repo has had three claims go stale that way. Braces in these strings are f-string holes filled by the builder, and they only ever hold format constants. Placeholders are plain names filled by the builder: the format constants it knows, and the few numbers that are facts about a particular car's file rather than about the format.",
   "narrative": {
