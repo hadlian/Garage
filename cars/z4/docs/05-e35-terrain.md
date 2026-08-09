@@ -13,7 +13,7 @@ Generated 2026-08-09 by `tools/e35_scan.py` — regenerate rather than edit. Eve
 | `0x0A52A` | 52 | 3 | [0, 0, 0, 0, 0, 0] | 0-20000 | unclassified | yes |
 | `0x0AA3C` | 52 | 4 | [0, 0, 0, 0, 0, 0] | 0-45536 | unclassified | yes |
 
-## Ascending u16 runs (axis / curve candidates) — 13 found
+## Ascending u16 runs (axis / curve candidates) — 7 found
 
 | Offset | Sites | First | Last | Smells like | Tuned |
 |---|---|---|---|---|---|
@@ -22,12 +22,6 @@ Generated 2026-08-09 by `tools/e35_scan.py` — regenerate rather than edit. Eve
 | `0x0A044` | 20 | 0 | 4995 | 0-720 if x10 — crank-degrees-shaped | no |
 | `0x0A1E4` | 20 | 0 | 4995 | 0-720 if x10 — crank-degrees-shaped | yes |
 | `0x0A65A` | 13 | 0 | 3900 | 0-720 if x10 — crank-degrees-shaped | yes |
-| `0x0B52E` | 20 | 0 | 8000 | RPM-shaped | yes |
-| `0x0B556` | 11 | 0 | 2500 | 0-720 if x10 — crank-degrees-shaped | yes |
-| `0x0B56C` | 20 | 0 | 8000 | RPM-shaped | yes |
-| `0x0CFE8` | 7 | 0 | 10000 | RPM-shaped | yes |
-| `0x0CFFE` | 7 | 0 | 10000 | RPM-shaped | yes |
-| `0x0D1A0` | 11 | 0 | 10 | small numbers — percent, index or flag territory | no |
 | `0x0D7F4` | 7 | 0 | 7000 | 0-720 if x10 — crank-degrees-shaped | yes |
 | `0x0D802` | 6 | 0 | 400 | 0-720 if x10 — crank-degrees-shaped | yes |
 

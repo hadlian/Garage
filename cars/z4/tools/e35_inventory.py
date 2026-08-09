@@ -192,7 +192,7 @@ def main():
         print()
         print("| Offset | Shape | Scale | State | Tuned | Name (if mapped) |")
         print("|---|---|---|---|---|---|")
-        for a, r, st, tuned in sorted(rows_out):
+        for a, r, st, tuned in sorted(rows_out, key=lambda x: x[0]):
             print(f"| `0x{a:05X}` | {r['cols']}x{r['rows']}x{r['size']}B "
                   f"| {r['scale']:g} | {st} | {'yes' if tuned else 'no'} "
                   f"| {named.get(a, '')} |")

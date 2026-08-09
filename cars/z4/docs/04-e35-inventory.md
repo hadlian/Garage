@@ -151,7 +151,7 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 
 ## Schema-typed structures — the exe's map of this file
 
-498 records from `formats/e35_schema.json` (297 zero, 4 uniform, 2 flat-rows, 195 shaped). Typed, not named — the table below lists only records holding shaped data or differing from factory, which is where the remaining meaning lives. Read any of them with `e35_tables.py --block <offset>`.
+575 records from `formats/e35_schema.json` (368 zero, 4 uniform, 2 flat-rows, 201 shaped). Typed, not named — the table below lists only records holding shaped data or differing from factory, which is where the remaining meaning lives. Read any of them with `e35_tables.py --block <offset>`.
 
 | Offset | Shape | Scale | State | Tuned | Name (if mapped) |
 |---|---|---|---|---|---|
@@ -282,6 +282,9 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | `0x0B4EC` | 11x1x2B | 1 | shaped | yes |  |
 | `0x0B502` | 11x1x2B | 1 | shaped | yes |  |
 | `0x0B518` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B52E` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B556` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B56C` | 20x1x2B | 1 | shaped | yes |  |
 | `0x0B610` | 55x1x2B | 1 | shaped | yes |  |
 | `0x0B67E` | 35x1x2B | 1 | shaped | yes |  |
 | `0x0B92C` | 26x1x2B | 1 | shaped | yes |  |
@@ -371,6 +374,9 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | `0x0CFA6` | 11x1x2B | 1 | shaped | yes |  |
 | `0x0CFBC` | 11x1x2B | 1 | shaped | yes |  |
 | `0x0CFD2` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CFE8` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CFFE` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0D1A0` | 11x1x2B | 1 | shaped | no |  |
 
 ## Candidates — located, not yet named
 
@@ -386,4 +392,4 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 
 ## Coverage — the honest numbers
 
-NAMED regions — the map's fields, tables and axes — account for **6989 of 73728 bytes (9.5%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **41066 bytes (55.7%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.
+NAMED regions — the map's fields, tables and axes — account for **6989 of 73728 bytes (9.5%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43278 bytes (58.7%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.
