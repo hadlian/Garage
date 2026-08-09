@@ -41,6 +41,10 @@ it reads, and the evidence:
 - **Verified against the live config.** On 2026-08-09 the file the car runs was
   read end to end: byte-identical to the tracked copy, every read path clean
   (0 errors, 0 warnings), every anchor value matching ECU Manager.
+- **Held there by `parsers/test_e35.py`.** The test sweeps every committed
+  tune — 8/8 tables for the Z4 lineage, a warned refusal for the two
+  known non-lineage files — and pins the screenshot-anchored values and the
+  writer's round trip. Run it after any change to the parser or the map.
 
 The honest limits, because reliable means saying them: ~40% of the file is
 unmapped; a few tables are located but unnamed (a 20×11 fuel-ish table at
