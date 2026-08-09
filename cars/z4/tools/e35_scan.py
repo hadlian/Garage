@@ -26,14 +26,27 @@ HERE = pathlib.Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[3]))
 sys.path.insert(0, str(HERE.parent))
 from e35_inventory import coverage
+from parsers.motec_e35 import load_schema
 
 FORMATS = HERE.parents[3] / "formats"
 
 
 def mapped_intervals():
+    """Named map regions PLUS schema-typed records — the scan now reports
+    only the residue neither the map nor the exe's own schema accounts for."""
     spec = json.loads((FORMATS / "e35_map.json").read_text(encoding="utf-8"))
     _, merged = coverage(spec)
-    return merged
+    iv = [list(x) for x in merged]
+    for r in load_schema():
+        iv.append([r["e35"], r["e35"] + r["cols"] * r["rows"] * r["size"] - 1])
+    iv.sort()
+    out = []
+    for a, b in iv:
+        if out and a <= out[-1][1] + 1:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
 
 
 def in_mapped(merged, a, b):

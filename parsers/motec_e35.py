@@ -244,6 +244,59 @@ def write_table_cell(data, table, y_value, x_value, value, map_path=None):
     return bytes(new), tab["rows"][r][c]
 
 
+SCHEMA_JSON = FORMATS / "e35_schema.json"
+
+
+def load_schema(path=None, include_conflicts=False):
+    """The typed-but-unnamed structure records mined from WinEMP.exe.
+
+    Each record types a region — offset, cols x rows, cell size, scale,
+    display limits — and names nothing. Records flagged conflicts_anchor
+    describe an OLDER firmware's layout of the same addresses and are
+    excluded unless asked for; the flag was set by checking every record
+    against the twelve screenshot/log anchors. See formats/e35_schema.json
+    for provenance and the extraction story.
+    """
+    p = pathlib.Path(path) if path else SCHEMA_JSON
+    if not p.exists():
+        return []
+    recs = json.loads(p.read_text(encoding="utf-8")).get("records", [])
+    return [r for r in recs if include_conflicts or not r.get("conflicts_anchor")]
+
+
+def schema_record(e35_offset, path=None):
+    """The schema record whose region starts at this offset, or None."""
+    return next((r for r in load_schema(path) if r["e35"] == e35_offset), None)
+
+
+def read_block(data, rec):
+    """One schema record's region as rows of scaled values.
+
+    Full ALLOCATION, not used extent — the schema knows how big a table is,
+    never how much of it the current axes reach; that linkage still lives
+    only in the named map entries. Signedness follows the record's display
+    minimum, which reproduces every named table's encoding.
+    """
+    base = {1: "b", 2: "h", 4: "i"}[rec["size"]]
+    fmt = "<" + (base if rec["min"] < 0 else base.upper())
+    stride = rec["cols"] * rec["size"]
+    return [[struct.unpack_from(fmt, data, rec["e35"] + r * stride + c * rec["size"])[0]
+             * rec["scale"] for c in range(rec["cols"])]
+            for r in range(rec["rows"])]
+
+
+def block_state(rows):
+    """zero | uniform | flat-rows | shaped — the cheapest useful triage."""
+    flat = [v for row in rows for v in row]
+    if not any(flat):
+        return "zero"
+    if len(set(flat)) == 1:
+        return "uniform"
+    if len(rows) > 1 and all(r == rows[0] for r in rows[1:]):
+        return "flat-rows"
+    return "shaped"
+
+
 def set_config_name(data, name, map_path=None):
     """A copy of the calibration with the config name string replaced.
 

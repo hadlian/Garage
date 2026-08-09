@@ -18,6 +18,10 @@ python3 e35_tables.py --all ../source/m800-tunes --csv out              # every 
 python3 e35_tables.py "tune.e35" --set "Fuel Main" --at 0 0 --value 17.0 --out "new.e35"
 ```
 
+`--blocks` lists every schema-typed structure from `formats/e35_schema.json`
+with its shape, scale and state; `--block 0x1FBA` prints one — by containing
+region, so an offset inside a table answers with the table. Typed, unnamed.
+
 `--set` changes one cell, addressed by axis values (`--at LOAD RPM`), and must
 hit a site exactly — no interpolation, a near miss would tune the wrong cell.
 Verify any written file with `diff_e35.py`: it should report exactly one run,

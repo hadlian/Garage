@@ -149,6 +149,229 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 - set 4: 140, 141, 142, 143, 115, 116, 120, 68, 66, 244, 245, 193, 194, 195, 196, 197
 - set 5: 198, 199, 200, 201, 202, 206, 220, 221, 222, 223, 224, 225, 226, 30, 31
 
+## Schema-typed structures — the exe's map of this file
+
+498 records from `formats/e35_schema.json` (297 zero, 4 uniform, 2 flat-rows, 195 shaped). Typed, not named — the table below lists only records holding shaped data or differing from factory, which is where the remaining meaning lives. Read any of them with `e35_tables.py --block <offset>`.
+
+| Offset | Shape | Scale | State | Tuned | Name (if mapped) |
+|---|---|---|---|---|---|
+| `0x00024` | 1x1x2B | 0.1 | uniform | yes |  |
+| `0x0002A` | 1x1x2B | 0.1 | uniform | yes |  |
+| `0x0003A` | 64x1x2B | 1 | shaped | yes | Custom data sets - channel selection, 8 sets of 16 |
+| `0x000BA` | 64x1x2B | 1 | shaped | yes |  |
+| `0x00186` | 26x1x2B | 1 | shaped | yes |  |
+| `0x001EE` | 11x11x2B | 1 | shaped | yes |  |
+| `0x00578` | 11x11x2B | 0.1 | shaped | yes |  |
+| `0x0066A` | 11x11x2B | 0.1 | shaped | yes |  |
+| `0x0075C` | 11x11x2B | 1 | shaped | yes |  |
+| `0x00858` | 20x11x2B | 0.1 | shaped | yes |  |
+| `0x00B14` | 11x11x2B | 1 | shaped | yes |  |
+| `0x00C1C` | 11x4x2B | 0.1 | shaped | yes |  |
+| `0x00C7C` | 11x1x2B | 1 | shaped | yes |  |
+| `0x00C92` | 11x1x2B | 0.1 | shaped | yes |  |
+| `0x00CCA` | 11x1x2B | 0.1 | shaped | yes |  |
+| `0x00CE0` | 11x1x2B | 0.1 | shaped | yes |  |
+| `0x00CF6` | 11x1x2B | 0.1 | shaped | yes |  |
+| `0x00D0C` | 11x1x2B | 0.1 | shaped | yes |  |
+| `0x00D4E` | 11x8x2B | 0.001 | shaped | yes |  |
+| `0x00E22` | 20x11x2B | 0.01 | shaped | yes | Lambda Table |
+| `0x00FDA` | 11x1x2B | 0.1 | shaped | yes | Unattributed — 8-value RPM-shaped curve after the Lambda Table |
+| `0x01006` | 26x1x2B | 0.001 | shaped | yes | LA1 characteristic table — lambda values |
+| `0x0103A` | 26x1x2B | 0.001 | shaped | yes | LA2 characteristic table — lambda values |
+| `0x01072` | 55x35x2B | 0.1 | shaped | yes | Ign Main |
+| `0x01F92` | 20x11x2B | 0.1 | shaped | yes | Fuel Injection Timing — 1-D vs RPM |
+| `0x0214A` | 20x11x2B | 0.1 | flat-rows | yes |  |
+| `0x02302` | 40x24x2B | 0.1 | shaped | yes | Fuel Main |
+| `0x02A92` | 8x8x2B | 0.01 | zero | yes |  |
+| `0x02CB9` | 12x1x1B | 1 | shaped | yes |  |
+| `0x02DA1` | 1x1x1B | 0.5 | uniform | yes |  |
+| `0x02DA2` | 26x11x1B | 0.5 | shaped | yes | Fuel AT Comp |
+| `0x02EC0` | 26x11x1B | 1 | shaped | yes | Fuel ET Comp |
+| `0x03130` | 26x1x1B | 1 | shaped | yes |  |
+| `0x03232` | 20x11x1B | 1 | shaped | yes |  |
+| `0x033EA` | 20x11x1B | 1 | shaped | yes |  |
+| `0x035A2` | 20x11x1B | 1 | shaped | yes |  |
+| `0x03BB1` | 20x11x1B | 1 | shaped | yes |  |
+| `0x03C8D` | 20x11x1B | 0.2 | shaped | yes |  |
+| `0x03D69` | 11x11x1B | 1 | shaped | yes |  |
+| `0x03EBE` | 20x11x1B | 0.2 | shaped | yes |  |
+| `0x04013` | 11x11x1B | 1 | shaped | yes |  |
+| `0x0408D` | 11x11x1B | 5 | shaped | yes |  |
+| `0x04106` | 11x11x1B | 2 | shaped | yes |  |
+| `0x0417F` | 20x11x1B | 1 | uniform | yes |  |
+| `0x0425B` | 11x11x1B | 20 | shaped | yes |  |
+| `0x042D4` | 11x11x1B | 20 | shaped | yes |  |
+| `0x04369` | 20x11x1B | 1 | shaped | yes |  |
+| `0x04461` | 26x11x1B | 0.5 | shaped | yes |  |
+| `0x0457F` | 26x11x1B | 0.5 | shaped | yes |  |
+| `0x05351` | 20x11x1B | 0.2 | shaped | yes | Ign Accel Clamp — 1-D vs RPM |
+| `0x0542D` | 20x11x1B | 0.2 | shaped | yes |  |
+| `0x05509` | 11x11x1B | 1 | shaped | yes |  |
+| `0x0565E` | 20x11x1B | 0.2 | shaped | yes |  |
+| `0x057B4` | 20x11x1B | 0.1 | shaped | yes | Unattributed — stroker branch, descending u8 decay curve |
+| `0x05CF7` | 20x11x1B | 1 | zero | yes |  |
+| `0x06043` | 11x11x1B | 0.01 | flat-rows | yes |  |
+| `0x060BC` | 11x11x1B | 0.01 | shaped | yes |  |
+| `0x0614E` | 8x8x1B | 1 | shaped | yes |  |
+| `0x06226` | 11x1x1B | 0.01 | shaped | yes |  |
+| `0x06856` | 20x1x1B | 0.1 | shaped | yes |  |
+| `0x0686A` | 20x1x1B | 4 | shaped | yes |  |
+| `0x06895` | 20x1x1B | 4 | shaped | yes |  |
+| `0x06CFA` | 20x11x1B | 1 | shaped | yes |  |
+| `0x07347` | 20x11x1B | 0.1 | shaped | yes |  |
+| `0x0742A` | 20x11x1B | 1 | shaped | yes |  |
+| `0x092A8` | 26x1x2B | 1 | shaped | no |  |
+| `0x092DC` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09310` | 26x1x2B | 1 | shaped | no |  |
+| `0x09344` | 26x1x2B | 1 | shaped | no |  |
+| `0x09378` | 26x1x2B | 1 | shaped | no |  |
+| `0x093AC` | 26x1x2B | 1 | shaped | no |  |
+| `0x094B0` | 26x1x2B | 1 | shaped | yes |  |
+| `0x094E4` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09518` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0961C` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09684` | 26x1x2B | 1 | shaped | yes |  |
+| `0x096B8` | 26x1x2B | 1 | shaped | yes |  |
+| `0x096EC` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09720` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09754` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09788` | 26x1x2B | 1 | shaped | yes |  |
+| `0x097BC` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09858` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0988C` | 26x1x2B | 1 | shaped | yes |  |
+| `0x098C0` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0995C` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09D6C` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09DA0` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09DD4` | 26x1x2B | 1 | shaped | yes |  |
+| `0x09E08` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0AC74` | 40x1x2B | 1 | shaped | yes |  |
+| `0x0ACC4` | 24x1x2B | 1 | shaped | yes |  |
+| `0x0AF5C` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0AFD8` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0B00C` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B022` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0B056` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B11E` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0B186` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0B1BA` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B1E2` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B1F8` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B220` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B236` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B25E` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B274` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B29C` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B2B2` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B2DA` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B2F0` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B318` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B32E` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B356` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B36C` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B394` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B3AA` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B3D2` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B3E8` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B410` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B426` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B44E` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B464` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0B48C` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B4D6` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B4EC` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B502` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B518` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B610` | 55x1x2B | 1 | shaped | yes |  |
+| `0x0B67E` | 35x1x2B | 1 | shaped | yes |  |
+| `0x0B92C` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0B960` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0B976` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0B9AA` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BAA6` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BACE` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BAE4` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BB0C` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BB22` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BB4A` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BB60` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BB88` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BB9E` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BBC6` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BBDC` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BC04` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BC1A` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BC42` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BC58` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BC80` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BC96` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BCBE` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BCD4` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BCFC` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BD12` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BD3A` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BD50` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0BD78` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0BD8E` | 20x1x2B | 1 | shaped | yes | Unattributed — stroker branch, 11-site u16 axis |
+| `0x0C0CC` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0C10A` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0C148` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0C174` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0C1A0` | 20x1x2B | 1 | zero | yes |  |
+| `0x0C1DE` | 20x1x2B | 1 | zero | yes |  |
+| `0x0C21C` | 11x1x2B | 1 | zero | yes |  |
+| `0x0C248` | 20x1x2B | 1 | shaped | no |  |
+| `0x0C286` | 20x1x2B | 1 | zero | yes |  |
+| `0x0C2C4` | 11x1x2B | 1 | zero | yes |  |
+| `0x0C2F0` | 20x1x2B | 1 | zero | yes |  |
+| `0x0C32E` | 20x1x2B | 1 | zero | yes |  |
+| `0x0C36C` | 11x1x2B | 1 | zero | yes |  |
+| `0x0C398` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0C3C0` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0C402` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0C440` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0C474` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0C4A8` | 26x1x2B | 1 | shaped | yes |  |
+| `0x0C4E8` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0C816` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CA44` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CA6C` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CA82` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CAAA` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CAC0` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CAE8` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CAFE` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CB26` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CB3C` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CB64` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CB7A` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CBA2` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CC34` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CC60` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CC8C` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CCB4` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CCDC` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CD04` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CD2C` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CD54` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CD6A` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CD92` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CDA8` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CDD4` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CE00` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CE6E` | 20x1x2B | 1 | shaped | yes |  |
+| `0x0CE96` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CEEE` | 11x1x2B | 1 | shaped | no |  |
+| `0x0CF1A` | 11x1x2B | 1 | zero | yes |  |
+| `0x0CF30` | 11x1x2B | 1 | zero | yes |  |
+| `0x0CF46` | 11x1x2B | 1 | zero | yes |  |
+| `0x0CF5C` | 11x1x2B | 1 | zero | yes |  |
+| `0x0CF72` | 11x1x2B | 1 | zero | yes |  |
+| `0x0CF88` | 11x1x2B | 1 | shaped | no |  |
+| `0x0CFA6` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CFBC` | 11x1x2B | 1 | shaped | yes |  |
+| `0x0CFD2` | 11x1x2B | 1 | shaped | yes |  |
+
 ## Candidates — located, not yet named
 
 - `0x02E24` Unattributed — six-row comp table between Fuel AT and Fuel ET Comp: NOT Ign AT Comp — that table is all zeros with five load rows (screenshot 2026-08-09). Six rows pairs it with the 0x02F42 block: a six-site-y-axis table family, owner unknown; a second-config copy remains possible (the log's Active Config channel reads 0 and 1).
@@ -161,6 +384,6 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 - `0x06FD5` Unattributed - toggles 0x00 <-> 0x03: possibly UI or display state rather than calibration; low priority
 - `0x0BD8E` Unattributed — stroker branch, 11-site u16 axis: if the units are RPM it brackets idle — an idle-region axis lowered for the longer-stroke motor. Whichever ECU Manager table shows sites 500-1500 in the merge is the owner.
 
-## Coverage — the honest number
+## Coverage — the honest numbers
 
-Everything above accounts for **6989 of 73728 bytes (9.5%)** in 21 mapped regions. The remaining 90.5% is readable bytes whose meaning is unmapped — every table that is not Fuel Main and Lambda Table and Fuel AT Comp and Fuel ET Comp and Ign Main (compensations, accel/decel, the 0x01FBA block), the sensor calibrations beyond the lambda block, and the IO the checklist saves would pin. The file answers questions only where an anchor exists; this section is what keeps that from being forgotten.
+NAMED regions — the map's fields, tables and axes — account for **6989 of 73728 bytes (9.5%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **41066 bytes (55.7%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.

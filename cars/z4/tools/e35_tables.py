@@ -28,7 +28,8 @@ which should report exactly one run, inside the table you named.
 import argparse, csv, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
-from parsers.motec_e35 import read_tables, set_config_name, write_table_cell
+from parsers.motec_e35 import (block_state, load_schema, read_block, read_tables,
+                               schema_record, set_config_name, write_table_cell)
 
 
 def fmt_table(name, t):
@@ -86,6 +87,10 @@ def main():
     ap.add_argument("tune", nargs="?", help="an .e35 file")
     ap.add_argument("--all", metavar="DIR", help="read every .e35 in DIR instead")
     ap.add_argument("--csv", metavar="DIR", help="also write CSVs under DIR")
+    ap.add_argument("--blocks", action="store_true",
+                    help="list every schema-typed structure with its state")
+    ap.add_argument("--block", metavar="OFFSET",
+                    help="print one schema block by its e35 offset, e.g. 0x1FBA")
     ap.add_argument("--set", metavar="TABLE", dest="table",
                     help='"Fuel Main" or "Ign Main"')
     ap.add_argument("--at", nargs=2, type=float, metavar=("Y", "X"),
@@ -95,6 +100,52 @@ def main():
     args = ap.parse_args()
 
     csv_dir = pathlib.Path(args.csv) if args.csv else None
+    if args.blocks or args.block:
+        if not args.tune:
+            ap.error("--blocks/--block need a tune file")
+        data = pathlib.Path(args.tune).read_bytes()
+        if args.block:
+            off = int(args.block, 16)
+            rec = schema_record(off)
+            if not rec:
+                # not a record start — find the record CONTAINING the offset,
+                # so "--block 0x1FBA" answers with the Inj Timing region it
+                # lives inside rather than a shrug
+                rec = next((r for r in load_schema()
+                            if r["e35"] <= off < r["e35"] + r["cols"] * r["rows"] * r["size"]),
+                           None)
+            if not rec:
+                ap.error(f"no schema record contains 0x{off:05X}")
+            if rec["e35"] != off:
+                print(f"(0x{off:05X} is inside the record at 0x{rec['e35']:05X})")
+            rows = read_block(data, rec)
+            dec = max(0, len(str(rec["scale"]).split(".")[-1]) if rec["scale"] < 1 else 1)
+            print(f"schema block 0x{rec['e35']:05X}: {rec['cols']}x{rec['rows']} "
+                  f"cells of {rec['size']} byte(s), scale {rec['scale']:g}, "
+                  f"display {rec['min']*rec['scale']:g}..{rec['max']*rec['scale']:g} "
+                  f"— typed by the exe schema, UNNAMED")
+            for ri, row in enumerate(rows):
+                print(f"  r{ri:2d}: " + " ".join(f"{v:.{dec}f}".rstrip("0").rstrip(".")
+                                                 if dec else f"{v:g}" for v in row))
+        else:
+            named = {}
+            import json as _json
+            spec = _json.loads((pathlib.Path(__file__).resolve().parents[3]
+                                / "formats" / "e35_map.json").read_text(encoding="utf-8"))
+            for t in (spec.get("calibration_tables") or {}).get("tables", []):
+                named[int(t["values_offset"], 16)] = t["name"]
+            for f in spec.get("fields", []):
+                try:
+                    named.setdefault(int(str(f.get("offset")), 16), f["name"])
+                except (TypeError, ValueError):
+                    pass
+            for rec in load_schema():
+                rows = read_block(data, rec)
+                state = block_state(rows)
+                nm = named.get(rec["e35"], "")
+                print(f"0x{rec['e35']:05X}  {rec['cols']:>2}x{rec['rows']:<2} "
+                      f"x{rec['size']}B  scale {rec['scale']:<5g} {state:9s} {nm}")
+        return
     if args.table:
         if not (args.tune and args.at and args.value is not None and args.out):
             ap.error("--set needs a tune, --at Y X, --value and --out")

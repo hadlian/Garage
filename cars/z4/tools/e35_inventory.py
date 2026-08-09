@@ -20,8 +20,9 @@ HERE = pathlib.Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[3]))
 sys.path.insert(0, str(HERE.parent))
 from e35_tables import fmt_table
-from parsers.motec_e35 import (ANCHOR_MAX, aux_function_names, parse_datasets,
-                               parse_master_chl, read_mapped, read_tables)
+from parsers.motec_e35 import (ANCHOR_MAX, aux_function_names, block_state,
+                               load_schema, parse_datasets, parse_master_chl,
+                               read_block, read_mapped, read_tables)
 
 FORMATS = HERE.parents[3] / "formats"
 
@@ -158,6 +159,45 @@ def main():
         print(f"- set {s['n']}: {', '.join(shown)}")
     print()
 
+    schema = load_schema()
+    if schema:
+        named = {int(t["values_offset"], 16): t["name"]
+                 for t in spec["calibration_tables"].get("tables", [])}
+        for f in spec.get("fields", []):
+            try:
+                named.setdefault(int(str(f.get("offset")), 16), f["name"])
+            except (TypeError, ValueError):
+                pass
+        factory = None
+        if args.tunes:
+            fp = pathlib.Path(args.tunes) / "Start.e35"
+            factory = fp.read_bytes() if fp.exists() else None
+        rows_out, states = [], {"zero": 0, "uniform": 0, "flat-rows": 0, "shaped": 0}
+        for r in schema:
+            st = block_state(read_block(data, r))
+            states[st] += 1
+            a, b = r["e35"], r["e35"] + r["cols"] * r["rows"] * r["size"]
+            tuned = bool(factory) and data[a:b] != factory[a:b]
+            if st in ("shaped", "flat-rows") or tuned:
+                rows_out.append((a, r, st, tuned))
+        print("## Schema-typed structures — the exe's map of this file")
+        print()
+        print(f"{len(schema)} records from `formats/e35_schema.json` "
+              f"({states['zero']} zero, {states['uniform']} uniform, "
+              f"{states['flat-rows']} flat-rows, {states['shaped']} shaped). "
+              f"Typed, not named — the table below lists only records holding "
+              f"shaped data or differing from factory, which is where the "
+              f"remaining meaning lives. Read any of them with "
+              f"`e35_tables.py --block <offset>`.")
+        print()
+        print("| Offset | Shape | Scale | State | Tuned | Name (if mapped) |")
+        print("|---|---|---|---|---|---|")
+        for a, r, st, tuned in sorted(rows_out):
+            print(f"| `0x{a:05X}` | {r['cols']}x{r['rows']}x{r['size']}B "
+                  f"| {r['scale']:g} | {st} | {'yes' if tuned else 'no'} "
+                  f"| {named.get(a, '')} |")
+        print()
+
     print("## Candidates — located, not yet named")
     print()
     for f in spec.get("fields", []):
@@ -167,18 +207,27 @@ def main():
     print()
 
     n, merged = coverage(spec)
-    mapped_tables = " and ".join(
-        t["name"] for t in (spec.get("calibration_tables") or {}).get("tables", []))
-    print("## Coverage — the honest number")
+    iv = [list(x) for x in merged]
+    for r in load_schema():
+        iv.append([r["e35"], r["e35"] + r["cols"] * r["rows"] * r["size"] - 1])
+    iv.sort()
+    un = []
+    for a, b in iv:
+        if un and a <= un[-1][1] + 1:
+            un[-1][1] = max(un[-1][1], b)
+        else:
+            un.append([a, b])
+    total = sum(b - a + 1 for a, b in un)
+    print("## Coverage — the honest numbers")
     print()
-    print(f"Everything above accounts for **{n} of {len(data)} bytes "
-          f"({100 * n / len(data):.1f}%)** in {len(merged)} mapped regions. "
-          f"The remaining {100 * (1 - n / len(data)):.1f}% is readable bytes whose "
-          f"meaning is unmapped — every table that is not {mapped_tables} "
-          f"(compensations, accel/decel, the 0x01FBA block), the sensor "
-          f"calibrations beyond the lambda block, and the IO the checklist saves "
-          f"would pin. The file answers questions only where an anchor exists; "
-          f"this section is what keeps that from being forgotten.")
+    print(f"NAMED regions — the map's fields, tables and axes — account for "
+          f"**{n} of {len(data)} bytes ({100 * n / len(data):.1f}%)**. Adding the "
+          f"schema's typed-but-unnamed records brings the structurally understood "
+          f"share to **{total} bytes ({100 * total / len(data):.1f}%)**. The rest "
+          f"is the IO/comms region the checklist saves cover, record families the "
+          f"schema extraction window missed, and padding. Typed is not named: a "
+          f"schema record answers 'what shape and scale', a name still needs a "
+          f"screenshot or an edit.")
 
 
 if __name__ == "__main__":
