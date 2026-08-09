@@ -276,15 +276,17 @@
       "hypothesis": "aim-related per-sensor values, or the tail of the lambda block"
     },
     {
-      "name": "Unattributed — stroker branch, descending u8 decay curve",
+      "name": "Acceleration-enrichment amount vs RPM (schema: 20x11 table, only row 0 used)",
       "offset": "0x057B4",
-      "end": "0x057BE",
+      "end": "0x057C7",
       "element": "u8",
-      "count": 11,
+      "scale": 0.1,
+      "count": 20,
       "stride": 1,
-      "status": "candidate",
-      "evidence": "one of only three calibration regions the 3.4-stroker branch changed from Z4 config 2_1_25. Reads 60,46,36,31,27,24,21,19,18,17,0 on every 2_1_25-line tune and 250,179,114,79,61,49,40,32,27,24,19 on the stroker — same descending-decay shape, roughly 4x the starting value. Copied verbatim into the 8_7_26 stroker merge.",
-      "hypothesis": "a cranking or initial fuel enrichment curve, plausibly vs engine temp — a 3.4 needs more starting fuel than a 3.2, and 4x-then-decay is what cold-start enrichment looks like. Name it from the ECU Manager cold start / cranking screens with the merge open."
+      "status": "probable",
+      "evidence": "the exe schema types 0x057B4 as a 20x11 u8 x0.1 table (range 0..25); in every Z4 tune only ROW 0 is populated, 10 sites: 6.0, 4.6, 3.6, 3.1, 2.7, 2.4, 2.1, 1.9, 1.8, 1.7 decaying with RPM, rest zero. Its 10 sites pair with the 10-site RPM axis at 0x0BD8E. A decaying-with-RPM fuel quantity keyed to RPM, matching the Fuel > Accel Enrichment menu item and the logged Fuel Accel channel (id 507, 0-5.6 ms) — hence probable Accel Enrichment amount, pending the screen. CORRECTS the earlier 'cranking decay curve' guess (it named the region before the schema showed its shape).",
+      "stroker_note": "the 3.4-stroker branch holds 25.0, 17.9, 11.4, 7.9, 6.1, 4.9, 4.0, 3.2, 2.7, 2.4 here — ~4x the current tune at low RPM. Part of the 8_7_26 stroker merge, WITH its axis below.",
+      "unknown": "table name (Accel Enrichment vs another Fuel curve) and units (ms or %) — one screenshot of Fuel > Accel Enrichment settles both"
     },
     {
       "name": "Ign Comp 2 / Comp 1 / EMAP Comp — three one-row tables, REVERSED menu order",
@@ -424,15 +426,17 @@
       "hypothesis": "possibly UI or display state rather than calibration; low priority"
     },
     {
-      "name": "Unattributed — stroker branch, 11-site u16 axis",
+      "name": "RPM axis for the accel-enrichment table at 0x057B4",
       "offset": "0x0BD8E",
       "end": "0x0BDA3",
       "element": "u16",
-      "count": 11,
+      "scale": 1,
+      "count": 20,
       "stride": 2,
-      "status": "candidate",
-      "evidence": "one of only three calibration regions the 3.4-stroker branch changed from Z4 config 2_1_25. An ascending axis: 900..1800 step 100 on the 2_1_25 line, 500..1500 step 100 on the stroker — the same 11 sites slid down 400. Sits in the axis block that holds the other table axes. Copied verbatim into the 8_7_26 stroker merge.",
-      "hypothesis": "if the units are RPM it brackets idle — an idle-region axis lowered for the longer-stroke motor. Whichever ECU Manager table shows sites 500-1500 in the merge is the owner."
+      "status": "probable",
+      "evidence": "the exe schema types 0x0BD8E as a 20x1 axis; it reads 900, 1000 ... 1800 (10 used sites) on the 2_1_25 line, exactly matching the 10 used cells of the 0x057B4 accel table — table and axis, paired the way every other table pairs with its axis. CORRECTS the earlier 'idle-region axis' guess.",
+      "stroker_note": "the stroker slid this axis down to 500..1500 — so the branch both raised the enrichment values AND delivered them over a lower RPM band. Both regions must travel together in the merge, which they do; applying stroker values on current breakpoints (or vice versa) would be a mismatch.",
+      "caution": "whether this axis is SHARED by other tables is not established — the schema does not carry axis-to-table linkage. If shared, moving it in the merge affects those tables too. Verify in ECU Manager that only the accel table reads 500-1500 after the merge."
     }
   ],
   "no_global_checksum": {
