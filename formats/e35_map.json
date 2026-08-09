@@ -276,17 +276,18 @@
       "hypothesis": "aim-related per-sensor values, or the tail of the lambda block"
     },
     {
-      "name": "Acceleration-enrichment amount vs RPM (schema: 20x11 table, only row 0 used)",
+      "name": "Unidentified 20x11 fuel-ish table, RPM-indexed (schema-typed, screen NOT found)",
       "offset": "0x057B4",
       "end": "0x057C7",
       "element": "u8",
       "scale": 0.1,
       "count": 20,
       "stride": 1,
-      "status": "probable",
-      "evidence": "the exe schema types 0x057B4 as a 20x11 u8 x0.1 table (range 0..25); in every Z4 tune only ROW 0 is populated, 10 sites: 6.0, 4.6, 3.6, 3.1, 2.7, 2.4, 2.1, 1.9, 1.8, 1.7 decaying with RPM, rest zero. Its 10 sites pair with the 10-site RPM axis at 0x0BD8E. A decaying-with-RPM fuel quantity keyed to RPM, matching the Fuel > Accel Enrichment menu item and the logged Fuel Accel channel (id 507, 0-5.6 ms) — hence probable Accel Enrichment amount, pending the screen. CORRECTS the earlier 'cranking decay curve' guess (it named the region before the schema showed its shape).",
-      "stroker_note": "the 3.4-stroker branch holds 25.0, 17.9, 11.4, 7.9, 6.1, 4.9, 4.0, 3.2, 2.7, 2.4 here — ~4x the current tune at low RPM. Part of the 8_7_26 stroker merge, WITH its axis below.",
-      "unknown": "table name (Accel Enrichment vs another Fuel curve) and units (ms or %) — one screenshot of Fuel > Accel Enrichment settles both"
+      "status": "candidate",
+      "evidence": "the exe schema types 0x057B4 as a 20x11 u8 x0.1 table (range 0..25); only ROW 0 is used, 10 sites, decaying with RPM: 6.0, 4.6, 3.6, 3.1, 2.7, 2.4, 2.1, 1.9, 1.8, 1.7 on the Z4 line, paired with the 10-site RPM axis at 0x0BD8E.",
+      "identification_ruled_out": "I guessed 'accel enrichment' from the shape and the Fuel > Accel Enrichment menu, then CHECKED (2026-08-09, merge review): all seven Accel/Decel screens — Accel Clamp (20,20,20,16,14 on a 0/500/750/1000/1500 axis), Accel Clamp Comp (ET-based 2D), Accel Decay (flat 5.0), Accel Sens (mSec 2-column), and the three Decel tables (0/0.2/0) — and NONE matches this table's values or its 500-1500 stroker axis. So this is not in the Accel Enrichment submenu. Genuinely unidentified; candidate screens not yet checked: Fuel > Overall Trim, Second Load Table, Secondary Injection, Bank Trims.",
+      "stroker_note": "the 3.4-stroker branch holds 25.0, 17.9, 11.4, 7.9, 6.1, 4.9, 4.0, 3.2, 2.7, 2.4 here — ~4x the Z4 line at low RPM. It is part of the 8_7_26 stroker merge (Group 2), but because the table is unidentified this half of the merge must NOT be shipped until named. The Group-1-only merge (Fuel Main cells alone) exists for that reason.",
+      "lesson": "second wrong name for this region (cranking curve, then accel enrichment). The schema gives shape, never meaning; a menu-plus-shape guess is still a guess, and this one was caught by opening the screens it predicted."
     },
     {
       "name": "Ign Comp 2 / Comp 1 / EMAP Comp — three one-row tables, REVERSED menu order",
