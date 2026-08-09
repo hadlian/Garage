@@ -1,0 +1,23 @@
+{
+  "what": "The M800's analog input pinout — the thing the .e35 famously does not carry as text, read off ECU Manager's Input Pins Setup screen (Engine tab) by the owner on 2026-08-09.",
+  "provenance": "screenshot of ECU Manager 3.5 with Z4 config 12_19_25test open; hand-entered, not parsed. The Default/Diag/Filter/Warn columns were then found as channel-id-indexed arrays in the file (see e35_map.json, input configuration region), so future changes to THOSE are diffable — the pin assignment itself still has no confirmed file location.",
+  "channels": [
+    {"channel": "Throttle Position (TP)",    "pin": "AV4",      "calibration": "#11 Throttle(%): Linear",      "default": 100.0, "diag_lo": null,  "diag_hi": null,  "filter": 3,  "warn_lo": null, "warn_hi": null},
+    {"channel": "Manifold Pressure (MAP)",   "pin": "AV2",      "calibration": "Custom: kPa 1 decimal place",  "default": 105.0, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 3,  "warn_lo": null, "warn_hi": 110.0},
+    {"channel": "Inlet Air Temp (AT)",       "pin": "AT1",      "calibration": "#1 Temp(C): Bosch 2500ohm",    "default": 20.0,  "diag_lo": 0.100, "diag_hi": 4.900, "filter": 8,  "warn_lo": 0.0,  "warn_hi": 70.0},
+    {"channel": "Engine Temp (ET)",          "pin": "AT2",      "calibration": "#1 Temp(C): Bosch 2500ohm",    "default": 95.0,  "diag_lo": 0.100, "diag_hi": 4.900, "filter": 10, "warn_lo": 0.0,  "warn_hi": 105.0},
+    {"channel": "Lambda 1 (La1)",            "pin": "Lambda 1", "calibration": "#38 Lambda: Internal LSU or NTK", "default": 0.600, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 8, "warn_lo": null, "warn_hi": null},
+    {"channel": "Lambda 2 (La2)",            "pin": "Lambda 2", "calibration": "#38 Lambda: Internal LSU or NTK", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 8, "warn_lo": null, "warn_hi": null},
+    {"channel": "Exhaust Man Pressure (EMAP)","pin": null,      "calibration": null},
+    {"channel": "Mass Air Flow (MAF)",       "pin": null,       "calibration": null},
+    {"channel": "Barometric Pressure (BAP)", "pin": null,       "calibration": null},
+    {"channel": "Fuel Temp (FT)",            "pin": null,       "calibration": null},
+    {"channel": "Fuel Pressure (FP)",        "pin": "AV8",      "calibration": "Custom: bar 3 decimal places", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 5,  "warn_lo": null, "warn_hi": null},
+    {"channel": "Oil Temp (OT)",             "pin": "AT4",      "calibration": "#1 Temp(C): Bosch 2500ohm",    "default": 20.0,  "diag_lo": 0.100, "diag_hi": 4.900, "filter": 5,  "warn_lo": 0.0,  "warn_hi": 150.0},
+    {"channel": "Oil Pressure (OP)",         "pin": "AV7",      "calibration": "Custom: bar 3 decimal places", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 2,  "warn_lo": null, "warn_hi": null}
+  ],
+  "notes": [
+    "Fuel Pressure, Oil Temp and Oil Pressure are configured here but their logged channels read flat zero in the 2024 ECU logs and live values in the Feb 2026 dash log — sensors arrived with the season update.",
+    "Other tabs (EGT, DBW/Servo, User, Lambda Cyls, Speed, Other) not yet captured."
+  ]
+}

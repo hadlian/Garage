@@ -247,6 +247,40 @@
       "hypothesis": "a cranking or initial fuel enrichment curve, plausibly vs engine temp — a 3.4 needs more starting fuel than a 3.2, and 4x-then-decay is what cold-start enrichment looks like. Name it from the ECU Manager cold start / cranking screens with the merge open."
     },
     {
+      "name": "Digital and switch input function table",
+      "screen": "Input Setup > digital inputs",
+      "offset": "0x08933",
+      "end": "0x0893F",
+      "element": "u8",
+      "count": 13,
+      "stride": 1,
+      "status": "probable",
+      "evidence": "checklist save 1 (Z4 DigTest, 2026-08-09): reassigning all ten digital/switch input functions moved 9 of these 13 bytes and nothing else outside the name string except two parameter pairs (below). Before 07 03 02 04 0c 0e 00 00 00 00 0f 08 0d, after 09 05 04 06 11 12 00 00 00 00 0d 0a 0f — four zero slots stayed zero.",
+      "unknown": "which byte is which input, and the encoding — likely a list position like the aux table, but the before/after function names per field are needed to pin slot order. Location is solid."
+    },
+    {
+      "name": "Input filter array — one byte per channel, index = channel id - 2",
+      "screen": "Input Pins Setup, the Filter column",
+      "offset": "0x08973",
+      "end": "0x08980",
+      "element": "u8",
+      "count": 14,
+      "stride": 1,
+      "status": "confirmed",
+      "evidence": "reads 3 3 8 10 8 8 1 1 10 10 5 5 2 — the Input Pins Setup screen's Filter column in channel order TP, MAP, AT, ET, La1, La2, (EMAP, MAF, BAP, FT unset), FP, OT, OP, matched 9/9 on configured channels (screenshot 2026-08-09). The index is the M800 channel id minus 2: the input configuration is stored as parallel per-channel arrays keyed by the same id space as the logs and data sets.",
+      "unknown": "array length — 14 is the span matched; it plausibly runs longer for EGT/speed channels"
+    },
+    {
+      "name": "Input Diag Lo / Diag Hi arrays (millivolts), sentinel 0x8000/0x7FFF when unset",
+      "screen": "Input Pins Setup, the Diag Lo and Diag Hi columns",
+      "offset": "0x08B36",
+      "end": "0x08C47",
+      "element": "u16",
+      "status": "probable",
+      "evidence": "two parallel arrays 0x80 apart: 100 (0.100 V) and 4900 (4.900 V) in configured channels' slots — the screen's Diag Lo/Hi columns — 32768/32767 sentinels elsewhere, -1000 and 6000 in special slots (TP shows N/A on screen). The DigTest save moved exactly the slots of the two functions it unassigned, which is what first exposed the region; the screenshot then supplied the meaning. Also retires the terrain scan's sentinel-row blocks at 0x08B7A/0x08BFA — they are these arrays' unconfigured middles.",
+      "unknown": "the exact index base (which slot is channel 0) and the neighbouring arrays — defaults and warnings are visibly nearby (1000 = TP's default 100.0 at 0x08B28, 700 = AT's warn-hi 70.0 at 0x08AAA) but their bases are not pinned"
+    },
+    {
       "name": "Lambda sensor setting, per sensor",
       "screen": "Sensor Setup > Wide Band Lambda Setup (most likely Sensor Type)",
       "offset": "0x0603E",
