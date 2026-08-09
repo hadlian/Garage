@@ -821,8 +821,8 @@
           "window": 40,
           "element": "u16",
           "scale": 1,
-          "status": "probable",
-          "evidence": "reads 0-9000 in 500s, 19 sites, on every Z4 tune, and the fuel rows show a value discontinuity at exactly column 19; sits exactly 40 slots (one row stride) before the Effcy axis, matching the table's column allocation. On the 4.0-litre it reads 0, 500, 750 ... — a different tuner's different breakpoints at the same offset."
+          "status": "confirmed",
+          "evidence": "confirmed by controlled edit (AxisCount2.e35, 2026-08-09): changing the top RPM breakpoint 9000 -> 9500 moved exactly 0x0AC98 = 0x0AC74 + 18*2, the 19th site. Previously probable from: reads 0-9000 in 500s, 19 sites, on every Z4 tune, discontinuity at column 19, and sitting one row-stride before the Effcy axis. Note: the same edit made ECU Manager rewrite the whole Fuel Main body (renormalising the stale columns), so an axis-breakpoint change is a table-corrupting operation — test files only."
         },
         "y_axis": {
           "name": "Effcy %",
@@ -1016,7 +1016,7 @@
     "open_questions": [
       "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four identical copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a 5-site Effcy axis. Which copy belongs to which comp table is the remaining question.",
       "The Ign Main Load axis offset 0x0AFE2 is therefore INSIDE the first temperature axis — its tail (0..200 in 10s) is numerically identical to the load sites, so every read has been correct, but the load axis's true storage is one of several identical 0..200 runs (0x0B1E2, 0x0B220, ...) and the attribution is open. The row-pattern evidence that the ign table HAS 21 load rows 0-200 stands on its own.",
-      "Where each axis's site COUNT is stored. The ascending-run heuristic reproduces every observed table, but a count field must exist somewhere; a controlled edit that shortens an axis would locate it.",
+      "Where each axis's site COUNT is stored, STILL OPEN after save 8 (2026-08-09): changing a breakpoint's value located the axis (see Fuel Main x_axis) but not the count — a value edit is not a site add/remove. And the count matters little: the ascending-run heuristic reproduces every observed table. Locating it needs an actual delete-site operation, which in ECU Manager's UI is easy to confuse with delete-gauge (which removes the whole table); low priority, parked.",
       "Ign AT Comp AND Ign ET Comp are both ALL ZEROS with five load rows (screenshots 2026-08-09) — invisible to value-search: the zero field starting 0x02FDE, right after the comp-table block, is the natural suspect but unprovable from bytes. One distinctive-value edit save on either screen locates both by adjacency and settles the temp-axis-copy attribution for all four comps.",
       "The zero Ign ET Comp table CONTRADICTS the logs: the ECU's own Ign ET Comp channel reaches +14 deg (2024) and +9.7 deg (Feb 2026) during warm-up while every visible ignition compensation — AT, ET, Comp 1, Comp 2 — is flat zero (screens checked 2026-08-09; Comp 1/2 reported zero by the owner). The 'Standard'/'Z4' tabs are layout pages, not configs, so that explanation is dead too. Whatever produces the logged warm-up advance is not any compensation table ECU Manager shows for this calibration: an ECU-internal cold strategy, an idle-control contribution folded into the channel, or a table set not reachable from these menus. Unresolved and recorded rather than guessed at; the six-row 0x02E24/0x02F42 blocks remain candidates for whatever that source is."
     ],
