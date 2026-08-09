@@ -16,8 +16,39 @@
     {"channel": "Oil Temp (OT)",             "pin": "AT4",      "calibration": "#1 Temp(C): Bosch 2500ohm",    "default": 20.0,  "diag_lo": 0.100, "diag_hi": 4.900, "filter": 5,  "warn_lo": 0.0,  "warn_hi": 150.0},
     {"channel": "Oil Pressure (OP)",         "pin": "AV7",      "calibration": "Custom: bar 3 decimal places", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 2,  "warn_lo": null, "warn_hi": null}
   ],
+  "egt": [
+    {"channel": "EGT 1", "pin": "Ex A9 (TC1)",  "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
+    {"channel": "EGT 2", "pin": "Ex A10 (TC2)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
+    {"channel": "EGT 3", "pin": "Ex A11 (TC3)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
+    {"channel": "EGT 4", "pin": "Ex A12 (TC4)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
+    {"channel": "EGT 5", "pin": "Ex A13 (TC5)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
+    {"channel": "EGT 6", "pin": "Ex A14 (TC6)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8}
+  ],
+  "dbw_servo": [
+    {"channel": "Throttle Position 2 (TP2)",   "pin": "AV4", "calibration": "#11 Throttle(%): Linear", "note": "shares AV4 with TP"},
+    {"channel": "Throttle Pos Driver (TPD)",   "pin": "AV5", "calibration": "#11 Throttle(%): Linear"},
+    {"channel": "Throttle Pos Driver2 (TPD2)", "pin": "AV6", "calibration": "#11 Throttle(%): Linear"}
+  ],
+  "user": [
+    {"channel": "Traction mode (Tracmod) — User Channel 1 renamed", "pin": "AT3", "calibration": "Custom: Unitless no decimal place", "diag_lo": 0.000, "diag_hi": 6.000, "filter": 3, "note": "the TC switch — the 'TC' in Z4-3.4Stroker404whp.e35TC. The 2024 logs carried User 1 as 'cyl head temp'; the name moved on."}
+  ],
+  "speed": [
+    {"channel": "Left Drive Speed (LD Spd)",   "pin": "Dig1", "calibration": "1-to-1: km/h 1 decimal place"},
+    {"channel": "Right Drive Speed (RD Spd)",  "pin": "Dig2", "calibration": "1-to-1: km/h 1 decimal place"},
+    {"channel": "Left Ground Speed (LG Spd)",  "pin": "Dig3", "calibration": "1-to-1: km/h 1 decimal place"},
+    {"channel": "Right Ground Speed (RG Spd)", "pin": "Dig4", "calibration": "1-to-1: km/h 1 decimal place"}
+  ],
+  "other": [
+    {"channel": "Gear Sensor Voltage (Gear V)", "pin": "AV3", "calibration": "Custom: Volts 3 decimal places", "diag_lo": -1.000, "diag_hi": 6.000, "filter": 1},
+    {"channel": "Gear Shift Force (G Sft F)",   "pin": "AT6", "calibration": "Custom: kg 1 decimal place", "diag_lo": 0.100, "diag_hi": 4.900, "filter": 1},
+    {"channel": "Battery Voltage (Bat V)",      "pin": "<None> internal", "warn_lo": 10.00, "warn_hi": 20.00},
+    {"channel": "ECU Internal Temp (ECU T)",    "pin": "<None> internal", "warn_lo": 0.0, "warn_hi": 70.0}
+  ],
   "notes": [
     "Fuel Pressure, Oil Temp and Oil Pressure are configured here but their logged channels read flat zero in the 2024 ECU logs and live values in the Feb 2026 dash log — sensors arrived with the season update.",
-    "Other tabs (EGT, DBW/Servo, User, Lambda Cyls, Speed, Other) not yet captured."
+    "Lambda Cyls tab empty (nothing configured).",
+    "EGT 1-6 ride the E888 expander pins A9-A14 as TC1-TC6 — the dash log's TC1-6 channels are these, confirming the per-cylinder EGT chain end to end; which physical cylinder each probe sits in is still only implied by the numbering.",
+    "Gear Sensor Voltage's unusual diagnostic range (-1.000/6.000 V) matches the -1000/6000 outlier slots observed in the Diag Lo/Hi arrays at 0x8B36/0x8BB6 — an independent cross-check of the array reading.",
+    "The four digital pins Dig1-4 are the wheel-speed inputs — these are the functions the DigTest save reassigned, so the before-bytes 07 03 02 04 are the list positions of LD/RD/LG/RG Speed in the digital-function list."
   ]
 }

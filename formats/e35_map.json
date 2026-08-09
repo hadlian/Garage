@@ -259,6 +259,15 @@
       "unknown": "which byte is which input, and the encoding — likely a list position like the aux table, but the before/after function names per field are needed to pin slot order. Location is solid."
     },
     {
+      "name": "Unattributed — analog input config bytes moved by SensorTest",
+      "offset": "0x08944",
+      "end": "0x0896B",
+      "element": "u8",
+      "status": "candidate",
+      "evidence": "checklist save 2 (Z4 SensorTest, 2026-08-09 — chained off DigTest, isolated by diffing against it): three runs. 0x08944-46: 05->0b, 10->03. 0x08954: 06->08. 0x08968-6B: 11 12 13 14 -> 15 16 17 18, four consecutive bytes each +4. All inside the input-configuration region, just before the filter array. The lambda byte 0x0603E did NOT move, so LA1 Sensor Type either was not changed in this save or does not live there.",
+      "unknown": "attribution waits on the owner's list of which fields were changed and their before/after readings"
+    },
+    {
       "name": "Input filter array — one byte per channel, index = channel id - 2",
       "screen": "Input Pins Setup, the Filter column",
       "offset": "0x08973",

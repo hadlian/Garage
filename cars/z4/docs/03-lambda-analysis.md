@@ -56,10 +56,13 @@ engine, not a drawing.
 
 So the lean bank is the FRONT one: inspection order is front-bank ITB
 sync/balance, vacuum leaks on runners 1–3, then injectors 1–3. One wrinkle
-worth carrying into the garage: if TC1–TC6 map to cylinders 1–6, the front
-bank's EGTs average COOLER than the rear's, where a lean bank should tend
-hotter — either the TC numbering, probe depths, or the simple story is wrong,
-and a post-fix log will say which.
+worth carrying into the garage: the TC1–TC6 channels are confirmed as EGT 1–6
+on the E888's pins A9–A14 (Input Pins Setup, 2026-08-09), so the channel
+chain is solid — but which physical cylinder each probe sits in is still only
+implied by the numbering, and the front bank's EGTs average COOLER than the
+rear's, where a lean bank should tend hotter. Either the probe-to-cylinder
+routing, probe depths, or the simple story is wrong; a post-fix log will say
+which.
 
 ## Finding 3 — the EGT cross-check is inconclusive but interesting
 
