@@ -125,9 +125,9 @@ This settles 392 channel names for the price of looking at a screen. ECU Manager
 
 ## Save 6 — Identify one table — the only way in
 
-**Screens:** any table you can name that is NOT main fuel or main ignition: lambda aim, a compensation table, the aux table
+**Screens:** any table you can name that is NOT already in calibration_tables.tables
 
-**Partly done.** Fuel Main and Ign Main were identified on 2026-08-07 from ECU Manager screenshots — see calibration_tables.tables. This item stays open for every OTHER table, and one cell-edit save would also settle the two RPM axes, which are probable on geometry rather than confirmed.
+**Partly done.** Largely superseded 2026-08-09: seven tables were anchored by screenshots, and formats/e35_schema.json (mined from WinEMP.exe) now types every remaining table — a screenshot of any named screen lands in a prepared slot. This item remains only as the method note for naming those slots.
 
 The tuning tables ARE in the file, unencrypted and table-shaped: 173 ascending u16 runs, an axis at 0x01004 reading 0, 500, 550, 600 on this car against 0, 673, 704, 753 on the factory file, and a block at 0x01FBA of ten rows of twenty at a 0x28 stride. Change ONE cell, in a table you can name, to a distinctive value — and write down what it read before, because the before/after pair is what decodes it rather than merely locating it.
 
@@ -142,6 +142,42 @@ Save as `Z4 TableTest.e35`.
 → One changed u16 in a 73,728-byte file is unmissable in the diff, and it gives the table, its stride and both its axes at once — the same way one aux edit gave the whole aux table.
 
 → Repeat per table. Each is cheap once the first has shown you the shape.
+
+---
+
+## Save 7 — Locate the zero tables — the ignition comps
+
+**Screens:** Adjust > Ignition > Compensations > Air Temp · Eng Temp · MAP · Comp 1 · Comp 2
+
+All five read zero everywhere (verified by screenshot 2026-08-09), which makes them invisible to value-search — the one table class only an edit can locate. Set ONE cell in EACH to the DISTINCT value below, all five in one save. The diff pins all five tables at once, and their positions against the four temp-axis copies settle the axis attribution the comp tables carry as candidate.
+
+| Table | Cell | Set to |
+|---|---|---|
+| Ign AT Comp | Load 0, AT -50 | 2.5 |
+| Ign ET Comp | Load 0, ET -50 | 3.5 |
+| Ign MAP Comp | first cell | 1.5 |
+| Comp 1 | first cell | 0.5 |
+| Comp 2 | first cell | 1.0 |
+
+Save as `Z4 IgnComps.e35`.
+
+→ Five tables located in one diff, and the exe schema's typed-but-unnamed records in the zero field get their names.
+
+→ Set the cells back to 0.0 afterwards (or simply do not save again) — the working file is untouched either way.
+
+---
+
+## Save 8 — Locate the axis site-count fields
+
+**Screens:** Fuel Main's RPM axis editor
+
+Every axis reads correctly by the ascending-run heuristic, but the ECU must store site COUNTS somewhere and no read has found them. Removing one site moves the count field in the diff — and probably reveals the whole count array for every axis at once. TEST FILE ONLY: an axis change re-shapes the table's interpolation; never send this save to the ECU.
+
+| Field | Reads now | Set to |
+|---|---|---|
+| Number of RPM sites (or delete the 9000 site) | 19 sites, 0-9000 | 18 sites |
+
+Save as `Z4 AxisCount.e35`.
 
 ---
 
