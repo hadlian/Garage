@@ -42,8 +42,11 @@ anchors validate on offset, columns, cell size and scale.**
 * **The comp tables allocate 26x11**: the two "shadow" 6-row blocks at
   0x2E24 and 0x2F42 are the unused rows 5-10 of Fuel AT and Fuel ET Comp.
   Two more mysteries closed by allocation arithmetic.
-* **Ign AT Comp lives at 0x2FDE** (26x11, ±10.0°) — the all-zero table no
-  value-search could ever find, located by the exe instead of an edit.
+* ~~Ign AT Comp lives at 0x2FDE~~ — **withdrawn 2026-08-09.** The schema
+  typed a 26x11 ±10.0° region at 0x2FDE and this doc *named* it by
+  plausibility — the exact move the anchors exist to prevent, and it was
+  wrong: checklist save 7's controlled edit put Ign AT Comp at **0x4461**.
+  The 0x2FDE region stands typed and unnamed, like it should have all along.
 * **Fuel Main allocates 40x24**, Lambda 20x11, Accel Clamp 20x11.
 
 ## What it deliberately does not do

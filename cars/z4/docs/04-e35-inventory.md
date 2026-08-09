@@ -87,6 +87,51 @@ Fuel ET Comp (% trim)  —  5 x 26 sites
        0    80.0   72.0   63.0   55.0   45.0   35.0   22.0   14.0   10.0    6.0    4.0    2.0    0.0    0.0    0.0    0.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0
 ```
 
+## Ign AT Comp
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Ign AT Comp (deg)  —  5 x 18 sites
+            AT C
+  Load %     -50    -40    -30    -20    -10      0     10     20     30     40     50     60     70     80     90    100    110    120
+     100     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0   -0.5   -1.5   -2.0   -3.0   -4.0   -6.0   -8.0   -8.5   -9.0
+      75     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0   -1.0   -1.5   -2.0   -2.5   -4.0   -5.5   -5.5   -6.0
+      50     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0   -0.5   -0.5   -0.5   -1.5   -2.0   -2.5   -3.0   -3.0
+      25     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+       0     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+```
+
+## Ign ET Comp
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Ign ET Comp (deg)  —  5 x 20 sites
+            ET C
+  Load %     -50    -40    -30    -20    -10      0     10     20     30     40     50     60     70     80     90    100    110    120    130    140
+     100     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+      75     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+      50     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+      25     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+       0     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+```
+
+## Ign MAP Comp
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Ign MAP Comp (deg)  —  5 x 26 sites
+         MAP kPa?
+  Load %     -50    -40    -30    -20    -10      0     10     20     30     40     50     60     70     80     90    100    110    120    130    140    150    160    170    180    190    200
+     100     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+      75     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+      50     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+      25     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+       0     0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+```
+
 ## Ign Main
 
 *status: confirmed; axes as recorded in the map — see calibration_tables*
@@ -135,6 +180,8 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | LA2 characteristic table — lambda values | `0x0103A` | probable | 500 550 600 650 700 750 800 850 900 950 1000 1050 1100 1150 1200 1250 1300 1350 1400 1450 1500 1550 1600 1650 1700 1750 |
 | Unattributed — lambda-shaped pair before Ign Main | `0x0106E` | candidate | 935 895 |
 | Unattributed — stroker branch, descending u8 decay curve | `0x057B4` | candidate | 0x3C 0x2E 0x24 0x1F 0x1B 0x18 0x15 0x13 0x12 0x11 0x00 |
+| Ign EMAP / Comp 1 / Comp 2 — three one-row comp tables | `0x047BB` | probable | 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
+| Gear Comp — per-gear ignition trim | `0x05265` | confirmed | 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
 | Digital and switch input function table | `0x08933` | probable | 0x07 0x03 0x02 0x04 0x0C 0x0E 0x00 0x00 0x00 0x00 0x0F 0x08 0x0D |
 | Unattributed — analog input config bytes moved by SensorTest | `0x08944` | candidate | 0x05 |
 | Input filter array — one byte per channel, index = channel id - 2 | `0x08973` | confirmed | 0x03 0x03 0x08 0x0A 0x08 0x08 0x01 0x01 0x0A 0x0A 0x05 0x05 0x02 0x05 |
@@ -209,8 +256,8 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | `0x0425B` | 11x11x1B | 20 | shaped | yes |  |
 | `0x042D4` | 11x11x1B | 20 | shaped | yes |  |
 | `0x04369` | 20x11x1B | 1 | shaped | yes |  |
-| `0x04461` | 26x11x1B | 0.5 | shaped | yes |  |
-| `0x0457F` | 26x11x1B | 0.5 | shaped | yes |  |
+| `0x04461` | 26x11x1B | 0.5 | shaped | yes | Ign AT Comp |
+| `0x0457F` | 26x11x1B | 0.5 | shaped | yes | Ign ET Comp |
 | `0x05351` | 20x11x1B | 0.2 | shaped | yes | Ign Accel Clamp — 1-D vs RPM |
 | `0x0542D` | 20x11x1B | 0.2 | shaped | yes |  |
 | `0x05509` | 11x11x1B | 1 | shaped | yes |  |
@@ -400,4 +447,4 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 
 ## Coverage — the honest numbers
 
-NAMED regions — the map's fields, tables and axes — account for **7336 of 73728 bytes (10.0%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43625 bytes (59.2%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.
+NAMED regions — the map's fields, tables and axes — account for **7938 of 73728 bytes (10.8%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43625 bytes (59.2%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.
