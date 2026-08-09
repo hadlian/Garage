@@ -896,11 +896,11 @@
         "y_axis": {
           "name": "Effcy %",
           "offset": "0x0B00C",
-          "window": 5,
+          "window": 11,
           "element": "u16",
           "scale": 0.1,
           "status": "candidate",
-          "evidence": "0, 25, 50, 75, 100 — five sites for the screenshot's five rows; a copy follows each of the four temp axes, same which-copy ambiguity as the x axis."
+          "evidence": "0, 25, 50, 75, 100 — five sites for the screenshot's five rows; a copy follows each of the four temp axes, same which-copy ambiguity as the x axis. Window widened 5 -> 11 to the exe-schema allocation. An ALL-ZERO allocation means a single-site axis (load 0 only, one row): the factory and 4.0-litre files zero these slots and confine comp content to row 0, while the Z4 stores the 5-site default explicitly even for tables it never touched — an empty allocation is therefore a deliberate 1-row state, not a missing default."
         },
         "evidence": "screenshot anchor 2026-08-09: the visible cells 17.0/14.0/10.5/7.5/5.5/4.0 match at HALF-value u8 — 34, 28, 21 ... at 0x02DA2, five identical 26-byte rows. s8 x0.5 %/bit: the full row runs +17 at -50 C through zero at +20 C to a flat -12 when hot, which is air-density physics, and the logged Fuel AT Comp (-1.1..0 in warm weather) interpolates from exactly this curve. First one-byte-per-cell table found; the reader learned element sizes from it.",
         "observed": "all five load rows identical — the tuner never load-shaped it."
@@ -928,11 +928,11 @@
         "y_axis": {
           "name": "Effcy %",
           "offset": "0x0B056",
-          "window": 5,
+          "window": 11,
           "element": "u16",
           "scale": 0.1,
           "status": "candidate",
-          "evidence": "0, 25, 50, 75, 100 — the copy following the second temp axis; same which-copy ambiguity."
+          "evidence": "0, 25, 50, 75, 100 — the copy following the second temp axis; same which-copy ambiguity. Window widened 5 -> 11 to the exe-schema allocation; all-zero allocation = single-site axis, one row (see Fuel AT Comp y_axis)."
         },
         "evidence": "screenshot anchor 2026-08-09: the visible cells 72/63/55/45/35/22 match at u8 x1 — five identical 26-byte rows at 0x02EC0, whose column 0 (off-screen at -50 C) holds 80 and which reach 0 at +70 C. A THIRD value encoding for the format: Fuel Main s16 x0.1, Fuel AT Comp s8 x0.5, this one u8 x1 — every comp table's encoding must be established, not assumed.",
         "observed": "all five load rows identical, like Fuel AT Comp — warm-up fueling was never load-shaped. The logged Fuel ET Comp (0..+19% during warm-up) interpolates from this curve."
@@ -949,7 +949,7 @@
         "col_slots": 26,
         "row_order": "row 0 = Load 0 = the BOTTOM row of the ECU Manager grid",
         "x_axis": {"name": "AT C", "offset": "0x0B92C", "window": 26, "element": "s16", "scale": 0.1, "status": "candidate", "evidence": "one of the four -50..200 temp-axis copies; the ignition pair plausibly owns the third and fourth copies but which is whose is unproven."},
-        "y_axis": {"name": "Load %", "offset": "0x0B960", "window": 5, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "the 0/25/50/75/100 copy following the third temp axis."},
+        "y_axis": {"name": "Load %", "offset": "0x0B960", "window": 11, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "the 0/25/50/75/100 copy following the third temp axis. Window widened 5 -> 11 to the exe-schema allocation; all-zero allocation = single-site axis, one row (see Fuel AT Comp y_axis)."},
         "evidence": "checklist save 7 (IgnComps.e35, 2026-08-09): the 2.5 typed into (Load 0, AT -50) stored 0x05 at 0x04461 — s8 x0.5 like Fuel AT Comp. Row stride 26, eleven-row allocation confirmed by the next table starting exactly 0x11E later.",
         "observed": "NOT all zero, correcting the earlier screenshot reading which only proved the visible cold corner: the hot side holds real knock protection — retard from -0.5 at +50 C growing to -9.0 at +120 C full load, load-progressive (rows 2-4 = loads 50/75/100), with stale 50.5 leftovers beyond column 17 and stale wiggle in rows 5-10."
       },
@@ -965,7 +965,7 @@
         "col_slots": 26,
         "row_order": "row 0 = Load 0 = the BOTTOM row of the ECU Manager grid",
         "x_axis": {"name": "ET C", "offset": "0x0B976", "window": 26, "element": "s16", "scale": 0.1, "status": "candidate", "evidence": "the fourth -50..200 temp-axis copy, by elimination."},
-        "y_axis": {"name": "Load %", "offset": "0x0B9AA", "window": 5, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "the 0/25/50/75/100 copy following the fourth temp axis."},
+        "y_axis": {"name": "Load %", "offset": "0x0B9AA", "window": 11, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "the 0/25/50/75/100 copy following the fourth temp axis. The 4.0-litre tune stores a real axis here filling all 11 slots (0-100 % in 10s) — direct proof a non-lineage file uses this slot. All-zero allocation = single-site axis, one row (see Fuel AT Comp y_axis)."},
         "evidence": "same save: the 3.5 typed into (Load 0, ET -50) stored 0x07 at 0x0457F.",
         "observed": "used region (rows 0-4, through the used columns) genuinely zero, matching the screen — but stale rows 5-10 read 9.5, 9.5, 9.5, 9.5, 7.5, 5.5, 3.5, 1.5 ... 3.5, 7.5, 20, 40: magnitudes suspiciously matching the LOGGED Ign ET Comp (+9.7 deg in Feb 2026, +14 in 2024) that every visible screen says should be zero. Either the ECU consumes rows the editor no longer displays, or the running calibration's comp differs from this file's. The warm-up-advance contradiction now has a suspect."
       },
@@ -981,7 +981,7 @@
         "col_slots": 26,
         "row_order": "row 0 = bottom row",
         "x_axis": {"name": "MAP kPa?", "offset": "0x0AFD8", "window": 26, "element": "s16", "scale": 0.1, "status": "candidate", "evidence": "axis identity unestablished — the MAP comp's x axis is presumably MAP, not temperature; which stored axis serves it is open."},
-        "y_axis": {"name": "Load %", "offset": "0x0B00C", "window": 5, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "unestablished; the 5-site load family."},
+        "y_axis": {"name": "Load %", "offset": "0x0B00C", "window": 11, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "unestablished; the 5-site load family. Window widened 5 -> 11 to the exe-schema allocation; all-zero allocation = single-site axis, one row (see Fuel AT Comp y_axis)."},
         "evidence": "same save: the value typed into the first cell stored 0x01 at 0x0469D. Whether the field snapped the requested 1.5 to 1 (integer-degree field) or the scale is x1 is unresolved — the owner's report of what the cell DISPLAYS decides the scale.",
         "observed": "all zero in the original, everywhere — this one really is untuned."
       },
@@ -999,20 +999,21 @@
         "x_axis": {
           "name": "RPM",
           "offset": "0x0AF5C",
-          "window": 55,
+          "window": 20,
           "element": "u16",
           "scale": 1,
           "status": "probable",
-          "evidence": "reads 0-9500 in 500s, 20 sites, on every Z4 tune; ignition rows carry shaped advance through column 19 and a stale constant 30.0 from column 20 on — the boundary lands exactly at the run length."
+          "evidence": "reads 0-9500 in 500s, 20 sites, on every Z4 tune; ignition rows carry shaped advance through column 19 and a stale constant 30.0 from column 20 on — the boundary lands exactly at the run length. Window narrowed 55 -> 20 to the exe-schema allocation: the load axis begins at 0x0AF84, inside the old window."
         },
         "y_axis": {
           "name": "Load %",
-          "offset": "0x0AFE2",
-          "window": 28,
+          "offset": "0x0AF84",
+          "window": 11,
           "element": "s16",
           "scale": 0.1,
-          "status": "probable",
-          "evidence": "reads 0-200 in 10s, 21 sites, on every Z4 tune. The screenshot maps onto the file only under this reading: rows 0/10/20 are distinct, then loads 30-90 are seven identical rows — file rows 0, 1, 2 distinct, then exactly seven identical rows 3-9. The alternative 26-site reading that starts at the -50..-10 stored just before this offset puts flat 20.0-deg rows where the screenshot shows shaped ones, and is ruled out."
+          "status": "confirmed",
+          "default_raw": [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000],
+          "evidence": "the true storage, found 2026-08-09 hunting the non-Z4-lineage failures: the 11-slot exe-schema record directly after the ign RPM axis. The 4.0-litre tune stores a real 8-site axis here (0/20/40/60/70/80/90/100 %) while every Z4 tune and the factory file leave it ALL ZERO — because the DEFAULT axis, 21 sites 0-200 in 10s, cannot fit 11 slots and is therefore represented by an empty allocation. Three-way proof: the 4.0 tune's stored run; the factory file's ign table holding exactly 21 rows of 10.0 deg with garbage (320.0) from row 21 on; and the Z4 screenshot's 21 rows 0-200. The old offset 0x0AFE2 was the first temp axis's tail, numerically identical to the default sites on Z4 tunes — every Z4 read was right for the wrong reason, and this entry's default_raw reproduces it exactly."
         },
         "evidence": "all 60 screenshot cells match at 0x01072 + row*0x6E + col*2, x10; the highlighted 11.0 at (0 RPM, load 0) is row 0 col 0 reading 110.",
         "observed": "rows 11-20 (loads 110-200) are flat 20.0/22.0-deg defaults on the Z4 — that half of the table was never tuned; rows 21+ of the region are zero."
@@ -1020,7 +1021,7 @@
     ],
     "open_questions": [
       "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four identical copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a 5-site Effcy axis. Which copy belongs to which comp table is the remaining question.",
-      "The Ign Main Load axis offset 0x0AFE2 is therefore INSIDE the first temperature axis — its tail (0..200 in 10s) is numerically identical to the load sites, so every read has been correct, but the load axis's true storage is one of several identical 0..200 runs (0x0B1E2, 0x0B220, ...) and the attribution is open. The row-pattern evidence that the ign table HAS 21 load rows 0-200 stands on its own.",
+      "RESOLVED 2026-08-09: the Ign Main Load axis's true storage is 0x0AF84, the 11-slot record after the ign RPM axis, with ALL ZERO meaning the 21-site 0-200 default (which cannot fit 11 slots). Found because the old tail-of-temp-axis read at 0x0AFE2 broke on the factory and 4.0-litre files; the 4.0 tune stores a real 8-site axis at 0x0AF84 and the factory ign table holds exactly 21 rows of 10.0 deg with garbage from row 21 on. Every Z4 read had been right for the wrong reason. Residual (candidate, one screenshot settles it): whether a non-lineage COMP table with an all-zero load allocation displays one row in ECU Manager, as the single-site reading says, or five — the 4.0 tune's Fuel AT Comp holds a uniform 0.2 in rows 1-10 that is stale under the single-site reading and live under a five-row one.",
       "Where each axis's site COUNT is stored, STILL OPEN after save 8 (2026-08-09): changing a breakpoint's value located the axis (see Fuel Main x_axis) but not the count — a value edit is not a site add/remove. And the count matters little: the ascending-run heuristic reproduces every observed table. Locating it needs an actual delete-site operation, which in ECU Manager's UI is easy to confuse with delete-gauge (which removes the whole table); low priority, parked.",
       "Ign AT Comp AND Ign ET Comp are both ALL ZEROS with five load rows (screenshots 2026-08-09) — invisible to value-search: the zero field starting 0x02FDE, right after the comp-table block, is the natural suspect but unprovable from bytes. One distinctive-value edit save on either screen locates both by adjacency and settles the temp-axis-copy attribution for all four comps.",
       "The zero Ign ET Comp table CONTRADICTS the logs: the ECU's own Ign ET Comp channel reaches +14 deg (2024) and +9.7 deg (Feb 2026) during warm-up while every visible ignition compensation — AT, ET, Comp 1, Comp 2 — is flat zero (screens checked 2026-08-09; Comp 1/2 reported zero by the owner). The 'Standard'/'Z4' tabs are layout pages, not configs, so that explanation is dead too. Whatever produces the logged warm-up advance is not any compensation table ECU Manager shows for this calibration: an ECU-internal cold strategy, an idle-control contribution folded into the channel, or a table set not reachable from these menus. Unresolved and recorded rather than guessed at; the six-row 0x02E24/0x02F42 blocks remain candidates for whatever that source is."

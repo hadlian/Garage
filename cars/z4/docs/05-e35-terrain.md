@@ -1,14 +1,12 @@
-﻿# Unmapped terrain — table-shaped structures in `Z4 config 12_19_25test.e35`
+# Unmapped terrain — table-shaped structures in `Z4 config 12_19_25test.e35`
 
 Generated 2026-08-09 by `tools/e35_scan.py` — regenerate rather than edit. Everything below is OUTSIDE the mapped regions. Shape says these are tables and curves; only an ECU Manager screenshot (or a controlled edit) can say which. 'tuned' means the bytes differ from factory `Start.e35`.
 
-## Repeated-row blocks — 6 found
+## Repeated-row blocks — 4 found
 
 | Offset | Row bytes | Repeats | First row (u16 head) | Range | Smells like | Tuned |
 |---|---|---|---|---|---|---|
 | `0x00488` | 20 | 4 | [0, 0, 0, 0, 0, 0] | 0-2460 | 0-720 if x10 — crank-degrees-shaped | yes |
-| `0x08B7A` | 10 | 4 | [32768, 32768, 32768, 32768, 32768] | 32768-32768 | unclassified | yes |
-| `0x08BFA` | 10 | 4 | [32767, 32767, 32767, 32767, 32767] | 32767-32767 | unclassified | yes |
 | `0x0A38A` | 52 | 6 | [0, 0, 0, 0, 0, 0] | 0-20000 | unclassified | yes |
 | `0x0A52A` | 52 | 3 | [0, 0, 0, 0, 0, 0] | 0-20000 | unclassified | yes |
 | `0x0AA3C` | 52 | 4 | [0, 0, 0, 0, 0, 0] | 0-45536 | unclassified | yes |

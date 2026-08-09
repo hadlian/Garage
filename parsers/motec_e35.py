@@ -136,22 +136,35 @@ def _load_map(map_path=None):
                        FORMATS / "e35_map.json").read_text(encoding="utf-8"))
 
 
-def _axis_sites(data, off, window, fmt):
-    """Used sites of an axis: the strictly-ascending run from slot 0.
+def _axis_sites(data, off, window, fmt, default_raw=None):
+    """Used sites of an axis, and where they came from.
 
-    The run, not a trailing-zero trim, because unused table slots hold stale
-    leftovers — fuel row 0 reads real values through column 18 and a stale 22.0
-    at column 19, exactly where the axis run ends. See the map's
-    calibration_tables.leftover_values.
+    Returns (raw sites, source). A stored axis is the strictly-ascending run
+    from slot 0 — the run, not a trailing-zero trim, because unused table
+    slots hold stale leftovers: fuel row 0 reads real values through column 18
+    and a stale 22.0 at column 19, exactly where the axis run ends. See the
+    map's calibration_tables.leftover_values.
+
+    An ALL-ZERO allocation is not garbage, it is a state. Where the map gives
+    default_raw it means "the default axis, too big to fit this allocation" —
+    the ign load axis's 21 default sites in an 11-slot record (the factory
+    file's 21 rows of 10.0 deg prove it). Without default_raw it means a
+    single-site axis, load 0 only — the non-lineage files zero the comp load
+    slots and confine comp content to row 0, while files whose axis IS the
+    storable default store it explicitly.
     """
     vals = [struct.unpack_from(fmt, data, off + 2 * i)[0] for i in range(window)]
+    if not any(vals):
+        if default_raw is not None:
+            return list(default_raw), "default"
+        return [0], "single-site"
     n = 1
     for i in range(1, window):
         if vals[i] > vals[i - 1]:
             n += 1
         else:
             break
-    return vals[:n]
+    return vals[:n], "stored"
 
 
 _FMT = {"u16": "<H", "s16": "<h", "u8": "<B", "s8": "<b"}
@@ -166,11 +179,13 @@ def read_tables(data, map_path=None):
     the map's calibration_tables.tables, so this reads whatever the evidence
     says and nothing more.
 
-    The axis offsets are only established for the Z4 lineage — the factory and
-    4.0-litre tunes store their ign load axis starting at a different address
-    (see the map's open_questions). When an axis run is too short to be a real
-    axis the table is returned empty with a warning rather than sized by a
-    guess.
+    Axis semantics cover every file lineage seen so far: a stored axis is the
+    ascending run, an all-zero allocation is the default axis where the map
+    declares one (ign load: 21 default sites cannot fit the 11-slot record)
+    and a single-site axis where it does not (the comp tables' load-0-only
+    state). Each axis reports its source. When an allocation holds nonzero
+    values with no ascending run — genuine garbage or a wrong offset — the
+    table is returned empty with a warning rather than sized by a guess.
     """
     spec = _load_map(map_path)
     out = {}
@@ -182,13 +197,14 @@ def read_tables(data, map_path=None):
         axes, warnings = {}, []
         for key in ("x_axis", "y_axis"):
             a = t[key]
-            sites = _axis_sites(data, int(a["offset"], 16), a["window"],
-                                _FMT[a.get("element", "u16")])
-            axes[key] = {"name": a["name"],
+            sites, source = _axis_sites(data, int(a["offset"], 16), a["window"],
+                                        _FMT[a.get("element", "u16")],
+                                        a.get("default_raw"))
+            axes[key] = {"name": a["name"], "source": source,
                          "values": [v * a.get("scale", 1) for v in sites]}
-            if len(sites) < 2:
+            if source == "stored" and len(sites) < 2:
                 warnings.append(f"{a['name']} axis at {a['offset']} has no "
-                                "ascending run — not a Z4-lineage layout; "
+                                "ascending run — garbage or a wrong offset; "
                                 "table not read")
         rows = []
         if not warnings:

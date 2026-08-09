@@ -1,4 +1,4 @@
-﻿# M800 calibration inventory — Z4 config 12_19_25test
+# M800 calibration inventory — Z4 config 12_19_25test
 
 Generated 2026-08-09 by `tools/e35_inventory.py` from `C:\Motec\M800-v35\Z4 config 12_19_25test.e35` — regenerate rather than edit.
 
@@ -179,7 +179,7 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | LA1 characteristic table — lambda values | `0x01006` | confirmed | 500 550 600 650 700 750 800 850 900 950 1000 1050 1100 1150 1200 1250 1300 1350 1400 1450 1500 1550 1600 1650 1700 1750 |
 | LA2 characteristic table — lambda values | `0x0103A` | probable | 500 550 600 650 700 750 800 850 900 950 1000 1050 1100 1150 1200 1250 1300 1350 1400 1450 1500 1550 1600 1650 1700 1750 |
 | Unattributed — lambda-shaped pair before Ign Main | `0x0106E` | candidate | 935 895 |
-| Unattributed — stroker branch, descending u8 decay curve | `0x057B4` | candidate | 0x3C 0x2E 0x24 0x1F 0x1B 0x18 0x15 0x13 0x12 0x11 0x00 |
+| Unidentified 20x11 fuel-ish table, RPM-indexed (schema-typed, screen NOT found) | `0x057B4` | candidate | 0x3C 0x2E 0x24 0x1F 0x1B 0x18 0x15 0x13 0x12 0x11 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
 | Ign Comp 2 / Comp 1 / EMAP Comp — three one-row tables, REVERSED menu order | `0x047BB` | confirmed | 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
 | Gear Comp — per-gear ignition trim | `0x05265` | confirmed | 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
 | Digital and switch input function table | `0x08933` | probable | 0x07 0x03 0x02 0x04 0x0C 0x0E 0x00 0x00 0x00 0x00 0x0F 0x08 0x0D |
@@ -191,7 +191,7 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | Auxiliary output function | `0x06F8E` | confirmed | aux1: **Drive by Wire (Aux1 only - uses Aux2 also)**; aux2: **Drive by Wire Idle Speed Control (Aux2 only)**; aux3: **Lambda Sensor Heater**; aux4: **Lambda Sensor Heater**; aux5: **Fuel Pump**; aux6: **Aux Table**; aux7: unset; aux8: unset |
 | Unattributed - moved with the aux 5 edit | `0x00330` | candidate | 0x1E |
 | Unattributed - toggles 0x00 <-> 0x03 | `0x06FD5` | candidate | 0x00 |
-| Unattributed — stroker branch, 11-site u16 axis | `0x0BD8E` | candidate | 900 1000 1100 1200 1300 1400 1500 1600 1700 1800 0 |
+| RPM axis for the accel-enrichment table at 0x057B4 | `0x0BD8E` | probable | 900 1000 1100 1200 1300 1400 1500 1600 1700 1800 0 0 0 0 0 0 0 0 0 0 |
 
 ## Custom data sets (channel selection)
 
@@ -262,7 +262,7 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | `0x0542D` | 20x11x1B | 0.2 | shaped | yes |  |
 | `0x05509` | 11x11x1B | 1 | shaped | yes |  |
 | `0x0565E` | 20x11x1B | 0.2 | shaped | yes |  |
-| `0x057B4` | 20x11x1B | 0.1 | shaped | yes | Unattributed — stroker branch, descending u8 decay curve |
+| `0x057B4` | 20x11x1B | 0.1 | shaped | yes | Unidentified 20x11 fuel-ish table, RPM-indexed (schema-typed, screen NOT found) |
 | `0x05CF7` | 20x11x1B | 1 | zero | yes |  |
 | `0x06043` | 11x11x1B | 0.01 | flat-rows | yes |  |
 | `0x060BC` | 11x11x1B | 0.01 | shaped | yes |  |
@@ -369,7 +369,7 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | `0x0BD3A` | 11x1x2B | 1 | shaped | yes |  |
 | `0x0BD50` | 20x1x2B | 1 | shaped | yes |  |
 | `0x0BD78` | 11x1x2B | 1 | shaped | yes |  |
-| `0x0BD8E` | 20x1x2B | 1 | shaped | yes | Unattributed — stroker branch, 11-site u16 axis |
+| `0x0BD8E` | 20x1x2B | 1 | shaped | yes | RPM axis for the accel-enrichment table at 0x057B4 |
 | `0x0C0CC` | 20x1x2B | 1 | shaped | yes |  |
 | `0x0C10A` | 20x1x2B | 1 | shaped | yes |  |
 | `0x0C148` | 11x1x2B | 1 | shaped | yes |  |
@@ -438,13 +438,12 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 - `0x02F42` Unattributed — six-row cranking-shaped table after Fuel ET Comp: cranking or post-start enrichment vs engine temp; same six-row family as the 0x02E24 block
 - `0x00FDA` Unattributed — 8-value RPM-shaped curve after the Lambda Table: an idle-target-RPM-vs-temperature curve, or another small 1-D RPM function; one ECU Manager screen showing 825/882 would name it
 - `0x0106E` Unattributed — lambda-shaped pair before Ign Main: aim-related per-sensor values, or the tail of the lambda block
-- `0x057B4` Unattributed — stroker branch, descending u8 decay curve: a cranking or initial fuel enrichment curve, plausibly vs engine temp — a 3.4 needs more starting fuel than a 3.2, and 4x-then-decay is what cold-start enrichment looks like. Name it from the ECU Manager cold start / cranking screens with the merge open.
+- `0x057B4` Unidentified 20x11 fuel-ish table, RPM-indexed (schema-typed, screen NOT found): the exe schema types 0x057B4 as a 20x11 u8 x0.1 table (range 0..25); only ROW 0 is used, 10 sites, decaying with RPM: 6.0, 4.6, 3.6, 3.1, 2.7, 2.4, 2.1, 1.9, 1.8, 1.7 on the Z4 line, paired with the 10-site RPM axis at 0x0BD8E.
 - `0x08944` Unattributed — analog input config bytes moved by SensorTest: checklist save 2 (Z4 SensorTest, 2026-08-09 — chained off DigTest, isolated by diffing against it): three runs. 0x08944-46: 05->0b, 10->03. 0x08954: 06->08. 0x08968-6B: 11 12 13 14 -> 15 16 17 18, four consecutive bytes each +4. All inside the input-configuration region, just before the filter array. The lambda byte 0x0603E did NOT move, so LA1 Sensor Type either was not changed in this save or does not live there.
 - `0x06046` Lambda block, second paired value: 0x64 0x64 (100/100) on every Z4 tune including Frank.e35, 00 00 on the 4.0 litre, 00 00 factory. Same 16-byte block as the field above and paired the same way.
 - `0x00330` Unattributed - moved with the aux 5 edit: a parameter belonging to the aux function that was deselected - changing a function appears to rewrite its parameter block
 - `0x06FD5` Unattributed - toggles 0x00 <-> 0x03: possibly UI or display state rather than calibration; low priority
-- `0x0BD8E` Unattributed — stroker branch, 11-site u16 axis: if the units are RPM it brackets idle — an idle-region axis lowered for the longer-stroke motor. Whichever ECU Manager table shows sites 500-1500 in the merge is the owner.
 
 ## Coverage — the honest numbers
 
-NAMED regions — the map's fields, tables and axes — account for **7938 of 73728 bytes (10.8%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43625 bytes (59.2%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.
+NAMED regions — the map's fields, tables and axes — account for **6541 of 73728 bytes (8.9%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43625 bytes (59.2%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.

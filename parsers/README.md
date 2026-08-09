@@ -41,10 +41,17 @@ it reads, and the evidence:
 - **Verified against the live config.** On 2026-08-09 the file the car runs was
   read end to end: byte-identical to the tracked copy, every read path clean
   (0 errors, 0 warnings), every anchor value matching ECU Manager.
+- **All three lineages read.** The factory calibration and the 4.0-litre tune
+  used to refuse five tables each; hunting that down (2026-08-09) found the
+  ign load axis's true storage (0x0AF84, the exe-schema slot after the RPM
+  axis) and the empty-allocation semantics: all-zero means the 21-site default
+  where the default cannot fit the slots, and a single-site one-row axis on
+  the comp tables. Every committed .e35 now reads 8/8 tables warning-free,
+  and each axis reports whether it was stored, defaulted, or single-site.
 - **Held there by `parsers/test_e35.py`.** The test sweeps every committed
-  tune — 8/8 tables for the Z4 lineage, a warned refusal for the two
-  known non-lineage files — and pins the screenshot-anchored values and the
-  writer's round trip. Run it after any change to the parser or the map.
+  tune — all of them 8/8, no warnings — pins the screenshot-anchored values,
+  the writer's round trip, and the factory/4.0 reads that prove the axis
+  semantics. Run it after any change to the parser or the map.
 
 The honest limits, because reliable means saying them: ~40% of the file is
 unmapped; a few tables are located but unnamed (a 20×11 fuel-ish table at

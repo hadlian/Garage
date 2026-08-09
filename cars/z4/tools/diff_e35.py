@@ -130,16 +130,24 @@ def is_guid_churn(a, b, s, e):
 
 
 def axis_sites(d, ax):
-    """Used sites of an axis: the strictly-ascending run from slot 0.
+    """Used sites of an axis: the strictly-ascending run from slot 0, or the
+    map's default_raw / a lone site 0 when the allocation is all zero.
 
     Mirrors parsers/motec_e35._axis_sites; kept inline so this tool still runs
     as a bare script next to the two files it is diffing.
     """
-    off, vals = as_int(ax["offset"]), []
-    for i in range(ax["window"]):
-        vals.append(struct.unpack_from("<h", d, off + 2 * i)[0])
-        if i and vals[i] <= vals[i - 1]:
-            return [v * ax.get("scale", 1) for v in vals[:i]]
+    off = as_int(ax["offset"])
+    vals = [struct.unpack_from("<h", d, off + 2 * i)[0]
+            for i in range(ax["window"])]
+    if not any(vals):
+        vals = ax.get("default_raw", [0])
+    else:
+        n = 1
+        for i in range(1, len(vals)):
+            if vals[i] <= vals[i - 1]:
+                break
+            n += 1
+        vals = vals[:n]
     return [v * ax.get("scale", 1) for v in vals]
 
 
