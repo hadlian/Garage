@@ -1,0 +1,166 @@
+﻿# M800 calibration inventory — Z4 config 12_19_25test
+
+Generated 2026-08-09 by `tools/e35_inventory.py` from `C:\Motec\M800-v35\Z4 config 12_19_25test.e35` — regenerate rather than edit.
+
+## Identity
+
+- file: `Z4 config 12_19_25test.e35`, 73728 bytes, md5 `8d211c51fef803faf3e100299d71e265`
+- internal config name: **Z4 config 12_19_25test**
+- vs `Z4 config 12_19_25test.e35`: identical
+- vs `Z4 LambdaChange.e35`: 21 bytes differ
+- vs `Z4 config 2_1_25test.e35`: 107 bytes differ
+- vs `Z4 config 2_1_25.e35`: 172 bytes differ
+- rev limit: **8500 RPM** *(status: probable)*
+
+## Fuel Main
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Fuel Main (% IJPU)  —  14 x 19 sites
+             RPM
+ Effcy %       0    500   1000   1500   2000   2500   3000   3500   4000   4500   5000   5500   6000   6500   7000   7500   8000   8500   9000
+     100    38.9   40.6   42.4   41.6   43.6   48.8   56.5   59.5   60.5   68.5   67.0   65.5   65.5   67.0   70.5   70.5   69.0   64.5   54.4
+      90    38.9   40.6   42.4   41.2   43.6   49.0   56.5   58.5   59.0   67.0   65.0   64.0   64.0   64.5   67.5   67.5   66.0   62.0   54.1
+      80    38.9   40.6   42.4   40.8   43.0   48.4   55.0   56.5   57.5   64.5   63.0   62.0   61.5   62.0   64.5   64.0   62.5   59.0   52.9
+      70    38.9   40.6   42.4   40.6   42.8   48.0   53.0   55.5   56.0   61.0   60.0   59.5   58.5   58.0   59.5   59.0   56.5   55.0   50.4
+      60    38.9   40.6   42.4   41.4   42.6   47.4   51.5   53.5   53.5   55.5   55.0   54.5   54.0   53.5   53.0   52.3   50.3   48.3   45.9
+      50    38.9   40.6   42.4   42.0   42.6   45.6   49.0   49.6   49.4   50.1   50.0   49.2   48.8   47.8   47.7   45.8   43.8   41.8   41.0
+      40    37.1   39.6   40.2   40.6   40.2   42.0   46.5   45.8   45.8   45.9   45.4   44.1   41.4   40.0   39.3   38.3   37.1   35.7   34.4
+      30    32.6   34.8   36.9   36.9   36.2   38.6   42.4   41.0   39.2   37.4   37.0   37.0   35.5   33.9   31.9   30.0   28.6   27.4   26.2
+      20    31.0   32.0   32.0   31.0   29.7   29.4   30.2   30.2   28.3   26.2   25.2   25.5   23.8   22.5   20.6   20.2   19.3   18.8   17.6
+      15    29.0   28.0   26.9   25.0   23.6   23.6   25.9   25.0   23.0   21.5   21.3   20.6   19.3   18.9   18.6   18.2   17.8   17.4   17.0
+      10    26.5   24.8   23.0   21.2   19.6   18.7   18.8   19.0   17.5   16.5   16.4   16.2   16.0   15.8   15.7   15.5   15.3   15.2   15.0
+       5    22.8   20.8   18.8   16.9   12.5   13.5   14.7   12.9   12.0   12.0   12.0   12.0   12.0   12.0   12.0   12.0   12.0   12.0   12.0
+       2    19.3   17.1   16.9   14.7   10.6    9.0    8.0    8.0    8.0    8.0    8.0    8.0    8.0    8.0    8.0    8.0    8.0    8.0    8.0
+       0    16.5   14.0   11.9   10.6    7.7    6.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0
+```
+
+## Lambda Table
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Lambda Table (lambda)  —  11 x 10 sites
+             RPM
+  Load %     500   1000   2000   3000   4000   5000   6000   7000   8000   9000
+      90    0.88   0.88   0.88   0.88   0.88   0.88   0.87   0.87   0.87   0.87
+      80    0.88   0.88   0.88   0.88   0.88   0.88   0.87   0.87   0.87   0.87
+      70    0.89   0.89   0.88   0.88   0.88   0.88   0.88   0.88   0.88   0.88
+      60    0.89   0.89   0.89   0.89   0.89   0.89   0.89   0.89   0.89   0.89
+      50    0.90   0.90   0.90   0.90   0.90   0.89   0.89   0.89   0.89   0.89
+      40    0.90   0.90   0.90   0.90   0.90   0.89   0.89   0.89   0.89   0.89
+      30    0.90   0.90   0.90   0.90   0.90   0.89   0.89   0.89   0.89   0.89
+      20    0.94   0.94   0.94   0.93   0.91   0.90   0.89   0.89   0.89   0.89
+      10    0.99   0.99   0.99   0.98   0.95   0.92   0.90   0.90   0.90   0.90
+       5    1.00   1.00   1.00   1.00   0.96   0.93   0.93   0.93   0.93   0.93
+       0    1.00   1.00   1.00   1.00   0.96   0.93   0.93   0.93   0.93   0.93
+```
+
+## Fuel AT Comp
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Fuel AT Comp (% trim)  —  5 x 26 sites
+            AT C
+ Effcy %     -50    -40    -30    -20    -10      0     10     20     30     40     50     60     70     80     90    100    110    120    130    140    150    160    170    180    190    200
+     100    17.0   14.0   10.5    7.5    5.5    4.0    2.0    0.0   -2.0   -4.0   -6.0   -8.0   -9.5  -11.0  -11.5  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0
+      75    17.0   14.0   10.5    7.5    5.5    4.0    2.0    0.0   -2.0   -4.0   -6.0   -8.0   -9.5  -11.0  -11.5  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0
+      50    17.0   14.0   10.5    7.5    5.5    4.0    2.0    0.0   -2.0   -4.0   -6.0   -8.0   -9.5  -11.0  -11.5  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0
+      25    17.0   14.0   10.5    7.5    5.5    4.0    2.0    0.0   -2.0   -4.0   -6.0   -8.0   -9.5  -11.0  -11.5  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0
+       0    17.0   14.0   10.5    7.5    5.5    4.0    2.0    0.0   -2.0   -4.0   -6.0   -8.0   -9.5  -11.0  -11.5  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0  -12.0
+```
+
+## Fuel ET Comp
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Fuel ET Comp (% trim)  —  5 x 26 sites
+            ET C
+ Effcy %     -50    -40    -30    -20    -10      0     10     20     30     40     50     60     70     80     90    100    110    120    130    140    150    160    170    180    190    200
+     100    80.0   72.0   63.0   55.0   45.0   35.0   22.0   14.0   10.0    6.0    4.0    2.0    0.0    0.0    0.0    0.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0
+      75    80.0   72.0   63.0   55.0   45.0   35.0   22.0   14.0   10.0    6.0    4.0    2.0    0.0    0.0    0.0    0.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0
+      50    80.0   72.0   63.0   55.0   45.0   35.0   22.0   14.0   10.0    6.0    4.0    2.0    0.0    0.0    0.0    0.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0
+      25    80.0   72.0   63.0   55.0   45.0   35.0   22.0   14.0   10.0    6.0    4.0    2.0    0.0    0.0    0.0    0.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0
+       0    80.0   72.0   63.0   55.0   45.0   35.0   22.0   14.0   10.0    6.0    4.0    2.0    0.0    0.0    0.0    0.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0    5.0
+```
+
+## Ign Main
+
+*status: confirmed; axes as recorded in the map — see calibration_tables*
+
+```
+Ign Main (deg BTDC)  —  21 x 20 sites
+             RPM
+  Load %       0    500   1000   1500   2000   2500   3000   3500   4000   4500   5000   5500   6000   6500   7000   7500   8000   8500   9000   9500
+     200    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     190    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     180    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     170    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     160    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     150    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     140    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     130    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     120    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
+     110    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   23.5   23.5
+     100    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
+      90    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
+      80    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
+      70    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
+      60    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
+      50    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   29.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
+      40    11.0   11.0   15.0   15.0   17.0   19.0   23.0   26.0   28.0   30.0   30.0   30.0   30.0   30.0   30.0   30.0   30.0   30.0   30.0   30.0
+      30    11.0   11.0   15.0   15.0   17.0   19.0   25.0   28.0   30.0   32.0   32.0   32.0   32.0   32.0   32.0   32.0   32.0   32.0   32.0   32.0
+      20    11.0   15.0   15.0   15.0   17.0   19.0   27.0   30.0   32.0   34.0   34.0   34.0   34.0   34.0   34.0   34.0   34.0   34.0   34.0   34.0
+      10    11.0   15.0   15.0   14.0   12.0   19.0   29.0   32.0   34.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0
+       0    11.0   15.0   15.0   14.0   12.0   19.0   31.0   34.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0   36.0
+```
+
+## Mapped fields
+
+| Field | Offset | Status | Value |
+|---|---|---|---|
+| Rev limit (RPM) | `0x00002` | probable | 8500 |
+| Fuel Injection Timing — 1-D vs RPM | `0x01F92` | confirmed | 1000 1000 1100 1400 1800 2400 2800 2800 2900 2900 3200 3200 3200 3200 3200 3200 3200 3200 3200 3300 |
+| Ign Accel Clamp — 1-D vs RPM | `0x05351` | confirmed | 0x00 0x00 0x0A 0x12 0x14 0x12 0x0F 0x00 |
+| Unattributed — six-row comp table between Fuel AT and Fuel ET Comp | `0x02E24` | candidate | 0x2C 0x26 0x1F 0x19 0x13 0x0C 0x06 0x00 0xFC 0xF8 0xF4 0xF0 0xED 0xEA 0xE9 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0x2C 0x26 0x1F 0x19 0x13 0x0C 0x06 0x00 0xFC 0xF8 0xF4 0xF0 0xED 0xEA 0xE9 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0x2C 0x26 0x1F 0x19 0x13 0x0C 0x06 0x00 0xFC 0xF8 0xF4 0xF0 0xED 0xEA 0xE9 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0x2C 0x26 0x1F 0x19 0x13 0x0C 0x06 0x00 0xFC 0xF8 0xF4 0xF0 0xED 0xEA 0xE9 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0x2C 0x26 0x1F 0x19 0x13 0x0C 0x06 0x00 0xFC 0xF8 0xF4 0xF0 0xED 0xEA 0xE9 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0x2C 0x26 0x1F 0x19 0x13 0x0C 0x06 0x00 0xFC 0xF8 0xF4 0xF0 0xED 0xEA 0xE9 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 0xE8 |
+| Unattributed — six-row cranking-shaped table after Fuel ET Comp | `0x02F42` | candidate | 0x64 0x5C 0x53 0x4B 0x41 0x37 0x2A 0x1E 0x17 0x11 0x0A 0x04 0x00 0x00 0x00 0x00 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x64 0x5C 0x53 0x4B 0x41 0x37 0x2A 0x1E 0x17 0x11 0x0A 0x04 0x00 0x00 0x00 0x00 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x64 0x5C 0x53 0x4B 0x41 0x37 0x2A 0x1E 0x17 0x11 0x0A 0x04 0x00 0x00 0x00 0x00 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x64 0x5C 0x53 0x4B 0x41 0x37 0x2A 0x1E 0x17 0x11 0x0A 0x04 0x00 0x00 0x00 0x00 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x64 0x5C 0x53 0x4B 0x41 0x37 0x2A 0x1E 0x17 0x11 0x0A 0x04 0x00 0x00 0x00 0x00 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x64 0x5C 0x53 0x4B 0x41 0x37 0x2A 0x1E 0x17 0x11 0x0A 0x04 0x00 0x00 0x00 0x00 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 0x05 |
+| Unattributed — 8-value RPM-shaped curve after the Lambda Table | `0x00FDA` | candidate | 500 600 700 825 882 900 900 900 |
+| LA1 characteristic table — lambda values | `0x01006` | confirmed | 500 550 600 650 700 750 800 850 900 950 1000 1050 1100 1150 1200 1250 1300 1350 1400 1450 1500 1550 1600 1650 1700 1750 |
+| LA2 characteristic table — lambda values | `0x0103A` | probable | 500 550 600 650 700 750 800 850 900 950 1000 1050 1100 1150 1200 1250 1300 1350 1400 1450 1500 1550 1600 1650 1700 1750 |
+| Unattributed — lambda-shaped pair before Ign Main | `0x0106E` | candidate | 935 895 |
+| Unattributed — stroker branch, descending u8 decay curve | `0x057B4` | candidate | 0x3C 0x2E 0x24 0x1F 0x1B 0x18 0x15 0x13 0x12 0x11 0x00 |
+| Lambda sensor setting, per sensor | `0x0603E` | probable | 0x08 0x08 |
+| Lambda block, second paired value | `0x06046` | candidate | 0x64 0x64 |
+| Auxiliary output function | `0x06F8E` | confirmed | aux1=0x05; aux2=0x06; aux3=0x09; aux4=0x09; aux5=0x0B → **Fuel Pump** (anchored); aux6=0x03; aux7=0x00; aux8=0x00 — bytes 1-4 and 6 undecoded on purpose; see the map's aux caution |
+| Unattributed - moved with the aux 5 edit | `0x00330` | candidate | 0x1E |
+| Unattributed - toggles 0x00 <-> 0x03 | `0x06FD5` | candidate | 0x00 |
+| Unattributed — stroker branch, 11-site u16 axis | `0x0BD8E` | candidate | 900 1000 1100 1200 1300 1400 1500 1600 1700 1800 0 |
+
+## Custom data sets (channel selection)
+
+79 entries across 5 populated sets. Names shown only where anchored (id ≤ 26); the log-derived telemetry pairs in `formats/m800_channels.json` use a DIFFERENT id space and deliberately do not name these.
+
+- set 0: 0, 391, 2·Throttle Pos, 3·Manifold Pres, 4·Air Temp Inlet, 5·Engine Temp, 6·Lambda 1, 7·Lambda 2, 8·Exhaust Pres, 10·Baro Pres, 11·Fuel Temp, 12·Fuel Pres, 13·Eng Oil Temp, 18·Gear Pos Volts, 20·Exhaust Temp 1 (Obsolete), 21·Exhaust Temp 2 (Obsolete)
+- set 1: 22·User 1, 34, 35, 36, 37, 58, 59, 56, 57, 54, 55, 75, 76, 77, 78, 80
+- set 2: 94, 95, 96, 97, 5·Engine Temp, 6·Lambda 1, 108, 109, 311, 69, 70, 117, 136, 137, 138, 139
+- set 4: 140, 141, 142, 143, 115, 116, 120, 68, 66, 244, 245, 193, 194, 195, 196, 197
+- set 5: 198, 199, 200, 201, 202, 206, 220, 221, 222, 223, 224, 225, 226, 30, 31
+
+## Candidates — located, not yet named
+
+- `0x02E24` Unattributed — six-row comp table between Fuel AT and Fuel ET Comp: NOT Ign AT Comp — that table is all zeros with five load rows (screenshot 2026-08-09). Six rows pairs it with the 0x02F42 block: a six-site-y-axis table family, owner unknown; a second-config copy remains possible (the log's Active Config channel reads 0 and 1).
+- `0x02F42` Unattributed — six-row cranking-shaped table after Fuel ET Comp: cranking or post-start enrichment vs engine temp; same six-row family as the 0x02E24 block
+- `0x00FDA` Unattributed — 8-value RPM-shaped curve after the Lambda Table: an idle-target-RPM-vs-temperature curve, or another small 1-D RPM function; one ECU Manager screen showing 825/882 would name it
+- `0x0106E` Unattributed — lambda-shaped pair before Ign Main: aim-related per-sensor values, or the tail of the lambda block
+- `0x057B4` Unattributed — stroker branch, descending u8 decay curve: a cranking or initial fuel enrichment curve, plausibly vs engine temp — a 3.4 needs more starting fuel than a 3.2, and 4x-then-decay is what cold-start enrichment looks like. Name it from the ECU Manager cold start / cranking screens with the merge open.
+- `0x06046` Lambda block, second paired value: 0x64 0x64 (100/100) on every Z4 tune including Frank.e35, 00 00 on the 4.0 litre, 00 00 factory. Same 16-byte block as the field above and paired the same way.
+- `0x00330` Unattributed - moved with the aux 5 edit: a parameter belonging to the aux function that was deselected - changing a function appears to rewrite its parameter block
+- `0x06FD5` Unattributed - toggles 0x00 <-> 0x03: possibly UI or display state rather than calibration; low priority
+- `0x0BD8E` Unattributed — stroker branch, 11-site u16 axis: if the units are RPM it brackets idle — an idle-region axis lowered for the longer-stroke motor. Whichever ECU Manager table shows sites 500-1500 in the merge is the owner.
+
+## Coverage — the honest number
+
+Everything above accounts for **6989 of 73728 bytes (9.5%)** in 21 mapped regions. The remaining 90.5% is readable bytes whose meaning is unmapped — every table that is not Fuel Main and Lambda Table and Fuel AT Comp and Fuel ET Comp and Ign Main (compensations, accel/decel, the 0x01FBA block), the sensor calibrations beyond the lambda block, and the IO the checklist saves would pin. The file answers questions only where an anchor exists; this section is what keeps that from being forgotten.

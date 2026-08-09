@@ -6,7 +6,7 @@
     "ECU Manager, change one known field, Save As a new name, diff. Every entry below",
     "records what was changed and what moved, so nothing here rests on pattern-matching",
     "alone. diff_e35.py reads this file to annotate runs, and --record appends new ones.",
-    "Scope is IO and communications. Fuel/ignition tables are deliberately not mapped.",
+    "Scope began as IO and communications. The two main tuning tables are now mapped as well — see calibration_tables.tables, anchored by ECU Manager screenshots rather than a controlled edit. The rest of the calibration remains unmapped.",
     "Naming: Frank is the OWNER, not a car. He owns both the Z4 and the Ravin M3, so a file called Frank.e35 says whose it is and nothing about which vehicle - the M3's MoTeC package is labelled FRANK M3 S54 in the other repo. Frank.e35 is treated as Z4-lineage on evidence, not on its name: its aux table reads 05 06 09 09 0B 03, byte-identical to the Z4 tunes, and it is 99.2% identical to Z4 config 12_19_25test.e35. The M3 runs an M150 and would not produce a .e35 at all."
   ],
   "status_meaning": {
@@ -104,6 +104,15 @@
   },
   "fields": [
     {
+      "name": "Rev limit (RPM)",
+      "offset": "0x00002",
+      "end": "0x00003",
+      "element": "u16",
+      "status": "probable",
+      "evidence": "reads 8500 on every 2_1_25-era tune, 8000 on every QRW-era tune, 7800 on the 4.0 litre and 7000 on the factory file — one value per era, tracking each era's known limiter. The Feb 2026 log's Maximum RPM channel reads a flat 8500 while the current tune stores 8500 here, and that session ran to 8607 before cutting. Never moved by a controlled edit, hence probable.",
+      "unknown": "whether this is the fuel-cut limit, the ignition-cut limit, or a display maximum — ECU Manager's RPM Limit screen would say"
+    },
+    {
       "name": "Custom data sets - channel selection, 8 sets of 16",
       "screen": "Communications > Setup Custom Data Sets",
       "offset": "0x0003A",
@@ -133,6 +142,109 @@
       "element": "asciiz",
       "status": "confirmed",
       "evidence": "changes on every Save As; noise in all diffs"
+    },
+    {
+      "name": "Fuel Injection Timing — 1-D vs RPM",
+      "screen": "Adjust > Fuel > Injection Timing — 'Inj Timing (deg BTDC)'",
+      "offset": "0x01F92",
+      "end": "0x01FB9",
+      "element": "u16",
+      "count": 20,
+      "stride": 2,
+      "status": "confirmed",
+      "evidence": "screenshot anchor 2026-08-09: the visible cells 110.0/140.0/180.0/240.0/280.0/280.0 at RPM 1000-3500 match x10 inside a 20-value row at 0x01F92 (1000, 1000, 1100, 1400, 1800, 2400, 2800, 2800, 2900, 2900, then 320.0 flat to a 330.0 top site). One row of 20 ending exactly where the 0x01FBA block begins — the two share the 20-column grid. The logged Fuel Inj Timing channel (id 503, 0-450 deg) is this quantity. Deg x10; a 1-D table, no load axis — the screen shows a single row.",
+      "unknown": "which RPM-axis copy provides its sites (screen shows 500-step sites from at least 1000)"
+    },
+    {
+      "name": "Ign Accel Clamp — 1-D vs RPM",
+      "screen": "Adjust > Ignition > (accel) — 'Ign Accel Clamp'",
+      "offset": "0x05351",
+      "end": "0x05358",
+      "element": "u8",
+      "count": 8,
+      "stride": 1,
+      "status": "confirmed",
+      "evidence": "screenshot anchor 2026-08-09: visible cells 0.0/0.0/2.0/3.6/4.0/3.6 match at u8 x0.2-deg — raw 0, 0, 10, 18, 20, 18, then 15 (3.0) and 0, eight values for the eight axis sites. A FOURTH value encoding for the format (s16 x0.1, s16 x0.01, s8 x0.5, u8 x1, now u8 x0.2): every table's encoding must be established, never assumed.",
+      "axis": "RPM at 0x0C248 — 0, 1000, 2000, 3000, 4000, 6000, 8000, 10000. That non-uniform shape occurs exactly once in the file, and its 8 sites equal the table's 8 values; the strongest axis pairing in the map."
+    },
+    {
+      "name": "Unattributed — six-row comp table between Fuel AT and Fuel ET Comp",
+      "offset": "0x02E24",
+      "end": "0x02EBF",
+      "element": "u8",
+      "count": 156,
+      "stride": 1,
+      "status": "candidate",
+      "evidence": "six identical 26-column rows at the Fuel AT Comp stride, raw 44, 38, 31 ... 0 ... -24 — the exact Fuel AT curve tail with a ~30% larger cold head. NOT Fuel ET Comp, which was found at 0x02EC0 with different values. Six rows where the fuel comps have five suggests a different y axis.",
+      "hypothesis": "NOT Ign AT Comp — that table is all zeros with five load rows (screenshot 2026-08-09). Six rows pairs it with the 0x02F42 block: a six-site-y-axis table family, owner unknown; a second-config copy remains possible (the log's Active Config channel reads 0 and 1)."
+    },
+    {
+      "name": "Unattributed — six-row cranking-shaped table after Fuel ET Comp",
+      "offset": "0x02F42",
+      "end": "0x02FDD",
+      "element": "u8",
+      "count": 156,
+      "stride": 1,
+      "status": "candidate",
+      "evidence": "six identical 26-column rows reading 100, 92, 83, 75, 65, 55, 42, 30 ... 0 — the Fuel ET Comp curve scaled up to 100% cold. Bounded: everything from 0x02FDE on is a zero field.",
+      "hypothesis": "cranking or post-start enrichment vs engine temp; same six-row family as the 0x02E24 block"
+    },
+    {
+      "name": "Unattributed — 8-value RPM-shaped curve after the Lambda Table",
+      "offset": "0x00FDA",
+      "end": "0x00FE9",
+      "element": "u16",
+      "count": 8,
+      "stride": 2,
+      "status": "candidate",
+      "evidence": "reads 500, 600, 700, 825, 882, 900, 900, 900 — RPM values, ascending then flat, sitting between the Lambda Table's last row and the LA1 characteristic curve.",
+      "hypothesis": "an idle-target-RPM-vs-temperature curve, or another small 1-D RPM function; one ECU Manager screen showing 825/882 would name it"
+    },
+    {
+      "name": "LA1 characteristic table — lambda values",
+      "screen": "Sensor Setup > Wide Band Lambda Setup > LA1 Characteristic Table",
+      "offset": "0x01006",
+      "end": "0x01039",
+      "element": "u16",
+      "count": 26,
+      "stride": 2,
+      "status": "confirmed",
+      "evidence": "screenshot anchor 2026-08-09: the visible cells 0.800..1.050 match x1000 at 0x01012, inside an ascending run 500..1750 step 50 starting 0x01006 — lambda 0.500 to 1.750 in 0.05 steps, 26 sites. The logs' Lambda 1/2 channels ceiling at exactly 1.75, the curve's last site. This resolves the map's oldest unowned example: the '0x01004 axis reading 0, 500, 550, 600' was never RPM — the factory and 4.0-litre files read 673, 704, 753 here because they configure a different sensor type (their 0x0603E byte differs), and a different sensor has a different curve.",
+      "unknown": "the Ipn mA axis on the same screen (-2.25 .. +0.22, non-uniform) was not found as s16 x100 or x1000 — where the current axis lives, or whether it is implied by sensor type, is open"
+    },
+    {
+      "name": "LA2 characteristic table — lambda values",
+      "screen": "Sensor Setup > Wide Band Lambda Setup > LA2 Characteristic Table",
+      "offset": "0x0103A",
+      "end": "0x0106D",
+      "element": "u16",
+      "count": 26,
+      "stride": 2,
+      "status": "probable",
+      "evidence": "byte-identical second copy of the LA1 curve immediately after it — one per sensor, the same per-sensor pairing as 0x0603E/0x06046. Probable rather than confirmed because only LA1's screen was photographed.",
+      "unknown": ""
+    },
+    {
+      "name": "Unattributed — lambda-shaped pair before Ign Main",
+      "offset": "0x0106E",
+      "end": "0x01071",
+      "element": "u16",
+      "count": 2,
+      "stride": 2,
+      "status": "candidate",
+      "evidence": "reads 935, 895 — 0.935 and 0.895 as x1000 lambda, sitting between the LA2 characteristic curve and Ign Main row 0. The logged La1 Aim Value spans 0.88-0.93, suspiciously nearby.",
+      "hypothesis": "aim-related per-sensor values, or the tail of the lambda block"
+    },
+    {
+      "name": "Unattributed — stroker branch, descending u8 decay curve",
+      "offset": "0x057B4",
+      "end": "0x057BE",
+      "element": "u8",
+      "count": 11,
+      "stride": 1,
+      "status": "candidate",
+      "evidence": "one of only three calibration regions the 3.4-stroker branch changed from Z4 config 2_1_25. Reads 60,46,36,31,27,24,21,19,18,17,0 on every 2_1_25-line tune and 250,179,114,79,61,49,40,32,27,24,19 on the stroker — same descending-decay shape, roughly 4x the starting value. Copied verbatim into the 8_7_26 stroker merge.",
+      "hypothesis": "a cranking or initial fuel enrichment curve, plausibly vs engine temp — a 3.4 needs more starting fuel than a 3.2, and 4x-then-decay is what cold-start enrichment looks like. Name it from the ECU Manager cold start / cranking screens with the merge open."
     },
     {
       "name": "Lambda sensor setting, per sensor",
@@ -198,6 +310,17 @@
       "status": "candidate",
       "evidence": "0x06FE6 went 00 -> 03 between Z4 config 2_1_25 and 2_1_25test; 0x06FD5-0x06FD7 went 00 00 00 -> 03 03 03 between Z4QRW23 and its AFTERCLASS save. Stable across unrelated tunes.",
       "hypothesis": "possibly UI or display state rather than calibration; low priority"
+    },
+    {
+      "name": "Unattributed — stroker branch, 11-site u16 axis",
+      "offset": "0x0BD8E",
+      "end": "0x0BDA3",
+      "element": "u16",
+      "count": 11,
+      "stride": 2,
+      "status": "candidate",
+      "evidence": "one of only three calibration regions the 3.4-stroker branch changed from Z4 config 2_1_25. An ascending axis: 900..1800 step 100 on the 2_1_25 line, 500..1500 step 100 on the stroker — the same 11 sites slid down 400. Sits in the axis block that holds the other table axes. Copied verbatim into the 8_7_26 stroker merge.",
+      "hypothesis": "if the units are RPM it brackets idle — an idle-region axis lowered for the longer-stroke motor. Whichever ECU Manager table shows sites 500-1500 in the merge is the owner."
     }
   ],
   "no_global_checksum": {
@@ -438,8 +561,9 @@
       {
         "n": 6,
         "title": "Identify one table — the only way in",
-        "screens": "any table you can name: main fuel, main ignition",
-        "note": "The tuning tables ARE in the file, unencrypted and table-shaped: 173 ascending u16 runs, an axis at 0x01004 reading 0, 500, 550, 600 on this car against 0, 673, 704, 753 on the factory file, and a block at 0x01FBA of ten rows of twenty at a 0x28 stride. What is missing is any statement of WHICH table is which. Change ONE cell, in a table you can name, to a distinctive value — and write down what it read before, because the before/after pair is what decodes it rather than merely locating it.",
+        "screens": "any table you can name that is NOT main fuel or main ignition: lambda aim, a compensation table, the aux table",
+        "done_partially": "Fuel Main and Ign Main were identified on 2026-08-07 from ECU Manager screenshots — see calibration_tables.tables. This item stays open for every OTHER table, and one cell-edit save would also settle the two RPM axes, which are probable on geometry rather than confirmed.",
+        "note": "The tuning tables ARE in the file, unencrypted and table-shaped: 173 ascending u16 runs, an axis at 0x01004 reading 0, 500, 550, 600 on this car against 0, 673, 704, 753 on the factory file, and a block at 0x01FBA of ten rows of twenty at a 0x28 stride. Change ONE cell, in a table you can name, to a distinctive value — and write down what it read before, because the before/after pair is what decodes it rather than merely locating it.",
         "columns": [
           "Field",
           "Reads now",
@@ -490,24 +614,204 @@
     "minimal_pair": "Neither binary is documented, so the only reliable way to locate a setting\nis a minimal pair: two files differing by one deliberate change. These are the saves left to\nmake. The value of each is not the byte it finds but the array it exposes &mdash; one aux\nedit revealed a seven-entry table."
   },
   "calibration_tables": {
-    "status": "candidate",
-    "scope_note": "This map's fields are IO and communications. The tuning tables are deliberately not mapped and this entry does not map them either — it records that they are FINDABLE, and how, so that nobody concludes from the scope note that the file does not contain them.",
-    "finding": "The calibration is in the file, unencrypted, and table-shaped. 173 ascending u16 runs of six or more values; the longest look like axis breakpoints, and there are regular-stride blocks that read as tables.",
-    "examples": [
-      "0x01004  27 ascending u16 — an axis. Reads 0, 500, 550, 600, 650, 700 ... on the Z4 and 0, 673, 704, 753, 818 ... on both the 4.0 litre and the factory file. Round numbers on one and not the others is a person having typed them.",
-      "0x01FBA  10 rows of 20 u16 at a 0x28 stride, every row ascending, each starting ~100 above the last. Followed by ten identical rows, which is what an unused half of a block looks like."
-    ],
-    "evidence_that_it_is_calibration": "Cross-tune behaviour, which is stronger than shape. Row 0 of the 0x1FBA block is identical on two Z4 tunes, entirely different on the 4.0 litre, and flat at 3200 across the whole row on the factory Start.e35 — uniform default, shaped once tuned. 20% of the file (15,264 bytes) differs between the Z4 and the 4.0 litre.",
-    "what_is_missing": "An anchor. Nothing here says WHICH table any block is. Naming them from shape and plausible values is precisely the move that produced per-cylinder lambda channels 3, 4 and 5 on a six-cylinder engine with two sensors. One controlled edit — change a single known cell in ECU Manager, save, diff — identifies a table and its axes at once, the same way the aux table was pinned.",
-    "minimal_pairs_available": {
+    "status": "partially mapped",
+    "scope_note": "This map's fields are IO and communications. The two MAIN tuning tables are now mapped below; every other table (lambda aim, compensations, boost, the 0x01FBA block) remains unmapped. The earlier finding that the whole calibration is findable-but-anonymous is kept under history.",
+    "anchor": {
+      "date": "2026-08-07",
+      "method": "ECU Manager screenshots of Z4 config 12_19_25test showing the Fuel Main and Ign Main grids. Every visible cell — 60 fuel, 60 ignition — was searched for as a x10 u16-le sequence; each table matched one offset family, and decoding the file at those offsets reproduces the screenshots cell for cell, including the seven identical ignition rows at loads 30-90. This is the anchor item 6 of the checklist was written to obtain, provided by screenshots instead of a save.",
+      "limits": "A screenshot pins VALUES as well as a controlled edit does — it states what ECU Manager displays for named cells of a named table. It is weaker for AXIS attribution: the RPM values on screen (0-2500) match many ascending runs in the file, so the axis offsets below are pinned by geometry and cross-tune covariation and carry status probable, not confirmed."
+    },
+    "value_encoding": "s16 little-endian, value x10, for both tables (16.5% stored 165, 11.0 deg stored 110). s16 rather than u16 because ignition can be ATDC and a load axis can span vacuum; every observed value is small and positive so the distinction has not yet mattered.",
+    "round_trip": {
       "status": "confirmed",
-      "finding": "The twelve tunes were searched pairwise for a near-minimal pair that would identify a table without needing the vendor tool. None does. The most minimal pairs isolate things already mapped, or things nobody labelled.",
-      "pairs": [
+      "date": "2026-08-07",
+      "evidence": "a file written by write_table_cell — Fuel Main (Effcy 0, RPM 0) 16.5 -> 17.0, raw 165 -> 170, plus a renamed config string — opened cleanly in ECU Manager and displayed 17.0. Hand-written bytes are accepted with nothing recomputed, which is the no_global_checksum finding exercised in the writing direction.",
+      "caution": "the first verification file kept the original config name and could not be told apart from the original in ECU Manager's title bar — a 17.3 reading during that attempt turned out to be the wrong file open. A written test file must always change the name string too; e35_tables.py --set now renames it to the output filename automatically."
+    },
+    "leftover_values": "Unused slots of a table hold stale leftovers, not zeros or an empty marker. Fuel row 0 reads plausible values through column 18 (RPM 9000) and jumps to a stale 22.0 at column 19; fuel rows 14+ are garbage on the Z4 tunes but hold six MORE real rows on the 4.0-litre tune, whose Effcy axis has 20 sites. Used extent therefore comes from the AXES — the strictly-ascending run from slot 0 — never from scanning the data for a boundary.",
+    "tables": [
+      {
+        "name": "Fuel Main",
+        "screen": "Fuel > Main (% of IJPU)",
+        "status": "confirmed",
+        "unit": "% IJPU",
+        "element": "s16",
+        "scale": 0.1,
+        "values_offset": "0x02302",
+        "row_stride": "0x50",
+        "col_slots": 40,
+        "row_order": "row 0 = lowest Effcy = the BOTTOM row of the ECU Manager grid; rows ascend with the y axis",
+        "x_axis": {
+          "name": "RPM",
+          "offset": "0x0AC74",
+          "window": 40,
+          "element": "u16",
+          "scale": 1,
+          "status": "probable",
+          "evidence": "reads 0-9000 in 500s, 19 sites, on every Z4 tune, and the fuel rows show a value discontinuity at exactly column 19; sits exactly 40 slots (one row stride) before the Effcy axis, matching the table's column allocation. On the 4.0-litre it reads 0, 500, 750 ... — a different tuner's different breakpoints at the same offset."
+        },
+        "y_axis": {
+          "name": "Effcy %",
+          "offset": "0x0ACC4",
+          "window": 24,
+          "element": "u16",
+          "scale": 0.1,
+          "status": "confirmed",
+          "evidence": "the screenshot's row labels (0, 2, 5, 10 ... 60) match exactly one location in the whole file, x10 at 0x0ACC4. Run is 14 on every Z4 tune and the fuel region holds exactly 14 real rows — row 15 is garbage. On the 4.0-litre the run is 20 and the region holds 20 real rows. Site count and populated rows covary across unrelated calibrations."
+        },
+        "evidence": "all 60 screenshot cells match at 0x02302 + row*0x50 + col*2, x10: row 0 col 0 reads 165 = the highlighted 16.5, row 13 col 0 reads 389 = the 38.9 at Effcy 60.",
+        "resolves": "the 2_1_25-vs-Stroker minimal pair recorded under history: its three runs at 0x0230A, 0x02358 and 0x023A8 are Fuel Main row 0 col 4 (RPM 2000), row 1 col 3 and row 2 col 3 (RPM 1500) — someone reshaping low-efficiency fueling below 2000 RPM."
+      },
+      {
+        "name": "Lambda Table",
+        "screen": "the La1/La2 Aim table — ECU Manager shows it as 'Lambda Table (Lambda)'",
+        "status": "confirmed",
+        "unit": "lambda",
+        "element": "s16",
+        "scale": 0.01,
+        "values_offset": "0x00E22",
+        "row_stride": "0x28",
+        "col_slots": 20,
+        "row_order": "row 0 = lowest Load = the BOTTOM row of the ECU Manager grid; rows ascend with the y axis",
+        "x_axis": {
+          "name": "RPM",
+          "offset": "0x0C398",
+          "window": 20,
+          "element": "u16",
+          "scale": 1,
+          "status": "probable",
+          "evidence": "reads 500, 1000, 2000 ... 9000 — 10 sites, non-uniform exactly as the screenshot's column header, and every table row goes stale at exactly column 10. Allocated 20 slots, the table's column allocation, with the Load axis immediately after — the same axis-pair geometry as Fuel Main."
+        },
+        "y_axis": {
+          "name": "Load %",
+          "offset": "0x0C3C0",
+          "window": 11,
+          "element": "u16",
+          "scale": 0.1,
+          "status": "probable",
+          "evidence": "reads 0, 5, 10, 20 ... 90 — 11 sites for the 11 populated rows; the screenshot's visible rows 0-80 match cell for cell, including rows 0.0 and 5.0 being identical. Window pinned at 11 because the 8-value RPM-shaped curve at 0x0FDA sits exactly where a 12th row would - if a tune ever uses more load sites here, this window under-reads and needs revisiting."
+        },
+        "evidence": "screenshot anchor 2026-08-09: all 60 visible cells match x100 at 0x00E22 + row*0x28 + col*2 — the highlighted 1.00 at (500 RPM, load 0) is row 0 col 0 reading 100. This is the table the logged La1 Aim Value (0.88-0.93) is interpolated from, and having it mapped is what lets a DASH log — which carries lambda but not the aim channel — drive fuel corrections.",
+        "observed": "aims: 1.00 at light load falling to 0.88 by load 70+, with stale 0.80/0.90 leftovers beyond column 9 — the visible history of a table that once had more RPM sites."
+      },
+      {
+        "name": "Fuel AT Comp",
+        "screen": "Fuel AT Comp (% Trim) — air-temperature fuel compensation",
+        "status": "confirmed",
+        "unit": "% trim",
+        "element": "s8",
+        "scale": 0.5,
+        "values_offset": "0x02DA2",
+        "row_stride": "0x1A",
+        "col_slots": 26,
+        "row_order": "row 0 = Effcy 0 = the BOTTOM row of the ECU Manager grid",
+        "x_axis": {
+          "name": "AT C",
+          "offset": "0x0AFD8",
+          "window": 26,
+          "element": "s16",
+          "scale": 0.1,
+          "status": "candidate",
+          "evidence": "-50..200 C in 10s, 26 sites — the axis values are certain (the screenshot's -50..0 header matches and the row is 26 cells), but FOUR identical copies exist (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per comp table, and which copy this table reads is not established. Any copy yields the same sites."
+        },
+        "y_axis": {
+          "name": "Effcy %",
+          "offset": "0x0B00C",
+          "window": 5,
+          "element": "u16",
+          "scale": 0.1,
+          "status": "candidate",
+          "evidence": "0, 25, 50, 75, 100 — five sites for the screenshot's five rows; a copy follows each of the four temp axes, same which-copy ambiguity as the x axis."
+        },
+        "evidence": "screenshot anchor 2026-08-09: the visible cells 17.0/14.0/10.5/7.5/5.5/4.0 match at HALF-value u8 — 34, 28, 21 ... at 0x02DA2, five identical 26-byte rows. s8 x0.5 %/bit: the full row runs +17 at -50 C through zero at +20 C to a flat -12 when hot, which is air-density physics, and the logged Fuel AT Comp (-1.1..0 in warm weather) interpolates from exactly this curve. First one-byte-per-cell table found; the reader learned element sizes from it.",
+        "observed": "all five load rows identical — the tuner never load-shaped it."
+      },
+      {
+        "name": "Fuel ET Comp",
+        "screen": "Adjust > Fuel > Compensations > Engine Temp — 'Fuel ET Comp (% Trim)'",
+        "status": "confirmed",
+        "unit": "% trim",
+        "element": "u8",
+        "scale": 1,
+        "values_offset": "0x02EC0",
+        "row_stride": "0x1A",
+        "col_slots": 26,
+        "row_order": "row 0 = Effcy 0 = the BOTTOM row of the ECU Manager grid",
+        "x_axis": {
+          "name": "ET C",
+          "offset": "0x0B022",
+          "window": 26,
+          "element": "s16",
+          "scale": 0.1,
+          "status": "candidate",
+          "evidence": "one of the four identical -50..200 C temp-axis copies; which copy is this table's is not established. The screenshot's visible header (-40..10) is the axis scrolled one column right — the -50 cell exists in the file holding 80."
+        },
+        "y_axis": {
+          "name": "Effcy %",
+          "offset": "0x0B056",
+          "window": 5,
+          "element": "u16",
+          "scale": 0.1,
+          "status": "candidate",
+          "evidence": "0, 25, 50, 75, 100 — the copy following the second temp axis; same which-copy ambiguity."
+        },
+        "evidence": "screenshot anchor 2026-08-09: the visible cells 72/63/55/45/35/22 match at u8 x1 — five identical 26-byte rows at 0x02EC0, whose column 0 (off-screen at -50 C) holds 80 and which reach 0 at +70 C. A THIRD value encoding for the format: Fuel Main s16 x0.1, Fuel AT Comp s8 x0.5, this one u8 x1 — every comp table's encoding must be established, not assumed.",
+        "observed": "all five load rows identical, like Fuel AT Comp — warm-up fueling was never load-shaped. The logged Fuel ET Comp (0..+19% during warm-up) interpolates from this curve."
+      },
+      {
+        "name": "Ign Main",
+        "screen": "Ignition > Main (deg BTDC)",
+        "status": "confirmed",
+        "unit": "deg BTDC",
+        "element": "s16",
+        "scale": 0.1,
+        "values_offset": "0x01072",
+        "row_stride": "0x6E",
+        "col_slots": 55,
+        "row_order": "row 0 = lowest Load = the BOTTOM row of the ECU Manager grid; rows ascend with the y axis",
+        "x_axis": {
+          "name": "RPM",
+          "offset": "0x0AF5C",
+          "window": 55,
+          "element": "u16",
+          "scale": 1,
+          "status": "probable",
+          "evidence": "reads 0-9500 in 500s, 20 sites, on every Z4 tune; ignition rows carry shaped advance through column 19 and a stale constant 30.0 from column 20 on — the boundary lands exactly at the run length."
+        },
+        "y_axis": {
+          "name": "Load %",
+          "offset": "0x0AFE2",
+          "window": 28,
+          "element": "s16",
+          "scale": 0.1,
+          "status": "probable",
+          "evidence": "reads 0-200 in 10s, 21 sites, on every Z4 tune. The screenshot maps onto the file only under this reading: rows 0/10/20 are distinct, then loads 30-90 are seven identical rows — file rows 0, 1, 2 distinct, then exactly seven identical rows 3-9. The alternative 26-site reading that starts at the -50..-10 stored just before this offset puts flat 20.0-deg rows where the screenshot shows shaped ones, and is ruled out."
+        },
+        "evidence": "all 60 screenshot cells match at 0x01072 + row*0x6E + col*2, x10; the highlighted 11.0 at (0 RPM, load 0) is row 0 col 0 reading 110.",
+        "observed": "rows 11-20 (loads 110-200) are flat 20.0/22.0-deg defaults on the Z4 — that half of the table was never tuned; rows 21+ of the region are zero."
+      }
+    ],
+    "open_questions": [
+      "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four identical copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a 5-site Effcy axis. Which copy belongs to which comp table is the remaining question.",
+      "The Ign Main Load axis offset 0x0AFE2 is therefore INSIDE the first temperature axis — its tail (0..200 in 10s) is numerically identical to the load sites, so every read has been correct, but the load axis's true storage is one of several identical 0..200 runs (0x0B1E2, 0x0B220, ...) and the attribution is open. The row-pattern evidence that the ign table HAS 21 load rows 0-200 stands on its own.",
+      "Where each axis's site COUNT is stored. The ascending-run heuristic reproduces every observed table, but a count field must exist somewhere; a controlled edit that shortens an axis would locate it.",
+      "Ign AT Comp AND Ign ET Comp are both ALL ZEROS with five load rows (screenshots 2026-08-09) — invisible to value-search: the zero field starting 0x02FDE, right after the comp-table block, is the natural suspect but unprovable from bytes. One distinctive-value edit save on either screen locates both by adjacency and settles the temp-axis-copy attribution for all four comps.",
+      "The zero Ign ET Comp table CONTRADICTS the logs: the ECU's own Ign ET Comp channel reaches +14 deg (2024) and +9.7 deg (Feb 2026) during warm-up while every visible ignition compensation — AT, ET, Comp 1, Comp 2 — is flat zero (screens checked 2026-08-09; Comp 1/2 reported zero by the owner). The 'Standard'/'Z4' tabs are layout pages, not configs, so that explanation is dead too. Whatever produces the logged warm-up advance is not any compensation table ECU Manager shows for this calibration: an ECU-internal cold strategy, an idle-control contribution folded into the channel, or a table set not reachable from these menus. Unresolved and recorded rather than guessed at; the six-row 0x02E24/0x02F42 blocks remain candidates for whatever that source is."
+    ],
+    "history": {
+      "note": "What this section said before the screenshot anchor existed, kept because the observations still hold for everything OUTSIDE the two main tables.",
+      "finding": "The calibration is in the file, unencrypted, and table-shaped. 173 ascending u16 runs of six or more values; the longest look like axis breakpoints, and there are regular-stride blocks that read as tables.",
+      "examples_still_unmapped": [
+        "0x01004  RESOLVED 2026-08-09: this was never an RPM axis — it is the LA1/LA2 characteristic tables, lambda x1000, now mapped as fields. Kept here because the wrong reading ('round numbers is a person having typed them') stood for a week and the correction is worth remembering: ascending numbers with no owner can be values as easily as sites.",
+        "0x01FBA  10 rows of 20 u16 at a 0x28 stride, every row ascending, each starting ~100 above the last (1100..6000), followed by ten identical rows — an unused half. The 20-point curve just before it turned out to be Fuel Injection Timing (mapped 2026-08-09), so this block is its 20-column neighbour. Injection-timing-vs-something is dead as a hypothesis for the block itself (that table is 1-D); dwell-vs-battery-voltage stays alive — the logged Ignition Dwell Time spans 2430-3980 us, inside the block's 1100..6000, and ten used rows suit a voltage axis. A screenshot of Ignition > Dwell Time decides."
+      ],
+      "evidence_that_it_is_calibration": "Cross-tune behaviour, which is stronger than shape. Row 0 of the 0x1FBA block is identical on two Z4 tunes, entirely different on the 4.0 litre, and flat at 3200 across the whole row on the factory Start.e35 — uniform default, shaped once tuned. 20% of the file (15,264 bytes) differs between the Z4 and the 4.0 litre.",
+      "minimal_pairs": [
         "Frank.e35 vs Z4QRWTune.e35 - 9 bytes, all inside the config name string. The SAME calibration saved twice under different names; 'Fran2' against 'Z4QRWTune'. Identical everywhere else.",
         "Z4QRW23.e35 vs its AFTERCLASS save - 17 bytes: the name, and 0x06FD5-0x06FD7, which is the already-recorded unattributed field that toggles 00 <-> 03. A whole session and nothing in the calibration moved.",
-        "Z4 config 2_1_25.e35 vs Z4-3.4Stroker404whp.e35TC.e35 - 62 bytes in six small runs, three of them at 0x0230A, 0x02358 and 0x023A8, spaced about 0x50 apart, which is the shape of rows in one table. Targeted edits by someone who knew what they were changing - but nothing records what that was, so it anchors nothing."
+        "Z4 config 2_1_25.e35 vs Z4-3.4Stroker404whp.e35TC.e35 - 62 bytes in six small runs, three now decoded as Fuel Main cells (see the Fuel Main entry), the rest still unattributed."
       ],
-      "conclusion": "Identifying a table needs an edit whose meaning is known at the time it is made. Diffing files somebody else saved locates regions and names none of them. ECU Manager is not installed on this machine either, so the edit has to be made where the tool is."
+      "superseded_conclusion": "This section used to end: identifying a table needs an edit made where ECU Manager is, because no minimal pair among the saved tunes names anything. Both halves aged out on 2026-08-07 — ECU Manager is running on the owner's machine, and the anchor arrived as screenshots rather than a save."
     }
   }
 }

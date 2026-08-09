@@ -125,9 +125,11 @@ This settles 392 channel names for the price of looking at a screen. ECU Manager
 
 ## Save 6 — Identify one table — the only way in
 
-**Screens:** any table you can name: main fuel, main ignition
+**Screens:** any table you can name that is NOT main fuel or main ignition: lambda aim, a compensation table, the aux table
 
-The tuning tables ARE in the file, unencrypted and table-shaped: 173 ascending u16 runs, an axis at 0x01004 reading 0, 500, 550, 600 on this car against 0, 673, 704, 753 on the factory file, and a block at 0x01FBA of ten rows of twenty at a 0x28 stride. What is missing is any statement of WHICH table is which. Change ONE cell, in a table you can name, to a distinctive value — and write down what it read before, because the before/after pair is what decodes it rather than merely locating it.
+**Partly done.** Fuel Main and Ign Main were identified on 2026-08-07 from ECU Manager screenshots — see calibration_tables.tables. This item stays open for every OTHER table, and one cell-edit save would also settle the two RPM axes, which are probable on geometry rather than confirmed.
+
+The tuning tables ARE in the file, unencrypted and table-shaped: 173 ascending u16 runs, an axis at 0x01004 reading 0, 500, 550, 600 on this car against 0, 673, 704, 753 on the factory file, and a block at 0x01FBA of ten rows of twenty at a 0x28 stride. Change ONE cell, in a table you can name, to a distinctive value — and write down what it read before, because the before/after pair is what decodes it rather than merely locating it.
 
 | Field | Reads now | Set to |
 |---|---|---|

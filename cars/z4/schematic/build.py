@@ -180,7 +180,12 @@ def write_checklist_md(fn, m, out):
         L += ["", "After each save:", "", "```bash", c["command"], "```"]
     for s in c["saves"]:
         L += ["", "---", "", f"## {'Save' if s.get('filename') else 'Item'} {s['n']} — {s['title']}", "",
-              f"**Screens:** {s['screens']}", "", s.get("note", ""), ""]
+              f"**Screens:** {s['screens']}", ""]
+        # An item can be partly settled by evidence that arrived some other way
+        # — the tables were pinned by screenshots, not by this checklist's save.
+        if s.get("done_partially"):
+            L += [f"**Partly done.** {s['done_partially']}", ""]
+        L += [s.get("note", ""), ""]
         cols = s.get("columns", [])
         L += ["| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]
         L += ["| " + " | ".join(r) + " |" for r in s.get("rows", [])]
@@ -222,7 +227,9 @@ def render_checklist(label, m):
         out.append(
             f'<div class="save"><b>{"Save" if s.get("filename") else "Item"} {s.get("n")} &mdash; {esc(s.get("title"))}</b>'
             f'<p class=m><b>Screens:</b> {esc(s.get("screens"))}</p>'
-            f'<p class=m>{esc(s.get("note"))}</p>'
+            + (f'<p class=m><b>Partly done.</b> {esc(s["done_partially"])}</p>'
+               if s.get("done_partially") else "")
+            + f'<p class=m>{esc(s.get("note"))}</p>'
             f'<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
             + (f'<p class=m>Save as <code>{esc(s.get("filename"))}</code></p>' if s.get("filename") else "")
             + "".join(f'<p class=m>&rarr; {esc(x)}</p>' for x in s.get("after", []))

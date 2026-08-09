@@ -47,9 +47,31 @@ def as_int(x, default=None):
     return int(x, 16) if isinstance(x, str) and x.lower().startswith("0x") else int(x)
 
 
+def table_regions(m):
+    """The mapped calibration tables and their axes, as annotatable regions.
+
+    Synthesized from calibration_tables.tables rather than duplicated into
+    fields, so the table spec stays in one place. The values region is bounded
+    by the y-axis WINDOW, not the used sites — a diff can land in a row the
+    current axis does not reach (stale rows are real bytes too).
+    """
+    out = []
+    for t in (m.get("calibration_tables") or {}).get("tables", []):
+        base, stride = as_int(t["values_offset"]), as_int(t["row_stride"])
+        out.append({"offset": t["values_offset"], "name": f"{t['name']} values",
+                    "end": hex(base + stride * t["y_axis"]["window"] - 1),
+                    "status": t.get("status"), "_table": t})
+        for ax in ("x_axis", "y_axis"):
+            a = t[ax]
+            out.append({"offset": a["offset"], "status": a.get("status"),
+                        "end": hex(as_int(a["offset"]) + a["window"] * 2 - 1),
+                        "name": f"{t['name']} {a['name']} axis"})
+    return out
+
+
 def entries(m):
     """Mapped regions, most specific first — a field beats the section holding it."""
-    return sorted(m.get("fields", []) + m.get("sections", []),
+    return sorted(m.get("fields", []) + m.get("sections", []) + table_regions(m),
                   key=lambda f: (as_int(f.get("end"), as_int(f.get("offset"), 0)) or 0)
                   - (as_int(f.get("offset"), 0) or 0))
 
@@ -105,6 +127,39 @@ def is_guid_churn(a, b, s, e):
             and all(c in GUID_CHARS for c in b[s:e + 1]))
 
 
+def axis_sites(d, ax):
+    """Used sites of an axis: the strictly-ascending run from slot 0.
+
+    Mirrors parsers/motec_e35._axis_sites; kept inline so this tool still runs
+    as a bare script next to the two files it is diffing.
+    """
+    off, vals = as_int(ax["offset"]), []
+    for i in range(ax["window"]):
+        vals.append(struct.unpack_from("<h", d, off + 2 * i)[0])
+        if i and vals[i] <= vals[i - 1]:
+            return [v * ax.get("scale", 1) for v in vals[:i]]
+    return [v * ax.get("scale", 1) for v in vals]
+
+
+def decode_cells(t, a, b, s, e):
+    """Which cell of a mapped table a run is, by axis value, before -> after."""
+    base, stride = as_int(t["values_offset"]), as_int(t["row_stride"])
+    xs, ys, scale = axis_sites(a, t["x_axis"]), axis_sites(a, t["y_axis"]), t.get("scale", 1)
+    esz = 1 if "8" in t.get("element", "s16") else 2   # comp tables are s8
+    fmt = {"u16": "<H", "s16": "<h", "u8": "<B", "s8": "<b"}[t.get("element", "s16")]
+    for o in range(s - ((s - base) % esz), e + 1, esz):
+        x = struct.unpack_from(fmt, a, o)[0]
+        y = struct.unpack_from(fmt, b, o)[0]
+        if x == y:
+            continue
+        r, rem = divmod(o - base, stride)
+        c = rem // esz
+        yv = f"{t['y_axis']['name']} {ys[r]:g}" if r < len(ys) else f"stale row {r}"
+        xv = f"{t['x_axis']['name']} {xs[c]:g}" if c < len(xs) else f"stale col {c}"
+        print(f"      {t['name']} ({yv}, {xv}): {x * scale:g} -> {y * scale:g}"
+              f" {t.get('unit', '')}")
+
+
 def report(a, b, r, m, survey, aux_decode):
     s, e = r
     n = e - s + 1
@@ -112,6 +167,8 @@ def report(a, b, r, m, survey, aux_decode):
     head = f"0x{s:05X}-0x{e:05X}  {n:>5} byte(s)"
     if f:
         print(f"  {head}   [{f.get('status','known')}: {f.get('name')}]")
+        if aux_decode and "_table" in f:
+            decode_cells(f["_table"], a, b, s, e)
         if aux_decode and f.get("encoding") == "aux_function":
             base = as_int(f["offset"])
             for o in range(s, e + 1):

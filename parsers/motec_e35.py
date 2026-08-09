@@ -131,6 +131,137 @@ def aux_function_names(map_path=None):
     return enc.get("order") or []
 
 
+def _load_map(map_path=None):
+    return json.loads((pathlib.Path(map_path) if map_path else
+                       FORMATS / "e35_map.json").read_text(encoding="utf-8"))
+
+
+def _axis_sites(data, off, window, fmt):
+    """Used sites of an axis: the strictly-ascending run from slot 0.
+
+    The run, not a trailing-zero trim, because unused table slots hold stale
+    leftovers — fuel row 0 reads real values through column 18 and a stale 22.0
+    at column 19, exactly where the axis run ends. See the map's
+    calibration_tables.leftover_values.
+    """
+    vals = [struct.unpack_from(fmt, data, off + 2 * i)[0] for i in range(window)]
+    n = 1
+    for i in range(1, window):
+        if vals[i] > vals[i - 1]:
+            n += 1
+        else:
+            break
+    return vals[:n]
+
+
+_FMT = {"u16": "<H", "s16": "<h", "u8": "<B", "s8": "<b"}
+
+
+def read_tables(data, map_path=None):
+    """The main fuel and ignition tables, sized by their axes.
+
+    Returns {table name: {unit, x, y, rows, warnings}} where rows[i][j] is the
+    scaled value at y site i, x site j — row 0 is the BOTTOM row of the ECU
+    Manager grid. Everything (offsets, strides, scales, axis windows) comes from
+    the map's calibration_tables.tables, so this reads whatever the evidence
+    says and nothing more.
+
+    The axis offsets are only established for the Z4 lineage — the factory and
+    4.0-litre tunes store their ign load axis starting at a different address
+    (see the map's open_questions). When an axis run is too short to be a real
+    axis the table is returned empty with a warning rather than sized by a
+    guess.
+    """
+    spec = _load_map(map_path)
+    out = {}
+    for t in (spec.get("calibration_tables") or {}).get("tables", []):
+        base = int(t["values_offset"], 16)
+        stride = int(t["row_stride"], 16)
+        vfmt = _FMT[t.get("element", "s16")]
+        vscale = t.get("scale", 1)
+        axes, warnings = {}, []
+        for key in ("x_axis", "y_axis"):
+            a = t[key]
+            sites = _axis_sites(data, int(a["offset"], 16), a["window"],
+                                _FMT[a.get("element", "u16")])
+            axes[key] = {"name": a["name"],
+                         "values": [v * a.get("scale", 1) for v in sites]}
+            if len(sites) < 2:
+                warnings.append(f"{a['name']} axis at {a['offset']} has no "
+                                "ascending run — not a Z4-lineage layout; "
+                                "table not read")
+        rows = []
+        if not warnings:
+            if len(axes["x_axis"]["values"]) > t["col_slots"]:
+                warnings.append("x axis run exceeds the table's column slots")
+            else:
+                esz = struct.calcsize(vfmt)   # comp tables are one byte per cell
+                for r in range(len(axes["y_axis"]["values"])):
+                    off = base + r * stride
+                    rows.append([struct.unpack_from(vfmt, data, off + esz * c)[0]
+                                 * vscale
+                                 for c in range(len(axes["x_axis"]["values"]))])
+        out[t["name"]] = {"unit": t.get("unit"), "status": t.get("status"),
+                          "scale": vscale,
+                          "x": axes["x_axis"], "y": axes["y_axis"],
+                          "rows": rows, "warnings": warnings}
+    return out
+
+
+def write_table_cell(data, table, y_value, x_value, value, map_path=None):
+    """A new calibration with one cell of one main table changed.
+
+    Addressed by AXIS VALUES (y_value=0, x_value=500 is the load-0 500-RPM
+    cell), which must match a site exactly — no interpolation, because a near
+    miss here would silently tune the wrong cell. Returns (new bytes, old
+    scaled value). The input is never modified; writing a FILE is the caller's
+    decision and overwriting one should be nobody's.
+
+    There is no checksum to maintain — the map's no_global_checksum is what
+    makes this a two-byte operation.
+    """
+    spec = _load_map(map_path)
+    t = next(x for x in spec["calibration_tables"]["tables"]
+             if x["name"] == table)
+    tab = read_tables(data, map_path)[table]
+    if tab["warnings"]:
+        raise ValueError(f"{table}: axes unresolved for this file: "
+                         f"{'; '.join(tab['warnings'])}")
+    try:
+        r = tab["y"]["values"].index(y_value)
+        c = tab["x"]["values"].index(x_value)
+    except ValueError:
+        raise ValueError(
+            f"{table} has no site ({tab['y']['name']}={y_value}, "
+            f"{tab['x']['name']}={x_value}); sites are "
+            f"{tab['y']['values']} by {tab['x']['values']}") from None
+    vfmt = _FMT[t.get("element", "s16")]
+    off = (int(t["values_offset"], 16) + r * int(t["row_stride"], 16)
+           + struct.calcsize(vfmt) * c)
+    raw = int(round(value / t.get("scale", 1)))
+    new = bytearray(data)
+    struct.pack_into(vfmt, new, off, raw)
+    return bytes(new), tab["rows"][r][c]
+
+
+def set_config_name(data, name, map_path=None):
+    """A copy of the calibration with the config name string replaced.
+
+    Every written test file gets a new name because ECU Manager's title bar
+    shows the INTERNAL name, not the filename — a verification copy that kept
+    the original's name proved indistinguishable from the original on screen,
+    and one wrong-file reading cost an afternoon. See the map's
+    calibration_tables.round_trip.
+    """
+    f = next(x for x in _load_map(map_path)["fields"]
+             if x["name"] == "Config name string")
+    lo, hi = int(f["offset"], 16), int(f["end"], 16)
+    raw = name.encode("ascii")[:hi - lo]
+    new = bytearray(data)
+    new[lo:hi + 1] = raw + b"\x00" * (hi + 1 - lo - len(raw))
+    return bytes(new)
+
+
 def parse_ecu(path, tunes_dir=None):
     data, runs = ascii_runs(path, 4)
     name = next((s for o, s in runs if 0x2c00 < o < 0x2d00), "?")
