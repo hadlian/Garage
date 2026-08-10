@@ -14,6 +14,12 @@ The section vocabulary, deliberately small:
     kv      titled facts as label/value pairs — device identity, counts
     table   headers and string rows
     note    a paragraph of caveat or context; tone "w" renders as a warning
+    legend  titled swatch/label pairs naming a colour class vocabulary
+
+A table cell may also be a (text, class) pair; the class names a signal
+colour the renderer draws as a swatch beside the text, and a legend section
+is what explains those classes. A page that colours cells without a legend
+explaining them is the failure the legend kind exists to prevent.
 
 Confidence travels with the data: where a parser's own docstring warns that a
 read is indicative (the C1212 string scan) or a map records a field as
@@ -42,6 +48,13 @@ def table(title, headers, rows, note=""):
 
 def note(text, tone=""):
     return {"kind": "note", "text": text, "tone": tone}
+
+
+def legend(title, items, note=""):
+    """Swatch/label pairs: items are (class, label), the class naming a
+    --c-<class> colour the renderer supplies. Emit one before any table whose
+    cells carry that class."""
+    return {"kind": "legend", "title": title, "items": items, "note": note}
 
 
 def device_sections(fmt, path, parsed, device):

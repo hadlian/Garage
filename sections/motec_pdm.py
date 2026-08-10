@@ -1,6 +1,13 @@
 """MoTeC PDM configuration -> sections. The XML states everything it knows,
 so this is the one format whose default page can afford to be thorough."""
-from . import kv, table, note
+from . import kv, legend, table, note
+
+# The signal classes the parser assigns to each output (parsers/motec_pdm.py
+# CLASS), with the labels the Z4 schematic's legend established. "in" is the
+# hardwired inputs' own class, not an output fallback.
+SIGNALS = [("eng", "Engine / driveline"), ("fuel", "Fuel"), ("abs", "ABS"),
+           ("light", "Lighting"), ("cab", "Cabin / body"),
+           ("in", "Hardwired input")]
 
 
 def _trigger(groups, unresolved):
@@ -25,17 +32,21 @@ def sections(path, d, device):
                          ("Inputs", len(d["inputs"])),
                          ("Conditions", len(d["conditions"]))])]
 
+    if d["outputs"] or d["inputs"]:
+        out.append(legend("Signal legend", SIGNALS))
     if d["outputs"]:
         out.append(table(
             "Outputs", ["Pin", "Output", "Max A", "Retries", "Flags", "Trigger"],
-            [[o["pin"], o["name"], o["amps"], o["retries"], _flags(o),
+            [[o["pin"], (o["name"], o["cls"]) if o["cls"] else o["name"],
+              o["amps"], o["retries"], _flags(o),
               _trigger(o["groups"], o["unresolved"])] for o in d["outputs"]],
             note="Operator codes are inferred from operand context — see "
                  "formats/pdm_operators.json for the confidence per code. "
-                 "Codes rendered op<n> could not be pinned down."))
+                 "Codes rendered op<n> could not be pinned down. An output "
+                 "with no swatch is one the class list does not cover."))
     if d["inputs"]:
         out.append(table("Inputs", ["Pin", "Name"],
-                         [[i["pin"], i["name"]] for i in d["inputs"]]))
+                         [[i["pin"], (i["name"], "in")] for i in d["inputs"]]))
     if d["conditions"]:
         out.append(table("Conditions", ["Name", "Logic"],
                          [[c["name"], _trigger(c["groups"], c["unresolved"])]

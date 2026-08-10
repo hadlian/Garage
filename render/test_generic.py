@@ -66,6 +66,14 @@ with tempfile.TemporaryDirectory() as td:
     check("Z4 page carries confidence classes", 'class="st-confirmed"' in page)
     check("Z4 page carries the status legend",
           'class="legend"' in page and "location solid, meaning inferred" in page)
+
+    # the signal classes the PDM/dash sections colour cells with must be
+    # explained on-page, and the swatch colours defined
+    check("Z4 page carries the signal legend",
+          "Signal legend" in page and "Engine / driveline" in page)
+    check("Z4 page carries the dash pin-kind legend", "Pin kinds" in page)
+    check("Z4 page defines the swatch colours", "--c-eng:" in page)
+    check("Z4 page draws classed cells as swatches", 'class="dot"' in page)
     check("Z4 page admits the unmapped remainder", "unmapped" in page)
 
     # ------------------------------------------------------------------ M3

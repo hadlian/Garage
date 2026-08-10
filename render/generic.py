@@ -47,6 +47,8 @@ border-radius:8px;overflow:hidden;font-size:12.5px;margin:0 0 16px}
 .k b{display:block;font-size:11px;color:var(--tm);font-weight:600}
 h3{font-size:13.5px;margin:20px 0 8px;color:var(--tp)}
 .devmeta{color:var(--tm);font-size:12px;margin:-8px 0 14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;
+vertical-align:-1px}
 td.st-confirmed,.st-confirmed{color:var(--good)}
 td.st-probable,.st-probable{color:var(--warn)}
 td.st-candidate,.st-candidate{color:var(--crit)}
@@ -57,6 +59,25 @@ border:1px solid var(--bd);border-radius:8px;font-size:12px;margin:0 0 16px}
 """
 
 STATUSES = ("confirmed", "probable", "candidate")
+
+# The signal palette behind the --c-<class> variables the section vocabulary
+# names — same classes, labels and colours as the Z4 schematic's legends
+# (cars/z4/schematic/build.py LEGEND / DASH_LEGEND), so an output reads the
+# same colour on both pages. The classes come from the parsers; which of them
+# a page explains is the sections' business, via the legend kind.
+PALETTE = {
+    "eng":   ("#c0492b", "#e0704f"),
+    "fuel":  ("#b8860b", "#e0ab2b"),
+    "abs":   ("#2f6fa8", "#5fa0d8"),
+    "light": ("#7a5aa8", "#a98ad8"),
+    "cab":   ("#2f8a68", "#4fbf94"),
+    "in":    ("#6b6a63", "#9a998f"),
+    "din":   ("#2f6fa8", "#5fa0d8"),
+    "dspd":  ("#2f8a68", "#4fbf94"),
+    "dout":  ("#c0492b", "#e0704f"),
+}
+SIG_LIGHT = "".join(f"--c-{k}:{v[0]};" for k, v in PALETTE.items())
+SIG_DARK = "".join(f"--c-{k}:{v[1]};" for k, v in PALETTE.items())
 
 # The three confidence words, in the same semantic colours they carry on every
 # page, with the meanings the offset maps define — see e.g. formats/
@@ -76,6 +97,10 @@ def status_legend():
 
 
 def _td(v):
+    if isinstance(v, tuple):   # (text, class): a swatch in the class's colour
+        text, key = v
+        return (f'<td><i class="dot" style="background:var(--c-{esc(key)})">'
+                f'</i>{esc(text)}</td>')
     cls = f' class="st-{v}"' if v in STATUSES else ""
     return f"<td{cls}>{esc(v)}</td>"
 
@@ -84,6 +109,14 @@ def _render(sec):
     if sec["kind"] == "note":
         tone = " w" if sec.get("tone") == "w" else ""
         return f'<div class="note{tone}">{esc(sec["text"])}</div>'
+    if sec["kind"] == "legend":
+        items = "".join(
+            f'<span class="lg"><i style="background:var(--c-{esc(k)})"></i>'
+            f'{esc(l)}</span>' for k, l in sec["items"])
+        body = f'<h3>{esc(sec["title"])}</h3><div class="legend">{items}</div>'
+        if sec.get("note"):
+            body += f'<div class="note w">{esc(sec["note"])}</div>'
+        return body
     if sec["kind"] == "kv":
         cards = "".join(f'<div class="k"><b>{esc(l)}</b>{esc(v)}</div>'
                         for l, v in sec["items"])
@@ -177,7 +210,7 @@ def build_default(car_dir, date_str=None, out=None):
                 'its exports say.</footer>')
 
     doc = document(f'{esc(car["car"])} — garage default page',
-                   stylesheet("", "", EXTRA_CSS), chr(10).join(body))
+                   stylesheet(SIG_LIGHT, SIG_DARK, EXTRA_CSS), chr(10).join(body))
     out = pathlib.Path(out or (car_dir / "schematic" /
                                f"{car_dir.name}_schematic.html"))
     out.parent.mkdir(exist_ok=True)

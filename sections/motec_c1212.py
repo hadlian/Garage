@@ -1,7 +1,12 @@
 """MoTeC C1212 dash -> sections. parse_dash's own warning applies to the
 whole format: the record layout is unpublished, most reads are string scans,
 and the page must say so rather than render the same tables as an XML's."""
-from . import kv, table, note
+from . import kv, legend, table, note
+
+# Pin kinds in the colours the Z4 schematic's dash legend established.
+KIND_CLS = {"input": "din", "speed": "dspd", "output": "dout"}
+KINDS = [("din", "Analog / digital input"), ("dspd", "Speed input"),
+         ("dout", "Output")]
 
 
 def sections(path, d, device):
@@ -17,6 +22,8 @@ def sections(path, d, device):
              "formats/c1212_map.json.", tone="w"),
     ]
 
+    if d["devices"]:
+        out.append(legend("Pin kinds", KINDS))
     for i, dev in enumerate(d["devices"]):
         # Biggest device first is the dash itself (parse_pins' ordering); an
         # expander announces itself only through its calibration names.
@@ -29,8 +36,10 @@ def sections(path, d, device):
         out.append(table(
             f"Pins — {label}",
             ["Ordinal", "Connector", "Kind", "Channel", "Calibration", "Sensor"],
-            [[p["n"], p["conn"], p["kind"], p["chan"], p["cal"], p["sensor"]]
-             for p in dev["pins"]],
+            [[p["n"], p["conn"],
+              (p["kind"], KIND_CLS[p["kind"]]) if p["kind"] in KIND_CLS
+              else p["kind"],
+              p["chan"], p["cal"], p["sensor"]] for p in dev["pins"]],
             note="Ordinals are positions in the device's pin manager, NOT "
                  "physical connector pins — that mapping is not in the file. "
                  "Only input-pin channel bindings are corroborated; speed and "
