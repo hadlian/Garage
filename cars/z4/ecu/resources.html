@@ -70,7 +70,7 @@ color:var(--tm);background:var(--pg);border-bottom:1px solid var(--gl)}
 <p class="sub">MoTeC M800 &middot; Z4 config 12_19_25test.e35</p>
 <p class="meta">Bytes read from the calibration through
 <code>formats/e35_map.json</code>; meanings from <code>ecu/resources.json</code>
-&middot; Generated 2 Aug 2026</p>
+&middot; Generated 10 Aug 2026</p>
 
 <div class="note w"><b>Two kinds of fact, kept apart.</b>
 <i>In file</i> and <i>Decoded from the file</i> are parsed — open a different tune and they
@@ -80,14 +80,12 @@ read off the tool so far.</div>
 
 
 <h2>Auxiliary outputs</h2>
-<div class="note i">The one table the file does give up. Each byte is a 1-based position in
-ECU Manager&rsquo;s function list &mdash; <b>not</b> the function number, which runs 0&ndash;9
-then 101&ndash;129; reading the manual and then the bytes maps every output wrong.
-<b>Only aux&nbsp;5 is anchored</b>, by a controlled edit that moved it from Fuel Pump to Off.
-Everything else is marked candidate however plausible it reads, and it reads badly: aux 2
-decodes to Drive by Wire, which ECU Manager states is Aux1-only. One look at the screen
-settles it.</div>
-<div class="grp"><b>Aux 1&ndash;8<span>0/8</span></b><div class="hdr"><span>Slot</span><span>In file</span><span>Decoded from the file</span><span>ECU Manager</span></div><div class="io"><span class="s">Aux 1</span><span class="raw">05</span><span class="fromfile">Tacho Signal (not suitable for Aux 5,6,7,8) <span class="cf cf-candidate">candidate</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 2</span><span class="raw">06</span><span class="fromfile">Drive by Wire (Aux1 only - uses Aux2 also) <span class="cf cf-candidate">candidate</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 3</span><span class="raw">09</span><span class="fromfile">Stepper Idle Speed Control (Aux5 or Inj5 only, uses 6,7,8) <span class="cf cf-candidate">candidate</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 4</span><span class="raw">09</span><span class="fromfile">Stepper Idle Speed Control (Aux5 or Inj5 only, uses 6,7,8) <span class="cf cf-candidate">candidate</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 5</span><span class="raw">0B</span><span class="fromfile">Fuel Pump <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 6</span><span class="raw">03</span><span class="fromfile">PWM Idle Speed Control <span class="cf cf-candidate">candidate</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 7</span><span class="raw">00</span><span class="fromfile">unconfigured <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 8</span><span class="raw">00</span><span class="fromfile">unconfigured <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div></div>
+<div class="note i">The one table the file does give up. Each byte stores the <b>function
+number</b> &mdash; directly for functions 0&ndash;9, the function minus 90 for the
+100-series (0x0B is 101, Fuel Pump). Zero is an output never configured; a deliberately
+selected Off stores 1, which Boost Control (function 1) also would &mdash; the
+encoding&rsquo;s one open edge. All eight pinned 2026-08-09: aux 5 by its controlled edit, the rest by the Auxiliary Output Functions submenu naming each output&#x27;s current function against the stored bytes.</div>
+<div class="grp"><b>Aux 1&ndash;8<span>0/8</span></b><div class="hdr"><span>Slot</span><span>In file</span><span>Decoded from the file</span><span>ECU Manager</span></div><div class="io"><span class="s">Aux 1</span><span class="raw">05</span><span class="fromfile">Drive by Wire (Aux1 only - uses Aux2 also) <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 2</span><span class="raw">06</span><span class="fromfile">Drive by Wire Idle Speed Control (Aux2 only) <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 3</span><span class="raw">09</span><span class="fromfile">Lambda Sensor Heater <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 4</span><span class="raw">09</span><span class="fromfile">Lambda Sensor Heater <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 5</span><span class="raw">0B</span><span class="fromfile">Fuel Pump <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 6</span><span class="raw">03</span><span class="fromfile">Aux Table <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 7</span><span class="raw">00</span><span class="fromfile">unconfigured <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div><div class="io"><span class="s">Aux 8</span><span class="raw">00</span><span class="fromfile">unconfigured <span class="cf cf-confirmed">confirmed</span></span><span class="fromtool"><span class=none>—</span></span></div></div>
 
 <h2>Sensors and inputs</h2>
 <div class="note i">None of this is in the file. The M800 stores no names at all, so every

@@ -119,11 +119,12 @@ def read_mapped(data, map_path=None):
 
 
 def aux_function_names(map_path=None):
-    """The auxiliary-output function list, in the order the stored byte indexes.
+    """The auxiliary-output function list, in ECU Manager's screen order.
 
-    The byte is a 1-based position in ECU Manager's list, not the function
-    number — the manual's numbering (0-9 then 101-129) maps every output wrong.
-    See formats/e35_map.json, encodings.aux_function.
+    Display order only — the stored byte is the FUNCTION NUMBER (directly for
+    0-9, the function minus 90 for the 100-series), not a position in this
+    list; the position+1 rule is retired. See formats/e35_map.json,
+    encodings.aux_function.
     """
     spec = json.loads((pathlib.Path(map_path) if map_path else
                        FORMATS / "e35_map.json").read_text(encoding="utf-8"))

@@ -54,5 +54,5 @@
     "8": ""
   },
   "how_to_fill": "Open the tune named in car.json in ECU Manager 3.5. Sensor Setup and Input Setup give the analog and digital assignments; Aux Output Setup gives the auxiliary functions. Put what the screen says here. Blank means Not in Use, which is meaningful rather than missing.",
-  "why_it_matters": "The aux table decodes from the file, but only aux 5 is anchored by a controlled edit. Applying the position+1 rule to the rest yields aux 2 = Drive by Wire, which ECU Manager states is Aux1-only, and three idle-control functions on one engine. One reading off the screen settles whether the run starts where it is assumed to."
+  "why_it_matters": "The aux table decodes from the file with all eight outputs anchored (2026-08-09), so for aux the typed column is a cross-check on the decode. The sensor and input names exist nowhere in the file — the M800 stores no text at all — so for those slots this file is the only record."
 }

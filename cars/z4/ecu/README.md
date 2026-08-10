@@ -24,24 +24,27 @@ The meanings are typed, because the M800 stores no names at all — not one
 channel, sensor or output as text in 72 KB.
 
 Where both sides are filled they go through `model.reconcile`, and a
-disagreement is reported rather than resolved. Neither side wins automatically:
-the decode rests on a single anchor, so the tool is usually right, but that is a
-judgement for a person.
+disagreement is reported rather than resolved. Neither side wins automatically —
+with the aux decode fully anchored, a clash means a mistyped entry or a tune
+newer than the evidence, and which is a judgement for a person.
 
-## The aux table, and why most of it says candidate
+## The aux table
 
-Each byte is a **1-based position in ECU Manager's function list** — not the
-function number, which runs 0–9 then 101–129. Reading the manual and then the
-bytes maps every output wrong.
+Each byte stores the **function number** — directly for functions 0–9, the
+function minus 90 for the 100-series (0x0B is 101, Fuel Pump). Zero is an
+output never configured; a deliberately selected Off stores 1, which is also
+what Boost Control (function 1) would store — the encoding's one open edge,
+since no committed tune uses Boost.
 
-Only **aux 5** is anchored, by a controlled edit that moved it from Fuel Pump to
-Off. That is recorded as `anchored: [5]` on the field in `formats/e35_map.json`,
-machine-readable so the page cannot present the difference as a matter of tone.
+All eight outputs are anchored: aux 5 by a controlled edit that moved it from
+Fuel Pump to Off, the rest by the Auxiliary Output Functions submenu naming
+every output's current function against the stored bytes (2026-08-09). That is
+recorded as `anchored` on the field in `formats/e35_map.json`, machine-readable
+so the page cannot present the difference as a matter of tone.
 
-Everything else is `candidate` however plausible it reads — and it reads badly.
-Aux 2 decodes to *Drive by Wire*, which ECU Manager states is Aux1-only, and
-three of the six land on idle-control functions for one engine. One look at the
-Aux Output Setup screen settles it. That is `M800_CHECKLIST.md`, save 3.
+The old "1-based position in the function list" rule is retired — it fit aux 5
+by numeric coincidence (101 is both the 11th list entry and 101−90=11), which
+is why a single anchor could not tell the two rules apart.
 
 ## Filling it in
 

@@ -9,9 +9,9 @@ Puts what the calibration file says next to what ECU Manager says, per IO slot.
 Those are different kinds of fact and the page keeps them apart. The bytes are
 read from the .e35 through the offsets in formats/e35_map.json — the map used as
 a reader rather than as documentation, so open a different tune and the numbers
-follow. What each byte MEANS is another matter: only auxiliary output 5 is
-anchored by a controlled edit, and the decode carries that confidence rather
-than hiding it.
+follow. What each byte MEANS is another matter: the aux encoding and which slots
+are anchored both come from the map, and the decode carries that per-slot
+confidence rather than hiding it.
 
 Everything the file cannot say — which analog input holds which sensor — is
 typed from the vendor tool and marked entered. Where both sides exist they are
@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 import model
 from render.page import document
 from render.style import stylesheet
-from parsers.motec_e35 import read_mapped, aux_function_names
+from parsers.motec_e35 import read_mapped
 
 LEGEND_LIGHT = "--c-p:#2a78d6;--c-e:#b8860b;"
 LEGEND_DARK = "--c-p:#5fa0d8;--c-e:#e0ab2b;"
@@ -67,7 +67,6 @@ def build(date_str=None, out=None):
     if not src.exists():
         raise SystemExit(f"car.json names an ECU file that is not there: {src}")
     fields = read_mapped(src.read_bytes())
-    order = aux_function_names()
     date_str = date_str or datetime.date.today().strftime("%d %b %Y").lstrip("0")
 
     aux = fields["Auxiliary output function"]
@@ -79,22 +78,26 @@ def build(date_str=None, out=None):
     aux_field = next(f for f in e35["fields"]
                      if f["name"] == "Auxiliary output function")
     anchored = set(aux_field.get("anchored", []))
+    anchored_note = aux_field.get("anchored_note", "")
     names = e35["encodings"]["aux_function"]["names"]
 
     def decode_aux(b, idx=None):
         """Byte -> function name, and how much to trust it.
 
-        The byte is a 1-based position in ECU Manager's list, not the function
-        number. Only aux 5 is anchored by a controlled edit, so everything else
-        is candidate no matter how plausible it reads.
+        The stored byte is the function number — directly for functions 0-9,
+        the function minus 90 for the 100-series (0x0B is 101, Fuel Pump).
+        Zero is never-configured; a deliberately selected Off stores 1, which
+        is also what Boost Control (function 1) would store — the encoding's
+        one open edge. Which slots count as confirmed comes from the map's
+        anchored list, not from here.
         """
-        conf = "confirmed" if idx in anchored else "candidate"
         if b == 0:
             return "unconfigured", "confirmed"
-        pos = b - 1
-        if pos >= len(order):
-            return f"position {pos} — past the known list", "candidate"
-        return names.get(str(order[pos]), f"function {order[pos]}"), conf
+        conf = "confirmed" if idx in anchored else "candidate"
+        if b == 1:
+            return "Off (selected) — or Boost Control; stored 1 is ambiguous", conf
+        fn = b if b <= 9 else b + 90
+        return names.get(str(fn), f"function {fn}"), conf
 
     findings = []
 
@@ -151,8 +154,9 @@ def build(date_str=None, out=None):
                       ' slot(s) where the file and ECU Manager disagree.</b> ' +
                       "; ".join(f'{esc(s)}: file says {esc(p)}, tool says {esc(e)}'
                                 for s, p, e in findings) +
-                      '. Neither has been picked. The decode rests on one anchor, so the '
-                      'tool is more likely right — but confirm before editing the map.</div>')
+                      '. Neither has been picked. With every aux slot anchored, a clash '
+                      'means a mistyped entry or a tune newer than the 2026-08-09 evidence '
+                      '— check the screen before editing either side.</div>')
 
     body = f"""
 <h1>BMW Z4 &mdash; M800 IO map</h1>
@@ -169,13 +173,11 @@ read off the tool so far.</div>
 {clash_html}
 
 <h2>Auxiliary outputs</h2>
-<div class="note i">The one table the file does give up. Each byte is a 1-based position in
-ECU Manager&rsquo;s function list &mdash; <b>not</b> the function number, which runs 0&ndash;9
-then 101&ndash;129; reading the manual and then the bytes maps every output wrong.
-<b>Only aux&nbsp;5 is anchored</b>, by a controlled edit that moved it from Fuel Pump to Off.
-Everything else is marked candidate however plausible it reads, and it reads badly: aux 2
-decodes to Drive by Wire, which ECU Manager states is Aux1-only. One look at the screen
-settles it.</div>
+<div class="note i">The one table the file does give up. Each byte stores the <b>function
+number</b> &mdash; directly for functions 0&ndash;9, the function minus 90 for the
+100-series (0x0B is 101, Fuel Pump). Zero is an output never configured; a deliberately
+selected Off stores 1, which Boost Control (function 1) also would &mdash; the
+encoding&rsquo;s one open edge. {esc(anchored_note)}</div>
 <div class="grp"><b>Aux 1&ndash;8<span>{fill(ecu["aux"])}/8</span></b>{hdr}{aux_rows}</div>
 
 <h2>Sensors and inputs</h2>
