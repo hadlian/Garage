@@ -3,7 +3,8 @@
 
     python3 test_garage.py
 
-Pure functions only — no subprocesses, no builds. The end-to-end property
+No builds run here (the only subprocess is git check-ignore, verifying the
+run-data rule with git's own semantics). The end-to-end property
 (build --all --check leaves the tree clean) is a property of the whole repo
 state, not of this file, and running it belongs to a human or a hook, not to
 a suite that other work runs constantly.
@@ -16,6 +17,7 @@ No framework. Failures raise.
 """
 import pathlib
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -190,5 +192,119 @@ with tempfile.TemporaryDirectory() as td:
     check("the new car's default page renders its parsed device",
           "MoTeC PDM configuration" in page)
     check("...and its unreadable one", "No parser reads" in page)
+
+# ------------------------------------------------------------------ run data
+# Synthetic .ld, as in test_registry.py — no log is committed, by design.
+import struct
+from parsers.motec_ld import CHAN_FMT, CHAN_LEN
+
+
+def make_ld(path, n=4, freq=10):
+    buf = bytearray(0x240)
+    struct.pack_into("<II", buf, 8, 0x1A0, 0x220)
+    buf[0x5E:0x68] = b"10/08/2026"
+    buf[0x7E:0x86] = b"12:00:00"
+    buf[0x15E:0x169] = b"garage test"
+    buf[0x1A0:0x1A0 + CHAN_LEN] = struct.pack(
+        CHAN_FMT, 0, 0, 0x220, n, 1, 3, 2, freq, 0, 1, 1, 0,
+        b"RPM", b"RPM", b"rpm")
+    struct.pack_into(f"<{n}h", buf, 0x220, *range(1000, 1000 + n))
+    path.write_bytes(bytes(buf))
+
+
+check(".gitignore keeps run data local", subprocess.run(
+    ["git", "check-ignore", "-q", "cars/z4/logs/session.ld"],
+    cwd=ROOT).returncode, 0)
+check("...but the catalog travels", subprocess.run(
+    ["git", "check-ignore", "-q", "cars/z4/logs/index.json"],
+    cwd=ROOT).returncode, 1)
+
+with tempfile.TemporaryDirectory() as td:
+    td = pathlib.Path(td)
+    car = garage.scaffold(td / "cars", "e90", "BMW E90 335i")
+
+    ld = td / "session1.ld"
+    make_ld(ld)
+    e = garage.add_log(car, ld)
+    check("log lands under logs/", (car / "logs" / "session1.ld").is_file())
+    check("catalog entry carries the log's own date", e["date"], "10/08/2026")
+    check("catalog entry counts channels", e["channels"], 1)
+    check("duration comes from samples over rate", e["duration_s"], 0.4)
+    cat = json.loads((car / "logs" / "index.json").read_text(encoding="utf-8"))
+    check("the catalog is written", [x["file"] for x in cat["logs"]], ["session1.ld"])
+
+    try:
+        garage.add_log(car, ld)
+        raise AssertionError("the same name must be refused")
+    except SystemExit as e2:
+        check("same-name refusal", "never overwritten" in str(e2))
+    dup = td / "session1-again.ld"
+    dup.write_bytes(ld.read_bytes())
+    try:
+        garage.add_log(car, dup)
+        raise AssertionError("the same bytes must be refused")
+    except SystemExit as e2:
+        check("same-bytes refusal names the original", "session1.ld" in str(e2))
+    try:
+        garage.add_log(car, PDM)
+        raise AssertionError("a config is not a log")
+    except SystemExit as e2:
+        check("configs are pointed at add-source", "add-source" in str(e2))
+
+    junk = td / "junk.ld"
+    junk.write_bytes(b"\xff" * 64)
+    try:
+        garage.add_log(car, junk)
+        raise AssertionError("a junk log must roll back")
+    except SystemExit as e2:
+        check("junk log says nothing was changed", "Nothing was changed" in str(e2))
+    check("junk log leaves no file", not (car / "logs" / "junk.ld").exists())
+
+    # ---- compare: every refusal is specific
+    m = json.loads((car / "car.json").read_text(encoding="utf-8"))
+    try:
+        garage.compare_logs(car)
+        raise AssertionError("no ecu device must be refused")
+    except SystemExit as e2:
+        check("compare needs an ecu device", "no ecu" in str(e2))
+    m["devices"]["ecu"] = {"device": "Bosch ME7", "format": None, "file": "x.bin"}
+    garage._write_manifest(car, m)
+    try:
+        garage.compare_logs(car)
+        raise AssertionError("a non-M800 ecu must be refused")
+    except SystemExit as e2:
+        check("compare names its one supported format", "M800" in str(e2))
+    m["devices"]["ecu"] = {"device": "MoTeC M800", "format": "motec_e35",
+                           "file": "tune.e35"}
+    garage._write_manifest(car, m)
+
+    try:
+        garage.compare_logs(car, ["nope.ld"])
+        raise AssertionError("an uncataloged name must be refused")
+    except SystemExit as e2:
+        check("unknown log name lists what is cataloged", "session1.ld" in str(e2))
+
+    good = (car / "logs" / "session1.ld").read_bytes()
+    (car / "logs" / "session1.ld").unlink()
+    try:
+        garage.compare_logs(car)
+        raise AssertionError("cataloged-but-absent data must be refused")
+    except SystemExit as e2:
+        check("absent data explains that run data stays local",
+              "stays local" in str(e2))
+    (car / "logs" / "session1.ld").write_bytes(good[:-1] + b"\x7f")
+    try:
+        garage.compare_logs(car)
+        raise AssertionError("a hash mismatch must be refused")
+    except SystemExit as e2:
+        check("changed bytes are caught against the catalog", "hash" in str(e2))
+    (car / "logs" / "session1.ld").write_bytes(good)
+    try:
+        garage.compare_logs(car)
+        raise AssertionError("a missing tune must be refused")
+    except SystemExit as e2:
+        check("the tune the manifest names must exist", "tune.e35" in str(e2))
+    # the happy path needs real run data, which stays local by design — it is
+    # exercised the day a genuine .ld meets the Z4's tune, not simulated here
 
 print(f"{ok} checks passed")

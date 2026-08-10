@@ -27,6 +27,7 @@ reported but tolerated — someone else's work in progress is not this build's
 failure.
 """
 import argparse
+import hashlib
 import json
 import pathlib
 import re
@@ -188,6 +189,13 @@ def cmd_status(cars):
             d = embedded_date(car / sub)
             if d:
                 print(f"  {sub:<9} page dated {d}")
+        logs = _catalog(car)["logs"]
+        if logs:
+            last = logs[-1]
+            print(f"  logs      {len(logs)} cataloged, latest {last['file']} "
+                  f"({last['date']})"
+                  + ("" if (car / 'logs' / last['file']).is_file()
+                     else " - data not on this machine"))
         tags = git_lines("tag", "-l", f"{car.name}-*", "--sort=creatordate")
         print(f"  flashed   {tags[-1] if tags else 'no ' + car.name + '-* tag — nothing recorded as on the car'}")
         last = git_lines("log", "-1", "--date=short",
@@ -337,6 +345,182 @@ def add_source(car, src, role, device_name="", mode=None):
             "sniff_warn": sniff_warn, "action": action}
 
 
+# ----------------------------------------------------------------- run data
+# Logs live in cars/<car>/logs/, which .gitignore keeps local — run data is
+# large and grows every session. What travels is the catalog, logs/index.json:
+# name, hash, the log's own date, channel count. A clone knows what data
+# exists and which bytes a report came from, without carrying the bytes.
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _catalog(car):
+    idx = car / "logs" / "index.json"
+    if idx.exists():
+        return json.loads(idx.read_text(encoding="utf-8"))
+    return {"about": [
+        "One entry per log in this folder. The data itself is local-only",
+        "(.gitignore) - this index is what travels, so any clone knows what",
+        "run data exists and which bytes produced a committed report."],
+        "logs": []}
+
+
+def _write_catalog(car, cat):
+    (car / "logs").mkdir(exist_ok=True)
+    (car / "logs" / "index.json").write_text(
+        json.dumps(cat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def add_log(car, src):
+    """One log into the car's local library, cataloged. Same door policy as
+    add-source: validated by parsing before anything records it, rolled back
+    whole on failure, and never overwriting — plus a content check, because
+    the same session gets downloaded twice under two names."""
+    sys.path.insert(0, str(ROOT))
+    import parsers
+    from parsers.motec_ld import parse_log
+
+    src = pathlib.Path(src)
+    if not src.is_file():
+        raise SystemExit(f"no such file: {src}")
+    if parsers.detect(src) != "motec_ld":
+        raise SystemExit(f"{src.name} is not a .ld log — add-log catalogs "
+                         f"logged data; configs go through add-source")
+
+    cat = _catalog(car)
+    dest = car / "logs" / src.name
+    if dest.exists():
+        raise SystemExit(f"logs/{src.name} already exists — never overwritten. "
+                         f"If this is a different session, put the date in the name.")
+    sha = _sha256(src)
+    dup = next((e for e in cat["logs"] if e["sha256"] == sha), None)
+    if dup:
+        raise SystemExit(f"these exact bytes are already cataloged as "
+                         f"{dup['file']!r} — same session, different name")
+
+    (car / "logs").mkdir(exist_ok=True)
+    shutil.copy2(src, dest)
+    log = parse_log(dest)
+    if parsers.sniff(dest) is False or not log["channels"]:
+        dest.unlink()
+        raise SystemExit(f"{src.name} did not read as a MoTeC log (no channel "
+                         f"list). Nothing was changed.")
+
+    entry = {
+        "file": src.name, "sha256": sha, "size": log["size"],
+        "date": log["date"], "time": log["time"], "label": log["label"],
+        "channels": len(log["channels"]),
+        "duration_s": round(max((c["n"] / c["freq"] for c in log["channels"]
+                                 if c["freq"]), default=0), 1),
+    }
+    cat["logs"].append(entry)
+    _write_catalog(car, cat)
+    return entry
+
+
+def compare_logs(car, log_names=None, min_n=25):
+    """A car's run data against the tune it runs: the standing purpose.
+
+    "The current tune" is what car.json names as the ECU file — the repo's
+    definition of what is on the car (CONVENTIONS: the commit message carries
+    the flashing date). Defaults to the most recently cataloged log. Writes a
+    report into docs/, stamped with the exact bytes (hashes) of tune and logs,
+    deterministic for the same inputs — so the report can be committed while
+    the data stays local.
+    """
+    m = _manifest(car)
+    ecu = m["devices"].get("ecu")
+    if not ecu:
+        raise SystemExit(f"cars/{car.name} has no ecu device in car.json")
+    if ecu.get("format") != "motec_e35":
+        raise SystemExit(
+            f"log-vs-tune comparison exists for the M800 (.e35) only today — "
+            f"{car.name}'s ecu is {ecu.get('format') or 'unparsed'}. The "
+            f"comparison layer dispatches by format like everything else; a "
+            f"new ECU costs its own correction tool.")
+
+    cat = _catalog(car)
+    if not cat["logs"]:
+        raise SystemExit(f"no logs cataloged for {car.name} — "
+                         f"python garage.py add-log {car.name} <file.ld>")
+    if log_names:
+        entries = []
+        for n in log_names:
+            e = next((e for e in cat["logs"] if e["file"] == n), None)
+            if not e:
+                known = ", ".join(e["file"] for e in cat["logs"])
+                raise SystemExit(f"{n!r} is not in the catalog. Cataloged: {known}")
+            entries.append(e)
+    else:
+        entries = [cat["logs"][-1]]
+
+    paths = []
+    for e in entries:
+        p = car / "logs" / e["file"]
+        if not p.is_file():
+            raise SystemExit(
+                f"logs/{e['file']} is cataloged but not on this machine — run "
+                f"data stays local. Copy the file into cars/{car.name}/logs/ "
+                f"(sha256 {e['sha256'][:12]}… per the catalog).")
+        if _sha256(p) != e["sha256"]:
+            raise SystemExit(f"logs/{e['file']} does not match its cataloged "
+                             f"hash — the file changed, or it is a different "
+                             f"session under the same name.")
+        paths.append(p)
+
+    tune = car / "source" / ecu["file"]
+    if not tune.is_file():
+        raise SystemExit(f"car.json names an ECU file that is not there: {tune}")
+
+    # The correction tool is format-level in its inputs (any .e35 + .ld), and
+    # its QRW-era change markers are the Z4's own; for a second M800 car they
+    # would mark against the wrong ancestor. One car with an M800 today.
+    r = subprocess.run(
+        [PY, str(ROOT / "cars/z4/tools/fuel_correction.py"), str(tune),
+         *map(str, paths), "--min-n", str(min_n)],
+        cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"fuel_correction failed ({r.returncode}):\n{r.stderr}")
+
+    stem = re.sub(r"[^A-Za-z0-9_-]+", "_", paths[0].stem).strip("_")
+    report = car / "docs" / f"fuel-correction-{stem}.md"
+    lines = [f"# Fuel correction — {m['car']}", "",
+             f"Log{'s' if len(entries) > 1 else ''} against the tune the car "
+             f"runs, by `cars/z4/tools/fuel_correction.py` via `garage.py "
+             f"compare`. Regenerate rather than edit; same inputs, same report.", "",
+             f"Tune: `{ecu['file']}` — sha256 `{_sha256(tune)[:16]}…`", ""]
+    for e in entries:
+        lines.append(f"Log: `{e['file']}` ({e['date']} {e['time']}, "
+                     f"{e['channels']} channels, {e['duration_s']} s) — "
+                     f"sha256 `{e['sha256'][:16]}…`")
+    lines += ["", "The tool restates its own assumptions below — the load-axis "
+              "assumption in particular is the report's biggest caveat.", "",
+              "```", r.stdout.rstrip(), "```", ""]
+    report.write_text(chr(10).join(lines), encoding="utf-8", newline="\n")
+    return report
+
+
+def cmd_add_log(car, src):
+    e = add_log(car, src)
+    print(f"cataloged logs/{e['file']}  ({e['date']} {e['time']}, "
+          f"{e['channels']} channels, {e['duration_s']} s, "
+          f"{e['size']:,} bytes)")
+    print(f"the data stays local; logs/index.json travels — commit that")
+
+
+def cmd_compare(car, log_names, min_n):
+    report = compare_logs(car, log_names or None, min_n)
+    print(f"wrote {report.relative_to(ROOT)}")
+    print("commit it deliberately if it says something worth keeping"
+          + (" — the next build renders it to docs/html"
+             if (car / "docs" / "html").exists() else ""))
+
+
 def cmd_new(car_id, name):
     car = scaffold(CARS, car_id, name)
     print(f"scaffolded cars/{car.name}/ for {name}")
@@ -398,6 +582,19 @@ def main(argv=None):
     what.add_argument("--sibling", action="store_true",
                       help="file it beside the device's other exports")
 
+    al = sub.add_parser("add-log", help="catalog a .ld log into a car's local "
+                        "library (data stays local; the catalog travels)")
+    al.add_argument("car", help="car directory name, e.g. z4")
+    al.add_argument("file", help="the .ld, wherever it was downloaded")
+
+    cp = sub.add_parser("compare", help="a car's run data against the tune it "
+                        "runs; writes a hash-stamped report into docs/")
+    cp.add_argument("car", help="car directory name, e.g. z4")
+    cp.add_argument("logs", nargs="*", help="cataloged log names "
+                    "(default: the most recently cataloged)")
+    cp.add_argument("--min-n", type=int, default=25,
+                    help="minimum samples per cell (fuel_correction's default)")
+
     a = ap.parse_args(argv)
     if a.cmd == "build":
         if bool(a.car) == a.all:
@@ -413,6 +610,10 @@ def main(argv=None):
     elif a.cmd == "add-source":
         mode = "current" if a.as_current else "sibling" if a.sibling else None
         cmd_add_source(car_dir(a.car), a.file, a.device, a.name, mode)
+    elif a.cmd == "add-log":
+        cmd_add_log(car_dir(a.car), a.file)
+    elif a.cmd == "compare":
+        cmd_compare(car_dir(a.car), a.logs, a.min_n)
 
 
 if __name__ == "__main__":

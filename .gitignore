@@ -18,3 +18,9 @@ venv/
 # Scratch — anything you don't want tracked goes here
 scratch/
 *.tmp
+
+# Run data stays local — logs are large and grow every session. The catalog
+# travels: logs/index.json records what exists (name, hash, date, channels)
+# so a report can say exactly which bytes produced it. See README.md.
+cars/*/logs/*
+!cars/*/logs/index.json

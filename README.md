@@ -50,6 +50,7 @@ nothing it should not have.
 | `schematic/build.py` | renders the schematic |
 | `docs/` | analysis and findings |
 | `tools/` | readers and audits for that car's formats |
+| `logs/` | run data — local only, never pushed; `logs/index.json` is the tracked catalog |
 
 ## Why parse rather than read documentation
 
@@ -113,6 +114,26 @@ maps describe **formats, not cars**: `e35_map.json` is the layout of ECU Manager
 3.5's file and applies to any M800 in any vehicle. Kept in per-car repos they get
 copied and drift — which had already happened to `CONVENTIONS.md` before this
 merge, the Z4 carrying a copy that named the M3's files.
+
+## Run data
+
+```bash
+python3 garage.py add-log z4 ~/Downloads/session.ld   # catalog it (data stays local)
+python3 garage.py compare z4                          # newest log vs the tune the car runs
+```
+
+Configs are small and permanent; logs are big and arrive every session — so
+they get opposite rules. `logs/` is gitignored and never pushed; what travels
+is `logs/index.json`, the catalog `add-log` maintains (name, hash, the log's
+own date, channels), validated at the door like every source. `compare` runs
+the newest log against the tune `car.json` names — the repo's definition of
+what is on the car — and writes a report into `docs/` stamped with the exact
+hashes of tune and logs, deterministic for the same inputs, so the report can
+be committed and pushed while the data stays local. M800 only today: the
+correction tool is `cars/z4/tools/fuel_correction.py`, and its printed
+assumptions (the load axis above all) travel into the report rather than being
+cleaned away. Comparison is deliberately not part of `build` — `build --check`
+must stay rebuildable from the repo alone, and logs are not in the repo.
 
 What governs the effort is **structured versus opaque**, not vendor. MoTeC
 `.pdm` is XML and took an afternoon. `.c1212v64` and `.e35` are undocumented
