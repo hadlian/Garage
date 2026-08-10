@@ -120,6 +120,27 @@ maps describe **formats, not cars**: `e35_map.json` is the layout of ECU Manager
 copied and drift — which had already happened to `CONVENTIONS.md` before this
 merge, the Z4 carrying a copy that named the M3's files.
 
+## Fresh exports, and publishing
+
+```bash
+python3 garage.py diff z4 ~/Downloads/just-exported.e35   # what moved vs the tracked config
+python3 garage.py publish                                 # stage the pages; push once site/ has a remote
+```
+
+`diff` answers "what is on the device that is not in this file": it detects
+the export's format, finds the car's tracked file of that format, and runs
+the right tool (`aim_diff.py` for AiM archives, `diff_e35.py` for M800
+tunes). Formats without a diff tool are named, not guessed at.
+
+`publish` is the private/public boundary. It refuses a dirty tree, proves
+`build --all --check` still holds, then stages **only the generated pages**
+into `site/` — laid out exactly as in the repo so every link keeps working,
+each file a byte-identical copy of a committed one, plus a `VERSION` pinning
+the commit they came from. Make `site/` a git repo with a public remote
+(GitHub Pages on a public `garage-site` repo) and `publish` commits and
+pushes it; until then it stages and tells you the one-time setup. Sources,
+data files, parsers, run data: none of it leaves this repo.
+
 ## Run data
 
 ```bash

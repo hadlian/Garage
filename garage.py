@@ -527,6 +527,123 @@ def cmd_compare(car, log_names, min_n):
              if (car / "docs" / "html").exists() else ""))
 
 
+# ------------------------------------------------------------ diff + publish
+# The diff tools are format-level in their inputs (two archives, two tunes)
+# even though each lives in the car folder whose work produced it.
+DIFF_TOOLS = {
+    "aim_zconf": "cars/m3/tools/aim_diff.py",
+    "motec_e35": "cars/z4/tools/diff_e35.py",
+}
+
+
+def diff_argv(car, src):
+    """The right diff tool for a fresh export, against the car's tracked file
+    of the same format. Returns (argv, role) — the caller runs it."""
+    sys.path.insert(0, str(ROOT))
+    import parsers
+
+    src = pathlib.Path(src)
+    if not src.is_file():
+        raise SystemExit(f"no such file: {src}")
+    fmt = parsers.detect(src)
+    if fmt not in DIFF_TOOLS:
+        raise SystemExit(
+            f"diff reads {', '.join(sorted(x for f in DIFF_TOOLS for x in parsers.REGISTRY[f]['ext']))} "
+            f"today — {src.name} is {fmt or 'not a format the garage reads'}. "
+            f"A new format's diff costs its own tool.")
+    m = _manifest(car)
+    matches = [(r, d) for r, d in m["devices"].items() if d.get("format") == fmt]
+    if not matches:
+        raise SystemExit(f"no device in cars/{car.name} uses "
+                         f"{parsers.REGISTRY[fmt]['label']} — nothing to diff against")
+    if len(matches) > 1:
+        raise SystemExit(f"cars/{car.name} has several {fmt} devices "
+                         f"({', '.join(r for r, _ in matches)}) — this command "
+                         f"cannot guess which; diff by hand with "
+                         f"{DIFF_TOOLS[fmt]}")
+    role, dev = matches[0]
+    tracked = car / "source" / dev["file"]
+    if not tracked.is_file():
+        raise SystemExit(f"car.json names a file that is not there: {tracked}")
+    return [PY, str(ROOT / DIFF_TOOLS[fmt]), str(tracked), str(src)], role
+
+
+def cmd_diff(car, src):
+    argv, role = diff_argv(car, src)
+    print(f"tracked {role} configuration vs {pathlib.Path(src).name}:", flush=True)
+    r = subprocess.run(argv, cwd=ROOT)
+    if r.returncode:
+        raise SystemExit(r.returncode)
+
+
+# What gets published: the pages, laid out exactly as in the repo so every
+# link keeps working, and nothing else. Each staged file is a byte-identical
+# copy of a committed one — a published page can be verified against the repo
+# by hash. Sources, data, parsers, logs: none of it leaves.
+SITE_PATTERNS = ("index.html", "cars/*/schematic/*.html", "cars/*/ecu/*.html",
+                 "cars/*/docs/*.html", "cars/*/docs/html/*.html")
+
+
+def stage_site(dest):
+    """Copy the publishable pages into dest, preserving layout, and stamp
+    VERSION with the commit they came from. Clears stale pages first (except
+    a .git, so dest can be the site repo's working tree)."""
+    dest = pathlib.Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    for p in dest.iterdir():
+        if p.name == ".git":
+            continue
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+
+    staged = []
+    for pat in SITE_PATTERNS:
+        for f in sorted(ROOT.glob(pat)):
+            rel = f.relative_to(ROOT)
+            (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dest / rel)
+            staged.append(rel)
+
+    head = git_lines("rev-parse", "HEAD")
+    when = git_lines("show", "-s", "--format=%ci", "HEAD")
+    (dest / "VERSION").write_text(
+        f"garage {head[0] if head else 'unknown'}\n"
+        f"committed {when[0] if when else 'unknown'}\n"
+        f"{len(staged)} pages. Generated HTML only; sources and run data "
+        f"stay in the private repo.\n", encoding="utf-8")
+    return staged
+
+
+def cmd_publish(to=None):
+    dirt = sorted(l for l in porcelain() if not l.startswith("??"))
+    if dirt:
+        raise SystemExit("publish refuses a dirty tree — commit or stash first:"
+                         + chr(10) + chr(10).join("  " + l for l in dirt))
+    print("-- proving the tree rebuilds clean", flush=True)
+    cmd_build(discover_cars(), check=True)
+
+    dest = pathlib.Path(to) if to else ROOT / "site"
+    staged = stage_site(dest)
+    print(f"staged {len(staged)} pages -> {dest}")
+
+    if (dest / ".git").exists():
+        head = (git_lines("rev-parse", "--short", "HEAD") or ["?"])[0]
+        for args in (["add", "-A"], ["commit", "-m", f"publish {head}"]):
+            r = subprocess.run(["git", "-C", str(dest), *args],
+                              capture_output=True, text=True)
+            if r.returncode and "nothing to commit" not in r.stdout + r.stderr:
+                raise SystemExit(f"git {' '.join(args)} in {dest} failed:\n{r.stderr}")
+        r = subprocess.run(["git", "-C", str(dest), "push"],
+                          capture_output=True, text=True)
+        if r.returncode:
+            raise SystemExit(f"push failed:\n{r.stderr}")
+        print(f"pushed publish {head}")
+    else:
+        print("site/ is not a git repo — one-time setup:")
+        print("  create a PUBLIC repo (e.g. github.com/<you>/garage-site),")
+        print("  git init site && git -C site remote add origin <url>")
+        print("then publish again; it will commit and push the pages.")
+
+
 def cmd_new(car_id, name):
     car = scaffold(CARS, car_id, name)
     print(f"scaffolded cars/{car.name}/ for {name}")
@@ -601,6 +718,15 @@ def main(argv=None):
     cp.add_argument("--min-n", type=int, default=25,
                     help="minimum samples per cell (fuel_correction's default)")
 
+    df = sub.add_parser("diff", help="a fresh export against the car's tracked "
+                        "config, by the right tool for its format")
+    df.add_argument("car", help="car directory name, e.g. z4")
+    df.add_argument("file", help="the freshly exported config")
+
+    pb = sub.add_parser("publish", help="stage the generated pages (and push, "
+                        "once site/ is a git repo with a remote)")
+    pb.add_argument("--to", help="staging directory (default: site/)")
+
     a = ap.parse_args(argv)
     if a.cmd == "build":
         if bool(a.car) == a.all:
@@ -620,6 +746,10 @@ def main(argv=None):
         cmd_add_log(car_dir(a.car), a.file)
     elif a.cmd == "compare":
         cmd_compare(car_dir(a.car), a.logs, a.min_n)
+    elif a.cmd == "diff":
+        cmd_diff(car_dir(a.car), a.file)
+    elif a.cmd == "publish":
+        cmd_publish(a.to)
 
 
 if __name__ == "__main__":

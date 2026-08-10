@@ -307,4 +307,80 @@ with tempfile.TemporaryDirectory() as td:
     # the happy path needs real run data, which stays local by design — it is
     # exercised the day a genuine .ld meets the Z4's tune, not simulated here
 
+# ---------------------------------------------------------------------- diff
+Z4 = garage.car_dir("z4")
+M3 = garage.car_dir("m3")
+Z4_E35 = next((ROOT / "cars/z4/source").glob("*.e35"))
+
+with tempfile.TemporaryDirectory() as td:
+    td = pathlib.Path(td)
+
+    try:
+        garage.diff_argv(Z4, PDM)   # MoTeC .pdm: parseable, but no diff tool
+        raise AssertionError("a format without a diff tool must be refused")
+    except SystemExit as e:
+        check("diff names what it reads today", ".e35" in str(e) and ".zconf2" in str(e))
+
+    fresh = td / "fresh.e35"
+    fresh.write_bytes(Z4_E35.read_bytes())
+    try:
+        garage.diff_argv(M3, fresh)
+        raise AssertionError("a car with no such device must be refused")
+    except SystemExit as e:
+        check("no matching device is said plainly", "no device" in str(e))
+
+    argv, role = garage.diff_argv(Z4, fresh)
+    check("diff picks the e35 tool", "diff_e35.py" in argv[1])
+    check("diff compares against the tracked file",
+          pathlib.Path(argv[2]).name,
+          json.loads((Z4 / "car.json").read_text(encoding="utf-8"))
+          ["devices"]["ecu"]["file"])
+    check("diff says which role it matched", role, "ecu")
+    r = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
+    check("identical tunes diff clean", r.returncode, 0)
+
+    # several devices of one format: the command refuses to guess. The format
+    # must be one diff reads, or the format refusal fires first — the AiM
+    # archive is, the MoTeC .pdm is not.
+    ZC = next((ROOT / "cars/m3/source").glob("*.zconf2"))
+    car = garage.scaffold(td / "cars", "twin", "Twin PDM Car")
+    garage.add_source(car, ZC, "pdm-front", device_name="PDM A")
+    renamed = td / "second.zconf2"
+    renamed.write_bytes(ZC.read_bytes())
+    garage.add_source(car, renamed, "pdm-rear", device_name="PDM B")
+    twin_export = td / "export.zconf2"
+    twin_export.write_bytes(ZC.read_bytes())
+    try:
+        garage.diff_argv(car, twin_export)
+        raise AssertionError("two candidate devices must be refused")
+    except SystemExit as e:
+        check("ambiguity is refused, not guessed",
+              "pdm-front" in str(e) and "pdm-rear" in str(e))
+
+# ------------------------------------------------------------------- publish
+with tempfile.TemporaryDirectory() as td:
+    dest = pathlib.Path(td) / "site"
+    staged = garage.stage_site(dest)
+    check("the index is staged at the site root", (dest / "index.html").is_file())
+    check("layout is preserved so links keep working",
+          (dest / "cars/z4/docs/html/index.html").is_file())
+    page = (dest / "index.html").read_text(encoding="utf-8")
+    dangling = [h for h in re.findall(r'href="([^"]+)"', page)
+                if not (dest / h).exists()]
+    check("every index link resolves inside the staged site", dangling, [])
+    check("staged pages are byte-identical to the repo's",
+          (dest / "index.html").read_bytes(), (ROOT / "index.html").read_bytes())
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip()
+    check("VERSION pins the commit the pages came from",
+          head in (dest / "VERSION").read_text(encoding="utf-8"))
+    check("nothing but pages and VERSION is staged",
+          sorted({p.suffix for p in dest.rglob("*") if p.is_file()}),
+          ["", ".html"])
+    # stale pages are cleared on restage
+    (dest / "cars/old.html").write_text("gone", encoding="utf-8")
+    garage.stage_site(dest)
+    check("a restage clears what no longer exists",
+          not (dest / "cars/old.html").exists())
+
 print(f"{ok} checks passed")

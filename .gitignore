@@ -24,3 +24,7 @@ scratch/
 # so a report can say exactly which bytes produced it. See README.md.
 cars/*/logs/*
 !cars/*/logs/index.json
+
+# The publish staging tree — a copy of the generated pages, its own git repo
+# with a public remote. Never tracked here; garage.py publish rebuilds it.
+site/
