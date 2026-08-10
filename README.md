@@ -17,6 +17,14 @@ Frank owns both. The names are the cars; a file named after the owner tells you
 nothing about which vehicle it came off, which has already nearly caused one
 mistake — see `cars/z4/source/README.md`.
 
+The pages are published, and readable on a phone at the car:
+
+**https://hadlian.github.io/garage-site/**
+
+That is generated HTML only, pushed by `garage.py publish` from
+[hadlian/garage-site](https://github.com/hadlian/garage-site). The source
+exports, the data files and the run data stay in this repo, which is private.
+
 ## Building
 
 No dependencies. Plain Python 3.
@@ -150,7 +158,7 @@ merge, the Z4 carrying a copy that named the M3's files.
 
 ```bash
 python3 garage.py diff z4 ~/Downloads/just-exported.e35   # what moved vs the tracked config
-python3 garage.py publish                                 # stage the pages; push once site/ has a remote
+python3 garage.py publish                                 # build, prove, push the pages
 ```
 
 `diff` answers "what is on the device that is not in this file": it detects
@@ -162,10 +170,16 @@ tunes). Formats without a diff tool are named, not guessed at.
 `build --all --check` still holds, then stages **only the generated pages**
 into `site/` — laid out exactly as in the repo so every link keeps working,
 each file a byte-identical copy of a committed one, plus a `VERSION` pinning
-the commit they came from. Make `site/` a git repo with a public remote
-(GitHub Pages on a public `garage-site` repo) and `publish` commits and
-pushes it; until then it stages and tells you the one-time setup. Sources,
-data files, parsers, run data: none of it leaves this repo.
+the commit they came from. Sources, data files, parsers, run data: none of it
+leaves this repo.
+
+`site/` is its own git repo inside this folder, ignored by this one, with its
+remote on [hadlian/garage-site](https://github.com/hadlian/garage-site) —
+public, GitHub Pages serving `main` at the root. So `publish` commits and
+pushes there, and a minute later the change is live at
+**https://hadlian.github.io/garage-site/**. It preserves that repo's own files
+(`CNAME`, `.nojekyll`, `.gitattributes`, `LICENSE`) across a restage, so
+adding a custom domain survives the next rebuild.
 
 ## Run data
 
