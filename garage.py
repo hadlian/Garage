@@ -27,8 +27,10 @@ reported but tolerated — someone else's work in progress is not this build's
 failure.
 """
 import argparse
+import json
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -200,6 +202,167 @@ def cmd_status(cars):
         print()
 
 
+# ------------------------------------------------------------------- intake
+def _manifest(car):
+    return json.loads((car / "car.json").read_text(encoding="utf-8"))
+
+
+def _write_manifest(car, m):
+    (car / "car.json").write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n",
+                                  encoding="utf-8")
+
+
+def scaffold(cars_root, car_id, name):
+    """A new car: the folders and a manifest with no devices. Deliberately
+    guesses nothing — devices arrive one add-source at a time, each validated
+    by parsing, which is how the existing cars' manifests stayed honest."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", car_id):
+        raise SystemExit(f"car id {car_id!r} — lowercase letters, digits and "
+                         f"dashes only; it becomes the folder and the tag prefix")
+    car = pathlib.Path(cars_root) / car_id
+    if (car / "car.json").exists():
+        raise SystemExit(f"cars/{car_id} already exists")
+    for sub in ("source", "data", "docs"):
+        (car / sub).mkdir(parents=True, exist_ok=True)
+    _write_manifest(car, {
+        "car": name,
+        "about": [
+            "Which device is which file - the car's own fact, and what drives its build.",
+            "Devices are added by garage.py add-source, which validates each file by",
+            "parsing it before the manifest names it."],
+        "provenance": "parsed/confirmed",
+        "devices": {},
+        "not_established":
+            "No device here records whether its file matches what is on the "
+            "hardware; reflects is 'as-exported' because that is all an export "
+            "supports. CONVENTIONS.md asks the commit message to carry the "
+            "flashing date, and the tag name to carry the car.",
+    })
+    (car / "README.md").write_text(
+        f"# {name}\n\nScaffolded by `garage.py new`. See `car.json` for which "
+        f"device is which file; conventions are the repo's `CONVENTIONS.md`.\n",
+        encoding="utf-8")
+    return car
+
+
+def add_source(car, src, role, device_name="", mode=None):
+    """One export into a car: copy under source/, validate by parsing, record
+    in car.json. Returns what happened, for the caller to print.
+
+    Never overwrites — a name collision is refused, per CONVENTIONS ("the old
+    one is the record of what was true before"). A second export for a device
+    the manifest already names needs an explicit decision: --as-current
+    repoints the manifest (say the date in the commit message), --sibling
+    files it beside the device's other exports without touching the manifest.
+    A file whose parse fails is rolled back entirely: an export the garage
+    cannot read must not become a file the build trips over.
+    """
+    sys.path.insert(0, str(ROOT))
+    import parsers
+    import sections as sections_pkg
+
+    src = pathlib.Path(src)
+    if not src.is_file():
+        raise SystemExit(f"no such file: {src}")
+    m = _manifest(car)
+    dev = m["devices"].get(role)
+
+    dest_dir = car / "source"
+    if dev is not None and mode is None:
+        raise SystemExit(
+            f"{role!r} already names {dev['file']!r}. Say what this new export is:\n"
+            f"  --as-current   the car now runs on it - car.json is repointed, and\n"
+            f"                 the commit message must say when it reached the device\n"
+            f"  --sibling      file it beside the others"
+            + ("" if dev.get("siblings") else
+               " (declare a siblings dir in car.json first)"))
+    if dev is None and mode is not None:
+        raise SystemExit(f"{role!r} is not in car.json yet — a first export "
+                         f"needs no flag")
+    if mode == "sibling":
+        if not (dev or {}).get("siblings"):
+            raise SystemExit(f"{role!r} declares no siblings dir in car.json")
+        dest_dir = car / "source" / dev["siblings"]
+
+    dest = dest_dir / src.name
+    if dest.exists():
+        raise SystemExit(
+            f"{dest.relative_to(car)} already exists — never overwritten. Put "
+            f"the revision and date in the new file's name and add it alongside "
+            f"(CONVENTIONS.md).")
+
+    fmt = parsers.detect(src)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dest)
+
+    items, sniff_warn = [], False
+    if fmt is not None:
+        sniff_warn = parsers.sniff(dest, fmt) is False
+        try:
+            parsed = parsers.parse(dest, fmt=fmt, car_dir=car, device=dev or {})
+            secs = sections_pkg.device_sections(fmt, dest, parsed, dev or {})
+            kv = next((s for s in secs if s["kind"] == "kv"), None)
+            items = kv["items"] if kv else []
+        except Exception as e:
+            dest.unlink()
+            raise SystemExit(
+                f"{src.name} did not parse as {parsers.REGISTRY[fmt]['label']} "
+                f"({e}). Nothing was changed. If the export is genuine, the "
+                f"parser has a gap — see parsers/README.md.")
+
+    if dev is None:
+        entry = {"device": device_name, "format": fmt, "file": src.name,
+                 "reflects": "as-exported"}
+        if fmt is None:
+            entry["origin"] = "entered"
+            entry["note"] = ("No parser reads this format. Its facts must be "
+                             "entered by hand under data/, or a parser written "
+                             "in parsers/ — structured formats cost an "
+                             "afternoon, opaque binaries cost controlled "
+                             "edits. See formats/README.md.")
+        else:
+            entry["origin"] = "parsed"
+        m["devices"][role] = entry
+        _write_manifest(car, m)
+        action = "added to car.json"
+    elif mode == "current":
+        dev["file"] = src.name
+        _write_manifest(car, m)
+        action = ("car.json repointed — say in the commit message when this "
+                  "reached the device")
+    else:
+        action = f"filed beside the device's other exports ({dev['siblings']}/)"
+
+    return {"dest": dest, "fmt": fmt, "items": items,
+            "sniff_warn": sniff_warn, "action": action}
+
+
+def cmd_new(car_id, name):
+    car = scaffold(CARS, car_id, name)
+    print(f"scaffolded cars/{car.name}/ for {name}")
+    print(f"next:")
+    print(f"  python garage.py add-source {car.name} <export> --device pdm|ecu|dash|... ")
+    print(f"  python garage.py build {car.name}     # the default page, from what parses")
+
+
+def cmd_add_source(car, src, role, device_name, mode):
+    sys.path.insert(0, str(ROOT))
+    import parsers
+    r = add_source(car, src, role, device_name, mode)
+    print(f"copied to {r['dest'].relative_to(ROOT)}")
+    if r["fmt"] is None:
+        print("no parser for this format — kept, and marked as such in car.json:")
+        print("  a structured format (XML, zip) costs an afternoon; an opaque")
+        print("  binary costs controlled edits. See formats/README.md.")
+    else:
+        label = parsers.REGISTRY[r["fmt"]]["label"]
+        if r["sniff_warn"]:
+            print(f"WARNING: the bytes do not look like {label} — parsed anyway")
+        facts = " - ".join(f"{l}: {v}" for l, v in r["items"][:6])
+        print(f"parsed as {label}" + (f" - {facts}" if facts else ""))
+    print(r["action"])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="One command for the whole garage.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -216,6 +379,25 @@ def main(argv=None):
     s = sub.add_parser("status", help="cars, devices, dates, tags, dirt")
     s.add_argument("car", nargs="?", help="one car only")
 
+    n = sub.add_parser("new", help="scaffold a car: folders and an empty manifest")
+    n.add_argument("id", help="folder and tag prefix, e.g. e90")
+    n.add_argument("--name", required=True, help='display name, e.g. "BMW E90 335i"')
+
+    ad = sub.add_parser("add-source",
+                        help="copy an export into a car, validate it by parsing, "
+                             "record it in car.json")
+    ad.add_argument("car", help="car directory name, e.g. z4")
+    ad.add_argument("file", help="the export, wherever the vendor tool left it")
+    ad.add_argument("--device", required=True, metavar="ROLE",
+                    help="which device this is: pdm, ecu, dash, harness, ...")
+    ad.add_argument("--name", default="", help='display name for a NEW device, '
+                    'e.g. "MoTeC M800"')
+    what = ad.add_mutually_exclusive_group()
+    what.add_argument("--as-current", action="store_true",
+                      help="the car now runs on this export; repoint car.json")
+    what.add_argument("--sibling", action="store_true",
+                      help="file it beside the device's other exports")
+
     a = ap.parse_args(argv)
     if a.cmd == "build":
         if bool(a.car) == a.all:
@@ -226,6 +408,11 @@ def main(argv=None):
         cmd_test()
     elif a.cmd == "status":
         cmd_status([car_dir(a.car)] if a.car else discover_cars())
+    elif a.cmd == "new":
+        cmd_new(a.id, a.name)
+    elif a.cmd == "add-source":
+        mode = "current" if a.as_current else "sibling" if a.sibling else None
+        cmd_add_source(car_dir(a.car), a.file, a.device, a.name, mode)
 
 
 if __name__ == "__main__":

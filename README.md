@@ -84,8 +84,22 @@ on its own.
 
 ## Adding a car
 
-Today: a folder under `cars/`, a `car.json` saying which device is which file,
-and its source exports. If its devices
+```bash
+python3 garage.py new e90 --name "BMW E90 335i"
+python3 garage.py add-source e90 ~/Downloads/E90.pdm --device pdm --name "MoTeC PDM"
+python3 garage.py build e90
+```
+
+`new` scaffolds the folders and an empty manifest — it guesses no devices.
+`add-source` copies an export under `source/`, validates it by parsing before
+`car.json` may name it, and rolls back whole if the parse fails. It never
+overwrites: a second export for a device the manifest already names needs an
+explicit `--as-current` (the car now runs on it — say the date in the commit
+message) or `--sibling` (file it beside the others). A format nothing parses
+is kept and marked as such, with what reading one costs.
+
+Underneath, a car is still just: a folder under `cars/`, a `car.json` saying
+which device is which file, and its source exports. If its devices
 are ones already read — AiM `.zconf2`, MoTeC `.pdm`, `.c1212v64`, `.e35`,
 `.m1pkg`, `.ld` — the parser already exists in `parsers/` and the format
 knowledge in `formats/` and travels to the new car, and
