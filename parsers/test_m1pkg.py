@@ -3,11 +3,13 @@
 
     python3 parsers/test_m1pkg.py
 
-Self-contained: it builds packages rather than reading one, because the sample
-this format was derived from is not in the repo. That was deliberate — the only
-M1 package to hand is labelled "FRANK M3 S54" and it has not been established
-that it is this car, so committing it under source/ would assert something
-unverified. The format is car-agnostic; the sample is not.
+Self-contained: it builds packages rather than reading one. When this suite
+was written the only sample to hand ("FRANK M3 S54") had not been established
+as this car and so was deliberately not committed; it since has been — it is
+the M3's ECU device in cars/m3/car.json, origin parsed. The tests still build
+their own packages on purpose: they exercise the container format, which is
+car-agnostic, and a synthetic package can hold exactly the edge the check
+needs where a real export holds whatever it happens to hold.
 
 No framework. Failures raise.
 """
