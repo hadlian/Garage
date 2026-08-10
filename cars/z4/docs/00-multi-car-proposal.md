@@ -1,7 +1,11 @@
 # Proposal — one repo, many cars
 
-**Status:** proposed, not built. Written 3 Aug 2026 at the end of the session that
-produced `ravin-z4`. Read this before starting the refactor.
+**Status: built.** Written 3 Aug 2026 at the end of the session that produced
+`ravin-z4`, when it was a proposal; the merge happened, and the pipeline it
+asks for exists — `parsers/` keyed to formats, `model.py`, `render/`,
+`sections/`, and `garage.py` as the one command over all of it. Kept as
+written because the argument is the record of why the repo is shaped this
+way; what has since been decided differently is noted inline.
 
 ## What changed
 

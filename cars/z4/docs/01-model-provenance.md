@@ -1,7 +1,9 @@
 # The model — carrying provenance per field
 
-**Status:** proposed, not built. Written 4 Aug 2026. Solves the design problem
-raised in `00-multi-car-proposal.md`, which should be read first.
+**Status: built.** Written 4 Aug 2026 as a proposal; it is now `model.py` at
+the repo root, held by `test_model.py`. Solves the design problem raised in
+`00-multi-car-proposal.md`, which should be read first. Kept as written — the
+reasoning is why the model has the shape it has.
 
 The refactor needs one normalised model that both pipelines emit into: the M3's
 hand-maintained JSON and the Z4's parsed binaries. The proposal states the

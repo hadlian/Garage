@@ -1,8 +1,10 @@
 # Ravin Z4 — MoTeC documentation
 
-Configuration documentation for the BMW Z4. Sibling to [`ravin-m3`](../ravin-m3),
-same layout and the same `CONVENTIONS.md`, but a different car with entirely
-different electronics — so a separate repo and its own pipeline.
+Configuration documentation for the BMW Z4. Sibling to [`m3`](../m3) under the
+same roof, sharing the repo's `CONVENTIONS.md`, its parsers and its house
+style — a different car with entirely different electronics, but no longer a
+separate repo. (It was one until the merge; that is why the offset maps live
+at the root, keyed to formats rather than to either car.)
 
 | | Ravin M3 | Z4 |
 |---|---|---|

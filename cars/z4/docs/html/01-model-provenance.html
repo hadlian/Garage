@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid var(--gl);margin:32px 0}
 a{color:inherit}
 </style></head><body><div class="wrap">
 <p class="meta"><a href="index.html">&larr; all docs</a></p><h1>The model — carrying provenance per field</h1>
-<p><b>Status:</b> proposed, not built. Written 4 Aug 2026. Solves the design problem raised in <code>00-multi-car-proposal.md</code>, which should be read first.</p>
+<p><b>Status: built.</b> Written 4 Aug 2026 as a proposal; it is now <code>model.py</code> at the repo root, held by <code>test_model.py</code>. Solves the design problem raised in <code>00-multi-car-proposal.md</code>, which should be read first. Kept as written — the reasoning is why the model has the shape it has.</p>
 <p>The refactor needs one normalised model that both pipelines emit into: the M3&#x27;s hand-maintained JSON and the Z4&#x27;s parsed binaries. The proposal states the requirement — every field must say where it came from — and suggests generalising the Z4&#x27;s <code>confirmed</code> / <code>probable</code> / <code>candidate</code> markers to do it. That is the wrong generalisation, for a reason worth stating before the schema.</p>
 <h2>Provenance and confidence are two axes</h2>
 <p>The Z4&#x27;s markers do not describe values. Their own definitions, from <code>e35_map.json</code>:</p>

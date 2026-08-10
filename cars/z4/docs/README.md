@@ -4,8 +4,8 @@ Analysis and findings.
 
 | File | What it covers |
 |---|---|
-| [`00-multi-car-proposal.md`](00-multi-car-proposal.md) | **Proposed, not built.** One repo holding many cars, with parsers keyed to formats rather than cars. Supersedes the decision to keep `ravin-m3` and `ravin-z4` separate. Read before starting that refactor. |
-| [`01-model-provenance.md`](01-model-provenance.md) | **Proposed, not built.** The normalised model both pipelines emit into, carrying origin and confidence per field. Solves the design problem `00` raises. |
+| [`00-multi-car-proposal.md`](00-multi-car-proposal.md) | **Built.** One repo holding many cars, with parsers keyed to formats rather than cars — the argument for why this repo is shaped as it is, kept as written. |
+| [`01-model-provenance.md`](01-model-provenance.md) | **Built** as `model.py` at the repo root. The normalised model carrying origin and confidence per field. Solves the design problem `00` raises. |
 | [`02-tuning-history.md`](02-tuning-history.md) | What each of the twelve M800 tunes changed in the fuel and ignition tables — lineage, the freeze since `2_1_25`, and the Stroker404 discrepancy that needs a which-engine answer. Written the day the tables became readable. |
 | [`03-lambda-analysis.md`](03-lambda-analysis.md) | What the logs say about the fuel table: the 2024 WOT lean has closed, and the part-throttle lean at 5000–6000 RPM is bank-asymmetric — a garage job, not a table edit. |
 | [`04-e35-inventory.md`](04-e35-inventory.md) | **Generated** by `tools/e35_inventory.py` from the file the car uses. Everything readable in the live calibration — identity, tables, fields, data sets, candidates — and the coverage figure saying how much of the file that is. |
