@@ -18,6 +18,28 @@ What each has located, and the evidence for it, is in `formats/`. Confidence
 markers belong to the map, not to the parser: a parser reports what the bytes
 say, and how much to trust that is recorded next to the offset that produced it.
 
+## The registry
+
+`parsers/__init__.py` carries `REGISTRY` — the one place that knows which
+extension is which format and how to call every parser the same way:
+
+- `detect(path)` — format name by extension, or `None`. `None` is an answer,
+  not an error: the M3's harness PDF detects as `None` and that is correct.
+- `sniff(path)` — do the bytes corroborate the extension? `True`/`False`, or
+  `None` where no content check is trustworthy (the `.c1212v64`: one sample
+  file in the repo, and a signature inferred from one anchor is a mistake this
+  repo has already made once).
+- `parse(path, fmt=, car_dir=, device=)` — one signature for every format.
+  The car context exists for what a parser may not reach for itself: the
+  e35's sibling-tunes directory resolves from the device's `car.json` entry.
+
+It exists for callers that dispatch on a file rather than import a format by
+name — intake ("can the garage read this?"), the generic builder, the diff
+command. Car builders keep importing their formats directly; the registry adds
+a path, it does not replace one. `test_registry.py` sweeps every device the
+committed cars declare, which is what keeps the registry keys and the
+manifests from drifting apart.
+
 ## How far to trust `motec_e35.py` (the M800)
 
 The most exercised parser in the repo, and the one asked to be reliable. What

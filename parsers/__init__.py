@@ -8,8 +8,202 @@ dicts and lists, and what to draw is somebody else's problem.
     motec_c1212   MoTeC C1212 dash (.c1212v64) — undocumented binary
     motec_e35     MoTeC M800 calibration (.e35) — undocumented binary
     motec_m1pkg   MoTeC M1 package (.m1pkg, .m1pkg-archive)
+    motec_ld      MoTeC logged data (.ld) — binary, self-describing channel list
+    aim_zconf     AiM RaceStudio 3 archive (.zconf2, .zconfig) — zip of XML
     binary        low-level helpers the binary formats share
 
 The offset maps that say what has been located inside the undocumented formats,
 and the evidence for each entry, live in formats/ beside this package.
+
+REGISTRY below is the one place that knows which extension is which format and
+how to call each parser uniformly. It exists for the callers that dispatch on a
+file rather than import a format by name — the intake step that answers "can
+the garage read this?", the generic builder, the diff command. Car builders
+keep importing their formats directly; the registry adds a path, it does not
+replace one.
+
+The uniform entry point is parse(path, car_dir=..., device=...): every format
+is called the same way, and the two context arguments exist because of the rule
+stated in README.md — a parser takes no car-specific paths, so anything a
+parser needs beyond the file (the e35's sibling-tunes directory) must be handed
+in by a caller that knows the car. Here that means resolving it from the
+device's own car.json entry.
 """
+import importlib
+import pathlib
+import struct
+
+# --------------------------------------------------------------- content checks
+# A sniff answers "do these bytes look like this format?" from the head of the
+# file alone. True/False is evidence, None means the format has no check worth
+# trusting. Extension decides the format; the sniff only corroborates — it is
+# what lets the intake step warn when a file's name and its bytes disagree.
+#
+# Each check states its basis, per the house rule. Two formats have none:
+# .c1212v64 because the repo holds exactly one sample and a signature inferred
+# from one file is the one-anchor mistake this repo has already made once, and
+# nothing here for formats/ to cite.
+
+def _sniff_zconf(head, size):
+    # Zip local-file-header magic. The archive is a zip of XML + compiled .cff.
+    return head[:4] == b"PK\x03\x04"
+
+
+def _sniff_pdm(head, size):
+    # The .pdm is a plain XML document; every export observed starts with the
+    # declaration. Tolerate a UTF-8 BOM and leading whitespace.
+    h = head[3:] if head[:3] == b"\xef\xbb\xbf" else head
+    return h.lstrip()[:5] == b"<?xml"
+
+
+def _sniff_m1pkg(head, size):
+    # The two container forms motec_m1pkg.unwrap() accepts: the compressed
+    # archive (ffff0000 + "Mo" outer header) and the bare record tree ("Mo").
+    return (head[:4] == b"\xff\xff\x00\x00" and head[4:6] == b"Mo") \
+        or head[:2] == b"Mo"
+
+
+def _sniff_e35(head, size):
+    # Observed on all 16 committed tunes, 2021–2025, three lineages: bytes 0–1
+    # are zero and bytes 4–7 read 0x15E little-endian. Advisory — an
+    # observation over this repo's files, not a documented magic.
+    return head[:2] == b"\x00\x00" and head[4:8] == b"\x5e\x01\x00\x00"
+
+
+def _sniff_ld(head, size):
+    # Structural, not magic: the header's two pointers (meta at +0x08, data at
+    # +0x0C — see motec_ld) must be nonzero and land inside the file, with room
+    # for at least one 124-byte channel block. Text and other binaries read as
+    # huge or tiny pointers and fail.
+    if len(head) < 16:
+        return False
+    meta_ptr, data_ptr = struct.unpack_from("<II", head, 8)
+    return 0 < meta_ptr and meta_ptr + 124 <= size and 0 < data_ptr <= size
+
+
+# ------------------------------------------------------------- parse adapters
+# Lazy imports: dispatching callers should not pay for (or depend on) every
+# format module just to read one file, and existing direct imports are
+# untouched either way.
+
+def _parse_zconf(path, car_dir, device):
+    return importlib.import_module("parsers.aim_zconf").parse(path)
+
+
+def _parse_pdm(path, car_dir, device):
+    return importlib.import_module("parsers.motec_pdm").parse_pdm(path)
+
+
+def _parse_c1212(path, car_dir, device):
+    return importlib.import_module("parsers.motec_c1212").parse_dash(path)
+
+
+def _parse_e35(path, car_dir, device):
+    # Which tunes are siblings is a fact about a car, recorded in its car.json
+    # device entry; resolved here so the parser itself never reaches for one.
+    tunes = None
+    if car_dir and device and device.get("siblings"):
+        tunes = pathlib.Path(car_dir) / "source" / device["siblings"]
+    return importlib.import_module("parsers.motec_e35").parse_ecu(path, tunes)
+
+
+def _parse_m1pkg(path, car_dir, device):
+    return importlib.import_module("parsers.motec_m1pkg").describe(path)
+
+
+def _parse_ld(path, car_dir, device):
+    return importlib.import_module("parsers.motec_ld").parse_log(path)
+
+
+# The format names are the ones car.json already uses in its "format" fields —
+# the registry keys and the manifests must agree, and test_registry.py checks
+# that they do. "map" names the formats/ file carrying the evidence for what
+# has been located inside the format, "" where knowledge lives in the parser's
+# own docstring instead.
+REGISTRY = {
+    "aim_zconf": {
+        "label": "AiM RaceStudio 3 archive",
+        "ext": (".zconf2", ".zconfig"),
+        "kind": "structured",
+        "map": "",
+        "sniff": _sniff_zconf,
+        "parse": _parse_zconf,
+    },
+    "motec_pdm": {
+        "label": "MoTeC PDM configuration",
+        "ext": (".pdm",),
+        "kind": "structured",
+        "map": "pdm_operators.json",
+        "sniff": _sniff_pdm,
+        "parse": _parse_pdm,
+    },
+    "motec_c1212": {
+        "label": "MoTeC C1212 dash",
+        "ext": (".c1212v64",),
+        "kind": "opaque",
+        "map": "c1212_map.json",
+        "sniff": None,
+        "parse": _parse_c1212,
+    },
+    "motec_e35": {
+        "label": "MoTeC M800 calibration",
+        "ext": (".e35",),
+        "kind": "opaque",
+        "map": "e35_map.json",
+        "sniff": _sniff_e35,
+        "parse": _parse_e35,
+    },
+    "motec_m1pkg": {
+        "label": "MoTeC M1 package",
+        "ext": (".m1pkg", ".m1pkg-archive"),
+        "kind": "structured",
+        "map": "m1pkg_map.json",
+        "sniff": _sniff_m1pkg,
+        "parse": _parse_m1pkg,
+    },
+    "motec_ld": {
+        "label": "MoTeC logged data",
+        "ext": (".ld",),
+        "kind": "structured",
+        "map": "",
+        "sniff": _sniff_ld,
+        "parse": _parse_ld,
+    },
+}
+
+_BY_EXT = {ext: name for name, f in REGISTRY.items() for ext in f["ext"]}
+
+
+def detect(path):
+    """Format name for a file, by extension. None means the garage cannot read
+    it — which is an answer, not an error: the M3's harness PDF detects as None
+    and that is correct, its facts are hand-entered."""
+    return _BY_EXT.get(pathlib.Path(path).suffix.lower())
+
+
+def sniff(path, fmt=None):
+    """Do the file's bytes corroborate its format? True/False, or None when the
+    format has no content check (or the file has no known format at all)."""
+    fmt = fmt or detect(path)
+    entry = REGISTRY.get(fmt)
+    if entry is None or entry["sniff"] is None:
+        return None
+    path = pathlib.Path(path)
+    with path.open("rb") as fh:
+        head = fh.read(64)
+    return entry["sniff"](head, path.stat().st_size)
+
+
+def parse(path, fmt=None, car_dir=None, device=None):
+    """Parse any known format through one signature.
+
+    fmt defaults to detect(path). car_dir and device carry the car context a
+    format may need (today: the e35's sibling-tunes directory, from the
+    device's car.json entry); formats that need nothing ignore them.
+    """
+    fmt = fmt or detect(path)
+    if fmt not in REGISTRY:
+        known = ", ".join(sorted(x for e in REGISTRY.values() for x in e["ext"]))
+        raise ValueError(
+            f"no parser for {pathlib.Path(path).name!r} — known extensions: {known}")
+    return REGISTRY[fmt]["parse"](pathlib.Path(path), car_dir, device)
