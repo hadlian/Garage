@@ -34,6 +34,12 @@ runs them, so `python3 cars/z4/schematic/build.py` still works and does the
 same thing. It reuses the date stamp already in each page unless `--date`
 says otherwise, so a rebuild is only a change when an input changed.
 
+There is a window over all of it — `python3 garage_app.py`, or double-click
+`Garage.cmd`. Pick a car at the top and every tab acts on it: add an export or
+a log, build, compare, diff, publish. It runs `garage.py` as a subprocess and
+prints the exact command line above the output, so anything the window does
+you can also do from a terminal, and a bug in it cannot produce a wrong page.
+
 Every build also regenerates **`index.html`** at the root — the library: one
 card per car with links to its pages, the devices its manifest declares, what
 run data is cataloged, and the last flashed tag. Discovered from the repo at

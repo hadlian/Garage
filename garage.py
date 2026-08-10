@@ -670,7 +670,11 @@ def cmd_add_source(car, src, role, device_name, mode):
     print(r["action"])
 
 
-def main(argv=None):
+def build_parser():
+    """The command line, built but not parsed. Separate from main() so that
+    what the arguments ARE can be inspected without running anything — which
+    is how test_garage_app.py proves the window's command lines still match
+    the flags this file accepts."""
     ap = argparse.ArgumentParser(description="One command for the whole garage.")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -727,7 +731,11 @@ def main(argv=None):
                         "once site/ is a git repo with a remote)")
     pb.add_argument("--to", help="staging directory (default: site/)")
 
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    a = build_parser().parse_args(argv)
     if a.cmd == "build":
         if bool(a.car) == a.all:
             raise SystemExit("say which car, or --all")
