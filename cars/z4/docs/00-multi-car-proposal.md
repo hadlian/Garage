@@ -103,4 +103,20 @@ same way:
   the *list position*. Reading the manual and then the bytes maps every auxiliary
   output wrong. Only a known before/after from a real config revealed it.
 
+  > **Decided differently, 9 Aug 2026.** The file does not store the list
+  > position. It stores the **function number** — directly for functions 0–9,
+  > and minus 90 for the 100-series, so Fuel Pump (101) stores `0x0B`. The
+  > "list position" rule above was this repo's own inference from a single
+  > anchor, and that anchor could not tell the two rules apart: 101 is both the
+  > 11th entry in the list *and* 101 − 90 = 11. Naming all eight outputs from
+  > the Auxiliary Output Functions submenu settled it — the function-number
+  > rule matches 6/6 configured outputs where position+1 matched only aux 5.
+  > See `formats/e35_map.json`, `encodings.aux_function`.
+  >
+  > The argument survives intact, and arguably gets stronger: reading the
+  > manual's numbers as the bytes maps every output wrong, and so did the rule
+  > inferred from one before/after pair. What fixed it was still parsing plus a
+  > car-specific anchor — just *more* anchors. "State the confidence" is the
+  > line below that did the work.
+
 Parse the device. Anchor to something car-specific. State the confidence.

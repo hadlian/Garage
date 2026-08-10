@@ -1,14 +1,14 @@
 # M800 mapping checklist — IO and communications
 
-Six items in ECU Manager. The first needs no save at all and is the cheapest thing on this list — do it while the tune is open for anything else.
+Eight items in ECU Manager. Item 5 needs no save at all and is the cheapest thing on this list — do it while the tune is open for anything else.
 
-Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose.
+Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU.
 
 ## Protocol
 
-1. Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file. Z4 LambdaChange.e35 already holds two edits, which is why its diff shows four runs instead of one. Save new tunes into source/m800-tunes/.
+1. Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file: Z4 SensorTest.e35 was chained off Z4 DigTest.e35 and had to be isolated by diffing against that instead of the baseline. Save new tunes into source/m800-tunes/.
 2. Give every field in a save a DIFFERENT value. The diff shows one run per field; you match run to field by the value you typed. Same value twice and the two runs become indistinguishable.
-3. Write down what each field read BEFORE you change it. The before/after pair is what pins the encoding — that is how 101 to 0 proved the aux byte is a list position rather than a function number.
+3. Write down what each field read BEFORE you change it. The before/after pair is what pins an ENCODING rather than merely locating a byte — save 7's 2.5 stored as 0x05 is what gave Ign AT Comp its s8 x0.5 scale, which the after value alone could not. But one pair is not always enough, and the aux table is the standing warning: aux 5's 101-to-0 pair (0x0B to 0x01) fits the function-number rule AND the retired list-position rule equally well, because 101 - 90 and 101's index in the function list are the same number. When a single anchor can be read two ways, record both readings and get a second anchor — see encodings.aux_function.
 4. Save As a new filename. Do not overwrite, do not send to the ECU.
 5. One save per section, then run the diff before moving on.
 
@@ -65,27 +65,30 @@ Save as `Z4 SensorTest.e35`.
 
 ---
 
-## Save 3 — Auxiliary outputs 1, 2, 3, 4, 6 — do this one first
+## Save 3 — Auxiliary outputs — confirm the function-number rule, and settle Off vs Boost Control
 
 **Screens:** Aux Output Setup
 
-The table at 0x06F8E is located and aux 5 is confirmed. This save settles whether the run really starts at aux 1, and decodes the rest. The expected bytes assume the position+1 rule holds.
+**Partly done.** Largely superseded 2026-08-09: the Auxiliary Output Functions submenu named all eight outputs against the stored bytes, which pinned the run to aux 1 and settled the encoding — see encodings.aux_function. What this save is still worth is the last row: no output on this car uses Boost Control (function 1), and a selected Off also stores 0x01, so those two states are indistinguishable in the file until one edit separates them.
+
+Expected bytes are computed under the CORRECTED rule — stored byte = function number for 0-9, function minus 90 for the 100-series. They are predictions, not readings; if any lands elsewhere the corrected rule is wrong and encodings.aux_function needs re-opening. (Earlier revisions of this table assumed the retired 'list position + 1' rule and predicted 0x17, 0x15, 0x1B for rows 1, 2 and 6; those were wrong. Rows 3 and 4 are unchanged because 107 and 104 give the same byte under both rules — which is the coincidence that let the wrong rule survive.)
 
 | Aux | Reads now | Set to | Expected byte |
 |---|---|---|---|
-| 1 |  | Spray Bars (114) | 0x17 |
-| 2 |  | Slip Warning (112) | 0x15 |
-| 3 |  | Gear Change Light (107) | 0x11 |
-| 4 |  | A/C Clutch (104) | 0x0E |
-| 6 |  | Power Hold (118) | 0x1B |
+| 1 | Drive by Wire (5) | Spray Bars (114) | 0x18 |
+| 2 | DBW Idle (6) | Slip Warning (112) | 0x16 |
+| 3 | Lambda Heater (9) | Gear Change Light (107) | 0x11 |
+| 4 | Lambda Heater (9) | A/C Clutch (104) | 0x0E |
+| 5 | Fuel Pump (101) | Boost Control (1) | 0x01 — the one that matters |
+| 6 | Aux Table (3) | Power Hold (118) | 0x1C |
 
 Save as `Z4 AuxTest.e35`.
 
-→ If they land as predicted, the encoding is proven across the whole table and every aux decodes.
+→ Rows 1-4 and 6 are a confirmation pass: if all five land as predicted, the function-number rule is proven across the 100-series rather than resting on the submenu screenshot alone.
 
-→ If they land shifted by one position, the run starts somewhere other than aux 1 and the map gets corrected.
+→ Row 5 is the only unobserved thing left in this table. If Boost Control stores 0x01, then 0x01 is genuinely ambiguous between it and a selected Off, and encodings.aux_function must say so permanently — no file can tell them apart. If it stores anything else, 0x01 means Off uniquely and the open_edge closes.
 
-→ The 'reads now' column matters most here — it directly answers whether aux 2 is really Drive by Wire, which ECU Manager says is Aux1-only.
+→ The 'reads now' column here is filled in from the submenu screenshot rather than left blank, so a mismatch when you open the screen is itself a finding — it would mean the aux configuration has changed since 2026-08-09.
 
 ---
 

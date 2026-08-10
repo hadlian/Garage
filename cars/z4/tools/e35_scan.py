@@ -113,16 +113,31 @@ def main():
     ap.add_argument("--factory", default=str(HERE.parents[1] / "source" / "m800-tunes" / "Start.e35"))
     args = ap.parse_args()
 
+    # The documented invocation is a shell redirect, and on Windows that hands
+    # stdout the console codepage and CRLF — which turns every em dash into
+    # mojibake and makes .gitattributes rewrite the file on the next commit.
+    # Both are declared here so the documented command produces the committed
+    # bytes on any platform.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+
     d = pathlib.Path(args.tune).read_bytes()
     factory = pathlib.Path(args.factory).read_bytes() if pathlib.Path(args.factory).exists() else None
     merged = mapped_intervals()
 
     print(f"# Unmapped terrain — table-shaped structures in `{pathlib.Path(args.tune).name}`")
     print()
+    # The schema's own share is read from the schema, not written down here: a
+    # number retyped into prose is the exact failure this repo keeps having.
+    schema_share = json.loads((FORMATS / "e35_schema.json").read_text(
+        encoding="utf-8"))["counts"]["file_share"]
     print(f"Generated {date.today().isoformat()} by `tools/e35_scan.py` — regenerate rather "
-          f"than edit. Everything below is OUTSIDE the mapped regions. Shape says these are "
-          f"tables and curves; only an ECU Manager screenshot (or a controlled edit) can say "
-          f"which. 'tuned' means the bytes differ from factory `Start.e35`.")
+          f"than edit. Everything below is the RESIDUE: outside the named regions of "
+          f"`formats/e35_map.json` AND outside every record the exe's own schema types in "
+          f"`formats/e35_schema.json`. It is not a survey of the unmapped bulk — the schema "
+          f"types {schema_share} of the file on its own, unnamed — which is why this list is "
+          f"short. Shape says these are tables and curves; only an ECU Manager screenshot (or "
+          f"a controlled edit) can say which. 'tuned' means the bytes differ from factory "
+          f"`Start.e35`.")
     print()
 
     blocks = [(o, s, r) for o, s, r in repeated_blocks(d)
@@ -151,10 +166,18 @@ def main():
     print()
     print("## How to spend a screenshot")
     print()
+    # This list is hand-maintained: it names screens, and no scan can know which
+    # ones are still worth a trip. Cross it off here when a screen lands in the
+    # map — Fuel > Injection Timing (0x01F92) and Ign > Compensations > Air Temp
+    # (0x04461) were both confirmed on 2026-08-09 and were left listed for a day.
     print("Open a named screen, screenshot it with axes visible, and the values pin the "
           "block — every table mapped so far cost exactly one screenshot. Highest value "
-          "next: Ignition > Dwell Time, Fuel > Injection Timing, Ign > Compensations > "
-          "Air Temp, the cranking/cold-start screens, and RPM Limit.")
+          "next: Ignition > Dwell Time, which would settle the 0x01FBA block "
+          "(dwell-vs-battery-voltage is its last live hypothesis); the cranking/cold-start "
+          "screens; RPM Limit, which would say whether the 8500 at 0x00002 is the fuel-cut "
+          "or the ignition-cut limit; and Fuel > Overall Trim, Second Load Table, Secondary "
+          "Injection or Bank Trims, one of which should name the unidentified table at "
+          "0x057B4 — the half of the stroker merge that could not be shipped.")
 
 
 if __name__ == "__main__":

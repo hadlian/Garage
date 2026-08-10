@@ -6,7 +6,7 @@
     "ECU Manager, change one known field, Save As a new name, diff. Every entry below",
     "records what was changed and what moved, so nothing here rests on pattern-matching",
     "alone. diff_e35.py reads this file to annotate runs, and --record appends new ones.",
-    "Scope began as IO and communications. The two main tuning tables are now mapped as well — see calibration_tables.tables, anchored by ECU Manager screenshots rather than a controlled edit. The rest of the calibration remains unmapped.",
+    "Scope began as IO and communications. Eight calibration tables are now mapped as well — see calibration_tables.tables — anchored by ECU Manager screenshots and, for the five compensation tables, by checklist save 7's controlled edit. Much of the rest of the calibration is TYPED but unnamed by formats/e35_schema.json; see calibration_tables.scope_note for what is named and what is not.",
     "Naming: Frank is the OWNER, not a car. He owns both the Z4 and the Ravin M3, so a file called Frank.e35 says whose it is and nothing about which vehicle - the M3's MoTeC package is labelled FRANK M3 S54 in the other repo. Frank.e35 is treated as Z4-lineage on evidence, not on its name: its aux table reads 05 06 09 09 0B 03, byte-identical to the Z4 tunes, and it is 99.2% identical to Z4 config 12_19_25test.e35. The M3 runs an M150 and would not produce a .e35 at all."
   ],
   "status_meaning": {
@@ -286,7 +286,7 @@
       "status": "candidate",
       "evidence": "the exe schema types 0x057B4 as a 20x11 u8 x0.1 table (range 0..25); only ROW 0 is used, 10 sites, decaying with RPM: 6.0, 4.6, 3.6, 3.1, 2.7, 2.4, 2.1, 1.9, 1.8, 1.7 on the Z4 line, paired with the 10-site RPM axis at 0x0BD8E.",
       "identification_ruled_out": "I guessed 'accel enrichment' from the shape and the Fuel > Accel Enrichment menu, then CHECKED (2026-08-09, merge review): all seven Accel/Decel screens — Accel Clamp (20,20,20,16,14 on a 0/500/750/1000/1500 axis), Accel Clamp Comp (ET-based 2D), Accel Decay (flat 5.0), Accel Sens (mSec 2-column), and the three Decel tables (0/0.2/0) — and NONE matches this table's values or its 500-1500 stroker axis. So this is not in the Accel Enrichment submenu. Genuinely unidentified; candidate screens not yet checked: Fuel > Overall Trim, Second Load Table, Secondary Injection, Bank Trims.",
-      "stroker_note": "the 3.4-stroker branch holds 25.0, 17.9, 11.4, 7.9, 6.1, 4.9, 4.0, 3.2, 2.7, 2.4 here — ~4x the Z4 line at low RPM. It is part of the 8_7_26 stroker merge (Group 2), but because the table is unidentified this half of the merge must NOT be shipped until named. The Group-1-only merge (Fuel Main cells alone) exists for that reason.",
+      "stroker_note": "the 3.4-stroker branch holds 25.0, 17.9, 11.4, 7.9, 6.1, 4.9, 4.0, 3.2, 2.7, 2.4, 1.9 here — eleven used cells against the current line's ten, and ~4x its values at low RPM. It is part of the 8_7_26 stroker merge (Group 2), but because the table is unidentified this half of the merge must NOT be shipped until named — that was the 2026-08-09 review's decision. A Group-1-only file (the six Fuel Main cells alone) was built for that reason as 'Z4 config 8_9_26 offidle only.e35'; it is NOT retained anywhere on disk as of 2026-08-10 and would have to be rebuilt. See cars/z4/docs/02-tuning-history.md.",
       "lesson": "second wrong name for this region (cranking curve, then accel enrichment). The schema gives shape, never meaning; a menu-plus-shape guess is still a guess, and this one was caught by opening the screens it predicted."
     },
     {
@@ -323,7 +323,7 @@
       "stride": 1,
       "status": "probable",
       "evidence": "checklist save 1 (Z4 DigTest, 2026-08-09): reassigning all ten digital/switch input functions moved 9 of these 13 bytes and nothing else outside the name string except two parameter pairs (below). Before 07 03 02 04 0c 0e 00 00 00 00 0f 08 0d, after 09 05 04 06 11 12 00 00 00 00 0d 0a 0f — four zero slots stayed zero.",
-      "unknown": "which byte is which input, and the encoding — likely a list position like the aux table, but the before/after function names per field are needed to pin slot order. Location is solid."
+      "unknown": "which byte is which input, and the encoding. No inference carries over from the aux table: its byte turned out to be the FUNCTION NUMBER, not a list position, and the list-position rule this map once inferred from one anchor was wrong (see encodings.aux_function). This table's encoding is therefore open — function number, list position or something else — and the before/after function NAMES per field are what would pin both it and slot order. Location is solid."
     },
     {
       "name": "Unattributed — analog input config bytes moved by SensorTest",
@@ -426,8 +426,11 @@
       "offset": "0x00330",
       "element": "u8",
       "status": "candidate",
-      "evidence": "0x1E -> 0x10 (30 -> 16) when aux 5 changed function. Did NOT move for the lambda-only edit, so it is not a global checksum. 0x1E on all Z4 tunes and the 4.0 litre, 0x00 factory.",
-      "hypothesis": "a parameter belonging to the aux function that was deselected - changing a function appears to rewrite its parameter block"
+      "evidence": "CORRECTED 2026-08-10. This byte DOES move for the lambda-only edit: Z4 LambdaChange.e35 takes it 0x1E -> 0x00, one of that file's three runs alongside the config name and the lambda byte 0x0603E. The earlier reading — 0x1E -> 0x10 with the aux 5 edit, and unmoved by the lambda edit — cannot be re-checked, because no file on disk carries the aux 5 edit (no tune in source/m800-tunes/ holds 0x01 at 0x06F92); only the recorded byte values survive it.",
+      "observed": "0x1E on every Z4 tune, on Frank.e35 and on the 4.0 litre; 0x00 on the factory Start.e35 and on Z4 LambdaChange.e35 — exactly the two files whose lambda byte 0x0603E is also 0x00.",
+      "hypothesis": "REVISED: it tracks the LAMBDA configuration, not the aux table. Its zero state coincides with 0x0603E being zero in both files where that happens, which the aux-parameter-block reading does not explain. Weak, though: two files is a thin correlation, and the retired reading rested on a file that no longer exists. What it is not, either way, is a global checksum — most edits leave it alone.",
+      "reconciles": "cars/z4/source/README.md described LambdaChange as holding a lambda change AND an aux change; it does not. Its aux table at 0x06F8E reads 05 06 09 09 0b 03 00 00 in both files, byte-identical. Both statements were corrected together 2026-08-10.",
+      "status_note": "still candidate: located and its covariation recorded, meaning unattributed."
     },
     {
       "name": "Unattributed - toggles 0x00 <-> 0x03",
@@ -439,7 +442,7 @@
       "hypothesis": "possibly UI or display state rather than calibration; low priority"
     },
     {
-      "name": "RPM axis for the accel-enrichment table at 0x057B4",
+      "name": "RPM axis for the unidentified table at 0x057B4",
       "offset": "0x0BD8E",
       "end": "0x0BDA3",
       "element": "u16",
@@ -447,25 +450,25 @@
       "count": 20,
       "stride": 2,
       "status": "probable",
-      "evidence": "the exe schema types 0x0BD8E as a 20x1 axis; it reads 900, 1000 ... 1800 (10 used sites) on the 2_1_25 line, exactly matching the 10 used cells of the 0x057B4 accel table — table and axis, paired the way every other table pairs with its axis. CORRECTS the earlier 'idle-region axis' guess.",
-      "stroker_note": "the stroker slid this axis down to 500..1500 — so the branch both raised the enrichment values AND delivered them over a lower RPM band. Both regions must travel together in the merge, which they do; applying stroker values on current breakpoints (or vice versa) would be a mismatch.",
+      "evidence": "the exe schema types 0x0BD8E as a 20x1 axis; it reads 900, 1000 ... 1800 (10 used sites) on the 2_1_25 line, exactly matching the 10 used cells of the unidentified table at 0x057B4 — table and axis, paired the way every other table pairs with its axis, and the used counts covary across the stroker branch (11 and 11). CORRECTS the earlier 'idle-region axis' guess. The pairing is what is probable here; the NAME of the table it serves is unknown, and this entry deliberately no longer borrows one — the 'accel enrichment' reading was retracted 2026-08-09 when all seven Fuel Accel/Decel screens were checked and none matched.",
+      "stroker_note": "the stroker slid this axis down to 500..1500 and used ELEVEN sites where the current line uses ten — so the branch both raised the paired table's values AND delivered them over a lower, longer RPM band. Both regions must travel together in a merge; applying stroker values on current breakpoints (or vice versa) would be a mismatch. This is Group 2 of the 8_7_26 merge, and it is the half that was NOT shipped.",
       "caution": "whether this axis is SHARED by other tables is not established — the schema does not carry axis-to-table linkage. If shared, moving it in the merge affects those tables too. Verify in ECU Manager that only the accel table reads 500-1500 after the merge."
     }
   ],
   "no_global_checksum": {
     "status": "confirmed",
-    "evidence": "the lambda-only save changed 0x0603E and the name and nothing else. A checksummed format would rewrite a common byte on every save. This is what keeps diffs clean."
+    "evidence": "the lambda-only save changed the config name, 0x0603E, and one further byte at 0x00330 that belongs to whatever the edit touched — 21 bytes in 3 runs, and nothing outside them. A checksummed format would rewrite a common byte on EVERY save, and no byte moves in every diff. Independently exercised in the writing direction: see calibration_tables.round_trip, where hand-written bytes were accepted by ECU Manager with nothing recomputed. This is what keeps diffs clean."
   },
   "checklist": {
     "title": "M800 mapping checklist — IO and communications",
     "intro": [
-      "Six items in ECU Manager. The first needs no save at all and is the cheapest thing on this list — do it while the tune is open for anything else.",
-      "Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose."
+      "Eight items in ECU Manager. Item 5 needs no save at all and is the cheapest thing on this list — do it while the tune is open for anything else.",
+      "Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU."
     ],
     "protocol": [
-      "Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file. Z4 LambdaChange.e35 already holds two edits, which is why its diff shows four runs instead of one. Save new tunes into source/m800-tunes/.",
+      "Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file: Z4 SensorTest.e35 was chained off Z4 DigTest.e35 and had to be isolated by diffing against that instead of the baseline. Save new tunes into source/m800-tunes/.",
       "Give every field in a save a DIFFERENT value. The diff shows one run per field; you match run to field by the value you typed. Same value twice and the two runs become indistinguishable.",
-      "Write down what each field read BEFORE you change it. The before/after pair is what pins the encoding — that is how 101 to 0 proved the aux byte is a list position rather than a function number.",
+      "Write down what each field read BEFORE you change it. The before/after pair is what pins an ENCODING rather than merely locating a byte — save 7's 2.5 stored as 0x05 is what gave Ign AT Comp its s8 x0.5 scale, which the after value alone could not. But one pair is not always enough, and the aux table is the standing warning: aux 5's 101-to-0 pair (0x0B to 0x01) fits the function-number rule AND the retired list-position rule equally well, because 101 - 90 and 101's index in the function list are the same number. When a single anchor can be read two ways, record both readings and get a second anchor — see encodings.aux_function.",
       "Save As a new filename. Do not overwrite, do not send to the ECU.",
       "One save per section, then run the diff before moving on."
     ],
@@ -580,9 +583,10 @@
       },
       {
         "n": 3,
-        "title": "Auxiliary outputs 1, 2, 3, 4, 6 — do this one first",
+        "title": "Auxiliary outputs — confirm the function-number rule, and settle Off vs Boost Control",
         "screens": "Aux Output Setup",
-        "note": "The table at 0x06F8E is located and aux 5 is confirmed. This save settles whether the run really starts at aux 1, and decodes the rest. The expected bytes assume the position+1 rule holds.",
+        "done_partially": "Largely superseded 2026-08-09: the Auxiliary Output Functions submenu named all eight outputs against the stored bytes, which pinned the run to aux 1 and settled the encoding — see encodings.aux_function. What this save is still worth is the last row: no output on this car uses Boost Control (function 1), and a selected Off also stores 0x01, so those two states are indistinguishable in the file until one edit separates them.",
+        "note": "Expected bytes are computed under the CORRECTED rule — stored byte = function number for 0-9, function minus 90 for the 100-series. They are predictions, not readings; if any lands elsewhere the corrected rule is wrong and encodings.aux_function needs re-opening. (Earlier revisions of this table assumed the retired 'list position + 1' rule and predicted 0x17, 0x15, 0x1B for rows 1, 2 and 6; those were wrong. Rows 3 and 4 are unchanged because 107 and 104 give the same byte under both rules — which is the coincidence that let the wrong rule survive.)",
         "columns": [
           "Aux",
           "Reads now",
@@ -592,40 +596,46 @@
         "rows": [
           [
             "1",
-            "",
+            "Drive by Wire (5)",
             "Spray Bars (114)",
-            "0x17"
+            "0x18"
           ],
           [
             "2",
-            "",
+            "DBW Idle (6)",
             "Slip Warning (112)",
-            "0x15"
+            "0x16"
           ],
           [
             "3",
-            "",
+            "Lambda Heater (9)",
             "Gear Change Light (107)",
             "0x11"
           ],
           [
             "4",
-            "",
+            "Lambda Heater (9)",
             "A/C Clutch (104)",
             "0x0E"
           ],
           [
+            "5",
+            "Fuel Pump (101)",
+            "Boost Control (1)",
+            "0x01 — the one that matters"
+          ],
+          [
             "6",
-            "",
+            "Aux Table (3)",
             "Power Hold (118)",
-            "0x1B"
+            "0x1C"
           ]
         ],
         "filename": "Z4 AuxTest.e35",
         "after": [
-          "If they land as predicted, the encoding is proven across the whole table and every aux decodes.",
-          "If they land shifted by one position, the run starts somewhere other than aux 1 and the map gets corrected.",
-          "The 'reads now' column matters most here — it directly answers whether aux 2 is really Drive by Wire, which ECU Manager says is Aux1-only."
+          "Rows 1-4 and 6 are a confirmation pass: if all five land as predicted, the function-number rule is proven across the 100-series rather than resting on the submenu screenshot alone.",
+          "Row 5 is the only unobserved thing left in this table. If Boost Control stores 0x01, then 0x01 is genuinely ambiguous between it and a selected Off, and encodings.aux_function must say so permanently — no file can tell them apart. If it stores anything else, 0x01 means Off uniquely and the open_edge closes.",
+          "The 'reads now' column here is filled in from the submenu screenshot rather than left blank, so a mismatch when you open the screen is itself a finding — it would mean the aux configuration has changed since 2026-08-09."
         ]
       },
       {
@@ -797,8 +807,8 @@
     "no_pinout": "<b>Still no pinout in this file.</b> The M800 carries not one channel,\nsensor or output name as text &mdash; {size} bytes of packed numbers plus a\nfive-line comment block. Which analog input is which sensor, and what each auxiliary output\ndrives, is not recoverable here. ECU Manager shows it directly; see the note at the end of\nthis section. The <code>.e35</code> extension is the ECU Manager 3.5 file format, matching\nthe <code>M800-v35</code> install.",
     "data_sets": "<b>The region is eight fixed sets of {set_len}, not one list.</b>\n<code>0x3A&ndash;0x139</code> is 128 slots, exactly {set_count}&nbsp;&times;&nbsp;{set_len},\nand three things rule out reading it flat: a partly-filled set keeps its empty slots at the\n<i>end</i>; a whole {set_len}-slot run can be empty with populated sets either side of it;\nand the same id appears in two different sets (5 and 6 are in sets 0 and 2), which one\nselection list cannot do. The screen name is plural &mdash; <i>Setup Custom Data\nSet<b>s</b></i> &mdash; and this is why.",
     "channel_names": "<b>Names are published only where they are anchored.</b> The IDs are\nresolved against MoTeC&rsquo;s master channel list, which was validated\n{n_anchors}/{n_anchors} against the <code>ChannelId</code>/<code>Caption</code> pairs\nin ECU Manager&rsquo;s own <code>Layouts\\Z4.cml</code> &mdash;\n{anchor_list}. The furthest anchor is\nid&nbsp;{anchor_max}, and past roughly there the master list and ECU Manager&rsquo;s internal\ntable stop agreeing: both begin with MoTeC&rsquo;s standard channel order, which is why the\nhead matches, but they are not the same numbering further out. Entries above\nid&nbsp;{anchor_max} are therefore left as bare IDs rather than given names that would read\nas fact. Confirmed independently by the engine itself &mdash; this is a six-cylinder with\ntwo lambda sensors, so the master list&rsquo;s names for those IDs (&ldquo;Lambda Cyl\n3/4/5&rdquo;, &ldquo;La Rel Temp Cyl 4&ndash;11&rdquo;, &ldquo;Head Temp 2&ndash;6&rdquo;)\ndescribe hardware the car does not have.",
-    "lambda_edit": "A minimal pair made in ECU Manager (one lambda setting changed, saved under a\nnew name) differs from this tune by <b>one byte outside the config-name string</b>:\n<code>0x0603E</code>, <code>0x08&nbsp;&rarr;&nbsp;0x00</code>. Its neighbour\n<code>0x0603F</code> holds the same value, and the two move as a pair across every file\n&mdash; one entry per lambda sensor, matching the car&rsquo;s two sensors.\n<table style=\"margin-top:10px\"><thead><tr><th>Tune</th><th>0x603E</th><th>0x603F</th>\n<th>Reading</th></tr></thead><tbody>\n<tr><td>all six Z4 tunes, and Frank</td><td><code>08</code></td><td><code>08</code></td>\n<td class=m>both sensors set the same way</td></tr>\n<tr><td>the 4.0 litre tune</td><td><code>02</code></td><td><code>02</code></td>\n<td class=m>both sensors, different value &mdash; a different sensor type</td></tr>\n<tr><td>factory Start.e35</td><td><code>00</code></td><td><code>00</code></td>\n<td class=m>nothing configured</td></tr>\n<tr><td>the controlled edit</td><td><code>00</code></td><td><code>08</code></td>\n<td class=m>sensor 1 changed, sensor 2 untouched</td></tr>\n</tbody></table>\nThis is the per-sensor configuration table, found the way the channel list was: by\ndifference, not by inference. The same 16-byte block holds another paired value at\n<code>0x06046/47</code> (<code>0x64 0x64</code> = 100/100 here, <code>00 00</code> on the\n4.0), so the region is laid out as short per-sensor arrays. What the values <i>mean</i>\n&mdash; sensor type, or enable &mdash; needs one more pair, or the ECU Manager screen.",
-    "aux_edit": "A second pair (auxiliary output 5 set to 1) moved the <b>fifth byte</b> of a\nrun at <code>0x06F8E</code> from <code>0x0B</code> to <code>0x01</code> &mdash; the right\nposition and the exact value. That fixes the table: <b>one byte per auxiliary output,\nstarting at <code>0x06F8E</code>, holding a function index.</b> Index 0 is <code>Off</code>,\nconfirmed by the factory <code>Start.e35</code>, where every aux byte is zero.\n<table style=\"margin-top:10px\"><thead><tr><th>Aux</th><th>Z4</th><th>4.0 litre</th>\n<th>Factory</th></tr></thead><tbody>\n<tr><td>1</td><td><code>05</code></td><td><code>09</code></td><td><code>00</code></td></tr>\n<tr><td>2</td><td><code>06</code></td><td><code>09</code></td><td><code>00</code></td></tr>\n<tr><td>3</td><td><code>09</code></td><td><code>0F</code></td><td><code>00</code></td></tr>\n<tr><td>4</td><td><code>09</code></td><td><code>04</code></td><td><code>00</code></td></tr>\n<tr><td>5</td><td><code>0B</code> &rarr; <code>01</code></td><td><code>0B</code></td>\n<td><code>00</code></td></tr>\n<tr><td>6</td><td><code>03</code></td><td><code>07</code></td><td><code>00</code></td></tr>\n<tr><td>7</td><td>&mdash;</td><td><code>02</code></td><td><code>00</code></td></tr>\n</tbody></table>\nAux&nbsp;5 is the confirmed one: it read <b>101 &mdash; Fuel Pump</b> in ECU Manager and was\nset to <b>0 &mdash; Off</b>, which moved the byte <code>0x0B&nbsp;&rarr;&nbsp;0x01</code>.\nThe Z4 uses six outputs, the 4.0 litre uses seven.",
+    "lambda_edit": "A minimal pair made in ECU Manager (one lambda setting changed, saved under a\nnew name) differs from this tune by <b>two bytes outside the config-name string</b>. The one\nthat carries the meaning is <code>0x0603E</code>, <code>0x08&nbsp;&rarr;&nbsp;0x00</code>; the\nother is <code>0x00330</code>, <code>0x1E&nbsp;&rarr;&nbsp;0x00</code>, still unattributed and\nrecorded as a candidate. Its neighbour\n<code>0x0603F</code> holds the same value, and the two move as a pair across every file\n&mdash; one entry per lambda sensor, matching the car&rsquo;s two sensors.\n<table style=\"margin-top:10px\"><thead><tr><th>Tune</th><th>0x603E</th><th>0x603F</th>\n<th>Reading</th></tr></thead><tbody>\n<tr><td>all six Z4 tunes, and Frank</td><td><code>08</code></td><td><code>08</code></td>\n<td class=m>both sensors set the same way</td></tr>\n<tr><td>the 4.0 litre tune</td><td><code>02</code></td><td><code>02</code></td>\n<td class=m>both sensors, different value &mdash; a different sensor type</td></tr>\n<tr><td>factory Start.e35</td><td><code>00</code></td><td><code>00</code></td>\n<td class=m>nothing configured</td></tr>\n<tr><td>the controlled edit</td><td><code>00</code></td><td><code>08</code></td>\n<td class=m>sensor 1 changed, sensor 2 untouched</td></tr>\n</tbody></table>\nThis is the per-sensor configuration table, found the way the channel list was: by\ndifference, not by inference. The same 16-byte block holds another paired value at\n<code>0x06046/47</code> (<code>0x64 0x64</code> = 100/100 here, <code>00 00</code> on the\n4.0), so the region is laid out as short per-sensor arrays. What the values <i>mean</i>\n&mdash; sensor type, or enable &mdash; needs one more pair, or the ECU Manager screen.",
+    "aux_edit": "A second pair (auxiliary output 5 set to 1) moved the <b>fifth byte</b> of a\nrun at <code>0x06F8E</code> from <code>0x0B</code> to <code>0x01</code> &mdash; the right\nposition and the exact value. That fixes the table: <b>one byte per auxiliary output,\nstarting at <code>0x06F8E</code>, holding a function code.</b> Every aux byte is zero in the\nfactory <code>Start.e35</code> &mdash; a file with nothing set up at all, which is why a stored\nzero reads as <i>never configured</i> rather than as a selected <code>Off</code>. What the\nnon-zero codes mean is the paragraph below; this one only establishes where the table is.\n<table style=\"margin-top:10px\"><thead><tr><th>Aux</th><th>Z4</th><th>4.0 litre</th>\n<th>Factory</th></tr></thead><tbody>\n<tr><td>1</td><td><code>05</code></td><td><code>09</code></td><td><code>00</code></td></tr>\n<tr><td>2</td><td><code>06</code></td><td><code>09</code></td><td><code>00</code></td></tr>\n<tr><td>3</td><td><code>09</code></td><td><code>0F</code></td><td><code>00</code></td></tr>\n<tr><td>4</td><td><code>09</code></td><td><code>04</code></td><td><code>00</code></td></tr>\n<tr><td>5</td><td><code>0B</code> &rarr; <code>01</code></td><td><code>0B</code></td>\n<td><code>00</code></td></tr>\n<tr><td>6</td><td><code>03</code></td><td><code>07</code></td><td><code>00</code></td></tr>\n<tr><td>7</td><td>&mdash;</td><td><code>02</code></td><td><code>00</code></td></tr>\n</tbody></table>\nAux&nbsp;5 is the confirmed one: it read <b>101 &mdash; Fuel Pump</b> in ECU Manager and was\nset to <b>0 &mdash; Off</b>, which moved the byte <code>0x0B&nbsp;&rarr;&nbsp;0x01</code>.\nThe Z4 uses six outputs, the 4.0 litre uses seven.",
     "aux_encoding": "<b>The stored byte is the function number</b> for functions 0&ndash;9, and\nfunction&nbsp;minus&nbsp;90 for the 100-series &mdash; Fuel Pump&nbsp;(101) stores\n<code>0x0B</code>. A stored <code>0x00</code> is not Off but unconfigured, which is why\nevery byte is zero in the factory file; a deliberately selected Off stores\n<code>0x01</code>. The earlier &ldquo;1-based list position&rdquo; reading fitted aux&nbsp;5 by\npure numeric coincidence: 101 is both the 11th list entry <i>and</i>\n101&nbsp;&minus;&nbsp;90&nbsp;=&nbsp;11, and one anchor cannot tell two rules apart.",
     "aux_caution": "<b>Resolved 2026-08-09.</b> The Auxiliary Output Functions submenu names every\noutput&rsquo;s current function, and against the stored bytes the corrected rule matches\n6/6 configured outputs: <b>aux&nbsp;1 Drive by Wire</b> (which is legal &mdash; DBW <i>is</i>\nAux1-only, and TPD/TPD2 are configured on AV5/AV6), aux&nbsp;2 DBW Idle, aux&nbsp;3 and 4 one\nlambda heater per sensor, aux&nbsp;5 Fuel Pump, aux&nbsp;6 Aux Table. The nonsense the old\nrule produced &mdash; Tacho on aux&nbsp;1, three idle controllers &mdash; was the rule&rsquo;s\nfault, not the car&rsquo;s. The one unobserved edge: a selected Off (stored&nbsp;1) against\nBoost Control (function&nbsp;1); no output here uses Boost, and one edit would settle\nit.",
     "why_not_differencing": "<b>Why the sensor configuration could not be located by differencing.</b>\nThe method that pinned the channel list &mdash; find two files that differ by one known\nchange &mdash; needs a minimal pair, and none of the 11 tunes differs by a sensor change.\nNine of them share one calibration lineage: <code>Frank.e35</code> is 99.2% identical to this\nfile, and the Z4 tunes are 98.8&ndash;99.9% identical to each other. Only\n<code>Start.e35</code> and the 4.0&nbsp;litre tune are genuinely different, and they differ\nin ~15,000 places at once. Filtering for regions constant across all six Z4 tunes and\ndifferent in both of those leaves 18,256 bytes in 188 runs &mdash; the Z4-specific\ncalibration, but with no way to tell a sensor table from a fuel table inside it.\n<b>You can make the missing pair in half a minute:</b> open this tune in ECU Manager, change\none sensor assignment, Save&nbsp;As a new file. The diff between the two then points at the\nexact bytes, the same way the pair above bounded the channel list.",
@@ -806,7 +816,7 @@
   },
   "calibration_tables": {
     "status": "partially mapped",
-    "scope_note": "This map's fields are IO and communications. The two MAIN tuning tables are now mapped below; every other table (lambda aim, compensations, boost, the 0x01FBA block) remains unmapped. The earlier finding that the whole calibration is findable-but-anonymous is kept under history.",
+    "scope_note": "This map's fields are IO and communications. EIGHT tables are now mapped below, all confirmed: the two main ones (Fuel Main, Ign Main), the Lambda aim table, and the five 2-D compensation tables (Fuel AT, Fuel ET, Ign AT, Ign ET, Ign MAP). The main tables and the lambda table came from screenshot anchors; the five comps came from checklist save 7's controlled edit, which is also why their VALUES are confirmed while their axis attribution is not — four identical temperature-axis copies exist and which comp reads which is still open. Three further one-row ignition comps (Comp 1, Comp 2, EMAP) and Gear Comp are mapped as fields[] rather than here. Still unmapped: boost, the 0x01FBA block, and the rest of the calibration — though formats/e35_schema.json now TYPES most of it (575 clean records, 58.6% of the file) without naming any of it, so what remains is largely a naming problem rather than a locating one. The earlier finding that the whole calibration is findable-but-anonymous is kept under history.",
     "anchor": {
       "date": "2026-08-07",
       "method": "ECU Manager screenshots of Z4 config 12_19_25test showing the Fuel Main and Ign Main grids. Every visible cell — 60 fuel, 60 ignition — was searched for as a x10 u16-le sequence; each table matched one offset family, and decoding the file at those offsets reproduces the screenshots cell for cell, including the seven identical ignition rows at loads 30-90. This is the anchor item 6 of the checklist was written to obtain, provided by screenshots instead of a save.",
@@ -1035,7 +1045,7 @@
       "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four identical copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a 5-site Effcy axis. Which copy belongs to which comp table is the remaining question.",
       "RESOLVED 2026-08-09: the Ign Main Load axis's true storage is 0x0AF84, the 11-slot record after the ign RPM axis, with ALL ZERO meaning the 21-site 0-200 default (which cannot fit 11 slots). Found because the old tail-of-temp-axis read at 0x0AFE2 broke on the factory and 4.0-litre files; the 4.0 tune stores a real 8-site axis at 0x0AF84 and the factory ign table holds exactly 21 rows of 10.0 deg with garbage from row 21 on. Every Z4 read had been right for the wrong reason. Residual (candidate, one screenshot settles it): whether a non-lineage COMP table with an all-zero load allocation displays one row in ECU Manager, as the single-site reading says, or five — the 4.0 tune's Fuel AT Comp holds a uniform 0.2 in rows 1-10 that is stale under the single-site reading and live under a five-row one.",
       "Where each axis's site COUNT is stored, STILL OPEN after save 8 (2026-08-09): changing a breakpoint's value located the axis (see Fuel Main x_axis) but not the count — a value edit is not a site add/remove. And the count matters little: the ascending-run heuristic reproduces every observed table. Locating it needs an actual delete-site operation, which in ECU Manager's UI is easy to confuse with delete-gauge (which removes the whole table); low priority, parked.",
-      "Ign AT Comp AND Ign ET Comp are both ALL ZEROS with five load rows (screenshots 2026-08-09) — invisible to value-search: the zero field starting 0x02FDE, right after the comp-table block, is the natural suspect but unprovable from bytes. One distinctive-value edit save on either screen locates both by adjacency and settles the temp-axis-copy attribution for all four comps.",
+      "RESOLVED 2026-08-09 by checklist save 7: Ign AT Comp is at 0x04461 and Ign ET Comp at 0x0457F — NOT the 0x02FDE zero field this question nominated, which stands typed and unnamed. The save also corrected the premise: Ign AT Comp is not all zeros. The screenshots only showed the cold corner; the hot side holds real load-progressive knock protection, -0.5 deg at +50 C growing to -9.0 at +120 C full load. Ign ET Comp's USED region genuinely is zero, and its stale rows 5-10 are now the leading suspect for the logged warm-up advance — see the open question below. Still open: which of the four identical temperature-axis copies each comp table reads. Adjacency did not settle it, because the comp tables and the axis copies are in different regions.",
       "The zero Ign ET Comp table CONTRADICTS the logs: the ECU's own Ign ET Comp channel reaches +14 deg (2024) and +9.7 deg (Feb 2026) during warm-up while every visible ignition compensation — AT, ET, Comp 1, Comp 2 — is flat zero (screens checked 2026-08-09; Comp 1/2 reported zero by the owner). The 'Standard'/'Z4' tabs are layout pages, not configs, so that explanation is dead too. Whatever produces the logged warm-up advance is not any compensation table ECU Manager shows for this calibration: an ECU-internal cold strategy, an idle-control contribution folded into the channel, or a table set not reachable from these menus. Unresolved and recorded rather than guessed at; the six-row 0x02E24/0x02F42 blocks remain candidates for whatever that source is."
     ],
     "history": {

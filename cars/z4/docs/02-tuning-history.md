@@ -1,5 +1,14 @@
 # Z4 tuning history — what the twelve tunes actually changed
 
+> **On the count.** `source/m800-tunes/` now holds **16** `.e35` files. Twelve
+> are calibrations and are what this doc analyses — the ten in the lineage
+> below plus the two foreign files. The other four (`DigTest`, `SensorTest`,
+> `IgnComps`, `save4`) arrived on 9 Aug 2026 as controlled edits for the IO
+> map, not as tuning: Fuel Main and Ign Main are byte-identical to the current
+> tune in all four, so nothing here changes. `LambdaChange` is a controlled
+> edit too, but it predates this doc and is in the lineage diagram, so it is
+> counted among the twelve.
+
 Written 2026-08-07, the day the fuel and ignition tables became readable
 (`formats/e35_map.json`, `calibration_tables`). Everything below comes from
 `parsers.motec_e35.read_tables` over `source/m800-tunes/`; reproduce any diff
@@ -61,19 +70,69 @@ exactly that hole.
 **Answered 2026-08-07: the car has the 3.4 stroker.** So the current tune
 really was running pre-stroker fuel in that region — the stroker branch never
 made it back into the `2_1_25`-descended line. The stroker branch changed
-three calibration regions in total, not one: the six fuel cells, a descending
-u8 curve at `0x057B4` (60→250 at its head — shaped like cranking/initial
-fuel enrichment, which a bigger motor needs more of), and an 11-site axis at
-`0x0BD8E` slid from 900–1800 down to 500–1500 (idle-region RPM sites, if
-RPM). Both are recorded as candidates in the map.
+three calibration regions in total, not one — but those three are **two
+things, not three**:
 
-**The fix exists:** `Z4\Z4 config 8_7_26 stroker merge.e35` is the current
-tune with all three stroker regions copied in verbatim — the stroker's
-calibration on top of the current IO and logging, built after verifying the
-current tune still matched `2_1_25` byte-for-byte in every merge region. All
-three regions went in together deliberately: merging only the fuel cells
-would have produced a fuel/cranking combination no engine ever ran.
-Reviewed-in-ECU-Manager and sent-to-ECU status: pending.
+* **Group 1:** the six Fuel Main cells.
+* **Group 2:** a **table and its own axis**, which is one edit stored in two
+  places. The u8 curve at `0x057B4` (head 6.0 → 25.0, decaying with RPM) is
+  the table; the run at `0x0BD8E` is its RPM axis, and the stroker slid it
+  from 900–1800 (10 sites) down to 500–1500 (11 sites). They were originally
+  written up here as independent candidates with separate guesses —
+  "cranking/initial enrichment" for the one and "idle-region RPM sites" for
+  the other. They are not independent: the exe schema types `0x0BD8E` as a
+  20×1 axis, its used-site count tracks the table's used-cell count on both
+  the current line (10 and 10) and the stroker branch (11 and 11), and the
+  map now records it at status `probable` as that table's axis. Because they
+  pair, they can only move together — stroker values on current breakpoints
+  would be a mismatch.
+
+**What Group 2 is not:** it is *not* accel enrichment. That name was a guess
+from the table's shape plus the Fuel > Accel Enrichment menu, and it was
+**retracted on 9 Aug 2026** (`d91a3f8`) after all seven Fuel Accel/Decel
+screens were opened and checked — Accel Clamp, Accel Clamp Comp, Accel Decay,
+Accel Sens and the three Decel tables — and none matches this table's values
+or its 500–1500 stroker axis. It was the second wrong name for the region
+(the first was "cranking curve"). It stands as **unidentified**; the screens
+not yet checked are Fuel > Overall Trim, Second Load Table, Secondary
+Injection and Bank Trims.
+
+**The fix that was built:** `Z4\Z4 config 8_7_26 stroker merge.e35` — the
+current tune with all three stroker regions copied in verbatim, on top of the
+current IO and logging, built after verifying the current tune still matched
+`2_1_25` byte-for-byte in every merge region. All three regions went in
+together deliberately: merging only the fuel cells would, on the reasoning of
+the time, have produced a fuel/cranking combination no engine ever ran.
+
+**Reviewed 9 Aug 2026 in ECU Manager, and the plan was reversed** (`d91a3f8`).
+The review split the merge in two and shipped only half:
+
+* **Group 1 — the six off-idle Fuel Main cells.** Verified byte-exact in ECU
+  Manager. A clean fix, and the one that answers the pothole above.
+* **Group 2 — the `0x057B4` table and its `0x0BD8E` axis.** Held back. The
+  screens the "accel enrichment" guess predicted were opened and none of them
+  matched, so the table is **unidentified** — and an unidentified table is not
+  something to send to an engine, however good the values look. See the
+  Stroker404 section above.
+
+So the shipped artefact became **`Z4 config 8_9_26 offidle only.e35`**: Group 1
+alone, none of Group 2. The reasoning that "merging only the fuel cells would
+produce a combination no engine ever ran" did not survive the review — it
+rested on Group 2 being cranking enrichment, which it is not known to be.
+
+> **Neither file is on disk.** Searched 10 Aug 2026: `..\..\..\Z4\`,
+> `C:\Motec\M800-v35\`, this repo, and the user's Documents/Desktop/Downloads.
+> The M800 working directory holds the same 16 `.e35` files this repo tracks
+> and nothing else — no `8_7_26 stroker merge`, no `8_9_26 offidle only`.
+> **Not retained**, and no record survives of whether the off-idle file was
+> ever sent to the ECU. Neither was ever added under `source/`, which is why
+> nothing caught it: the repo's rule is that files arrive through
+> `garage.py add-source`, and these were written beside ECU Manager instead.
+> Group 1 is reproducible — it is six Fuel Main cells copied from
+> `Z4-3.4Stroker404whp.e35TC.e35` into the current tune, and
+> `tools/e35_tables.py --set` can rebuild it — so this costs a rebuild, not a
+> finding. If a rebuilt file is what goes on the car, add it under `source/`
+> and say the flash date in the commit message.
 
 ## Current-table quality notes
 
@@ -93,8 +152,12 @@ Reviewed-in-ECU-Manager and sent-to-ECU status: pending.
 
 ## What this sets up
 
-The first suggestion of the suggestions layer is delivered: the stroker merge
-above, awaiting review in ECU Manager. Next candidates: naming the two
-stroker-branch regions from the ECU Manager screens (they are candidates in
-the map with hypotheses), and log-driven lambda-vs-aim corrections once MoTeC
-log files are available.
+The first suggestion of the suggestions layer was delivered and then **reviewed
+and cut down** — which is the layer working, not failing. The stroker merge
+went into ECU Manager on 9 Aug 2026 as three regions and came out as one:
+Group 1 shipped, Group 2 held back because its table has no name. The next
+step is not a bigger merge but a screenshot — Fuel > Overall Trim, Second Load
+Table, Secondary Injection or Bank Trims, one of which should be the `0x057B4`
+table. Also outstanding: rebuilding the off-idle file, which was not retained
+(see above), and log-driven lambda-vs-aim corrections now that
+`tools/fuel_correction.py` and `garage.py compare` exist.

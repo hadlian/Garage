@@ -51,8 +51,8 @@ anchors validate on offset, columns, cell size and scale.**
 
 ## What it deliberately does not do
 
-The schema types 498 structures covering 55.6% of the file — shape, size,
-scale, limits — and names **none** of them. Names still come the way they
+The schema types 575 clean structures covering 58.6% of the file — shape,
+size, scale, limits — and names **none** of them. Names still come the way they
 always have: an ECU Manager screenshot of a named screen, matched to a typed
 region, one at a time — except now every screenshot lands on a prepared
 slot, and the min/max/scale come pre-validated.
@@ -67,7 +67,7 @@ many ECU versions; the anchors say which records are this car's.
 1. Teach the reader to serve any schema record by offset (typed, unnamed).
 2. Walk the named screens against the typed regions — each screenshot now
    fills a slot instead of hunting for one.
-3. The remaining ~44% of the file is mostly the IO/comms region the
+3. The remaining ~41% of the file is mostly the IO/comms region the
    checklist saves cover, smaller record families the extraction window may
    have missed, and genuine padding. A second mining pass for the axis-to-
    table linkage (which axis record belongs to which table record — the exe

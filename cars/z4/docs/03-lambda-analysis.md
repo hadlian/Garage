@@ -77,7 +77,9 @@ would be meaningful where absolute values are not.
 No suggested tune file was produced from this analysis, deliberately. The
 2024-era findings that motivated one are superseded by finding 1, and finding
 2 is a garage job first. The stroker merge (`02-tuning-history.md`) is
-unaffected and still pending its ECU Manager review.
+unaffected by these findings; it has since had its ECU Manager review
+(9 Aug 2026) and was cut to Group 1 — the six off-idle Fuel Main cells —
+because Group 2's table could not be named.
 
 Closed loop was active only ~9% of the Feb 2026 session, and La1 Long Term
 Trim is flat zero in every log — the corrections above are mostly raw lambda
