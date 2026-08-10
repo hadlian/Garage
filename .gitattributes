@@ -1,4 +1,27 @@
-# Batch files are parsed by cmd.exe, which mis-handles LF-only line
-# endings around goto labels — Garage.cmd broke exactly that way once.
+# Line endings, declared rather than left to whatever a clone's core.autocrlf
+# happens to be. Both directions here are load-bearing.
+
+# The builders write their pages with newline="\n", explicitly. With no
+# attribute and core.autocrlf=true, a fresh clone checks them out CRLF, the
+# first rebuild rewrites them LF, and every generated page shows as modified —
+# which would break `garage.py build --check` and stop `publish` on a tree
+# that is in fact correct.
+*.html text eol=lf
+*.md   text eol=lf
+
+# Batch files are parsed by cmd.exe, which mis-handles LF-only endings around
+# goto labels — Garage.cmd broke exactly that way once.
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+
+# The source exports are originals: never touched, never normalised.
+*.pdm     binary
+*.e35     binary
+*.ld      binary
+*.zconf2  binary
+*.zconfig binary
+*.c1212v64 binary
+*.m1pkg   binary
+*.m1pkg-archive binary
+*.pdf     binary
+*.ico     binary
