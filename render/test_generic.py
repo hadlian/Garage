@@ -41,8 +41,15 @@ with tempfile.TemporaryDirectory() as td:
     page = z4.read_text(encoding="utf-8")
     check("Z4 page names the car", "BMW Z4" in page)
     for marker in ("Mapped fields", "Custom data sets", "Sibling tunes surveyed",
-                   "CAN message templates", "main device", "expander"):
+                   "CAN message templates", "main device", "expander",
+                   "Input / output configuration", "Input filters",
+                   "Input diagnostic limits"):
         check(f"Z4 page has {marker!r}", marker in page)
+
+    # io semantics, not raw rows: the diag sentinels render as unset and the
+    # filter table resolves a channel name the master list anchors
+    check("Z4 page decodes the diag sentinels", "unset" in page)
+    check("Z4 page names an anchored filter channel", "Lambda 1" in page)
 
     # self-anchored: the first PDM output the parser returns must be drawn
     z4_car = json.loads((ROOT / "cars/z4/car.json").read_text(encoding="utf-8"))

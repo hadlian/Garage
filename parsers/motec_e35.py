@@ -99,7 +99,7 @@ def read_mapped(data, map_path=None):
         elem, off = f.get("element"), f.get("offset")
         rec = {"offset": off, "element": elem, "status": f.get("status"),
                "encoding": f.get("encoding"), "index_base": f.get("index_base", 0),
-               "values": None}
+               "group": f.get("group"), "values": None}
         try:
             base = int(str(off), 16)
         except (TypeError, ValueError):

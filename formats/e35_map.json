@@ -315,6 +315,7 @@
     {
       "name": "Digital and switch input function table",
       "screen": "Input Setup > digital inputs",
+      "group": "io",
       "offset": "0x08933",
       "end": "0x0893F",
       "element": "u8",
@@ -326,6 +327,7 @@
     },
     {
       "name": "Unattributed — analog input config bytes moved by SensorTest",
+      "group": "io",
       "offset": "0x08944",
       "end": "0x0896B",
       "element": "u8",
@@ -336,6 +338,8 @@
     {
       "name": "Input filter array — one byte per channel, index = channel id - 2",
       "screen": "Input Pins Setup, the Filter column",
+      "group": "io",
+      "index_base": 2,
       "offset": "0x08973",
       "end": "0x08980",
       "element": "u8",
@@ -348,9 +352,13 @@
     {
       "name": "Input Diag Lo / Diag Hi arrays (millivolts), sentinel 0x8000/0x7FFF when unset",
       "screen": "Input Pins Setup, the Diag Lo and Diag Hi columns",
+      "group": "io",
       "offset": "0x08B36",
       "end": "0x08C47",
       "element": "u16",
+      "count": 128,
+      "stride": 2,
+      "read_note": "count 128 reads the region as its two parallel arrays laid end to end — Diag Lo is slots 0-63 (0x08B36), Diag Hi slots 64-127 (0x08BB6): the 0x80 gap between the array starts bounds Lo at 64 slots. The recorded end 0x08C47 runs 0x12 bytes past Hi's 64th slot; that tail is unattributed and left unread.",
       "status": "probable",
       "evidence": "two parallel arrays 0x80 apart: 100 (0.100 V) and 4900 (4.900 V) in configured channels' slots — the screen's Diag Lo/Hi columns — 32768/32767 sentinels elsewhere, -1000 and 6000 in special slots (TP shows N/A on screen). The DigTest save moved exactly the slots of the two functions it unassigned, which is what first exposed the region; the screenshot then supplied the meaning. Also retires the terrain scan's sentinel-row blocks at 0x08B7A/0x08BFA — they are these arrays' unconfigured middles.",
       "unknown": "the exact index base (which slot is channel 0) and the neighbouring arrays — defaults and warnings are visibly nearby (1000 = TP's default 100.0 at 0x08B28, 700 = AT's warn-hi 70.0 at 0x08AAA) but their bases are not pinned"
@@ -358,6 +366,7 @@
     {
       "name": "Lambda sensor setting, per sensor",
       "screen": "Sensor Setup > Wide Band Lambda Setup (most likely Sensor Type)",
+      "group": "io",
       "offset": "0x0603E",
       "end": "0x0603F",
       "element": "u8",
@@ -370,6 +379,7 @@
     {
       "name": "Lambda block, second paired value",
       "screen": "Sensor Setup > Wide Band Lambda Setup",
+      "group": "io",
       "offset": "0x06046",
       "end": "0x06047",
       "element": "u8",
@@ -382,6 +392,7 @@
     {
       "name": "Auxiliary output function",
       "screen": "Aux Output Setup",
+      "group": "io",
       "offset": "0x06F8E",
       "end": "0x06F95",
       "element": "u8",
@@ -411,6 +422,7 @@
     },
     {
       "name": "Unattributed - moved with the aux 5 edit",
+      "group": "io",
       "offset": "0x00330",
       "element": "u8",
       "status": "candidate",
