@@ -47,10 +47,32 @@ border-radius:8px;overflow:hidden;font-size:12.5px;margin:0 0 16px}
 .k b{display:block;font-size:11px;color:var(--tm);font-weight:600}
 h3{font-size:13.5px;margin:20px 0 8px;color:var(--tp)}
 .devmeta{color:var(--tm);font-size:12px;margin:-8px 0 14px}
-td.st-confirmed{color:var(--good)}td.st-probable{color:var(--warn)}td.st-candidate{color:var(--crit)}
+td.st-confirmed,.st-confirmed{color:var(--good)}
+td.st-probable,.st-probable{color:var(--warn)}
+td.st-candidate,.st-candidate{color:var(--crit)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;background:var(--s1);
+border:1px solid var(--bd);border-radius:8px;font-size:12px;margin:0 0 16px}
+.legend b{font-weight:600}
+.legend span{color:var(--ts)}
 """
 
 STATUSES = ("confirmed", "probable", "candidate")
+
+# The three confidence words, in the same semantic colours they carry on every
+# page, with the meanings the offset maps define — see e.g. formats/
+# e35_map.json status_meaning. The legend renders once, at the top, because a
+# status column whose colours go unexplained is a code the reader has to crack.
+LEGEND = (
+    ("confirmed", "proven by a controlled edit or an anchor"),
+    ("probable", "location solid, meaning inferred"),
+    ("candidate", "located, not proven"),
+)
+
+
+def status_legend():
+    items = "".join(f'<span><b class="st-{k}">{k}</b> — {esc(v)}</span>'
+                    for k, v in LEGEND)
+    return f'<div class="legend">{items}</div>'
 
 
 def _td(v):
@@ -136,7 +158,8 @@ def build_default(car_dir, date_str=None, out=None):
                 esc(v.get("device") or k) for k, v in devices.items()) + "</p>",
             f'<p class="meta">The garage\'s default page — every parseable device, '
             f'rendered from its export with no car-specific layout · '
-            f'Generated {esc(date_str)}</p>']
+            f'Generated {esc(date_str)}</p>',
+            status_legend()]
     if car.get("not_established"):
         body.append(f'<div class="note w"><b>Not established:</b> '
                     f'{esc(car["not_established"])}</div>')

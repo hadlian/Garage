@@ -61,8 +61,11 @@ with tempfile.TemporaryDirectory() as td:
     ecu = parsers.parse(ROOT / "cars/z4/source" / z4_car["devices"]["ecu"]["file"])
     check(f"Z4 page draws calibration name {ecu['name']!r}", ecu["name"] in page)
 
-    # confidence must not be laundered: the map's statuses appear as classes
+    # confidence must not be laundered: the map's statuses appear as classes,
+    # and the legend explains the three words at the top of the page
     check("Z4 page carries confidence classes", 'class="st-confirmed"' in page)
+    check("Z4 page carries the status legend",
+          'class="legend"' in page and "location solid, meaning inferred" in page)
     check("Z4 page admits the unmapped remainder", "unmapped" in page)
 
     # ------------------------------------------------------------------ M3
