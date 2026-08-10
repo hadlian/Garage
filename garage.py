@@ -583,15 +583,21 @@ def cmd_diff(car, src):
 SITE_PATTERNS = ("index.html", "cars/*/schematic/*.html", "cars/*/ecu/*.html",
                  "cars/*/docs/*.html", "cars/*/docs/html/*.html")
 
+# Files that belong to the SITE rather than to this build, and so must survive
+# a restage: the repo itself, its line-ending rules, and the two files GitHub
+# Pages reads (CNAME is a custom domain — deleting it takes the site off that
+# domain, which is not something a rebuild should ever do).
+SITE_KEEP = {".git", ".gitattributes", ".nojekyll", "CNAME", "LICENSE"}
+
 
 def stage_site(dest):
     """Copy the publishable pages into dest, preserving layout, and stamp
-    VERSION with the commit they came from. Clears stale pages first (except
-    a .git, so dest can be the site repo's working tree)."""
+    VERSION with the commit they came from. Clears stale pages first, so a
+    page deleted here disappears there — but never touches SITE_KEEP."""
     dest = pathlib.Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     for p in dest.iterdir():
-        if p.name == ".git":
+        if p.name in SITE_KEEP:
             continue
         shutil.rmtree(p) if p.is_dir() else p.unlink()
 

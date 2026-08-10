@@ -379,8 +379,18 @@ with tempfile.TemporaryDirectory() as td:
           ["", ".html"])
     # stale pages are cleared on restage
     (dest / "cars/old.html").write_text("gone", encoding="utf-8")
+    # ...but what belongs to the site survives it: a custom domain deleted by
+    # a rebuild would take the site off that domain
+    (dest / "CNAME").write_text("garage.example.com", encoding="utf-8")
+    (dest / ".nojekyll").write_text("", encoding="utf-8")
+    (dest / ".gitattributes").write_text("*.html text eol=lf\n", encoding="utf-8")
     garage.stage_site(dest)
     check("a restage clears what no longer exists",
           not (dest / "cars/old.html").exists())
+    check("a restage keeps the site's own files",
+          sorted(p.name for p in dest.iterdir() if p.name in garage.SITE_KEEP),
+          [".gitattributes", ".nojekyll", "CNAME"])
+    check("CNAME survives with its content intact",
+          (dest / "CNAME").read_text(encoding="utf-8"), "garage.example.com")
 
 print(f"{ok} checks passed")
