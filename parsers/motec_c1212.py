@@ -107,7 +107,7 @@ def parse_pins(data, chan_ids=None):
 def parse_dash(path):
     """C1212 config. Record layout is not published; the two offsets used here
     (+0x12 long name, +0x30 short name after a CHANL_D tag) were derived from the
-    file itself and hold for every one of the 120 records. Everything else is a
+    file itself and hold for every one of the 113 records. Everything else is a
     plain string scan, so treat this section as indicative, not authoritative."""
     data, runs = ascii_runs(path)
     names = [s for _, s in runs]

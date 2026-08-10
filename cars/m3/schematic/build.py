@@ -2,7 +2,8 @@
 """
 Ravin M3 — pinout schematic builder.
 
-Reads the JSON data files in ./data/ and writes a self-contained HTML schematic.
+Reads the JSON data files the car's car.json names, from ../data/ and ../ecu/,
+and writes a self-contained HTML schematic.
 
     python3 build.py                        # -> ravin_m3_pinout_schematic.html
     python3 build.py --out my_schematic.html

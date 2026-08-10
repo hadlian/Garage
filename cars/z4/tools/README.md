@@ -7,13 +7,13 @@ verifiable test file can never prove it reads correctly.
 
 ## e35_tables.py
 
-Reads the M800's main fuel and ignition tables — offsets from
+Reads the M800's eight mapped calibration tables — offsets from
 `formats/e35_map.json` (`calibration_tables.tables`), anchored by ECU Manager
 screenshots on 2026-08-07. Prints in ECU Manager's orientation so a printout
 and a screenshot read the same way up.
 
 ```bash
-python3 e35_tables.py "../source/Z4 config 12_19_25test.e35"            # print both tables
+python3 e35_tables.py "../source/Z4 config 12_19_25test.e35"            # every mapped table
 python3 e35_tables.py --all ../source/m800-tunes --csv out              # every tune, as CSVs
 python3 e35_tables.py "tune.e35" --set "Fuel Main" --at 0 0 --value 17.0 --out "new.e35"
 ```

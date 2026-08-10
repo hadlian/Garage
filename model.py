@@ -2,7 +2,7 @@
 """The normalised model: fields that carry where they came from, merged, with
 disagreements reported rather than resolved.
 
-The argument for the shape is written up in ravin-z4/docs/01-model-provenance.md.
+The argument for the shape is written up in cars/z4/docs/01-model-provenance.md.
 The short version: every field carries two independent things.
 
   origin      parsed   a parser read it from a source; re-running reproduces it
@@ -22,8 +22,8 @@ the same field, decide what to show and say what disagreed. That is the join the
 multi-car pipeline needs, and it already exists in miniature as apply_ecu() in
 build.py, hard-wired to one pair of sources.
 
-Destined for the repo root when the cars share one; it is here because that is
-where the first caller is.
+It lives at the repo root because both cars use it — the M3's harness/ECU
+reconciliation and the Z4's IO page both reduce to reconcile().
 """
 
 ORIGINS = ("parsed", "entered", "inferred")

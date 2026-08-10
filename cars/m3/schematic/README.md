@@ -52,7 +52,7 @@ A record overrides the file default only where it differs, and most never do:
 { "pin": 1, "function": "IAT plenum", "prov": { "wire": "entered/candidate" } }
 ```
 
-The full argument is in `ravin-z4/docs/01-model-provenance.md`.
+The full argument is in `../../z4/docs/01-model-provenance.md`.
 
 ## Updating the harness or PDM data
 
@@ -127,7 +127,7 @@ different names, so that call stays with a human.
 
 - **M150** — RMod Wiring & Fabrication engine harness pinout, REV 01, 18 Jan 2026
   (E46 / S52 / M150 / AiM PDM / paddle shift / sequential)
-- **PDM32** — decoded from `M3 PDM32 .zconf2`, the AiM RaceStudio configuration:
+- **PDM32** — decoded from `M3 PDM32.zconf2`, the AiM RaceStudio configuration:
   output pins, current ratings, load names and the trigger logic behind each output
 - Two faults are hard-flagged in the data: PDM Grey 24/25 (MoTeC feed triggered on
   ignition **OFF**) and PDM Black 12/23 (headlights trigger hard-coded to constant zero)

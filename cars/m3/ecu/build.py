@@ -6,7 +6,8 @@ Renders ecu/resources.json as a page you can work from.
     python3 cars/m3/ecu/build.py
     python3 cars/m3/ecu/build.py --date "14 Sep 2026"
 
-This is a worksheet, not a report. Every value in it is currently empty, and
+This is a worksheet, not a report. Every assignment in it is currently empty
+(the firmware identity beside it is parsed and populated), and
 that is the point: it lays the 85 physical resources beside the harness pin that
 carries each one, and the 333 assignable functions beside the space where their
 binding goes, so reading the ECU is a matter of filling in a page rather than

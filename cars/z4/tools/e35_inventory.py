@@ -10,7 +10,7 @@ not.
 
     python e35_inventory.py "C:/Motec/M800-v35/tune.e35" --tunes ../source/m800-tunes > out.md
 
-Output is markdown so docs/build_docs.py can render it. The tables print in
+Output is markdown so tools/build_docs.py can render it. The tables print in
 ECU Manager's orientation via e35_tables.
 """
 import argparse, hashlib, json, pathlib, sys

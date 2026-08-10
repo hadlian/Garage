@@ -2,8 +2,8 @@
 """
 BMW Z4 — MoTeC electronics schematic builder.
 
-Reads the three configuration files in this directory and writes one
-self-contained HTML schematic. Same house style as the Ravin M3 schematic:
+Reads the three configuration files car.json names, from ../source/, and writes
+one self-contained HTML schematic. Same house style as the Ravin M3 schematic:
 plain Python 3, no dependencies, works offline, prints two-up.
 
     python3 build.py                  # -> z4_pinout_schematic.html
@@ -17,13 +17,16 @@ Sources, all read at build time — nothing is transcribed by hand:
   Z4 config 12_19_25test.e35                   MoTeC M800 calibration (binary, strings)
 
 The .pdm is the only one with a documented structure, so it drives the pin
-tables and the logic. The other two are read for their embedded string tables
-only; anything numeric in them is left alone rather than guessed at.
+tables and the logic. The other two started as string scans and are no longer
+only that: CAN ids and message byte layouts, pin-to-channel bindings, alarm
+thresholds, the aux table and the custom data sets all decode as numbers now,
+each carrying the confidence its evidence earned.
 
 OPERATOR CODES: the .pdm stores comparison operators as bare integers with no
-legend in the file. OPS below is inferred from operand context (see the
-"Operator legend" section of the output, which states the confidence for each
-code). Codes that could not be pinned down are rendered raw as "op<n>".
+legend in the file. OPS comes from parsers.motec_pdm, which builds it from
+formats/pdm_operators.json — recovered from the enum strings inside PDM
+Manager.exe and the vendor's own sample configurations, not from inferring
+operand context. Codes that could not be pinned down render raw as "op<n>".
 """
 import re, html, json, argparse, datetime, pathlib, sys
 

@@ -178,8 +178,8 @@ remote on [hadlian/garage-site](https://github.com/hadlian/garage-site) —
 public, GitHub Pages serving `main` at the root. So `publish` commits and
 pushes there, and a minute later the change is live at
 **https://hadlian.github.io/garage-site/**. It preserves that repo's own files
-(`CNAME`, `.nojekyll`, `.gitattributes`, `LICENSE`) across a restage, so
-adding a custom domain survives the next rebuild.
+(`CNAME`, `.nojekyll`, `.gitattributes`, `LICENSE`, `README.md`) across a
+restage, so adding a custom domain survives the next rebuild.
 
 ## Run data
 
@@ -213,7 +213,10 @@ diff. A new car with a new opaque format costs that again, whoever made it.
 model.py     the normalised model — what a field shows when sources disagree
 parsers/     one module per FILE FORMAT, never per car
 formats/     what has been located inside each format, and the evidence
-render/      the house style: one stylesheet, one page skeleton
+sections/    one page adapter per FILE FORMAT: parser output in, sections out
+render/      the house style, and the pages nobody owns: stylesheet, page
+             skeleton, markdown, the default car page, the root index
+garage.py    the one command over all of it; garage_app.py is a window over that
 cars/        a car is its sources, its own data, and what only it needs
 ```
 
@@ -230,12 +233,14 @@ checklists. Those are different pages, not one page rendered twice, and pretendi
 otherwise would cost more than it saves. What they no longer duplicate is the
 style, the skeleton, the parsers or the model.
 
-The remaining duplication worth removing is the prose: several hundred lines of
-narrative still sit inside the Z4's template, and much of it is about *formats*
-rather than the Z4 — which means it belongs in `formats/` as evidence-bearing
-data, next to the offsets it describes. That is also the fix for the failure this
-repo keeps hitting, where a paragraph written when it was true goes on being
-printed after it stops being true.
+The prose duplication that used to sit here is gone: the notes inside the Z4's
+template that were about *formats* rather than about the Z4 now live in
+`formats/` as `narrative` blocks the builder interpolates, next to the offsets
+they describe. What remains in that template is genuinely about this car. That
+move is also the standing fix for the failure this repo keeps hitting — a
+paragraph written when it was true going on being printed after it stops being
+true. It is not a solved problem, only a contained one: a sweep on 10 Aug 2026
+still found some thirty stale claims across the docs.
 
 The design behind all of it:
 

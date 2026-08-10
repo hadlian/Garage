@@ -3,7 +3,7 @@
 **Date:** 2026-08-01
 **Sources:**
 - `Ravin M3.pdf` — RMod Wiring & Fabrication engine harness pinout, REV 01, 1/18/26 (E46 / S52 / MoTeC M150 / AiM PDM / paddle shift / sequential)
-- `M3 PDM32 .zconf2` — AiM PDM32 RaceStudio config (fully decoded: outputs, pins, trigger logic)
+- `M3 PDM32.zconf2` — AiM PDM32 RaceStudio config (fully decoded: outputs, pins, trigger logic)
 - `Ravin M3 PDM32 layout.xlsx` + `E46 M3 Ravin.pdf` — PDM chassis wiring docs (2022–24 era)
 - `GPRP Pro M150 [01.06.0552] FRANK M3 S54.m1pkgarchive` — package identity only (calibration encrypted)
 

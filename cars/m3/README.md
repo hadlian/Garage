@@ -7,6 +7,10 @@ This repo tracks three things that drift apart from each other:
 
 | | What it is | Where it lives here | Status |
 |---|---|---|---|
+| **The harness as built** | RMod engine harness, REV 01, 18 Jan 2026 | `data/m150.json` ← `source/…REV01….pdf` | Transcribed, complete |
+| **The PDM32 configuration** | AiM RaceStudio config | `data/pdm32.json` ← `source/M3 PDM32.zconf2`, and read directly by `tools/aim_audit.py` | Decoded, complete — but **not what is on the device**, see below |
+| **The M150 calibration** | What the ECU actually assigns each resource | `ecu/resources.json` | **Empty template — not yet read out** |
+
 Which device is which file is declared in `car.json`; `build.py` reads it and
 refuses to run if it names a file that is not there.
 
@@ -14,10 +18,6 @@ Two pages are built from this car. `schematic/ravin_m3_pinout_schematic.html`
 is the pinout — what is wired. `ecu/resources.html` is the ECU resource map —
 what the ECU is configured to do, and, while it is still empty, the worksheet
 for reading it off the car.
-
-| **The harness as built** | RMod engine harness, REV 01, 18 Jan 2026 | `data/m150.json` ← `source/…REV01….pdf` | Transcribed, complete |
-| **The PDM32 configuration** | AiM RaceStudio config | `data/pdm32.json` ← `source/M3 PDM32.zconf2`, and read directly by `tools/aim_audit.py` | Decoded, complete — but **not what is on the device**, see below |
-| **The M150 calibration** | What the ECU actually assigns each resource | `ecu/resources.json` | **Empty template — not yet read out** |
 
 The point of keeping all three is that a wire existing, a PDM output driving it, and
 the ECU expecting a signal on it are three separate facts. Any two can agree while
@@ -141,8 +141,8 @@ which were on this list before:
   finding below, by reference counting rather than by reading.
 
 The redline the shift-light check uses lives in `tools/audit_profile.json` and is
-**not confirmed** — this README says S52, the MoTeC package in the project root
-is named for an S54. That is question 7 below.
+**not confirmed** — the RMod harness sheet's header says S52, and the MoTeC
+package in `source/` is named for an S54. That is question 7 below.
 
 ## Open questions
 
@@ -168,8 +168,8 @@ In rough priority order. The first is the one everything else is queued behind.
 6. **Palette collision:** PDM `pwr` (Battery power, Grey 23) and `hpo` (High power out)
    are both `#e34948`, so they're indistinguishable in the PDM legend. The CVD validation
    quoted in the footer predates the `pwr` entry. Give `pwr` its own colour and re-check.
-7. **Which engine is in the car — S52 or S54?** This README says S52; the MoTeC package
-   in the project root is `FRANK M3 S54.m1pkg-archive`. The answer sets `redline_rpm` in
+7. **Which engine is in the car — S52 or S54?** The harness sheet header says S52; the
+   MoTeC package in `source/` is named `…FRANK M3 S54.m1pkg-archive`. The answer sets `redline_rpm` in
    `tools/audit_profile.json`, which is what the shift-light finding is measured against.
    It falls out of open question 1 — read the calibration and the answer comes with it.
 
@@ -177,11 +177,19 @@ In rough priority order. The first is the one everything else is queued behind.
 
 ```
 README.md            this file
-CONVENTIONS.md       how to write commits here — read before committing
+../../CONVENTIONS.md how to write commits here — read before committing
+car.json             which device is which file; drives the build
 setup.ps1/.sh        one-time repo bootstrap
+data/
+  m150.json          the harness as built — the editable truth
+  pdm32.json         the PDM32 configuration, decoded
+ecu/
+  resources.json     what the ECU assigns each resource — the worksheet
+  build.py           renders the worksheet
+  resources.html     generated, committed on purpose
 schematic/
   build.py           renderer — plain Python 3, no dependencies
-  data/*.json        the editable truth: m150, pdm32, ecu_resources
+  test_apply_ecu.py  the harness ↔ ECU reconciliation, 12 checks
   ravin_m3_pinout_schematic.html   generated, committed on purpose
 tools/
   Ravin M3.cmd       double-click launcher for the app (Desktop icon points here)

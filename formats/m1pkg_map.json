@@ -60,7 +60,7 @@
       "detail": "Four XZ streams are embedded in the record tree, magic FD 37 7A 58 5A 00. They decompress to 436,597 / 15,727,917 / 324,722 / 1,157,800 bytes. The largest is the TuneConfig: XML declaring every parameter the firmware exposes, its type, its address, its validator, its help text and its enum members.",
       "evidence": "lzma.LZMADecompressor().decompress() from each magic offset; the largest begins with a Mo record wrapping '<?xml version=\"1.0\"?><TuneConfig ...'.",
       "why_it_matters": "This is where the package's real content is - 68% of it by size. A scan of the outer tree alone sees compressed noise and concludes the package is nearly empty, which is the mistake recorded above.",
-      "open_question": "The other three streams are not identified. motec_m1pkg.py does not decompress any of them yet; it reads the outer tree only, which is enough for the package identity it reports."
+      "open_question": "The other three streams are not identified. motec_m1pkg.py decompresses all four (payloads()) and parses the largest, the TuneConfig, for the firmware's IO parameter list; the other three are decompressed but unread."
     },
     "ENCRYPTED_SECTION": {
       "status": "confirmed",

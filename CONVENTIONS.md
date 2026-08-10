@@ -17,7 +17,9 @@ typo, that's two commits.
 <why, and anything that has to happen next>
 ```
 
-Areas: `pdm`, `harness`, `ecu`, `can`, `docs`, `schematic`, `tools`, `garage`.
+Areas: a car id (`m3`, `z4`) when the change is to one car; a device or subject
+(`pdm`, `harness`, `ecu`, `can`, `schematic`, `docs`); or a shared layer by its
+directory (`parsers`, `formats`, `sections`, `render`, `tools`, `garage`).
 
 `tools` is for the things that read and render the rest — the audit, the diff,
 the app. A change there is a change to how a car is *described*, never to the
@@ -72,10 +74,11 @@ at the car — no toolchain, no network:
 |---|---|---|
 | `cars/m3/schematic/ravin_m3_pinout_schematic.html` | `cars/m3/car.json`, `cars/m3/data/*.json`, `cars/m3/ecu/resources.json` | `python3 cars/m3/schematic/build.py` |
 | `cars/m3/ecu/resources.html` | `cars/m3/ecu/resources.json`, `cars/m3/data/m150.json`, `formats/m1_io_resources.json` | `python3 cars/m3/ecu/build.py` |
-| `cars/m3/docs/04-config-audit.md` and `.html` | `cars/m3/source/M3 PDM32.zconf2`, `tools/audit_profile.json` | `python3 cars/m3/tools/aim_audit.py …` |
+| `cars/m3/docs/04-config-audit.md` and `.html` | `cars/m3/source/M3 PDM32.zconf2`, `cars/m3/tools/audit_profile.json` | `python3 cars/m3/tools/aim_audit.py …` |
 | `cars/z4/schematic/z4_pinout_schematic.html` | `cars/z4/car.json`, `cars/z4/source/*`, `formats/*.json` | `python3 cars/z4/schematic/build.py` |
 | `cars/z4/ecu/resources.html` | `cars/z4/ecu/resources.json`, `cars/z4/source/*.e35`, `formats/e35_map.json` | `python3 cars/z4/ecu/build.py` |
 | `cars/z4/docs/M800_CHECKLIST.md`, `C1212_CHECKLIST.md` | `formats/e35_map.json`, `formats/c1212_map.json` | the same build |
+| `cars/z4/docs/html/*.html` | every `cars/z4/docs/*.md` | `python3 cars/z4/tools/build_docs.py cars/z4/docs` |
 | `index.html` (repo root) | `cars/*/car.json`, `cars/*/logs/index.json`, the pages on disk, `<car>-*` tags | any `python3 garage.py build`, or `python3 render/index.py` |
 
 Change an input, rebuild the output, and put both in the same commit, so the

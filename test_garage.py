@@ -3,8 +3,9 @@
 
     python3 test_garage.py
 
-No builds run here (the only subprocess is git check-ignore, verifying the
-run-data rule with git's own semantics). The end-to-end property
+No builds run here. The subprocesses are git check-ignore (verifying the
+run-data rule with git's own semantics), git rev-parse, and one real run of
+the e35 diff tool through the argv `diff` builds. The end-to-end property
 (build --all --check leaves the tree clean) is a property of the whole repo
 state, not of this file, and running it belongs to a human or a hook, not to
 a suite that other work runs constantly.

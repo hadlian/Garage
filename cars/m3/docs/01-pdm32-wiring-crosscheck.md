@@ -2,7 +2,7 @@
 
 **Date:** 2026-08-01
 **Sources compared:**
-- `M3 PDM32 .zconf2` — AiM PDM32 config (RaceStudio, extracted XML/CFF)
+- `M3 PDM32.zconf2` — AiM PDM32 config (RaceStudio, extracted XML/CFF)
 - `Ravin M3 PDM32 layout.xlsx` — pin layout spreadsheet (Google Drive)
 - `E46 M3 Ravin.pdf` — 4-sheet schematic (PDM32 pinout, channels, keypad, SmartyCam)
 - `GPRP Pro M150 ... FRANK M3 S54.m1pkgarchive` — MoTeC M1 package (metadata only; calibration is encrypted, per-pin ECU assignments not extractable)

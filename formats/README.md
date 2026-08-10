@@ -11,7 +11,8 @@ Kept here once, it inherits every controlled edit already paid for.
 
 | File | Format | Status |
 |---|---|---|
-| `e35_map.json` | MoTeC M800 calibration, ECU Manager 3.5 | IO and comms mapped; fuel/ignition tables deliberately not |
+| `e35_map.json` | MoTeC M800 calibration, ECU Manager 3.5 | IO and comms mapped; eight calibration tables mapped, Fuel Main and Ign Main round-trip proven; boost and much else still not |
+| `e35_schema.json` | MoTeC M800 — ECU Manager's own parameter table, mined from `WinEMP.exe` | 575 records typed; shape and scale, never meaning; 58.6% of the file |
 | `c1212_map.json` | MoTeC C1212 dash | IO and CAN complete, including message byte layouts |
 | `m1pkg_map.json` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | container decoded; holds firmware only, not the pinout |
 | `m800_channels.json` | MoTeC's master channel list, derived from `master.chl` | names trustworthy only to id 26 — see the file |
@@ -20,8 +21,9 @@ Kept here once, it inherits every controlled edit already paid for.
 
 ## Prose lives here too
 
-Each map carries a `narrative` block: the paragraphs that appear on a car's
-schematic explaining what this format is and how it was worked out. They are
+The maps whose prose appears on a car's schematic carry a `narrative` block —
+today `e35_map.json`, `c1212_map.json` and `pdm_operators.json`: the paragraphs
+explaining what this format is and how it was worked out. They are
 here rather than in a renderer for the same reason the evidence is — so a claim
 sits next to what supports it. A paragraph written when something was true does
 not re-check itself when the facts move, and this repo has had three claims go

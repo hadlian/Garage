@@ -73,7 +73,7 @@ the one that makes this non-optional:
 When two sources claim the same field, the model records both and emits a
 finding. It must never silently pick one.
 
-`ravin-m3/schematic/build.py:38` (`apply_ecu`) is already this, hard-wired for one
+`cars/m3/schematic/build.py` (`apply_ecu`) is already this, hard-wired for one
 case: it joins the calibration's assignments onto harness pins and reports
 `unassigned` / `unwired` rather than choosing. Generalise *that* function, not the
 markers. A parser producing a value where an `entered` one already exists is the

@@ -14,7 +14,10 @@ at the root, keyed to formats rather than to either car.)
 
 The two cars share no device, but they now share every parser: `parsers/` at the
 repo root reads AiM `.zconf2` for the M3 and the three MoTeC formats for this
-car. Nothing in `cars/z4/` decodes anything.
+car. Nothing in `cars/z4/` parses a device format for the page — the builder
+only renders what `parsers/` returns. The mapping tools are the exception and
+say so: `tools/diff_e35.py` and `tools/e35_scan.py` read bytes directly,
+because locating a field is what they are for.
 
 ## Build
 
@@ -68,7 +71,7 @@ exactly the id the PDM decodes as `CDL3.*`. The C1212 is the source and those
 
 **Channel-to-pin binding is solved.** Each VIMCOM pin object holds a `u16`
 channel id into the `CHANL_D` table, so the schematic now shows which channel
-sits on which pin — 18 bound pins across the two devices. Every one is
+sits on which pin — 15 bound pins across the two devices. Every one is
 corroborated by the calibration already on that pin: the Eclipse 100mm pins bind
 to the front shock pots, the 150mm pins to the rears, the six E888 thermocouple
 pins to TC1–TC6. Alarm thresholds are decoded too.

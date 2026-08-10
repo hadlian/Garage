@@ -4,6 +4,7 @@
     python3 parsers/motec_m1pkg.py <file.m1pkg-archive|file.m1pkg>
     python3 parsers/motec_m1pkg.py <file> --json
     python3 parsers/motec_m1pkg.py <file> --tree 3
+    python3 parsers/motec_m1pkg.py <file> --resources   # the IO parameter list
 
 What this gets you, and what it does not.
 
@@ -16,9 +17,12 @@ XML declaring 333 IO resource parameters, 9,228 addresses and 13,328 typed
 values — with not one literal value among them. Every parameter states where its
 value lives; what is stored there is the calibration, and that is in the ECU.
 
-This reader walks the outer tree only, which is all the package identity needs.
-The XZ payloads are located and described in formats/m1pkg_map.json but not
-parsed.
+This reader walks the outer tree for the package identity, and decompresses the
+XZ payloads: `payloads()` returns all four, `tune_config()` picks out the 15.7 MB
+TuneConfig stream, and `io_resources()` parses the 333 parameter names out of it
+— which is how formats/m1_io_resources.json was generated (`--resources`). The
+other three streams are decompressed but not identified. See
+formats/m1pkg_map.json.
 
 So this parser is here for what it does give — which package a car is running,
 by name, version and firmware identity — and because the container format is
