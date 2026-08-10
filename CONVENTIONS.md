@@ -97,12 +97,28 @@ point back to.
 ## Run the tests when you touch the merge
 
 ```bash
-python3 test_model.py                        # the shared model, 19 checks
-python3 cars/m3/schematic/test_apply_ecu.py  # the M3's reconciliation, 12
-python3 parsers/test_m1pkg.py                # the M1 package reader, 21
-python3 parsers/test_e35.py                  # the M800 reader, every committed tune
-python3 parsers/test_registry.py             # the format registry vs the manifests
-python3 render/test_generic.py               # the default page, both cars
+python3 garage.py test        # every suite below, discovered — not a list to maintain
+```
+
+It finds every `test_*.py` in the repo, so a new suite is run by existing it.
+What they cover:
+
+| Suite | What it holds |
+|---|---|
+| `test_model.py` | the shared model — reconciliation and provenance |
+| `cars/m3/schematic/test_apply_ecu.py` | the M3's harness ↔ ECU reconciliation |
+| `parsers/test_m1pkg.py` | the M1 package reader |
+| `parsers/test_e35.py` | the M800 reader, sweeping every committed tune |
+| `parsers/test_registry.py` | the format registry against the car manifests |
+| `render/test_generic.py` | the default page, both cars |
+| `render/test_index.py` | the library page — every link must resolve |
+| `test_garage.py` | the CLI: discovery, dates, intake, run data, staging |
+| `test_garage_app.py` | the window's command lines, against `garage.py`'s own parser |
+
+And the determinism convention above is its own command:
+
+```bash
+python3 garage.py build --all --check
 ```
 
 `model.py` at the root decides what a field shows when several sources claim it,
