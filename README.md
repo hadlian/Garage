@@ -22,13 +22,22 @@ mistake — see `cars/z4/source/README.md`.
 No dependencies. Plain Python 3.
 
 ```bash
-python3 cars/m3/schematic/build.py
-python3 cars/z4/schematic/build.py
+python3 garage.py build --all         # every car, all its builders
+python3 garage.py build z4            # one car
+python3 garage.py build --all --check # ...and fail if the rebuild moved anything
+python3 garage.py test                # every suite in the repo
+python3 garage.py status              # cars, devices, page dates, tags, dirt
 ```
 
-Both are deterministic: rebuilding without changing an input leaves the tree
-clean. That property is the test — if a refactor leaves either schematic
-byte-identical, it changed nothing it should not have.
+`garage.py` is orchestration only — it discovers each car's own builders and
+runs them, so `python3 cars/z4/schematic/build.py` still works and does the
+same thing. It reuses the date stamp already in each page unless `--date`
+says otherwise, so a rebuild is only a change when an input changed.
+
+Every builder is deterministic: rebuilding without changing an input leaves
+the tree clean. That property is the test — `build --all --check` is it as
+one command — and if a refactor leaves a schematic byte-identical, it changed
+nothing it should not have.
 
 ## What each car folder holds
 
