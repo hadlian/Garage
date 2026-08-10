@@ -587,7 +587,8 @@ SITE_PATTERNS = ("index.html", "cars/*/schematic/*.html", "cars/*/ecu/*.html",
 # a restage: the repo itself, its line-ending rules, and the two files GitHub
 # Pages reads (CNAME is a custom domain — deleting it takes the site off that
 # domain, which is not something a rebuild should ever do).
-SITE_KEEP = {".git", ".gitattributes", ".nojekyll", "CNAME", "LICENSE"}
+SITE_KEEP = {".git", ".gitattributes", ".nojekyll", "CNAME", "LICENSE",
+             "README.md"}
 
 
 def stage_site(dest):

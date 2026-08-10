@@ -384,12 +384,15 @@ with tempfile.TemporaryDirectory() as td:
     (dest / "CNAME").write_text("garage.example.com", encoding="utf-8")
     (dest / ".nojekyll").write_text("", encoding="utf-8")
     (dest / ".gitattributes").write_text("*.html text eol=lf\n", encoding="utf-8")
+    (dest / "README.md").write_text("# the site\n", encoding="utf-8")
     garage.stage_site(dest)
     check("a restage clears what no longer exists",
           not (dest / "cars/old.html").exists())
     check("a restage keeps the site's own files",
           sorted(p.name for p in dest.iterdir() if p.name in garage.SITE_KEEP),
-          [".gitattributes", ".nojekyll", "CNAME"])
+          [".gitattributes", ".nojekyll", "CNAME", "README.md"])
+    check("the site's README is the site's, not this repo's",
+          (dest / "README.md").read_text(encoding="utf-8"), "# the site\n")
     check("CNAME survives with its content intact",
           (dest / "CNAME").read_text(encoding="utf-8"), "garage.example.com")
 
