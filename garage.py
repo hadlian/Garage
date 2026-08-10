@@ -133,6 +133,12 @@ def cmd_build(cars, check=False, date=None):
             # flush, or the label lands after the subprocess's own output
             print(f"-- {label}", flush=True)
             run(date)
+    # The front page reads every car, so any build refreshes it — it must
+    # never say something the pages beneath it stopped saying.
+    print("-- index", flush=True)
+    sys.path.insert(0, str(ROOT))
+    from render.index import build_index
+    build_index(date)
     if not check:
         return
     new = porcelain() - before

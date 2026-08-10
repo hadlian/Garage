@@ -34,6 +34,11 @@ runs them, so `python3 cars/z4/schematic/build.py` still works and does the
 same thing. It reuses the date stamp already in each page unless `--date`
 says otherwise, so a rebuild is only a change when an input changed.
 
+Every build also regenerates **`index.html`** at the root — the library: one
+card per car with links to its pages, the devices its manifest declares, what
+run data is cataloged, and the last flashed tag. Discovered from the repo at
+build time, never registered by hand, so it cannot drift from the cars.
+
 Every builder is deterministic: rebuilding without changing an input leaves
 the tree clean. That property is the test — `build --all --check` is it as
 one command — and if a refactor leaves a schematic byte-identical, it changed
