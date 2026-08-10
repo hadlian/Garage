@@ -1,29 +1,4 @@
-# Keep LF in the working tree so a rebuild reproduces byte-identically.
-# Every builder writes newline="
-"; a CRLF checkout would show generated files
-# as modified the moment you re-ran one.
-* text=auto eol=lf
+# Batch files are parsed by cmd.exe, which mis-handles LF-only line
+# endings around goto labels — Garage.cmd broke exactly that way once.
 *.cmd text eol=crlf
-
-# source/ holds exported artefacts. Never touch a byte of them: the .pdm is XML
-# and would otherwise be line-ending converted, changing the very file the
-# documentation claims to describe. This is a blanket rule per car rather than a
-# list of extensions, because the list was already wrong once — it read
-# *.m1pkgarchive while the real extension is *.m1pkg-archive, leaving the only
-# unprotected file in the repo relying on git's content sniffing to guess right.
-cars/*/source/** -text
-# ...except the README that explains what those artefacts are, which is prose
-# and should normalise like any other text file. Later rules win.
-cars/*/source/**/*.md text eol=lf
-
-*.pdf binary
-*.zconf2 binary
-*.zconfig binary
-*.m1pkg binary
-*.m1pkg-archive binary
-*.pdm binary
-*.e35 binary
-*.c1212v64 binary
-*.png binary
-*.ico binary
-*.jpg binary
+*.ps1 text eol=crlf

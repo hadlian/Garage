@@ -40,6 +40,26 @@ a log, build, compare, diff, publish. It runs `garage.py` as a subprocess and
 prints the exact command line above the output, so anything the window does
 you can also do from a terminal, and a bug in it cannot produce a wrong page.
 
+`Garage.cmd` is both doors. Asked for nothing it opens the window; given
+arguments it is the command line, in the console you ran it from and with the
+exit code intact:
+
+```
+garage                      the window
+garage build --all          the same as python3 garage.py build --all
+garage status z4
+```
+
+One file because Windows filenames are case-insensitive — `Garage.cmd` and
+`garage.cmd` cannot both exist. To type `garage` from anywhere rather than
+from the repo, put the repo on your PATH (PowerShell, once):
+
+```powershell
+[Environment]::SetEnvironmentVariable('Path',
+  [Environment]::GetEnvironmentVariable('Path','User') + ';C:\Users\Harry\Documents\Ravin M3\garage',
+  'User')
+```
+
 Every build also regenerates **`index.html`** at the root — the library: one
 card per car with links to its pages, the devices its manifest declares, what
 run data is cataloged, and the last flashed tag. Discovered from the repo at
