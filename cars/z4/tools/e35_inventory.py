@@ -75,6 +75,13 @@ def main():
     ap.add_argument("--tunes", help="sibling tunes dir for lineage")
     args = ap.parse_args()
 
+    # The documented invocation is a shell redirect, and on Windows that hands
+    # stdout the console codepage and CRLF. This tool did not merely mojibake:
+    # it CRASHED on the first non-cp1252 character (a '<=' in the coverage
+    # section), leaving a truncated doc. Declared here so the documented
+    # command produces the committed bytes on any platform.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+
     path = pathlib.Path(args.tune)
     data = path.read_bytes()
     spec = json.loads((FORMATS / "e35_map.json").read_text(encoding="utf-8"))

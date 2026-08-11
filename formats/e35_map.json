@@ -208,26 +208,18 @@
       "axis": "RPM at 0x0C248 — 0, 1000, 2000, 3000, 4000, 6000, 8000, 10000. That non-uniform shape occurs exactly once in the file, and its 8 sites equal the table's 8 values; the strongest axis pairing in the map."
     },
     {
-      "name": "Unattributed — six-row comp table between Fuel AT and Fuel ET Comp",
-      "offset": "0x02E24",
-      "end": "0x02EBF",
+      "name": "Fuel FT Comp — fuel-temperature fuel compensation",
+      "screen": "Adjust > Fuel > Compensations > Fuel Temp",
+      "offset": "0x02FDE",
+      "end": "0x030FB",
       "element": "u8",
-      "count": 156,
+      "count": 286,
       "stride": 1,
-      "status": "candidate",
-      "evidence": "six identical 26-column rows at the Fuel AT Comp stride, raw 44, 38, 31 ... 0 ... -24 — the exact Fuel AT curve tail with a ~30% larger cold head. NOT Fuel ET Comp, which was found at 0x02EC0 with different values. Six rows where the fuel comps have five suggests a different y axis.",
-      "hypothesis": "NOT Ign AT Comp — that table is all zeros with five load rows (screenshot 2026-08-09). Six rows pairs it with the 0x02F42 block: a six-site-y-axis table family, owner unknown; a second-config copy remains possible (the log's Active Config channel reads 0 and 1)."
-    },
-    {
-      "name": "Unattributed — six-row cranking-shaped table after Fuel ET Comp",
-      "offset": "0x02F42",
-      "end": "0x02FDD",
-      "element": "u8",
-      "count": 156,
-      "stride": 1,
-      "status": "candidate",
-      "evidence": "six identical 26-column rows reading 100, 92, 83, 75, 65, 55, 42, 30 ... 0 — the Fuel ET Comp curve scaled up to 100% cold. Bounded: everything from 0x02FDE on is a zero field.",
-      "hypothesis": "cranking or post-start enrichment vs engine temp; same six-row family as the 0x02E24 block"
+      "status": "probable",
+      "evidence": "named 2026-08-10 from ECU Manager's own ordered name list, mined out of WinEMP.exe's .data segment. The list runs Fuel MAP Comp, Fuel EMAP Comp, Fuel BAP Comp, Fuel AT Comp, Fuel ET Comp, Fuel FT Comp, Fuel FP Comp, and the fuel comp block strides 0x11E: 0x02DA2 is Fuel AT Comp and 0x02EC0 is Fuel ET Comp, both independently CONFIRMED by screenshot before the name list was read, so the two anchors fix the alignment and the next slot is Fuel FT Comp. Same 26x11 shape as its neighbours in the exe schema.",
+      "corroboration": "all zero on this car AND on the 4.0-litre tune — which fits: the Input Pins Setup screen shows FT unconfigured on the Z4, and a car with no fuel-temperature sensor has nothing to compensate against. A name that also explains why the region is empty is worth more than one that only fits an offset.",
+      "unknown": "probable rather than confirmed: no controlled edit and no screenshot of this screen. Its axes are unassigned for the same reason the other comps' are — four identical temperature-axis copies and no established linkage. One edit typing a distinctive value into the first cell would confirm it and settle the scale at once.",
+      "supersedes": "this region was 'the zero field starting 0x02FDE', nominated as the suspect for Ign AT Comp (wrong — that is at 0x04461) and left typed-and-unnamed by 06-winemp-schema.md."
     },
     {
       "name": "Unattributed — 8-value RPM-shaped curve after the Lambda Table",
@@ -925,7 +917,7 @@
           "evidence": "0, 25, 50, 75, 100 — five sites for the screenshot's five rows; a copy follows each of the four temp axes, same which-copy ambiguity as the x axis. Window widened 5 -> 11 to the exe-schema allocation. An ALL-ZERO allocation means a single-site axis (load 0 only, one row): the factory and 4.0-litre files zero these slots and confine comp content to row 0, while the Z4 stores the 5-site default explicitly even for tables it never touched — an empty allocation is therefore a deliberate 1-row state, not a missing default."
         },
         "evidence": "screenshot anchor 2026-08-09: the visible cells 17.0/14.0/10.5/7.5/5.5/4.0 match at HALF-value u8 — 34, 28, 21 ... at 0x02DA2, five identical 26-byte rows. s8 x0.5 %/bit: the full row runs +17 at -50 C through zero at +20 C to a flat -12 when hot, which is air-density physics, and the logged Fuel AT Comp (-1.1..0 in warm weather) interpolates from exactly this curve. First one-byte-per-cell table found; the reader learned element sizes from it.",
-        "observed": "all five load rows identical — the tuner never load-shaped it."
+        "observed": "all five load rows identical — the tuner never load-shaped it. Rows 5-10 of the eleven-row allocation are stale leftovers holding a different curve (raw 44, 38, 31 ... against the live 34, 28, 21 ...). Those six rows were catalogued as a separate table at 0x02E24 for a week; see the retraction in calibration_tables.history."
       },
       {
         "name": "Fuel ET Comp",
@@ -957,7 +949,7 @@
           "evidence": "0, 25, 50, 75, 100 — the copy following the second temp axis; same which-copy ambiguity. Window widened 5 -> 11 to the exe-schema allocation; all-zero allocation = single-site axis, one row (see Fuel AT Comp y_axis)."
         },
         "evidence": "screenshot anchor 2026-08-09: the visible cells 72/63/55/45/35/22 match at u8 x1 — five identical 26-byte rows at 0x02EC0, whose column 0 (off-screen at -50 C) holds 80 and which reach 0 at +70 C. A THIRD value encoding for the format: Fuel Main s16 x0.1, Fuel AT Comp s8 x0.5, this one u8 x1 — every comp table's encoding must be established, not assumed.",
-        "observed": "all five load rows identical, like Fuel AT Comp — warm-up fueling was never load-shaped. The logged Fuel ET Comp (0..+19% during warm-up) interpolates from this curve."
+        "observed": "all five load rows identical, like Fuel AT Comp — warm-up fueling was never load-shaped. The logged Fuel ET Comp (0..+19% during warm-up) interpolates from this curve. Rows 5-10 are stale leftovers reading 100, 92, 83, 75 ... 0, and were catalogued as a separate 'cranking-shaped' table at 0x02F42 until the retraction of 2026-08-10 (see calibration_tables.history)."
       },
       {
         "name": "Ign AT Comp",
@@ -1045,14 +1037,15 @@
       "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four identical copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a 5-site Effcy axis. Which copy belongs to which comp table is the remaining question.",
       "RESOLVED 2026-08-09: the Ign Main Load axis's true storage is 0x0AF84, the 11-slot record after the ign RPM axis, with ALL ZERO meaning the 21-site 0-200 default (which cannot fit 11 slots). Found because the old tail-of-temp-axis read at 0x0AFE2 broke on the factory and 4.0-litre files; the 4.0 tune stores a real 8-site axis at 0x0AF84 and the factory ign table holds exactly 21 rows of 10.0 deg with garbage from row 21 on. Every Z4 read had been right for the wrong reason. Residual (candidate, one screenshot settles it): whether a non-lineage COMP table with an all-zero load allocation displays one row in ECU Manager, as the single-site reading says, or five — the 4.0 tune's Fuel AT Comp holds a uniform 0.2 in rows 1-10 that is stale under the single-site reading and live under a five-row one.",
       "Where each axis's site COUNT is stored, STILL OPEN after save 8 (2026-08-09): changing a breakpoint's value located the axis (see Fuel Main x_axis) but not the count — a value edit is not a site add/remove. And the count matters little: the ascending-run heuristic reproduces every observed table. Locating it needs an actual delete-site operation, which in ECU Manager's UI is easy to confuse with delete-gauge (which removes the whole table); low priority, parked.",
-      "RESOLVED 2026-08-09 by checklist save 7: Ign AT Comp is at 0x04461 and Ign ET Comp at 0x0457F — NOT the 0x02FDE zero field this question nominated, which stands typed and unnamed. The save also corrected the premise: Ign AT Comp is not all zeros. The screenshots only showed the cold corner; the hot side holds real load-progressive knock protection, -0.5 deg at +50 C growing to -9.0 at +120 C full load. Ign ET Comp's USED region genuinely is zero, and its stale rows 5-10 are now the leading suspect for the logged warm-up advance — see the open question below. Still open: which of the four identical temperature-axis copies each comp table reads. Adjacency did not settle it, because the comp tables and the axis copies are in different regions.",
-      "The zero Ign ET Comp table CONTRADICTS the logs: the ECU's own Ign ET Comp channel reaches +14 deg (2024) and +9.7 deg (Feb 2026) during warm-up while every visible ignition compensation — AT, ET, Comp 1, Comp 2 — is flat zero (screens checked 2026-08-09; Comp 1/2 reported zero by the owner). The 'Standard'/'Z4' tabs are layout pages, not configs, so that explanation is dead too. Whatever produces the logged warm-up advance is not any compensation table ECU Manager shows for this calibration: an ECU-internal cold strategy, an idle-control contribution folded into the channel, or a table set not reachable from these menus. Unresolved and recorded rather than guessed at; the six-row 0x02E24/0x02F42 blocks remain candidates for whatever that source is."
+      "RESOLVED 2026-08-09 by checklist save 7: Ign AT Comp is at 0x04461 and Ign ET Comp at 0x0457F — NOT the 0x02FDE zero field this question nominated. 0x02FDE was NAMED 2026-08-10 as Fuel FT Comp; see its fields[] entry. The save also corrected the premise: Ign AT Comp is not all zeros. The screenshots only showed the cold corner; the hot side holds real load-progressive knock protection, -0.5 deg at +50 C growing to -9.0 at +120 C full load. Ign ET Comp's USED region genuinely is zero, and its stale rows 5-10 are now the leading suspect for the logged warm-up advance — see the open question below. Still open: which of the four identical temperature-axis copies each comp table reads. Adjacency did not settle it, because the comp tables and the axis copies are in different regions.",
+      "The zero Ign ET Comp table CONTRADICTS the logs: the ECU's own Ign ET Comp channel reaches +14 deg (2024) and +9.7 deg (Feb 2026) during warm-up while every visible ignition compensation — AT, ET, Comp 1, Comp 2 — is flat zero (screens checked 2026-08-09; Comp 1/2 reported zero by the owner). The 'Standard'/'Z4' tabs are layout pages, not configs, so that explanation is dead too. Whatever produces the logged warm-up advance is not any compensation table ECU Manager shows for this calibration: an ECU-internal cold strategy, an idle-control contribution folded into the channel, or a table set not reachable from these menus. Unresolved and recorded rather than guessed at. The six-row 0x02E24/0x02F42 blocks were the standing suspects and are WITHDRAWN 2026-08-10 — they are rows 5-10 of Fuel AT Comp and Fuel ET Comp, not tables (see history). That leaves no located suspect at all, which is the honest position: the source of the logged advance is not any region this map has named."
     ],
     "history": {
       "note": "What this section said before the screenshot anchor existed, kept because the observations still hold for everything OUTSIDE the two main tables.",
       "finding": "The calibration is in the file, unencrypted, and table-shaped. 173 ascending u16 runs of six or more values; the longest look like axis breakpoints, and there are regular-stride blocks that read as tables.",
       "examples_still_unmapped": [
         "0x01004  RESOLVED 2026-08-09: this was never an RPM axis — it is the LA1/LA2 characteristic tables, lambda x1000, now mapped as fields. Kept here because the wrong reading ('round numbers is a person having typed them') stood for a week and the correction is worth remembering: ascending numbers with no owner can be values as easily as sites.",
+        "0x02E24 and 0x02F42  RETRACTED 2026-08-10: these were never tables. Both were recorded as 'six-row comp tables' with 156 bytes of identical 26-column rows. 0x02E24 = 0x02DA2 + 5*26 — row 5 of Fuel AT Comp's eleven-row allocation — and 0x02F42 = 0x02EC0 + 5*26, row 5 of Fuel ET Comp's. Each is byte-for-byte equal to rows 5-10 of its parent table (compared, not inferred), and each entry's recorded end was exactly its parent's last byte, which was the tell all along. They survived because a comp table uses five load rows and allocates eleven, so rows 5-10 hold stale leftovers holding a DIFFERENT value from the live rows — which looks precisely like a new six-row table starting where the old one should stop. leftover_values warns about exactly this; the warning was missed twice in one region, and the 'six rows where the comps have five suggests a different y axis' reasoning had it backwards: six is what eleven minus five leaves. Both were also cited as candidate sources for the logged warm-up ignition advance and are now withdrawn from that question. Before writing up any region as a new table, check whether it lands on a row-stride boundary inside the table before it.",
         "0x01FBA  10 rows of 20 u16 at a 0x28 stride, every row ascending, each starting ~100 above the last (1100..6000), followed by ten identical rows — an unused half. The 20-point curve just before it turned out to be Fuel Injection Timing (mapped 2026-08-09), so this block is its 20-column neighbour. Injection-timing-vs-something is dead as a hypothesis for the block itself (that table is 1-D); dwell-vs-battery-voltage stays alive — the logged Ignition Dwell Time spans 2430-3980 us, inside the block's 1100..6000, and ten used rows suit a voltage axis. A screenshot of Ignition > Dwell Time decides."
       ],
       "evidence_that_it_is_calibration": "Cross-tune behaviour, which is stronger than shape. Row 0 of the 0x1FBA block is identical on two Z4 tunes, entirely different on the 4.0 litre, and flat at 3200 across the whole row on the factory Start.e35 — uniform default, shaped once tuned. 20% of the file (15,264 bytes) differs between the Z4 and the 4.0 litre.",
