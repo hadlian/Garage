@@ -57,6 +57,40 @@ always have: an ECU Manager screenshot of a named screen, matched to a typed
 region, one at a time — except now every screenshot lands on a prepared
 slot, and the min/max/scale come pre-validated.
 
+### The names are in the exe too, and they still don't bind
+
+**Tried 10 Aug 2026, and it fails.** `WinEMP.exe` also carries ECU Manager's
+own name strings — every table name in menu order, `Fuel MAP Comp` through
+`Ign 12 Indiv Trim`. The obvious move is to bind the *N*th name to the *N*th
+record of the parameter table above and name several hundred records at once.
+
+It does not work, and it fails in the most dangerous way: **it is right until
+it isn't.** Anchored on `Ign AT Comp`, the walk correctly names `Ign ET Comp`
+and `Ign MAP Comp` — three for three against controlled-edit anchors — and
+then gets the next four wrong, including `0x05265`, which save 7 pinned as
+Gear Comp by controlled edit. The record table carries entries the name list
+does not (axes, and duplicate offsets), so the two walk out of step, and the
+per-family offset is not constant: measured deltas of 135, 242, 251 and 264.
+
+One name did reach the map on this reasoning — `0x02FDE` as `Fuel FT Comp` —
+and was retracted the same day. This is the aux "list position" rule wearing a
+new hat: a run of coincidental agreement mistaken for a rule. What saved it
+was testing the method against anchors it hadn't used.
+
+What survives is a **vocabulary**, `formats/e35_names.json`, mined by
+`tools/winemp_names.py`: which tables exist and their exact spellings, with no
+offsets attached and a warning against attaching any. That is genuinely useful
+for the work that remains — it says which screens are worth a screenshot, and
+lets one be matched by exact string rather than by eye.
+
+The channel list is in there too, and is a **different revision** from the id
+space the `.e35` uses: it inserts `Vertical G Force` at id 17 and expands the
+two obsolete Exhaust Temp entries into eight. It matches the repo's `Z4.cml`
+anchors at ids 1, 3, 4, 5, 6 and disagrees at 26. That confirms the standing
+note that the two lists stop agreeing — and sharpens it, because the
+divergence starts at **id 17**, not "roughly 26"; the anchors just don't
+sample in between.
+
 25 extracted records are flagged `conflicts_anchor`: they collide with
 anchor-proven spans and describe an older firmware's layout of the same
 addresses (a 40x21 ignition table at 0x1072, for instance). The exe supports

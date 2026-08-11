@@ -199,6 +199,31 @@ check("renaming changes nothing else",
       rounded(e35.read_tables(renamed)["Fuel Main"]["rows"]),
       rounded(fuel["rows"]))
 
+# ------------------------------------------- the name vocabulary stays unbound
+# formats/e35_names.json is ECU Manager's own name strings, and the one thing
+# it must never grow is an offset. Binding the Nth name to the Nth parameter
+# record was tried on 2026-08-10: it matched three controlled-edit anchors and
+# then contradicted four, and one wrong name reached the map before it was
+# caught (see e35_map.json, winemp_name_list). Prose saying "do not join this
+# to an offset" does not stop anyone; this does.
+import json as _json
+_names = _json.loads((ROOT / "formats" / "e35_names.json").read_text(encoding="utf-8"))
+check("the vocabulary carries a warning", "WARNING" in _names, True)
+# Pin the shape exactly rather than grepping for the word "offset" — several
+# real names contain "Offset" ("Fuel Second Offset"), so a substring scan would
+# pass or fail on capitalisation. An exact key set fails on ANY new key.
+check("top-level shape is pinned", sorted(_names),
+      sorted(["format", "source", "WARNING", "channels_caveat", "blob_note",
+              "runs", "vocabulary"]))
+for _r in _names["runs"]:
+    check(f"run {_r['exe_span']} is names only",
+          sorted(_r), sorted(["exe_span", "also_at", "count", "names", "landmarks"]))
+    check(f"run {_r['exe_span']} count matches", _r["count"], len(_r["names"]))
+    check(f"run {_r['exe_span']} holds only strings",
+          all(isinstance(n, str) for n in _r["names"]), True)
+check("both known table names survive as DISTINCT entries",
+      {"Fuel FT Comp", "Fuel FP Comp"} <= set(_names["vocabulary"]), True)
+
 # ------------------------------------------------------------------- triage
 check("all zero", e35.block_state([[0, 0], [0, 0]]), "zero")
 check("one value everywhere", e35.block_state([[5, 5], [5, 5]]), "uniform")

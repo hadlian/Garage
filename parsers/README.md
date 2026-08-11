@@ -59,7 +59,10 @@ it reads, and the evidence:
   Manager's own parameter table, mined from `WinEMP.exe` and validated 12/12
   against the screenshot and log anchors; `read_block` serves any typed record
   by offset. Typed is not named — the schema gives shape and scale, never
-  meaning.
+  meaning. The exe's own *name* list was mined too (`formats/e35_names.json`)
+  and deliberately carries no offsets: binding names to records positionally
+  was tried on 10 Aug 2026 and **fails**, matching three controlled-edit
+  anchors before contradicting four. Names still cost one screenshot each.
 - **Verified against the live config.** On 2026-08-09 the file the car runs was
   read end to end: byte-identical to the tracked copy, every read path clean
   (0 errors, 0 warnings), every anchor value matching ECU Manager.
