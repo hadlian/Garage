@@ -464,9 +464,47 @@
   "checklist": {
     "title": "M800 mapping checklist — IO and communications",
     "intro": [
-      "Eight items in ECU Manager. Item 5 needs no save at all and is the cheapest thing on this list — do it while the tune is open for anything else.",
+      "Nine items in ECU Manager. Items 5 and 9 need no save at all — they are readings, and they are the cheapest things on this list. If you are only opening ECU Manager once, do the three in the block below and nothing else.",
       "Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU."
     ],
+    "next_trip": {
+      "title": "Do these three first — two readings and one save",
+      "note": "Everything else on this list is optional; these three are not, because each one closes a question that currently makes the parser or the schematic say something it cannot support. Between them they are about fifteen minutes with ECU Manager open. Items 1 and 2 need no save at all. Item 3 is one Save As.",
+      "columns": [
+        "#",
+        "Open",
+        "Do",
+        "Write down",
+        "What it settles"
+      ],
+      "rows": [
+        [
+          "1",
+          "source/m800-tunes/Z4 IgnComps.e35 — NOT the car's tune",
+          "Adjust > Ignition > Compensations > MAP. Read the FIRST cell.",
+          "The number displayed, exactly as shown (0.5? 1? 1.5?)",
+          "The scale of Ign MAP Comp. The parser currently reads it s8 x0.5; if the cell displays 1 the scale is x1 and every value in that table is being reported at HALF its real size. See checklist item 9."
+        ],
+        [
+          "2",
+          "the car's tune, Communications > Setup Custom Data Sets (or the logging setup list)",
+          "Answer the two questions in item 5. No save, no edit.",
+          "What the FIRST selected channel is; whether 'Aux Out1 Duty Cycle' is in the selected list",
+          "Whether channel ids are 0- or 1-based, which resolves the 60 channels the schematic still prints as bare ids. The cheapest thing on this whole list."
+        ],
+        [
+          "3",
+          "source/Z4 config 12_19_25test.e35 (the baseline)",
+          "Aux Output Setup: set aux 5 to Boost Control (1). Save As Z4 AuxTest.e35 into source/m800-tunes/. Do not send to the ECU.",
+          "What aux 5 read before you changed it (expected: Fuel Pump 101)",
+          "The last unobserved thing in the aux table: a selected Off and Boost Control both appear to store 0x01. If they do, no file can tell them apart and the map must say so permanently. Row 5 of save 3."
+        ]
+      ],
+      "after": [
+        "Item 1 is the only one that can change a number already published. The other two add names where there are currently ids and a caveat.",
+        "If you have time for a fourth, the highest-value screenshot is Ignition > Dwell Time — it would settle the 0x01FBA block, whose last live hypothesis is dwell-vs-battery-voltage."
+      ]
+    },
     "protocol": [
       "Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file: Z4 SensorTest.e35 was chained off Z4 DigTest.e35 and had to be isolated by diffing against that instead of the baseline. Save new tunes into source/m800-tunes/.",
       "Give every field in a save a DIFFERENT value. The diff shows one run per field; you match run to field by the value you typed. Same value twice and the two runs become indistinguishable.",
@@ -794,6 +832,39 @@
         ],
         "note": "Every axis reads correctly by the ascending-run heuristic, but the ECU must store site COUNTS somewhere and no read has found them. Removing one site moves the count field in the diff — and probably reveals the whole count array for every axis at once. TEST FILE ONLY: an axis change re-shapes the table's interpolation; never send this save to the ECU.",
         "filename": "Z4 AxisCount.e35"
+      },
+      {
+        "n": 9,
+        "title": "Read one cell to settle the Ign MAP Comp scale — no save needed",
+        "screens": "Adjust > Ignition > Compensations > MAP, with Z4 IgnComps.e35 open",
+        "note": "OPEN THE RIGHT FILE. The value that decides this exists only in source/m800-tunes/Z4 IgnComps.e35, where save 7 put it — 0x01 at 0x0469D. The car's own tune reads 0x00 there and would settle nothing. Save 7 typed 1.5 into the first cell and the file stored 1, which is consistent with two different readings and they disagree by a factor of two: either the field is integer-degrees like Gear Comp and Ign Comp 1/2 (so 1.5 snapped to 1, scale x1), or the scale is s8 x0.5 like Fuel AT Comp and Ign AT/ET Comp (so the stored 1 means 0.5). The parser currently assumes x0.5. While you are on this screen the other three save-7 cells are worth a glance too — they are already confirmed and should read back exactly as typed.",
+        "columns": [
+          "Question",
+          "Answer"
+        ],
+        "rows": [
+          [
+            "What does Ign MAP Comp's first cell DISPLAY in IgnComps.e35?",
+            "if 0.5, the scale is s8 x0.5 and the parser is already right; if 1, the scale is x1"
+          ],
+          [
+            "Ign AT Comp (Load 0, AT -50) — confirmation only",
+            "expected 2.5"
+          ],
+          [
+            "Ign ET Comp (Load 0, ET -50) — confirmation only",
+            "expected 3.5"
+          ],
+          [
+            "Ign Gear Comp, first cell — confirmation only",
+            "expected 5"
+          ]
+        ],
+        "filename": "",
+        "after": [
+          "If it reads 1, calibration_tables.tables['Ign MAP Comp'].scale changes 0.5 -> 1 and every value that table has ever reported was half its real size. That is the only live way this map is currently WRONG rather than merely incomplete, which is why it leads the next-trip list.",
+          "If any of the three confirmation rows disagrees with its expected value, stop and write down all four — that would mean the save-7 attribution is wrong, not just the scale."
+        ]
       }
     ],
     "footnotes": [

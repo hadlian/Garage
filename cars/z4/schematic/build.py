@@ -177,6 +177,18 @@ def write_checklist_md(fn, m, out):
         return None
     L = [f"# {c['title']}", ""]
     L += [p + "\n" for p in c.get("intro", [])]
+    # An agenda over the items, not an item. A checklist read at the car on a
+    # phone needs to say which few things are worth the trip, and the items
+    # themselves cannot say that about each other.
+    nt = c.get("next_trip")
+    if nt:
+        L += [f"## {nt['title']}", "", nt.get("note", ""), ""]
+        cols = nt.get("columns", [])
+        L += ["| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]
+        L += ["| " + " | ".join(r) + " |" for r in nt.get("rows", [])]
+        for a in nt.get("after", []):
+            L += ["", f"→ {a}"]
+        L += [""]
     L += ["## Protocol", ""]
     L += [f"{i}. {x}" for i, x in enumerate(c.get("protocol", []), 1)]
     if c.get("command"):
@@ -213,6 +225,16 @@ def render_checklist(label, m):
     out = [f'<h3 class="sec">{esc(c.get("title", label))}</h3>']
     for p in c.get("intro", []):
         out.append(f'<p class="meta">{esc(p)}</p>')
+    nt = c.get("next_trip")
+    if nt:
+        head = "".join(f"<th>{esc(h)}</th>" for h in nt.get("columns", []))
+        body = "".join("<tr>" + "".join(f"<td>{esc(v)}</td>" for v in r) + "</tr>"
+                       for r in nt.get("rows", []))
+        out.append(f'<div class="save"><b>{esc(nt["title"])}</b>'
+                   f'<p class=m>{esc(nt.get("note", ""))}</p>'
+                   f'<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+                   + "".join(f'<p class=m>&rarr; {esc(x)}</p>' for x in nt.get("after", []))
+                   + "</div>")
     if c.get("protocol"):
         out.append('<div class="note i"><b>Protocol</b><ol style="margin:6px 0 0;'
                    'padding-left:18px">'
