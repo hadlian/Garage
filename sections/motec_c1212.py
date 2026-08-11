@@ -50,7 +50,7 @@ def sections(path, d, device):
         out.append(table(
             "CAN message templates", ["Template", "ID", "Direction", "Bytes -> channels"],
             [[m["name"],
-              ("0x%X" % m["id"]) + (" (ext)" if m["extended"] else ""),
+              ("0x%X" % m["id"]) + (" (flagged)" if m["flagged"] else ""),
               "/".join(sorted({e["dir"] for e in m["chans"] if e["dir"]})) or "?",
               "; ".join(f'{e["pos"]}: {e["label"] or e["chan"]}'
                         for e in m["chans"])] for m in can],

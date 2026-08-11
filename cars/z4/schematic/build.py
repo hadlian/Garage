@@ -646,7 +646,7 @@ def build(date_str=None, out=None):
         can_rows_dash += (
             f'<tr><td>{esc(c["name"])}</td><td><code>0x{c["id"]:03X}</code></td>'
             f'<td class=m><code>0x{c["raw"]:08X}</code>'
-            f'{" &middot; flagged" if c["extended"] else ""}</td>'
+            f'{" &middot; flagged" if c["flagged"] else ""}</td>'
             f'<td class=m>{"yes &mdash; matches" if stated else "&mdash;"}</td>'
             f'<td class=m>{which or "&mdash;"}</td></tr>')
 

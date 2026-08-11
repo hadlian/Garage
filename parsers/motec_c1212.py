@@ -121,8 +121,14 @@ def parse_dash(path):
             # 11 bits are the base id, the upper bits are undecoded flags
             raw = struct.unpack_from("<I", data, off + 0x1FB4)[0] \
                 if off + 0x1FB8 <= len(data) else 0
+            # "flagged", not "extended". The upper bits are UNDECODED — the map
+            # says so and checklist save 2 exists to decode them. Calling this
+            # `extended` invited exactly one wrong conclusion: the PDM's XML has
+            # a real CANIdType field, and comparing it against this derived
+            # boolean looked like a standard-vs-extended mismatch on 0x118. It
+            # is not; neither side of that comparison was decoded.
             canmsgs.append({"name": s, "off": off, "raw": raw, "id": raw & 0x7FF,
-                            "extended": raw > 0x7FF,
+                            "flagged": raw > 0x7FF,
                             "flags": struct.unpack_from("<I", data, off + 0x1FB8)[0]
                             if off + 0x1FBC <= len(data) else 0})
 
@@ -132,6 +138,32 @@ def parse_dash(path):
     # exactly one of the two populated. Located against a known answer rather
     # than guessed: the PDM's XML says it reads 0x118 as RPM at byte 0, engine
     # temp at 2 and diff temp at 4, and those three ids land exactly there.
+    #
+    # That rule was re-tested across all 28 templates on 2026-08-11 and HOLDS,
+    # including against templates that declare their own direction: 'Transmitt
+    # to PDM' and 'VCS TransmitCompound' use word9; 'ABS_M4_0x24A Receive' and
+    # 'Bosch M4 ABS Rx 0x5C0' use word13. 'Speed Sensors' 0x201 uses word9 and
+    # is a transmit — the dash reads the four wheel speeds on its own speed
+    # pins 28-31 and broadcasts them, so that is consistent, not a counterexample.
+    #
+    # What DID need fixing is the record filter. word1 is the field WIDTH in
+    # bytes, and a genuine binding always has one: byte positions step by word1
+    # across a template (0x118 is width 2 at positions 0/2/4, PDM Output Status
+    # 0x504 is width 1 at 0/1/2/3...). Rows with word1 == 0 are a different
+    # structure and are not bindings.
+    #
+    # Reading word13 out of them invented bindings that do not exist: the 0x433
+    # 'Tire Pressure' template appeared to bind RF, LR and RR tyre pressures
+    # purely from three width-less rows sitting at the last slot of each
+    # 16-record group, and an entry in the dash checklist was written on the
+    # strength of it before anyone dumped the bytes. Its three real records bind
+    # nothing at all.
+    #
+    # The filter was briefly word1 == 2 and word2 == 0xFFFF, which was WRONG in
+    # the other direction: it silently dropped the whole of 0x504 and 0x525,
+    # whose records are width 1. Caught by counting rendered layout cards before
+    # and after. A filter that removes a real message is worse than the bug it
+    # fixes, so it checks for a width rather than for one particular width.
     def can_entries(base, limit=48):
         out = []
         for k in range(limit):
@@ -141,7 +173,9 @@ def parse_dash(path):
             w = [struct.unpack_from("<H", data, o + i)[0] for i in range(0, 0x1E, 2)]
             if not any(w):
                 continue
-            out.append({"pos": w[0], "src": w[9], "dst": w[13]})
+            if not w[1]:
+                continue
+            out.append({"pos": w[0], "width": w[1], "src": w[9], "dst": w[13]})
         return out
 
     for m in canmsgs:
