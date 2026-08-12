@@ -266,13 +266,13 @@
         [
           "3 — mapping save, NEVER flashed",
           "a fresh copy of cars/z4/source/C1212 Alsense.c1212v64",
-          "Save 1 below: the display page assignment edit. Save As Alsense PageTest.c1212v64.",
+          "Save 2 below: switch Communications Setup > CAN 1 > Options > Mode to J1939, change nothing else, Save As Alsense ModeTest.c1212v64 and RELOAD THE REAL CONFIG afterwards. Saves 1 and 3 are already done - PageTest and IdTest - so this is the only mapping save left.",
           "What each field read before you changed it",
-          "Display page assignment — the only real gap left in the dash map, and the only one of the three saves worth a trip on its own."
+          "The bus mode field at 0x111FC8, which is where the standard-versus-extended frame format actually comes from on this dash. It is a candidate on position alone: it reads 0, CAN is dropdown position 0, and 0 is also what dead space reads. One edit turns it into a decode."
         ]
       ],
       "after": [
-        "Items 1 and 2 are the reason to go. Item 3 is worth doing only because you are already in the tool.",
+        "Item 0 is a free reading and it GATES item 1 — do it first, or item 1 may turn out not to be a dash job at all. Items 1 and 2 are the reason to go. Item 3 is worth doing only because you are already in the tool.",
         "Saves 2 and 3 below (CAN bus mode, harvesting a built-in channel id) are not worth a trip. Do them if a later edit takes you back in. Save 2 now starts with a free READING of the CAN 2 tab that may settle it without an edit.",
         "WITHDRAWN 2026-08-11: an earlier version of this block asked you to check a standard-versus-extended mismatch on 0x118. There is no evidence of one. The dash side of that comparison was not a decoded flag at all — the reader derived it from whether the upper bits at +0x1FB4 were set, and those bits are exactly what checklist save 2 exists to decode. The PDM side does have a real CANIdType field, but nothing has anchored which of 0 and 1 means extended. Two undecoded fields disagreeing is not a finding. Save 2 settles the dash half properly."
       ]
@@ -288,6 +288,7 @@
     "saves": [
       {
         "n": 1,
+        "done": "DONE 2026-08-12 as Alsense PageTest.c1212v64. Moving Gear onto PRACTICE's Number 4 wrote GEAR at 0x1154C6+0x42 and took that slot's entry count at +0x9E from 1 to 2, with nothing else in the region moving. That gave the whole DISPLAY_FIELD_SLOT layout - 0xCC stride, label at +0x00, second entry at +0x42, count u16 at +0x9E - and established there are TWO display pages, not the four the gap-threshold guess produced. Status confirmed.",
         "title": "Display page assignment — the only real gap left",
         "screens": "Display / screen setup",
         "note": "The 46 field labels are located but their grouping into screens is inferred from a gap threshold, and nothing in the file marks a page boundary. Move ONE field from one page to another and the run that changes is the page reference.",
@@ -339,6 +340,7 @@
       },
       {
         "n": 3,
+        "done": "DONE 2026-08-12 as Alsense IdTest.c1212v64, and it paid far beyond the two ids it was asked for. The two channels landed at 0x0F736 and 0x0F754 - slots 0 and 1 of the FIFTH 16-record sub-array of the compound at 0xEECC - which established the sub-array geometry, and with it the channel ordering that has since named thirteen built-in ids. IT ALSO SURVIVED A SCARE: for an hour on 12 Aug this save appeared to have changed nothing, because the reader deduped templates by name and this config has two both called VCS TransmitCompound full, so the comparison ran against the wrong block. The save was sound; the reader was not.",
         "title": "Harvest a built-in channel id",
         "screens": "CAN / communications — a transmit template",
         "note": "Now that word 9 of a +0x00EA record is known to be the source channel id, any built-in channel's id can be read off by putting it in a CAN message. This converts 'the id table is inside Dash Manager' into something answerable one channel at a time. Bind two built-ins whose ids are unknown to two free bytes of an existing transmit template.",
