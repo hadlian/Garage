@@ -23,7 +23,36 @@ The harness doc (p.9, "Power from AIM PDM32") assigns:
 
 `PCM12Vpwr2` is configured to switch ON only when IGNITION is **OFF** — the exact inverse of its two sister feeds. Whatever branch of MOTEC/COIL/INJ/VSS lands on Grey 24/25 is **dead while the ignition is on** and hot when it's off. This was flagged as "verify intent" in v1; the harness doc now proves it's a bug. **Fix in RaceStudio: trigger = IGNITION == ON (match HBPO1).**
 
-Also worth documenting: which of the four branches (MoTeC, coils, injectors, VSS) rides on which of the three feeds — the doc doesn't say, and fault-finding will need it.
+### Which branch is on which feed — not in REV 01, but bounded
+
+**All 20 pages of REV 01 were read for this on 12 Aug 2026. There is no splice map, no branch table, nothing that assigns MoTeC / coils / injectors / VSS to a particular feed.** p.9 labels all three feeds identically. The Black-connector splice numbers in `data/pdm32.json` are pairing splices — Black 6 ↔ "splice 7", Black 7 ↔ "splice 6", the two halves of one output — not branch assignments. Re-reading the document will not answer this.
+
+What it *is* bounded by, using one fact from outside the file — **the car runs**:
+
+With the ignition ON, Grey 24/25 is OFF. So **every load the engine needs to run is fed by Black 6/7 and/or Grey 1/2**, and whatever is on Grey 24/25 is either unused or duplicated. Two readings survive that, with very different consequences:
+
+- **(a) Orphan feed.** Grey 24/25 feeds a branch nothing depends on. The fault is inert and a 35 A output is wasted.
+- **(b) Parallel feed.** Grey 24/25 is spliced alongside Grey 1/2 (or Black 6/7) into the same branch. The car runs on the surviving feed, so nothing looks wrong — but that branch carries its whole load on one feed instead of two, with no redundancy, **and it sits at 12 V with the key out.**
+
+The symptoms cannot separate them: in both cases the car simply runs. (b) is the one worth knowing about.
+
+### The test that settles it — and why it has to happen first
+
+The branch supplies are individually accessible at the 61-pin milspec bulkhead (p.6), so this is a multimeter job, not a loom trace. Probe each to ground, **key OFF, then key ON**:
+
+| Pins | Branch |
+|---|---|
+| GG, HH, JJ, KK, LL, MM | Coil 1–6 12 V |
+| s, t, u, v, w, x | Injector 1–6 12 V |
+| Z | Front VSS 12 V |
+| c / FF | CAN 1 / CAN 2 power |
+| B13, B19, C26 | M150 battery feeds, at the ECU |
+
+- **hot with the key OFF** → that branch is on Grey 24/25
+- **dead with the key ON** → on Grey 24/25 *only* — reading (a)
+- **hot in both** → parallel-fed — reading (b), the case that matters
+
+**Do this before flipping the HBPO3 trigger.** Right now the inverted fault is the only thing making the feeds distinguishable: Grey 24/25 is the sole output live with the key out, so anything hot key-off is unambiguously on it. Correct the trigger first and all three feeds switch together — key off, everything dead; key on, everything live — and the mapping becomes untestable without tracing the loom. The bug is currently doing the diagnostic work for you, and fixing it destroys the evidence.
 
 ## 2. HIGH — PDM automatic logic depends on ECU CAN data that must be re-verified after the MoTeC swap
 
@@ -132,10 +161,10 @@ table (p.9). Resolved 12 Aug 2026.
 
 ## 7. Action list (priority order)
 
-1. **Flip `PCM12Vpwr2` (HBPO3) trigger to IGNITION == ON** in RaceStudio. *(Critical — a third of the ECU/coil/inj/VSS supply is dead while running.)*
-2. **Verify PDM CAN1 ECU protocol against the M150 stream** (RPM + coolant temp reaching the PDM) so fuel-pump and fan automation work.
+1. **Measure the three MoTeC feeds at the 61-pin bulkhead, key off and key on** (§1). This is what answers "which branch is on which feed", and it has to happen **before** step 2 — correcting the trigger is what destroys the evidence.
+2. **Flip `PCM12Vpwr2` (HBPO3) trigger to IGNITION == ON** in RaceStudio. *(Critical — a third of the ECU/coil/inj/VSS supply is dead while running.)*
 3. **Add 120 Ω termination at the M150 end of CAN3** (ECU↔PDM bus currently single-terminated).
-4. Fix **Headlights** trigger (currently constant-off) and the **High Beam** indicator source.
-5. Relabel/remove dead **keypad key 11** ("Compressor power").
-6. Update the **PDM32 layout sheet** (grey-connector feeds, transponder, EPS labels, "10:00 AM" typo, CAN2 dual-feed decision). The old **"M150 M3" CAN1→PDM** claim is marked superseded where this repo repeats it — `01-pdm32-wiring-crosscheck.md` carries a banner and the row is struck through as of 12 Aug 2026 — but **the sheet itself lives in Google Drive and still needs annotating there**; nothing in this repo can do that.
-7. Document **which branch (MoTeC / coils / inj / VSS) is on which of the three PDM feeds**.
+4. **Verify the PDM CAN1 ECU protocol against the M150 stream** so fuel-pump and fan automation work (§2). `RPM 01` is already on two display pages; **put `Water Temp 01` on a page first**, because the channel the fans depend on is currently invisible at the car.
+5. Fix **Headlights** trigger (currently constant-off) and the **High Beam** indicator source.
+6. Relabel/remove dead **keypad key 11** ("Compressor power").
+7. Update the **PDM32 layout sheet** (grey-connector feeds, transponder, EPS labels, "10:00 AM" typo, CAN2 dual-feed decision). The old **"M150 M3" CAN1→PDM** claim is marked superseded where this repo repeats it — `01-pdm32-wiring-crosscheck.md` carries a banner and the row is struck through as of 12 Aug 2026 — but **the sheet itself lives in Google Drive and still needs annotating there**; nothing in this repo can do that.

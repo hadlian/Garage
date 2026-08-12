@@ -64,6 +64,12 @@ key out.
 **Fix:** in RaceStudio, set HBPO3 trigger to `IGNITION == ON` to match HBPO1.
 See `docs/02-full-wiring-analysis.md` §1.
 
+⚠️ **Measure before you fix.** This fault is currently the only thing that makes the
+three MoTeC feeds distinguishable — Grey 24/25 is the sole output live with the key
+out, so anything hot key-off is on it. That is what answers open question 2, and
+correcting the trigger destroys it. Ten minutes with a multimeter first; the pin list
+and decision rule are in `docs/02` §1.
+
 ### 2. PDM Black 12/23 — headlights output can never turn on
 
 `HighPO2` (20 A) is enabled but its trigger is hard-coded to constant `0`, and
@@ -156,7 +162,23 @@ In rough priority order. The first is the one everything else is queued behind.
    discrepancies. This also settles whether the entire gearshift subsystem really is
    unassigned (`docs/03` found 11 unassigned resources, but against the wrong file).
 2. **Which branch — MoTeC, coils, injectors, VSS — rides on which of the three PDM
-   feeds?** The harness doc doesn't say, and fault-finding fault 1 needs it.
+   feeds?** Not answerable from paper, but no longer open-ended — see `docs/02` §1.
+   All 20 pages of REV 01 were read for it on 12 Aug 2026: there is **no splice map and
+   no branch table**, and p.9 labels all three feeds identically. The splice numbers in
+   `pdm32.json` are pairing splices (the two halves of one output), not branch
+   assignments. Re-reading the document will not answer this.
+
+   What it *is* bounded by, given that the car runs: with the ignition on Grey 24/25 is
+   off, so **everything the engine needs is on Black 6/7 and/or Grey 1/2**, and Grey 24/25
+   is either an orphan feed or a parallel one. The second case means a branch running its
+   full load on one feed with no redundancy and sitting at 12 V with the key out — and
+   the car runs identically either way, so symptoms can't tell them apart.
+
+   **A multimeter at the 61-pin bulkhead settles it in ten minutes** (pin list and
+   decision rule in `docs/02` §1). Do it **before** flipping the HBPO3 trigger: the
+   inverted fault is the only thing that currently makes the feeds distinguishable —
+   Grey 24/25 is the sole output live with the key out. Fix the trigger first and all
+   three switch together, and the mapping can only be had by tracing the loom.
 3. **Does the PDM's CAN1 ECU protocol match what the M150 actually transmits?** Still
    open, but the desk half is done — see `docs/02` §2. Decoded from the archive
    12 Aug 2026:
