@@ -161,8 +161,12 @@ In rough priority order. The first is the one everything else is queued behind.
    PDM config predates the MoTeC swap. If it doesn't match, fuel pumps won't auto-prime
    on crank (RPM > 50) and rad fans won't auto-trigger (≥ 90.6 °C) — the keypad becomes
    the only path. Bench-verify RPM and coolant temp arrive at the PDM.
-4. **Retire or annotate the old "M150 M3" sheet**, which says M150 CAN1 (D17/18) goes to
-   the PDM. REV 01 reassigns D17/18 to the Racespec wideband and moves the PDM to CAN3.
+4. **Retire or annotate the old "M150 M3" sheet** — done inside this repo, still open
+   outside it. `docs/01` now carries a superseded banner and its CAN1→PDM row is struck
+   through with the correction (REV 01 puts the Racespec wideband on D17/D18 and the PDM
+   on CAN3, A28/A29); `data/m150.json` already had the right bus map. Done 12 Aug 2026.
+   **What remains is not in this repo:** the "M150 M3" sheet itself lives in Google Drive
+   and still says CAN1 → PDM. Annotate it there or delete it.
 5. **Aux naming — resolved, and it was not what it looked like.** Recorded as an
    inconsistency to normalise; it is a consistent scheme nobody had written down.
    **"Aux N" is the pin number on the spare-aux 6-pin connector**, not the M150

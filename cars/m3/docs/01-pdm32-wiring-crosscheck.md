@@ -1,6 +1,26 @@
 # Ravin M3 — Wiring Cross-Check Report
 
 **Date:** 2026-08-01
+
+> ## ⚠️ STATUS: PARTLY SUPERSEDED BY REV 01 — read this first
+>
+> This pass was written **before** the RMod harness pinout (REV 01, 18 Jan 2026)
+> arrived. Its ECU-side statements come from the old **"M150 M3"** sheet, which
+> REV 01 supersedes, and at least one of them is now known to be wrong:
+>
+> - **CAN1 does not go to the PDM.** The row in §1 reading
+>   `B30/31 | CAN1 | to ECU (M150 CAN1 = D17/D18) ✓` is wrong. REV 01 puts the
+>   **Racespec wideband** on M150 CAN1 (D17/D18) and the **PDM on CAN3**
+>   (A28/A29). `data/m150.json` carries the corrected bus map; the schematic
+>   renders it.
+>
+> **The PDM32 findings in this document are unaffected** — they were decoded from
+> `M3 PDM32.zconf2` and cross-checked against the AiM pinout, neither of which
+> REV 01 touches. Both confirmed faults were first found here.
+>
+> Start from `02-full-wiring-analysis.md`, which was written against REV 01. This
+> file is kept for the PDM decode and for the reasoning trail. Annotated
+> 12 Aug 2026.
 **Sources compared:**
 - `M3 PDM32.zconf2` — AiM PDM32 config (RaceStudio, extracted XML/CFF)
 - `Ravin M3 PDM32 layout.xlsx` — pin layout spreadsheet (Google Drive)
@@ -32,7 +52,7 @@ The PDM32 config's internal hardware tags (HP/MP/LP/HBP short names) were decode
 | G10 | LowPO12 10A | EPSTrigger | Power_Steering key |
 | G23 | Ignition wake | — | from battery cutoff ✓ |
 | B10/11/22/32/33 | GND/CAN0/+Vb | GPS patch | matches AiM GPS08 guide note ✓ |
-| B30/31 | CAN1 | to ECU (M150 CAN1 = D17/D18) ✓ |
+| B30/31 | CAN1 | ~~to ECU (M150 CAN1 = D17/D18)~~ — **wrong, see the banner.** The PDM is on M150 **CAN3** (A28/A29); D17/D18 is the Racespec wideband |
 
 Keypad mapping in config: K1 IGNITION, K2 Start, K3 Power Steering, K4 Wiper (3-pos), K6 Fuel Pump, K7 Rad Fan, K8 Cabin Air, K9 Defroster, K11 Compressor Power, K12 Next Display Page (K5, K10 unused).
 

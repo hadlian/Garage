@@ -117,5 +117,5 @@ table (p.9). Resolved 12 Aug 2026.
 3. **Add 120 Ω termination at the M150 end of CAN3** (ECU↔PDM bus currently single-terminated).
 4. Fix **Headlights** trigger (currently constant-off) and the **High Beam** indicator source.
 5. Relabel/remove dead **keypad key 11** ("Compressor power").
-6. Update the **PDM32 layout sheet** (grey-connector feeds, transponder, EPS labels, "10:00 AM" typo, CAN2 dual-feed decision) and mark the old "M150 M3" CAN1→PDM sheet as superseded by REV 01.
+6. Update the **PDM32 layout sheet** (grey-connector feeds, transponder, EPS labels, "10:00 AM" typo, CAN2 dual-feed decision). The old **"M150 M3" CAN1→PDM** claim is marked superseded where this repo repeats it — `01-pdm32-wiring-crosscheck.md` carries a banner and the row is struck through as of 12 Aug 2026 — but **the sheet itself lives in Google Drive and still needs annotating there**; nothing in this repo can do that.
 7. Document **which branch (MoTeC / coils / inj / VSS) is on which of the three PDM feeds**.
