@@ -1,22 +1,23 @@
 # M800 mapping checklist — IO and communications
 
-Ten items in ECU Manager. Items 5 and 9 need no save at all — they are readings, and they are the cheapest things on this list. If you are only opening ECU Manager once, do the three in the block below and nothing else.
+Ten items. Six are done — 1 is partly done, and 3, 5, 6, 7 and 9 are answered; each says so where it stands. What is left worth a trip is the block immediately below.
 
 Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU.
 
-## DONE 2026-08-11 — all three answered. Kept as the record of what they cost and what they bought.
+## Next trip — save 1, the digital input functions
 
-All three were done on 2026-08-11 and all three landed. (1) Ign MAP Comp displays 1, so the scale is x1 and this map had been reporting that table at half size — the one thing here that was actively wrong. (2) The data-set dialog settled the channel id base: 0-based, indexing ECU Manager's own channel list, and it also showed the region is TWO sets of 64 rather than eight of sixteen. (3) Boost Control stores 0x01, the same byte as a selected Off, so those two states are permanently indistinguishable in the file. Estimated fifteen minutes; it corrected four separate things. See closed_edge, channel_id_base, and the Ign MAP Comp table entry.
+One save. It is the last place in this map where a list-position assumption is still load-bearing, and that assumption has been wrong here before: the aux output byte was read as a position, fitted its single anchor by coincidence, and turned out to be the function NUMBER. The digital input table at 0x06FA4 is in exactly that state now — located and certain, with only two of its 32 values anchored. OPEN THE RIGHT SCREEN: Digital Input Functions, the submenu beside Auxiliary Output Functions. NOT Input Pins Setup, which is where this save landed on 9 Aug and why it spent two years described as something it never touched.
 
-| # | Open | Do | Write down | What it settles |
-|---|---|---|---|---|
-| 1 | source/m800-tunes/Z4 IgnComps.e35 — NOT the car's tune | Adjust > Ignition > Compensations > MAP. Read the FIRST cell. | The number displayed, exactly as shown (0.5? 1? 1.5?) | The scale of Ign MAP Comp. The parser currently reads it s8 x0.5; if the cell displays 1 the scale is x1 and every value in that table is being reported at HALF its real size. See checklist item 9. |
-| 2 | the car's tune, Communications > Setup Custom Data Sets (or the logging setup list) | Answer the two questions in item 5. No save, no edit. | What the FIRST selected channel is; whether 'Aux Out1 Duty Cycle' is in the selected list | Whether channel ids are 0- or 1-based, which resolves the 60 channels the schematic still prints as bare ids. The cheapest thing on this whole list. |
-| 3 | source/Z4 config 12_19_25test.e35 (the baseline) | Aux Output Setup: set aux 5 to Boost Control (1). Save As Z4 AuxTest.e35 into source/m800-tunes/. Do not send to the ECU. | What aux 5 read before you changed it (expected: Fuel Pump 101) | The last unobserved thing in the aux table: a selected Off and Boost Control both appear to store 0x01. If they do, no file can tell them apart and the map must say so permanently. Row 5 of save 3. |
+| # | Do | Write down | What it settles |
+|---|---|---|---|
+| 1 | Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list — at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Save As Z4 DigFunc.e35 into source/m800-tunes/. Do not send to the ECU. | What each of the six read BEFORE you changed it, and exactly which function you set each to | Whether the stored byte is the position in ECU Manager's list or the function's own number. Two values are anchored (0 = Off, 1 = Speed Measure) and both sit at low positions where every numbering agrees, so only a function from the far end can separate the rules. |
+| — | LEAVE Dig In 1-4 ALONE. | nothing | They read Speed Measure and they are the car's four wheel-speed inputs — the pin array agrees, putting those channels on Dig1-Dig4. Changing them costs the car its speed signal. |
 
-→ Item 1 is the only one that can change a number already published. The other two add names where there are currently ids and a caveat.
+→ Spread matters more than count. Six functions bunched at the top of the list would confirm both rules equally and settle nothing, which is precisely how the aux table stayed wrong for months.
 
-→ If you have time for a fourth, the highest-value screenshot is Ignition > Dwell Time — it would settle the 0x01FBA block, whose last live hypothesis is dwell-vs-battery-voltage.
+→ If you have time for a second, save 10 is the other one worth doing: change ONE breakpoint on Fuel AT Comp's temperature axis and see which of 0x0AFD8 / 0x0B022 moves. That closes the last of the four comp-axis attributions. Test file only — an axis edit makes ECU Manager rewrite the table body.
+
+→ The 11 Aug trip's three all landed, and corrected four things between them: Ign MAP Comp was being reported at half size; the channel ids are 0-based into ECU Manager's own list, taking 17 named channels to 78; the data sets are two sets of 64 rather than eight of sixteen; and Boost Control shares a byte with a selected Off, so those two can never be told apart in a file. Items 3, 5 and 9 carry the detail.
 
 ## Protocol
 
@@ -126,6 +127,8 @@ Save as `Z4 CommsTest.e35`.
 
 **Screens:** Communications > Setup Custom Data Sets, or the logging setup list
 
+**Partly done.** DONE 2026-08-11, and both questions answered at once by a screenshot of the Custom Data Sets dialog. The first selected channel is RPM against a stored id of 0, so the ids are ZERO-BASED — and they index ECU Manager's own channel list rather than the master.chl list this map had been naming from. 78 of the car's 79 selected channels now resolve, against 17 before. The dialog also showed the region is TWO sets of 64 rather than eight of sixteen. See channel_id_base.
+
 This settles 392 channel names for the price of looking at a screen. ECU Manager's own channel list has been extracted from WinEMP.exe and the .e35's selection ids demonstrably index into it — 51 of 51 consecutive id pairs land on consecutive names. What is not known is whether id N is the Nth name or the N+1th, and the car's own data argues both ways. Either answer below fixes it.
 
 | Question | Answer |
@@ -200,6 +203,8 @@ Save as `Z4 AxisCount.e35`.
 ## Item 9 — Read one cell to settle the Ign MAP Comp scale — no save needed
 
 **Screens:** Adjust > Ignition > Compensations > MAP, with Z4 IgnComps.e35 open
+
+**Partly done.** DONE 2026-08-11. The cell displays 1, and the field refuses decimals, so Ign MAP Comp is integer degrees at scale x1 — this map had been reading it s8 x0.5 and reporting every value in that table at half its real size. The three confirmation rows read back exactly as typed (2.5, 3.5, 5), so the save-7 attribution stands. Ign AT and Ign ET keep x0.5: the family is genuinely mixed, and which fields accept a decimal is what separates them.
 
 OPEN THE RIGHT FILE. The value that decides this exists only in source/m800-tunes/Z4 IgnComps.e35, where save 7 put it — 0x01 at 0x0469D. The car's own tune reads 0x00 there and would settle nothing. Save 7 typed 1.5 into the first cell and the file stored 1, which is consistent with two different readings and they disagree by a factor of two: either the field is integer-degrees like Gear Comp and Ign Comp 1/2 (so 1.5 snapped to 1, scale x1), or the scale is s8 x0.5 like Fuel AT Comp and Ign AT/ET Comp (so the stored 1 means 0.5). The parser currently assumes x0.5. While you are on this screen the other three save-7 cells are worth a glance too — they are already confirmed and should read back exactly as typed.
 
