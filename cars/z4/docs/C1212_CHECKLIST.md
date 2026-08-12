@@ -18,7 +18,7 @@ This list is not like the M800's. Only one of the three below is a mapping save;
 
 → Items 1 and 2 are the reason to go. Item 3 is worth doing only because you are already in the tool.
 
-→ Saves 2 and 3 below (template flag bits, harvesting a built-in channel id) are not worth a trip. Do them if a later edit takes you back in.
+→ Saves 2 and 3 below (CAN bus mode, harvesting a built-in channel id) are not worth a trip. Do them if a later edit takes you back in. Save 2 now starts with a free READING of the CAN 2 tab that may settle it without an edit.
 
 → WITHDRAWN 2026-08-11: an earlier version of this block asked you to check a standard-versus-extended mismatch on 0x118. There is no evidence of one. The dash side of that comparison was not a decoded flag at all — the reader derived it from whether the upper bits at +0x1FB4 were set, and those bits are exactly what checklist save 2 exists to decode. The PDM side does have a real CANIdType field, but nothing has anchored which of 0 and 1 means extended. Two undecoded fields disagreeing is not a finding. Save 2 settles the dash half properly.
 
@@ -56,22 +56,22 @@ Save as `Alsense PageTest.c1212v64`.
 
 ---
 
-## Save 2 — CAN template flag bits
+## Save 2 — CAN bus mode — the last frame-format question
 
 **Screens:** CAN / communications
 
-**Partly done.** HALF DONE 2026-08-12 (Alsense FlagTest.c1212v64), and the half that landed showed the item was asking for the wrong thing. The RATE is not a per-template field at all - it is a bus-level option on the Communications Setup > CAN 1 tab - which is why the save moved nothing inside the CAN template region and looked like a miss. It is one u16 at 0x111FCA, 1M = 1 and 500K = 2, now confirmed. What is still open is the OTHER half: the standard-versus-extended frame format, which the map does place per template in the upper bits at +0x1FB4 and the word at +0x1FB8. Change one template's frame format, nothing else, and diff.
+**Partly done.** REWRITTEN 2026-08-12, because BOTH halves of the original item were asking for the wrong thing, and the second half was wrong in the same way as the first. The RATE half landed (Alsense FlagTest.c1212v64): rate is not per-template at all but a bus-level option, one u16 at 0x111FCA, 1M = 1 and 500K = 2, now confirmed. The FRAME FORMAT half still asked for a template's standard/extended setting, and there is no such setting. A screenshot of the CAN 1 tab with the Mode dropdown open shows the format is decided at the BUS: Mode offers CAN or J1939, and J1939 is 29-bit extended by definition. So the remaining edit is a bus mode change and the field to watch is the candidate at 0x111FC8, not +0x1FB4. The whole item descended from one guess — that the template flag words carried direction, rate and frame format — and all three have now been found elsewhere, so nothing is left to ask of those words.
 
-+0x1FB4 upper bits and +0x1FB8 are undecoded. Direction no longer needs them — it falls out of which channel word is populated — so this is for rate and frame format only. Change a transmit rate on one template and the frame format on another.
+READ IT BEFORE YOU CHANGE IT, and the reading may be all you need: if the CAN 2 tab's Mode already differs from CAN 1's, the pair of values names both enum positions with no edit at all. Only if both read CAN is an edit needed. DO NOT LEAVE J1939 ON THE CAR — save it under the test name below and reload the real config before the dash is used, because J1939 on CAN 1 takes every device on that bus off the air.
 
 | Field | Reads now | Set to |
 |---|---|---|
-| One template's transmit rate |  | any other rate |
-| One template's standard/extended setting |  | the other one |
+| CAN 2 > Options > Mode (read only — just note what it says) |  | nothing — this is a free reading |
+| CAN 1 > Options > Mode, only if CAN 2 also reads CAN |  | J1939 |
 
 Save as `Alsense FlagTest.c1212v64`.
 
-→ Both runs should land at +0x1FB4 or +0x1FB8 of the templates you touched, which assigns the bits directly.
+→ A move at 0x111FC8 confirms the bus mode field, and with it where the standard-versus-extended frame format is actually stored — the last open frame-format question on this dash.
 
 ---
 

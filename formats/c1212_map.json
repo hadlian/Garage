@@ -144,7 +144,7 @@
         "+0x1FB4  u32     CAN id — low 11 bits are the base id, upper bits are flags"
       ],
       "evidence": "17 templates state their CAN id in their own name (FL_Temps_1 0x310 ... Bosch M4 ABS Rx 0x5C0) and the value at +0x1FB4 matches all 17. Two further anchors validate the low-11-bit mask on the templates that do not: ABS_M4_0x24A masks to 0x24A, matching its name, and MoTeC M800 (V3.3+) Set 1 masks to 0x5F0, MoTeC's documented base for that set.",
-      "unknown": "Two things. (1) The message CONTENTS — which channel sits in which byte of each template. The names say '16 channels selected' for the tyre-temperature messages, but the per-channel layout inside the 0x2050 block is not decoded. (2) The upper bits at +0x1FB4 and the word at +0x1FB8 (0, 170, 65536, 65591, 65597, 262301), which carry direction, rate and frame format.",
+      "unknown": "The upper bits at +0x1FB4 and the word at +0x1FB8, and they are undecoded with no hypothesis left - see the open question on the flag words, which records what the falsified guess was and what the values actually are. NOTE: an earlier version of this field also listed the message CONTENTS as unknown, saying the per-channel layout inside the 0x2050 block was not decoded. That is stale - CAN_TEMPLATE_CHANNEL is confirmed against the PDM's own XML for 0x118, and the compound sub-array split and channel ordering are decoded too.",
       "result_note": "Transmitt to PDM resolves to 0x118, which is the id the PDM decodes as CDL3.*. That settles the CDL3-vs-C1212 question raised in the PDM audit."
     },
     "ALARM": {
@@ -219,7 +219,7 @@
   },
   "open_questions": [
     "RESOLVED 2026-08-12 by checklist save 1 (Alsense PageTest.c1212v64). The labels were being read as one flat run and segmented by gap size, which is why the count came out threshold-dependent. They are RECORDS: a display field slot is 0xCC long, with its first entry's label at +0x00, a second entry's at +0x42, and THE NUMBER OF ENTRIES IN THAT SLOT as a u16 at +0x9E. Each page holds a contiguous run of six of them for its Number 1-6 fields. RACE's array starts at 0x1137E6 and PRACTICE's at 0x115262, 0x15B4 apart. Both decode in order against the Display Setup screens: RACE reads LF Tire Pressure+FL Tire Temp, Oil Pressure, LR+RL, RF+FR, Engine Temp, RR+RR with counts 2/1/2/2/1/2, and PRACTICE reads Engine Temp, Oil Pressure, Speed, Lambda 1, Eng Oil Temp, Battery, all count 1. The save proved it by controlled edit: moving Gear onto PRACTICE's Number 4 wrote GEAR at 0x1154C6+0x42 and took that slot's count at +0x9E from 1 to 2, and nothing else in the region moved. There are TWO display pages, not the four the gap-threshold guess produced.",
-    "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8. Direction is now recoverable from the channel records instead, so these matter for rate and frame format only.",
+    "The flag words at CAN template +0x1FB4 upper bits and +0x1FB8. THE GUESS ABOUT WHAT THEY HOLD IS NOW FULLY FALSIFIED - it said they carried direction, rate and frame format, and all three turned out to live elsewhere: direction falls out of which channel word is populated, rate is a bus-level u16 at 0x111FCA, and frame format follows the bus Mode (see can_bus_options). So these words are undecoded with NO remaining hypothesis, which is a better position than a wrong one but means no checklist item can be written for them yet. What is known: only 5 of 28 templates have non-zero upper bits (Display buttons PDM 0x5A180524, ABS_M4_0x24A 0x1C7B024A, M800 Set 1 0x1C7905F0, Expander Inputs 0x1F8500F0, Tire Pressure 0xF433) and +0x1FB8 takes just six values across the file (0, 170, 65536, 65591, 65597, 262301). Neither correlates with direction: upper=0/+1FB8=0 covers 17 templates that are all rx or unbound, while upper=0/+1FB8=65536 covers 6 that are a mix of rx and tx. The upper bits are also NOT a wider id - ABS_M4_0x24A and Tire Pressure both state ids in their names that only match after the low-11-bit mask, so the extra bits are not part of the address.",
     "Built-in channel names are not stored as text anywhere in the config - only the 113 user channels are. 68 of the 154 bound CAN entries therefore stay bare ids. The ids are shared with the M800 (1 = RPM, 5 = Engine Temp resolve on both), so the M800 anchor list covers the low ones and nothing covers the rest.",
     "RESOLVED 2026-08-12. Id 2 is Throttle Pos, named by the compound-channel ordering confirmed that day - see compound_channel_order. Byte 0 of M800 Set 1 lands in the dash's Throttle Pos channel, so there was never a mismatch to explain. What was wrong is this question's premise: it assumed the message starts with RPM because id 1 is RPM on the transmit side, and nothing in the file or on the screens supports that. The dash's own RPM, id 1, is what it forwards to the PDM on 0x118; the M800's set is a different message with its own layout.",
     "RESOLVED 2026-08-12 by checklist save 3 (Alsense IdTest.c1212v64). The split is not marked by a delimiter — it is GEOMETRY. The +0x00EA array is divided into SUB-ARRAYS OF 16 RECORDS, 0x1E0 apart, one per compound identifier. VCS TransmitCompound's sub-arrays sit at 0x0EFB6 + n*0x1E0 and hold 2, 1, 3, 3 and 0 bindings, against a screenshot of that template showing exactly FIVE identifiers (IDs 0000/0100/0200/0300/0400, masks FF00 except the last at FFFF). The save added two channels to identifier 5 and they landed at 0x0F736 and 0x0F754 — the first two slots of the fifth sub-array, pos 0 and pos 2, channel ids 170 and 171, which the dash's own records name Wheel Speed FL and FR. Identifier 5's ID and mask were written at the same time as 0400 FFFF near 0x10E03. The same 16-record structure explains the 0x433 phantom rows retracted on 2026-08-11: they sat at slots 15, 31 and 47, the last slot of each sub-array."
@@ -266,7 +266,7 @@
       ],
       "after": [
         "Items 1 and 2 are the reason to go. Item 3 is worth doing only because you are already in the tool.",
-        "Saves 2 and 3 below (template flag bits, harvesting a built-in channel id) are not worth a trip. Do them if a later edit takes you back in.",
+        "Saves 2 and 3 below (CAN bus mode, harvesting a built-in channel id) are not worth a trip. Do them if a later edit takes you back in. Save 2 now starts with a free READING of the CAN 2 tab that may settle it without an edit.",
         "WITHDRAWN 2026-08-11: an earlier version of this block asked you to check a standard-versus-extended mismatch on 0x118. There is no evidence of one. The dash side of that comparison was not a decoded flag at all — the reader derived it from whether the upper bits at +0x1FB4 were set, and those bits are exactly what checklist save 2 exists to decode. The PDM side does have a real CANIdType field, but nothing has anchored which of 0 and 1 means extended. Two undecoded fields disagreeing is not a finding. Save 2 settles the dash half properly."
       ]
     },
@@ -304,10 +304,10 @@
       },
       {
         "n": 2,
-        "title": "CAN template flag bits",
-        "done_partially": "HALF DONE 2026-08-12 (Alsense FlagTest.c1212v64), and the half that landed showed the item was asking for the wrong thing. The RATE is not a per-template field at all - it is a bus-level option on the Communications Setup > CAN 1 tab - which is why the save moved nothing inside the CAN template region and looked like a miss. It is one u16 at 0x111FCA, 1M = 1 and 500K = 2, now confirmed. What is still open is the OTHER half: the standard-versus-extended frame format, which the map does place per template in the upper bits at +0x1FB4 and the word at +0x1FB8. Change one template's frame format, nothing else, and diff.",
+        "title": "CAN bus mode — the last frame-format question",
+        "done_partially": "REWRITTEN 2026-08-12, because BOTH halves of the original item were asking for the wrong thing, and the second half was wrong in the same way as the first. The RATE half landed (Alsense FlagTest.c1212v64): rate is not per-template at all but a bus-level option, one u16 at 0x111FCA, 1M = 1 and 500K = 2, now confirmed. The FRAME FORMAT half still asked for a template's standard/extended setting, and there is no such setting. A screenshot of the CAN 1 tab with the Mode dropdown open shows the format is decided at the BUS: Mode offers CAN or J1939, and J1939 is 29-bit extended by definition. So the remaining edit is a bus mode change and the field to watch is the candidate at 0x111FC8, not +0x1FB4. The whole item descended from one guess — that the template flag words carried direction, rate and frame format — and all three have now been found elsewhere, so nothing is left to ask of those words.",
         "screens": "CAN / communications",
-        "note": "+0x1FB4 upper bits and +0x1FB8 are undecoded. Direction no longer needs them — it falls out of which channel word is populated — so this is for rate and frame format only. Change a transmit rate on one template and the frame format on another.",
+        "note": "READ IT BEFORE YOU CHANGE IT, and the reading may be all you need: if the CAN 2 tab's Mode already differs from CAN 1's, the pair of values names both enum positions with no edit at all. Only if both read CAN is an edit needed. DO NOT LEAVE J1939 ON THE CAR — save it under the test name below and reload the real config before the dash is used, because J1939 on CAN 1 takes every device on that bus off the air.",
         "columns": [
           "Field",
           "Reads now",
@@ -315,19 +315,19 @@
         ],
         "rows": [
           [
-            "One template's transmit rate",
+            "CAN 2 > Options > Mode (read only — just note what it says)",
             "",
-            "any other rate"
+            "nothing — this is a free reading"
           ],
           [
-            "One template's standard/extended setting",
+            "CAN 1 > Options > Mode, only if CAN 2 also reads CAN",
             "",
-            "the other one"
+            "J1939"
           ]
         ],
         "filename": "Alsense FlagTest.c1212v64",
         "after": [
-          "Both runs should land at +0x1FB4 or +0x1FB8 of the templates you touched, which assigns the bits directly."
+          "A move at 0x111FC8 confirms the bus mode field, and with it where the standard-versus-extended frame format is actually stored — the last open frame-format question on this dash."
         ]
       },
       {
@@ -412,6 +412,23 @@
     "consequence": "It corrects the premise of another open question. M800 Set 1 binds byte 0 to id 2, and that question read the mismatch as 'the message starts with RPM, which is id 1 on the transmit side'. Id 2 is Throttle Pos, so byte 0 of that set lands in the dash's Throttle Pos channel and there is no mismatch to explain - only an assumption about what MoTeC's Set 1 starts with, which nothing here supports."
   },
   "can_bus_options": [
+    {
+      "offset": "0x111FC8",
+      "name": "CAN 1 bus mode",
+      "screen": "Communications Setup > CAN 1 > Options > Mode",
+      "element": "u16",
+      "status": "candidate",
+      "encoding": {
+        "0": "CAN (dropdown position 0)"
+      },
+      "plausible": {
+        "1": "J1939 (dropdown position 1)"
+      },
+      "evidence": "A screenshot of the CAN 1 tab (2026-08-12) with the Mode dropdown open shows exactly two entries, CAN and J1939, and the field reads CAN. This u16 sits immediately BEFORE the confirmed CAN 1 rate, is the only other field in that neighbourhood, and reads 0 - which matches CAN at dropdown position 0 under the same position-based encoding the rate uses.",
+      "unknown": "No edit has moved it, so the offset is positional inference, not a decode. 0 is also what unused space reads. Switching CAN 1 to J1939 and saving would settle it in one move.",
+      "why_it_matters": "This, not any per-template bit, is where the standard-versus-extended frame format comes from on this dash. J1939 is 29-bit extended by definition and CAN mode here is 11-bit standard, and the CAN 1 tab offers no other format control. Whether a per-section dialog offers one is not established - the screenshot shows the bus Options group and the head of the Sections list, not a section's own properties.",
+      "caution": "Do not send a J1939 test file to the dash. Both buses run CAN mode at 1M; J1939 on CAN 1 would take every device on that bus off the air, not just change a number."
+    },
     {
       "offset": "0x111FCA",
       "name": "CAN 1 bus rate",

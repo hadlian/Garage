@@ -147,4 +147,31 @@ for cid, want in ((121, "Ground Speed"), (1, "RPM"),
                 if (e["src"] or e["dst"]) == cid and e["label"]), None)
     check(f"anchor id {cid} is still named by the dash's own records", got, want)
 
+# ------------------------------------------------- the CAN 1 bus mode candidate
+# 0x111FC8 is a CANDIDATE, not a decode: it reads 0, CAN sits at dropdown
+# position 0, and it is adjacent to the confirmed rate. 0 is also what dead
+# space reads, which is exactly why it is pinned - if a future save moves it,
+# this check fails and the candidate becomes a decode.
+check("CAN 1 mode candidate still reads 0 (CAN)",
+      struct.unpack_from("<H", data, 0x111FC8)[0], 0)
+
+# The template flag words. The guess that they held direction, rate and frame
+# format is falsified on all three counts, so these values are pinned as raw
+# FACTS with no interpretation - they are what a future hypothesis must explain.
+flagged = {m["name"]: m["raw"] for m in d["can"] if m["raw"] > 0x7FF}
+check("only five templates carry upper bits at +0x1FB4", flagged,
+      {"Display buttons PDM": 0x5A180524, "ABS_M4_0x24A Receive": 0x1C7B024A,
+       "MoTeC M800 (V3.3+) Set 1": 0x1C7905F0, "Expander Inputs": 0x1F8500F0,
+       "Tire Pressure": 0xF433})
+check("+0x1FB8 takes only six values across 28 templates",
+      sorted({m["flags"] for m in d["can"]}),
+      [0, 170, 65536, 65591, 65597, 262301])
+# Two templates name an id that only matches after the 11-bit mask, which is
+# what rules the upper bits out of being a wider (29-bit extended) address.
+import re
+named = {m["name"]: (int(re.search(r"0x([0-9A-Fa-f]{3})", m["name"]).group(1), 16), m["id"])
+         for m in d["can"] if m["raw"] > 0x7FF and re.search(r"0x[0-9A-Fa-f]{3}", m["name"])}
+check("on every flagged template that names its id, the MASKED value is the match",
+      named, {"ABS_M4_0x24A Receive": (0x24A, 0x24A)})
+
 print(f"{ok} checks passed")
