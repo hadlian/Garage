@@ -135,4 +135,16 @@ if FLAG.exists():
     check("FlagTest carries 500K on CAN 1 — the edit that confirmed the field",
           struct.unpack_from("<H", FLAG.read_bytes(), 0x111FCA)[0], 2)
 
+# ------------------------------------- built-in names won from the ordering
+# The compound-channel ordering is confirmed by four anchors bracketing the
+# list, and it names eight built-in ids the file stores no text for. Pinning
+# the four ANCHORS rather than the eight conclusions: the anchors are what the
+# ordering rests on, so if the dash's own records ever stop naming them the
+# eight names lose their footing and this is where that shows.
+for cid, want in ((121, "Ground Speed"), (1, "RPM"),
+                  (170, "Wheel Speed FL"), (171, "Wheel Speed FR")):
+    got = next((e["label"] for m in d["can"] for e in m["chans"]
+                if (e["src"] or e["dst"]) == cid and e["label"]), None)
+    check(f"anchor id {cid} is still named by the dash's own records", got, want)
+
 print(f"{ok} checks passed")
