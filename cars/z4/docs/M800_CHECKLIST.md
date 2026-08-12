@@ -1,6 +1,6 @@
 # M800 mapping checklist — IO and communications
 
-Nine items in ECU Manager. Items 5 and 9 need no save at all — they are readings, and they are the cheapest things on this list. If you are only opening ECU Manager once, do the three in the block below and nothing else.
+Ten items in ECU Manager. Items 5 and 9 need no save at all — they are readings, and they are the cheapest things on this list. If you are only opening ECU Manager once, do the three in the block below and nothing else.
 
 Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU.
 
@@ -165,7 +165,7 @@ Save as `Z4 TableTest.e35`.
 
 **Screens:** Adjust > Ignition > Compensations > Air Temp · Eng Temp · MAP · Comp 1 · Comp 2
 
-All five read zero everywhere (verified by screenshot 2026-08-09), which makes them invisible to value-search — the one table class only an edit can locate. Set ONE cell in EACH to the DISTINCT value below, all five in one save. The diff pins all five tables at once, and their positions against the four temp-axis copies settle the axis attribution the comp tables carry as candidate.
+All five read zero everywhere (verified by screenshot 2026-08-09), which makes them invisible to value-search — the one table class only an edit can locate. Set ONE cell in EACH to the DISTINCT value below, all five in one save. The diff pins all five tables at once. (It does NOT settle the axis attribution, which this note used to promise: putting a value in a table body never moves that table's axis, and save 7 in fact moved none of the four copies. Two of the four were attributed on 2026-08-11 by site count instead — see calibration_tables.open_questions.)
 
 | Table | Cell | Set to |
 |---|---|---|
@@ -213,6 +213,27 @@ OPEN THE RIGHT FILE. The value that decides this exists only in source/m800-tune
 → If it reads 1, calibration_tables.tables['Ign MAP Comp'].scale changes 0.5 -> 1 and every value that table has ever reported was half its real size. That is the only live way this map is currently WRONG rather than merely incomplete, which is why it leads the next-trip list.
 
 → If any of the three confirmation rows disagrees with its expected value, stop and write down all four — that would mean the save-7 attribution is wrong, not just the scale.
+
+---
+
+## Save 10 — Move one comp-table breakpoint — attribute the last two temp axes
+
+**Screens:** Adjust > Fuel > Compensations > Air Temp, the AXIS editor (not the cells)
+
+Four temperature axis copies serve the four temperature comps. Two are now attributed by site count — Ign AT Comp reads the 18-site copy at 0x0B92C and Ign ET Comp the 20-site copy at 0x0B976, each matching the column where its table goes stale. The fuel pair cannot be separated that way, because both its copies hold 26 sites on this car. An edit settles it in one save: change ONE breakpoint on Fuel AT Comp's temperature axis and see which of 0x0AFD8 / 0x0B022 moves. That names both, since the other is Fuel ET Comp by elimination.
+
+| Field | Reads now | Set to |
+|---|---|---|
+| Fuel AT Comp — first axis site | -50 | -45 |
+| everything else |  | leave alone |
+
+Save as `Z4 AxisAttrib.e35`.
+
+→ Whichever copy moves is Fuel AT Comp's, and 0x0AFD8 versus 0x0B022 stops being a coin toss. Both fuel entries go from candidate to confirmed, and with the ignition pair already probable the four-copy question closes.
+
+→ TEST FILE ONLY. Save 8 established that changing an axis breakpoint makes ECU Manager rewrite the table body to match the new interpolation — a table-corrupting operation on any file you would send to the ECU. Never flash this save.
+
+→ While the axis editor is open, the site COUNT is on the same screen. Write down how many sites Fuel AT Comp's axis has: that is the other half of a question this map has had open since save 8.
 
 ---
 

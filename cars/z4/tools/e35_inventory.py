@@ -111,8 +111,24 @@ def main():
         print(f"## {name}")
         print()
         st = t.get("status")
-        print(f"*status: {st}; axes as recorded in the map — see calibration_tables*")
+        print(f"*status: {st}*")
         print()
+        # A table's status is not its axes' status, and for the compensation
+        # tables the difference is the whole story: the values were pinned by a
+        # controlled edit while which of four identical-looking axis copies each
+        # one reads took another two days. Printing the axis line here is what
+        # makes that visible outside the JSON.
+        spec_t = next((x for x in spec["calibration_tables"].get("tables", [])
+                       if x["name"] == name), None)
+        if spec_t:
+            for ax in ("x_axis", "y_axis"):
+                a = spec_t.get(ax) or {}
+                got = t.get(ax[0]) or {}
+                sites = len(got.get("values") or [])
+                print(f"- {ax[0]} axis **{a.get('name','?')}** at `{a.get('offset','?')}`, "
+                      f"{sites} sites, source *{got.get('source','?')}* "
+                      f"— attribution *{a.get('status','?')}*")
+            print()
         print("```")
         print(fmt_table(name, t))
         print("```")

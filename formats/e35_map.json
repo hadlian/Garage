@@ -562,7 +562,7 @@
   "checklist": {
     "title": "M800 mapping checklist — IO and communications",
     "intro": [
-      "Nine items in ECU Manager. Items 5 and 9 need no save at all — they are readings, and they are the cheapest things on this list. If you are only opening ECU Manager once, do the three in the block below and nothing else.",
+      "Ten items in ECU Manager. Items 5 and 9 need no save at all — they are readings, and they are the cheapest things on this list. If you are only opening ECU Manager once, do the three in the block below and nothing else.",
       "Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU."
     ],
     "next_trip": {
@@ -859,7 +859,7 @@
         "n": 7,
         "title": "Locate the zero tables — the ignition comps",
         "screens": "Adjust > Ignition > Compensations > Air Temp · Eng Temp · MAP · Comp 1 · Comp 2",
-        "note": "All five read zero everywhere (verified by screenshot 2026-08-09), which makes them invisible to value-search — the one table class only an edit can locate. Set ONE cell in EACH to the DISTINCT value below, all five in one save. The diff pins all five tables at once, and their positions against the four temp-axis copies settle the axis attribution the comp tables carry as candidate.",
+        "note": "All five read zero everywhere (verified by screenshot 2026-08-09), which makes them invisible to value-search — the one table class only an edit can locate. Set ONE cell in EACH to the DISTINCT value below, all five in one save. The diff pins all five tables at once. (It does NOT settle the axis attribution, which this note used to promise: putting a value in a table body never moves that table's axis, and save 7 in fact moved none of the four copies. Two of the four were attributed on 2026-08-11 by site count instead — see calibration_tables.open_questions.)",
         "columns": [
           "Table",
           "Cell",
@@ -948,6 +948,35 @@
         "after": [
           "If it reads 1, calibration_tables.tables['Ign MAP Comp'].scale changes 0.5 -> 1 and every value that table has ever reported was half its real size. That is the only live way this map is currently WRONG rather than merely incomplete, which is why it leads the next-trip list.",
           "If any of the three confirmation rows disagrees with its expected value, stop and write down all four — that would mean the save-7 attribution is wrong, not just the scale."
+        ]
+      },
+      {
+        "n": 10,
+        "title": "Move one comp-table breakpoint — attribute the last two temp axes",
+        "screens": "Adjust > Fuel > Compensations > Air Temp, the AXIS editor (not the cells)",
+        "note": "Four temperature axis copies serve the four temperature comps. Two are now attributed by site count — Ign AT Comp reads the 18-site copy at 0x0B92C and Ign ET Comp the 20-site copy at 0x0B976, each matching the column where its table goes stale. The fuel pair cannot be separated that way, because both its copies hold 26 sites on this car. An edit settles it in one save: change ONE breakpoint on Fuel AT Comp's temperature axis and see which of 0x0AFD8 / 0x0B022 moves. That names both, since the other is Fuel ET Comp by elimination.",
+        "columns": [
+          "Field",
+          "Reads now",
+          "Set to"
+        ],
+        "rows": [
+          [
+            "Fuel AT Comp — first axis site",
+            "-50",
+            "-45"
+          ],
+          [
+            "everything else",
+            "",
+            "leave alone"
+          ]
+        ],
+        "filename": "Z4 AxisAttrib.e35",
+        "after": [
+          "Whichever copy moves is Fuel AT Comp's, and 0x0AFD8 versus 0x0B022 stops being a coin toss. Both fuel entries go from candidate to confirmed, and with the ignition pair already probable the four-copy question closes.",
+          "TEST FILE ONLY. Save 8 established that changing an axis breakpoint makes ECU Manager rewrite the table body to match the new interpolation — a table-corrupting operation on any file you would send to the ECU. Never flash this save.",
+          "While the axis editor is open, the site COUNT is on the same screen. Write down how many sites Fuel AT Comp's axis has: that is the other half of a question this map has had open since save 8."
         ]
       }
     ],
@@ -1070,7 +1099,7 @@
           "element": "s16",
           "scale": 0.1,
           "status": "candidate",
-          "evidence": "-50..200 C in 10s, 26 sites — the axis values are certain (the screenshot's -50..0 header matches and the row is 26 cells), but FOUR identical copies exist (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per comp table, and which copy this table reads is not established. Any copy yields the same sites."
+          "evidence": "-50..200 C in 10s, 26 sites — the axis values are certain (the screenshot's -50..0 header matches and the row is 26 cells), but four copies exist (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per comp table, and which one this table reads is STILL not established. They were called identical until 2026-08-11 and are not: they hold 26, 26, 18 and 20 used sites here. That pinned the ignition pair by matching each table's stale-column boundary to a site count, and it cannot pin this one, because both fuel copies hold 26."
         },
         "y_axis": {
           "name": "Effcy %",
@@ -1102,7 +1131,7 @@
           "element": "s16",
           "scale": 0.1,
           "status": "candidate",
-          "evidence": "one of the four identical -50..200 C temp-axis copies; which copy is this table's is not established. The screenshot's visible header (-40..10) is the axis scrolled one column right — the -50 cell exists in the file holding 80."
+          "evidence": "STILL OPEN, and now the only one. The four copies are NOT identical, which is what finally separated them: on this car they hold 26, 26, 18 and 20 used sites (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), and on the 4.0-litre 6, 18, 8 and 10. They were recorded as identical because only their first values were ever compared. That separates the ignition pair but not this one: on the Z4 both fuel copies hold 26 sites, so there is no boundary to match. The 4.0-litre WOULD separate them — its two fuel copies are 6 and 18 sites — but nobody has a screenshot of that car's comp screens. One breakpoint edit on either fuel comp settles it; see the checklist. The screenshot's visible header (-40..10) is the axis scrolled one column right — the -50 cell exists in the file holding 80."
         },
         "y_axis": {
           "name": "Effcy %",
@@ -1127,7 +1156,7 @@
         "row_stride": "0x1A",
         "col_slots": 26,
         "row_order": "row 0 = Load 0 = the BOTTOM row of the ECU Manager grid",
-        "x_axis": {"name": "AT C", "offset": "0x0B92C", "window": 26, "element": "s16", "scale": 0.1, "status": "candidate", "evidence": "one of the four -50..200 temp-axis copies; the ignition pair plausibly owns the third and fourth copies but which is whose is unproven."},
+        "x_axis": {"name": "AT C", "offset": "0x0B92C", "window": 26, "element": "s16", "scale": 0.1, "status": "probable", "evidence": "PAIRED 2026-08-11 by site count. The four copies are NOT identical, which is what finally separated them: on this car they hold 26, 26, 18 and 20 used sites (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), and on the 4.0-litre 6, 18, 8 and 10. They were recorded as identical because only their first values were ever compared. This copy holds 18 sites, -50..120 C, and Ign AT Comp goes stale at exactly column 18 — a flat 50.5 from there to column 25, on all eleven rows, so the boundary is columnar and not an artifact of one row. leftover_values says used extent comes from the axis; an 18-column table and the only 18-site copy is the same statement read backwards. Probable rather than confirmed: it rests on this file alone. The 4.0-litre is consistent — its Ign AT data fits inside its own 8-site copy — but its comps carry no stale tail, so it corroborates nothing tightly."},
         "y_axis": {"name": "Load %", "offset": "0x0B960", "window": 11, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "the 0/25/50/75/100 copy following the third temp axis. Window widened 5 -> 11 to the exe-schema allocation; all-zero allocation = single-site axis, one row (see Fuel AT Comp y_axis)."},
         "evidence": "checklist save 7 (IgnComps.e35, 2026-08-09): the 2.5 typed into (Load 0, AT -50) stored 0x05 at 0x04461 — s8 x0.5 like Fuel AT Comp. Row stride 26, eleven-row allocation confirmed by the next table starting exactly 0x11E later.",
         "observed": "NOT all zero, correcting the earlier screenshot reading which only proved the visible cold corner: the hot side holds real knock protection — retard from -0.5 at +50 C growing to -9.0 at +120 C full load, load-progressive (rows 2-4 = loads 50/75/100), with stale 50.5 leftovers beyond column 17 and stale wiggle in rows 5-10."
@@ -1143,7 +1172,7 @@
         "row_stride": "0x1A",
         "col_slots": 26,
         "row_order": "row 0 = Load 0 = the BOTTOM row of the ECU Manager grid",
-        "x_axis": {"name": "ET C", "offset": "0x0B976", "window": 26, "element": "s16", "scale": 0.1, "status": "candidate", "evidence": "the fourth -50..200 temp-axis copy, by elimination."},
+        "x_axis": {"name": "ET C", "offset": "0x0B976", "window": 26, "element": "s16", "scale": 0.1, "status": "probable", "evidence": "PAIRED 2026-08-11 by site count, the same way as Ign AT Comp. This copy holds 20 sites, -50..140 C, and Ign ET Comp goes stale at exactly column 20 — every populated row turns to a per-row constant there (35.0, -44.0, -8.5 in rows 2-4; 16.5 in rows 5-10). Two tables showing boundaries at 18 and 20 against the only copies with 18 and 20 sites is not a coincidence worth arguing with, and it agrees with the file-order guess this entry used to rest on. Probable, not confirmed: one file, and no controlled edit has moved an axis."},
         "y_axis": {"name": "Load %", "offset": "0x0B9AA", "window": 11, "element": "u16", "scale": 0.1, "status": "candidate", "evidence": "the 0/25/50/75/100 copy following the fourth temp axis. The 4.0-litre tune stores a real axis here filling all 11 slots (0-100 % in 10s) — direct proof a non-lineage file uses this slot. All-zero allocation = single-site axis, one row (see Fuel AT Comp y_axis)."},
         "evidence": "same save: the 3.5 typed into (Load 0, ET -50) stored 0x07 at 0x0457F.",
         "observed": "used region (rows 0-4, through the used columns) genuinely zero, matching the screen — but stale rows 5-10 read 9.5, 9.5, 9.5, 9.5, 7.5, 5.5, 3.5, 1.5 ... 3.5, 7.5, 20, 40: magnitudes suspiciously matching the LOGGED Ign ET Comp (+9.7 deg in Feb 2026, +14 in 2024) that every visible screen says should be zero. Either the ECU consumes rows the editor no longer displays, or the running calibration's comp differs from this file's. The warm-up-advance contradiction now has a suspect."
@@ -1200,7 +1229,7 @@
       }
     ],
     "open_questions": [
-      "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four identical copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a 5-site Effcy axis. Which copy belongs to which comp table is the remaining question.",
+      "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a load/Effcy axis. HALF-RESOLVED 2026-08-11: the copies are NOT identical, which is how two of them got attributed. They hold 26, 26, 18 and 20 used sites on this car and 6, 18, 8 and 10 on the 4.0-litre; 'identical' came from comparing only their first values. Ign AT Comp goes stale at column 18 and Ign ET Comp at column 20, matching the only 18-site and 20-site copies, so those two are paired (probable). The fuel pair is the remainder: both its copies hold 26 sites here, so nothing distinguishes them without an edit.",
       "RESOLVED 2026-08-09: the Ign Main Load axis's true storage is 0x0AF84, the 11-slot record after the ign RPM axis, with ALL ZERO meaning the 21-site 0-200 default (which cannot fit 11 slots). Found because the old tail-of-temp-axis read at 0x0AFE2 broke on the factory and 4.0-litre files; the 4.0 tune stores a real 8-site axis at 0x0AF84 and the factory ign table holds exactly 21 rows of 10.0 deg with garbage from row 21 on. Every Z4 read had been right for the wrong reason. Residual (candidate, one screenshot settles it): whether a non-lineage COMP table with an all-zero load allocation displays one row in ECU Manager, as the single-site reading says, or five — the 4.0 tune's Fuel AT Comp holds a uniform 0.2 in rows 1-10 that is stale under the single-site reading and live under a five-row one.",
       "Where each axis's site COUNT is stored, STILL OPEN after save 8 (2026-08-09): changing a breakpoint's value located the axis (see Fuel Main x_axis) but not the count — a value edit is not a site add/remove. And the count matters little: the ascending-run heuristic reproduces every observed table. Locating it needs an actual delete-site operation, which in ECU Manager's UI is easy to confuse with delete-gauge (which removes the whole table); low priority, parked.",
       "RESOLVED 2026-08-09 by checklist save 7: Ign AT Comp is at 0x04461 and Ign ET Comp at 0x0457F — NOT the 0x02FDE zero field this question nominated, which is a fuel compensation and remains unnamed (see its fields[] entry, and the naming attempt retracted there). The save also corrected the premise: Ign AT Comp is not all zeros. The screenshots only showed the cold corner; the hot side holds real load-progressive knock protection, -0.5 deg at +50 C growing to -9.0 at +120 C full load. Ign ET Comp's USED region genuinely is zero, and its stale rows 5-10 are now the leading suspect for the logged warm-up advance — see the open question below. Still open: which of the four identical temperature-axis copies each comp table reads. Adjacency did not settle it, because the comp tables and the axis copies are in different regions.",

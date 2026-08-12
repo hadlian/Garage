@@ -14,7 +14,10 @@ Generated 2026-08-11 by `tools/e35_inventory.py` from `C:\Motec\M800-v35\Z4 conf
 
 ## Fuel Main
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **RPM** at `0x0AC74`, 19 sites, source *stored* — attribution *confirmed*
+- y axis **Effcy %** at `0x0ACC4`, 14 sites, source *stored* — attribution *confirmed*
 
 ```
 Fuel Main (% IJPU)  —  14 x 19 sites
@@ -38,7 +41,10 @@ Fuel Main (% IJPU)  —  14 x 19 sites
 
 ## Lambda Table
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **RPM** at `0x0C398`, 10 sites, source *stored* — attribution *probable*
+- y axis **Load %** at `0x0C3C0`, 11 sites, source *stored* — attribution *probable*
 
 ```
 Lambda Table (lambda)  —  11 x 10 sites
@@ -59,7 +65,10 @@ Lambda Table (lambda)  —  11 x 10 sites
 
 ## Fuel AT Comp
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **AT C** at `0x0AFD8`, 26 sites, source *stored* — attribution *candidate*
+- y axis **Effcy %** at `0x0B00C`, 5 sites, source *stored* — attribution *candidate*
 
 ```
 Fuel AT Comp (% trim)  —  5 x 26 sites
@@ -74,7 +83,10 @@ Fuel AT Comp (% trim)  —  5 x 26 sites
 
 ## Fuel ET Comp
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **ET C** at `0x0B022`, 26 sites, source *stored* — attribution *candidate*
+- y axis **Effcy %** at `0x0B056`, 5 sites, source *stored* — attribution *candidate*
 
 ```
 Fuel ET Comp (% trim)  —  5 x 26 sites
@@ -89,7 +101,10 @@ Fuel ET Comp (% trim)  —  5 x 26 sites
 
 ## Ign AT Comp
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **AT C** at `0x0B92C`, 18 sites, source *stored* — attribution *probable*
+- y axis **Load %** at `0x0B960`, 5 sites, source *stored* — attribution *candidate*
 
 ```
 Ign AT Comp (deg)  —  5 x 18 sites
@@ -104,7 +119,10 @@ Ign AT Comp (deg)  —  5 x 18 sites
 
 ## Ign ET Comp
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **ET C** at `0x0B976`, 20 sites, source *stored* — attribution *probable*
+- y axis **Load %** at `0x0B9AA`, 5 sites, source *stored* — attribution *candidate*
 
 ```
 Ign ET Comp (deg)  —  5 x 20 sites
@@ -119,7 +137,10 @@ Ign ET Comp (deg)  —  5 x 20 sites
 
 ## Ign MAP Comp
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **MAP kPa?** at `0x0AFD8`, 26 sites, source *stored* — attribution *candidate*
+- y axis **Load %** at `0x0B00C`, 5 sites, source *stored* — attribution *candidate*
 
 ```
 Ign MAP Comp (deg)  —  5 x 26 sites
@@ -134,7 +155,10 @@ Ign MAP Comp (deg)  —  5 x 26 sites
 
 ## Ign Main
 
-*status: confirmed; axes as recorded in the map — see calibration_tables*
+*status: confirmed*
+
+- x axis **RPM** at `0x0AF5C`, 20 sites, source *stored* — attribution *probable*
+- y axis **Load %** at `0x0AF84`, 11 sites, source *default* — attribution *confirmed*
 
 ```
 Ign Main (deg BTDC)  —  11 x 20 sites
