@@ -117,6 +117,58 @@ MAPS = [("e35_map.json", "M800 calibration", "M800_CHECKLIST.md"),
         ("c1212_map.json", "C1212 dash", "C1212_CHECKLIST.md")]
 
 
+def render_input_pins():
+    """The pinout, from data/ — the one thing on this page nothing parsed.
+
+    It is transcription from photographs of ECU Manager, so it is drawn with
+    that said out loud rather than sitting alongside decoded data looking the
+    same. The Filter and Diag columns ARE checkable against the calibration and
+    are checked, by test_input_pins.py beside this file; the pin column is not
+    checkable by anything and says so.
+    """
+    p = ROOT / "data" / "m800_input_pins.json"
+    if not p.exists():
+        return ""
+    d = json.loads(p.read_text(encoding="utf-8"))
+    order = [("engine", "Engine"), ("dbw_servo", "DBW / Servo"), ("user", "User"),
+             ("egt", "EGT"), ("speed", "Speed"), ("other", "Other")]
+    body = ""
+    for key, label in order:
+        for c in d["tabs"].get(key, []):
+            pin = c.get("pin")
+            cell = (f'<code>{esc(pin)}</code>' if pin
+                    else '<span class=none>not configured</span>')
+            def col(v, suffix=""):
+                if v is None:
+                    return '<span class=none>&mdash;</span>'
+                if isinstance(v, (int, float)) and abs(v) > 1000:
+                    return '<span class=none>off</span>'
+                return esc(f"{v}{suffix}")
+            body += (f'<tr><td>{esc(label)}</td><td>{esc(c["channel"])}'
+                     f' <span class=m>({esc(c.get("short",""))})</span></td>'
+                     f'<td>{cell}</td>'
+                     f'<td class=m>{esc(c.get("calibration") or "") or "&mdash;"}</td>'
+                     f'<td class=m>{col(c.get("filter"))}</td>'
+                     f'<td class=m>{col(c.get("diag_lo"))} / {col(c.get("diag_hi"))}</td>'
+                     f'</tr>')
+    dbl = d.get("double_assignments") or {}
+    warn = (f'<div class="note w"><b>Two pins are assigned twice.</b> {esc(dbl.get("what",""))} '
+            f'{esc(dbl.get("why_it_matters",""))} <b>How to settle it:</b> '
+            f'{esc(dbl.get("how_to_settle",""))}</div>') if dbl else ""
+    x = d.get("cross_check") or {}
+    return (f'<h3 class="sec">Input pinout &mdash; which pin carries which sensor</h3>'
+            f'<div class="note w"><b>This is the only transcribed data on this page.</b> '
+            f'{esc(d.get("source",""))} Everything else here was parsed out of a file; '
+            f'this was read off a screen by eye, and a previous pass at it was wrong in '
+            f'almost every analog assignment.</div>'
+            f'<div class="note i"><b>What corroborates it.</b> {esc(x.get("filter_column",""))} '
+            f'{esc(x.get("diag_columns",""))} <b>{esc(x.get("what_it_does_NOT_prove",""))}</b></div>'
+            + warn +
+            '<table><thead><tr><th>Tab</th><th>Channel</th><th>Pin</th>'
+            '<th>Calibration</th><th>Filter</th><th>Diag lo / hi</th></tr></thead>'
+            f'<tbody>{body}</tbody></table>')
+
+
 def load_maps():
     out = []
     for fn, label, mdname in MAPS:
@@ -841,6 +893,8 @@ byte reads <code>0x08</code> in <i>every</i> Z4 calibration from 2021 to 2025, t
 The IO mapping below does not depend on which Z4 file was opened.</div>
 
 <div class="note">{ECU_NARR['no_pinout'].format(size=f"{ecu['size']:,}")}</div>
+
+{render_input_pins()}
 
 <h3 class="sec">Custom data sets &mdash; {this_n} entries across
 {len(mine_sets)} of {DSET_COUNT} sets</h3>

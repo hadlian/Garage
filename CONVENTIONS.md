@@ -110,6 +110,7 @@ What they cover:
 |---|---|
 | `test_model.py` | the shared model — reconciliation and provenance |
 | `cars/m3/schematic/test_apply_ecu.py` | the M3's harness ↔ ECU reconciliation |
+| `cars/z4/schematic/test_input_pins.py` | the Z4's transcribed M800 pinout, against the arrays the calibration does carry |
 | `parsers/test_m1pkg.py` | the M1 package reader |
 | `parsers/test_e35.py` | the M800 reader, sweeping every committed tune |
 | `parsers/test_registry.py` | the format registry against the car manifests |

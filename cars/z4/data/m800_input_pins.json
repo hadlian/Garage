@@ -1,54 +1,108 @@
 {
-  "what": "The M800's analog input pinout — the thing the .e35 famously does not carry as text, read off ECU Manager's Input Pins Setup screen (Engine tab) by the owner on 2026-08-09.",
-  "provenance": "screenshot of ECU Manager 3.5 with Z4 config 12_19_25test open; hand-entered, not parsed. The Default/Diag/Filter/Warn columns were then found as channel-id-indexed arrays in the file (see e35_map.json, input configuration region), so future changes to THOSE are diffable — the pin assignment itself still has no confirmed file location.",
-  "channels": [
-    {"channel": "Throttle Position (TP)",    "pin": "AV4",      "calibration": "#11 Throttle(%): Linear",      "default": 100.0, "diag_lo": null,  "diag_hi": null,  "filter": 3,  "warn_lo": null, "warn_hi": null},
-    {"channel": "Manifold Pressure (MAP)",   "pin": "AV2",      "calibration": "Custom: kPa 1 decimal place",  "default": 105.0, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 3,  "warn_lo": null, "warn_hi": 110.0},
-    {"channel": "Inlet Air Temp (AT)",       "pin": "AT1",      "calibration": "#1 Temp(C): Bosch 2500ohm",    "default": 20.0,  "diag_lo": 0.100, "diag_hi": 4.900, "filter": 8,  "warn_lo": 0.0,  "warn_hi": 70.0},
-    {"channel": "Engine Temp (ET)",          "pin": "AT2",      "calibration": "#1 Temp(C): Bosch 2500ohm",    "default": 95.0,  "diag_lo": 0.100, "diag_hi": 4.900, "filter": 10, "warn_lo": 0.0,  "warn_hi": 105.0},
-    {"channel": "Lambda 1 (La1)",            "pin": "Lambda 1", "calibration": "#38 Lambda: Internal LSU or NTK", "default": 0.600, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 8, "warn_lo": null, "warn_hi": null},
-    {"channel": "Lambda 2 (La2)",            "pin": "Lambda 2", "calibration": "#38 Lambda: Internal LSU or NTK", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 8, "warn_lo": null, "warn_hi": null},
-    {"channel": "Exhaust Man Pressure (EMAP)","pin": null,      "calibration": null},
-    {"channel": "Mass Air Flow (MAF)",       "pin": null,       "calibration": null},
-    {"channel": "Barometric Pressure (BAP)", "pin": null,       "calibration": null},
-    {"channel": "Fuel Temp (FT)",            "pin": null,       "calibration": null},
-    {"channel": "Fuel Pressure (FP)",        "pin": "AV8",      "calibration": "Custom: bar 3 decimal places", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 5,  "warn_lo": null, "warn_hi": null},
-    {"channel": "Oil Temp (OT)",             "pin": "AT4",      "calibration": "#1 Temp(C): Bosch 2500ohm",    "default": 20.0,  "diag_lo": 0.100, "diag_hi": 4.900, "filter": 5,  "warn_lo": 0.0,  "warn_hi": 150.0},
-    {"channel": "Oil Pressure (OP)",         "pin": "AV7",      "calibration": "Custom: bar 3 decimal places", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 2,  "warn_lo": null, "warn_hi": null}
-  ],
-  "egt": [
-    {"channel": "EGT 1", "pin": "Ex A9 (TC1)",  "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
-    {"channel": "EGT 2", "pin": "Ex A10 (TC2)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
-    {"channel": "EGT 3", "pin": "Ex A11 (TC3)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
-    {"channel": "EGT 4", "pin": "Ex A12 (TC4)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
-    {"channel": "EGT 5", "pin": "Ex A13 (TC5)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8},
-    {"channel": "EGT 6", "pin": "Ex A14 (TC6)", "calibration": "#82 Temp(C): E888 Thermocouple", "filter": 8}
-  ],
-  "dbw_servo": [
-    {"channel": "Throttle Position 2 (TP2)",   "pin": "AV4", "calibration": "#11 Throttle(%): Linear", "note": "shares AV4 with TP"},
-    {"channel": "Throttle Pos Driver (TPD)",   "pin": "AV5", "calibration": "#11 Throttle(%): Linear"},
-    {"channel": "Throttle Pos Driver2 (TPD2)", "pin": "AV6", "calibration": "#11 Throttle(%): Linear"}
-  ],
-  "user": [
-    {"channel": "Traction mode (Tracmod) — User Channel 1 renamed", "pin": "AT3", "calibration": "Custom: Unitless no decimal place", "diag_lo": 0.000, "diag_hi": 6.000, "filter": 3, "note": "the TC switch — the 'TC' in Z4-3.4Stroker404whp.e35TC. The 2024 logs carried User 1 as 'cyl head temp'; the name moved on."}
-  ],
-  "speed": [
-    {"channel": "Left Drive Speed (LD Spd)",   "pin": "Dig1", "calibration": "1-to-1: km/h 1 decimal place"},
-    {"channel": "Right Drive Speed (RD Spd)",  "pin": "Dig2", "calibration": "1-to-1: km/h 1 decimal place"},
-    {"channel": "Left Ground Speed (LG Spd)",  "pin": "Dig3", "calibration": "1-to-1: km/h 1 decimal place"},
-    {"channel": "Right Ground Speed (RG Spd)", "pin": "Dig4", "calibration": "1-to-1: km/h 1 decimal place"}
-  ],
-  "other": [
-    {"channel": "Gear Sensor Voltage (Gear V)", "pin": "AV3", "calibration": "Custom: Volts 3 decimal places", "diag_lo": -1.000, "diag_hi": 6.000, "filter": 1},
-    {"channel": "Gear Shift Force (G Sft F)",   "pin": "AT6", "calibration": "Custom: kg 1 decimal place", "diag_lo": 0.100, "diag_hi": 4.900, "filter": 1},
-    {"channel": "Battery Voltage (Bat V)",      "pin": "<None> internal", "warn_lo": 10.00, "warn_hi": 20.00},
-    {"channel": "ECU Internal Temp (ECU T)",    "pin": "<None> internal", "warn_lo": 0.0, "warn_hi": 70.0}
-  ],
+  "what": "The M800's input pinout — which physical pin carries which sensor. The .e35 does not carry this as text, so it is read off ECU Manager's Input Pins Setup screen, tab by tab.",
+  "source": "Screenshots of ECU Manager 3.5 Input Pins Setup, all seven tabs, owner 2026-08-11, with Z4 IgnComps.e35 open (IO-identical to the tracked tune). Hand-entered from the screens — this is transcription, not parsing.",
+  "supersedes": "A version entered 2026-08-09 from a single partial screenshot, which was wrong in almost every analog assignment: it had TP on AV4 (is AV5), MAP on AV2 (AV3), AT on AT1 (AT2), ET on AT2 (AT3), FP on AV8 (AV7), OT on AT4 (AT5), OP on AV7 (AV8), Traction mode on AT3 (AT4), Gear Sensor Voltage on AV3 (AV6), Gear Shift Force on AT6 (AV2), the lambdas on pins called 'Lambda 1/2' (Dig1/Dig2) and the four speeds on Dig1-4 (Ex D1-D4). Most of it was off by one analog pin, which is exactly the error a single screenshot read in a hurry produces and exactly the error a second screenshot catches.",
+  "cross_check": {
+    "status": "confirmed",
+    "what_it_proves": "The transcription is not trusted on its own. Two independent arrays inside the .e35 agree with it, both keyed by channel id with index = id - 1.",
+    "filter_column": "The Filter column matches the array at 0x08973 on 9 of 9 configured channels: TP 3, MAP 3, AT 8, ET 10, La1 8, La2 8, FP 5, OT 5, OP 2. The four unconfigured slots between them (EMAP, MAF, BAP, FT) hold stale bytes, as an unset slot should.",
+    "diag_columns": "The Diag Lo/Hi columns match the arrays at 0x08B36 and 0x08BB6 on 9 of 11 checkable channels, including the one value that is unique in the whole file: Gear Sensor Voltage's -1.000/6.000 V, at index 17 = channel id 18. Every unconfigured channel holds the 0x8000/0x7FFF sentinel pair, matching the blank rows on screen.",
+    "the_two_that_differ": "Lambda 1 and Lambda 2 read 100/4900 in the arrays where the screen shows -32768/32767. The screen is authoritative for what the ECU uses; the array bytes look stale, or lambda diagnostics do not come from these arrays. Recorded rather than reconciled.",
+    "what_it_does_NOT_prove": "The PIN ASSIGNMENTS themselves. Both arrays are keyed by CHANNEL, not by pin, so they confirm the channel order, the filter values and the diagnostic thresholds — and say nothing about which AV or AT pin a channel sits on. That half of this file rests on the screenshots alone."
+  },
+  "channel_order_finding": "The Other tab's row order — Lateral G Force, Longitudinal G Force, Vertical G Force, Wheel Slip Voltage, Gear Sensor Voltage, Knock Voltage, Gear Shift Force — is exactly channel ids 14-20 of ECU Manager's own channel list (formats/e35_names.json), and exactly how the diag arrays are laid out. It is NOT the order in the master.chl-derived list this repo still names channels from, which puts Vertical G Force at id 28. Third independent confirmation that the exe list is the right one; see e35_map.json, channel_id_base.",
+  "tabs": {
+    "engine": [
+      {"channel": "Throttle Position", "short": "TP", "id": 1, "pin": "AV5", "calibration": "#11 Throttle(%): Linear", "default": 100.0, "diag_lo": null, "diag_hi": null, "filter": 3, "warn_lo": null, "warn_hi": null, "note": "screen shows N/A for both diag columns; the file's arrays hold 100/4900 in this slot regardless"},
+      {"channel": "Manifold Pressure", "short": "MAP", "id": 2, "pin": "AV3", "calibration": "Custom: kPa 1 decimal place", "default": 105.0, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 3, "warn_lo": null, "warn_hi": 110.0},
+      {"channel": "Inlet Air Temp", "short": "AT", "id": 3, "pin": "AT2", "calibration": "#1 Temp(C): Bosch 2500ohm", "default": 20.0, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 8, "warn_lo": 0.0, "warn_hi": 70.0},
+      {"channel": "Engine Temp", "short": "ET", "id": 4, "pin": "AT3", "calibration": "#1 Temp(C): Bosch 2500ohm", "default": 95.0, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 10, "warn_lo": 0.0, "warn_hi": 105.0},
+      {"channel": "Lambda 1", "short": "La1", "id": 5, "pin": "Dig1", "calibration": "#38 Lambda: Internal LSU or NTK", "default": 0.600, "diag_lo": -32768, "diag_hi": 32767, "filter": 8, "warn_lo": null, "warn_hi": null},
+      {"channel": "Lambda 2", "short": "La2", "id": 6, "pin": "Dig2", "calibration": "#38 Lambda: Internal LSU or NTK", "default": 0.000, "diag_lo": -32768, "diag_hi": 32767, "filter": 8, "warn_lo": null, "warn_hi": null},
+      {"channel": "Exhaust Man Pressure", "short": "EMAP", "id": 7, "pin": null},
+      {"channel": "Mass Air Flow", "short": "MAF", "id": 8, "pin": null},
+      {"channel": "Barometric Pressure", "short": "BAP", "id": 9, "pin": null},
+      {"channel": "Fuel Temp", "short": "FT", "id": 10, "pin": null},
+      {"channel": "Fuel Pressure", "short": "FP", "id": 11, "pin": "AV7", "calibration": "Custom: bar 3 decimal places", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 5, "warn_lo": null, "warn_hi": null},
+      {"channel": "Oil Temp", "short": "OT", "id": 12, "pin": "AT5", "calibration": "#1 Temp(C): Bosch 2500ohm", "default": 20.0, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 5, "warn_lo": 0.0, "warn_hi": 150.0},
+      {"channel": "Oil Pressure", "short": "OP", "id": 13, "pin": "AV8", "calibration": "Custom: bar 3 decimal places", "default": 0.000, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 2, "warn_lo": null, "warn_hi": null}
+    ],
+    "egt": [
+      {"channel": "Exhaust Gas Temp 1", "short": "EGT 1", "id": 21, "pin": "Ex A9 (TC1)", "calibration": "#82 Temp(C): E888 Thermocouple", "default": 0, "diag_lo": -32768, "diag_hi": 32767, "filter": 8},
+      {"channel": "Exhaust Gas Temp 2", "short": "EGT 2", "id": 22, "pin": "Ex A10 (TC2)", "calibration": "#82 Temp(C): E888 Thermocouple", "default": 0, "diag_lo": -32768, "diag_hi": 32767, "filter": 8},
+      {"channel": "Exhaust Gas Temp 3", "short": "EGT 3", "id": 23, "pin": "Ex A11 (TC3)", "calibration": "#82 Temp(C): E888 Thermocouple", "default": 0, "diag_lo": -32768, "diag_hi": 32767, "filter": 8},
+      {"channel": "Exhaust Gas Temp 4", "short": "EGT 4", "id": 24, "pin": "Ex A12 (TC4)", "calibration": "#82 Temp(C): E888 Thermocouple", "default": 0, "diag_lo": -32768, "diag_hi": 32767, "filter": 8},
+      {"channel": "Exhaust Gas Temp 5", "short": "EGT 5", "id": 25, "pin": "Ex A13 (TC5)", "calibration": "#82 Temp(C): E888 Thermocouple", "default": 0, "diag_lo": -32768, "diag_hi": 32767, "filter": 8},
+      {"channel": "Exhaust Gas Temp 6", "short": "EGT 6", "id": 26, "pin": "Ex A14 (TC6)", "calibration": "#82 Temp(C): E888 Thermocouple", "default": 0, "diag_lo": -32768, "diag_hi": 32767, "filter": 8},
+      {"channel": "Exhaust Gas Temp 7", "short": "EGT 7", "id": 27, "pin": null},
+      {"channel": "Exhaust Gas Temp 8", "short": "EGT 8", "id": 28, "pin": null}
+    ],
+    "dbw_servo": [
+      {"channel": "Throttle Position 2", "short": "TP2", "pin": "AV4", "calibration": "#11 Throttle(%): Linear", "default": 100.0, "diag_lo": null, "diag_hi": null, "filter": 3},
+      {"channel": "Throttle Pos Driver", "short": "TPD", "pin": "AV5", "calibration": "#11 Throttle(%): Linear", "default": 100.0, "diag_lo": null, "diag_hi": null, "filter": 3},
+      {"channel": "Throttle Pos Driver2", "short": "TPD2", "pin": "AV6", "calibration": "#11 Throttle(%): Linear", "default": 100.0, "diag_lo": null, "diag_hi": null, "filter": 3},
+      {"channel": "DC Servo Pos", "short": "DCSvoP", "pin": null},
+      {"channel": "Stepper Servo Pos", "short": "StSvoP", "pin": null}
+    ],
+    "user": [
+      {"channel": "Traction mode", "short": "Tracmod", "pin": "AT4", "calibration": "Custom: Unitless no decimal place", "default": 0, "diag_lo": 0.000, "diag_hi": 6.000, "filter": 3, "note": "User Channel 1, renamed by the owner. This is the TC switch — the 'TC' in Z4-3.4Stroker404whp.e35TC. It is also why the Custom Data Sets dialog shows 'Traction mode' where the stock channel list says User Channel 1. The 2024 logs carried User 1 as 'cyl head temp'; the name moved on."},
+      {"channel": "User Channel 2", "short": "User 2", "pin": null},
+      {"channel": "User Channel 3", "short": "User 3", "pin": null}
+    ],
+    "speed": [
+      {"channel": "Left Drive Speed", "short": "LD Spd", "pin": "Ex D1", "calibration": "1-to-1: km/h 1 decimal place", "default": 0.0, "diag_lo": -32768, "diag_hi": 32767, "filter": 1},
+      {"channel": "Right Drive Speed", "short": "RD Spd", "pin": "Ex D2", "calibration": "1-to-1: km/h 1 decimal place", "default": 0.0, "diag_lo": -32768, "diag_hi": 32767, "filter": 1},
+      {"channel": "Left Ground Speed", "short": "LG Spd", "pin": "Ex D3", "calibration": "1-to-1: km/h 1 decimal place", "default": 0.0, "diag_lo": -32768, "diag_hi": 32767, "filter": 1},
+      {"channel": "Right Ground Speed", "short": "RG Spd", "pin": "Ex D4", "calibration": "1-to-1: km/h 1 decimal place", "default": 0.0, "diag_lo": -32768, "diag_hi": 32767, "filter": 1}
+    ],
+    "other": [
+      {"channel": "Lateral G Force", "short": "G Lat", "id": 14, "pin": null},
+      {"channel": "Longitudinal G Force", "short": "G Long", "id": 15, "pin": null},
+      {"channel": "Vertical G Force", "short": "G Vert", "id": 16, "pin": null},
+      {"channel": "Wheel Slip Voltage", "short": "Slip V", "id": 17, "pin": null},
+      {"channel": "Gear Sensor Voltage", "short": "Gear V", "id": 18, "pin": "AV6", "calibration": "Custom: Volts 3 decimal places", "default": 0.000, "diag_lo": -1.000, "diag_hi": 6.000, "filter": 1},
+      {"channel": "Knock Voltage", "short": "Knock V", "id": 19, "pin": null},
+      {"channel": "Gear Shift Force", "short": "G Sft F", "id": 20, "pin": "AV2", "calibration": "Custom: kg 1 decimal place", "default": 0.0, "diag_lo": 0.100, "diag_hi": 4.900, "filter": 1},
+      {"channel": "Battery Voltage", "short": "Bat V", "pin": "<None> — internal", "calibration": "Internal", "warn_lo": 10.00, "warn_hi": 20.00},
+      {"channel": "ECU Internal Temp", "short": "ECU T", "pin": "<None> — internal", "calibration": "Internal", "warn_lo": 0.0, "warn_hi": 70.0}
+    ]
+  },
+  "pin_usage": {
+    "AV1": "unused",
+    "AV2": "Gear Shift Force",
+    "AV3": "Manifold Pressure",
+    "AV4": "Throttle Position 2",
+    "AV5": "Throttle Position AND Throttle Pos Driver — see double_assignments",
+    "AV6": "Throttle Pos Driver2 AND Gear Sensor Voltage — see double_assignments",
+    "AV7": "Fuel Pressure",
+    "AV8": "Oil Pressure",
+    "AT1": "unused",
+    "AT2": "Inlet Air Temp",
+    "AT3": "Engine Temp",
+    "AT4": "Traction mode (User Channel 1)",
+    "AT5": "Oil Temp",
+    "Dig1": "Lambda 1",
+    "Dig2": "Lambda 2",
+    "Ex A9-A14": "EGT 1-6 as TC1-TC6 on the E888",
+    "Ex D1-D4": "the four wheel speeds"
+  },
+  "double_assignments": {
+    "status": "observed, NOT resolved — worth one look at the car",
+    "what": "Two analog pins each appear against two different channels, on different tabs of the same dialog. AV5 carries both Throttle Position (Engine tab) and Throttle Pos Driver (DBW/Servo tab). AV6 carries both Throttle Pos Driver2 (DBW/Servo tab) and Gear Sensor Voltage (Other tab).",
+    "why_it_matters": "On a drive-by-wire M800, TP/TP2 are the throttle BLADE tracks and TPD/TPD2 are the driver PEDAL tracks. They are different sensors on different parts of the car and cannot share a wire. AV6 is the sharper case: a pedal track and a gear-position sensor on one pin is not a configuration that can work as written.",
+    "possible_readings": [
+      "The pedal channels are configured but not wired, left pointing at whatever pin was selected when the screen was opened — plausible, since a blade-only setup still needs TP/TP2 populated.",
+      "The gear sensor moved pins and the DBW entry was never updated, or the reverse.",
+      "ECU Manager permits two channels to read one analog input and the car genuinely does that."
+    ],
+    "how_to_settle": "Look at the loom, or change one of the pair in ECU Manager and see whether it complains. Do NOT assume from this file which is right — it records what the screens say, and the screens disagree with physics.",
+    "corroboration": "The aux table independently expects drive-by-wire hardware: aux 1 is Drive by Wire and aux 2 DBW Idle, and the map's note on that decode already cited 'TPD/TPD2 being configured on AV5/AV6'. So the DBW pedal entries are long-standing, not a fresh slip."
+  },
   "notes": [
     "Fuel Pressure, Oil Temp and Oil Pressure are configured here but their logged channels read flat zero in the 2024 ECU logs and live values in the Feb 2026 dash log — sensors arrived with the season update.",
-    "Lambda Cyls tab empty (nothing configured).",
-    "EGT 1-6 ride the E888 expander pins A9-A14 as TC1-TC6 — the dash log's TC1-6 channels are these, confirming the per-cylinder EGT chain end to end; which physical cylinder each probe sits in is still only implied by the numbering.",
-    "Gear Sensor Voltage's unusual diagnostic range (-1.000/6.000 V) matches the -1000/6000 outlier slots observed in the Diag Lo/Hi arrays at 0x8B36/0x8BB6 — an independent cross-check of the array reading.",
-    "The four digital pins Dig1-4 are the wheel-speed inputs — these are the functions the DigTest save reassigned, so the before-bytes 07 03 02 04 are the list positions of LD/RD/LG/RG Speed in the digital-function list."
+    "EGT 1-6 ride the E888 expander as TC1-TC6, and the dash log's TC1-6 channels are these, confirming the per-cylinder EGT chain end to end. Which physical cylinder each probe sits in is still only implied by the numbering.",
+    "The wheel speeds are on the E888's digital inputs (Ex D1-D4), NOT on the M800's own Dig pins. The 2026-08-09 version of this file said Dig1-4 and drew a conclusion from it — that DigTest's before-bytes 07 03 02 04 were the list positions of the four speed functions. That conclusion is withdrawn: Dig1 and Dig2 carry the lambda sensors, so whatever DigTest reassigned, it was not the speeds.",
+    "Lambda Cyls was not photographed on 2026-08-11. The 2026-08-09 pass recorded it as empty; that is carried forward unverified.",
+    "Nothing here is located in the .e35. The pin assignment has no confirmed file offset — the candidate region moved by the SensorTest save (0x08944-0x0896B, three runs) is the natural suspect and is still unattributed. With the full pinout now written down, that save's before/after is finally interpretable, which is the next thing worth doing to this region."
   ]
 }
