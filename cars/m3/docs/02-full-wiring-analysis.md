@@ -77,7 +77,36 @@ Leftover: PDM keypad key 11 is still labeled **"Compressor power" and does nothi
 - **Alternator control:** B1 (OUT HB9)
 - Sub-connectors: 61-pin milspec bulkhead, dash hanger 12-pin (gear/paddle/APP/KMP), rear vehicle 4-pin (VSS rear, compressor trigger, 12 V ign), spare aux 6-pin, LF aux 12-pin (steering angle, VSS front, brake/clutch press)
 
-Minor doc nit: aux naming is inconsistent (A15 DIG2 = "Aux2", A16 DIG3 = "Aux4", spare-aux pin 4 = "Dig 4", B18 AV14 = "Aux 5" / "Avi 14") — worth normalizing before it bites during troubleshooting.
+### Aux naming — not inconsistent, just undocumented
+
+This was carried as a doc nit ("A15 DIG2 = Aux2 but A16 DIG3 = Aux4 — normalise
+it"). It is not an inconsistency and normalising it would have destroyed the
+information. **"Aux N" is the pin number on the spare-aux 6-pin connector**, not
+the M150 designation. Every one of them lines up, and pins 1 and 6 are the supply
+and ground, which is why the numbering starts at 2:
+
+| Spare-aux pin | Sheet label | M150 pin | Designation | Called |
+|---|---|---|---|---|
+| 1 | `5v ref` | A18/A10 | SEN 5V | — |
+| 2 | `Aux dig 2` | A15 | DIG2 | Aux 2 |
+| 3 | `Avi 11 / steering knob switch` | B12 | AV11 | Aux 3 |
+| 4 | `Dig 4` | A16 | **DIG3** | Aux 4 |
+| 5 | `Avi 14` | B18 | AV14 | Aux 5 |
+| 6 | `Sensor grd` | A27 | SEN 0V C2 | Aux grd |
+
+Two traps fall out of this, both now recorded on the pins themselves in
+`data/m150.json`:
+
+- **The sheet's `Dig 4` is DIG3, not DIG4.** DIG4 (A17) exists and is unused;
+  connector A's own sheet shows DIG3 = "Aux4" and leaves DIG4 blank. Probing A17
+  because a wiring list said "Dig 4" would find nothing and prove nothing.
+- **B12 AV11 lost its aux number in transcription** — the connector B sheet reads
+  "Aux 3/ steering wheel turn knob switch", the data said only "Steering wheel
+  rotary knob". Restored, which is what makes Aux 3 visible and the run 2–5
+  complete.
+
+Confirmed against REV 01 connector A (p.2), connector B (p.3) and the spare-aux
+table (p.9). Resolved 12 Aug 2026.
 
 ---
 

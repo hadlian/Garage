@@ -163,8 +163,17 @@ In rough priority order. The first is the one everything else is queued behind.
    the only path. Bench-verify RPM and coolant temp arrive at the PDM.
 4. **Retire or annotate the old "M150 M3" sheet**, which says M150 CAN1 (D17/18) goes to
    the PDM. REV 01 reassigns D17/18 to the Racespec wideband and moves the PDM to CAN3.
-5. **Normalise the aux naming** (A15 DIG2 = "Aux2", A16 DIG3 = "Aux4", spare-aux pin 4 =
-   "Dig 4", B18 AV14 = "Aux 5"/"Avi 14") before it bites during troubleshooting.
+5. **Aux naming — resolved, and it was not what it looked like.** Recorded as an
+   inconsistency to normalise; it is a consistent scheme nobody had written down.
+   **"Aux N" is the pin number on the spare-aux 6-pin connector**, not the M150
+   designation — Aux 2 = A15 DIG2, Aux 3 = B12 AV11, Aux 4 = A16 **DIG3**, Aux 5 = B18
+   AV14, with pins 1 and 6 the 5 V reference and ground. Normalising would have destroyed
+   that. The mapping is now on each pin in `data/m150.json` and tabulated in `docs/02` §6.
+   Done 12 Aug 2026. Two things it turned up:
+   - **The sheet's "Dig 4" is DIG3, not DIG4.** DIG4 (A17) is unused; connector A's sheet
+     shows DIG3 = "Aux4" and DIG4 blank. That one would have cost a probing session.
+   - **B12 AV11 had lost its aux number in transcription** — REV 01 reads "Aux 3 /
+     steering wheel turn knob switch", the data said only "Steering wheel rotary knob".
 6. **Palette collision — the collision is fixed, the palette is not.** `pwr` (Battery
    power) was `#e34948` in both legends, identical to `hpo` (High power out) at ΔE 0.00
    in every theme and every vision. `pwr` is now plum (`#571a3f` / `#8f286d`), outside

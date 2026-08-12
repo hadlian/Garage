@@ -207,7 +207,7 @@
           "designation": "DIG2",
           "function": "Aux 2",
           "wire": "",
-          "note": "",
+          "note": "spare-aux connector pin 2 (\"Aux dig 2\")",
           "flag": "",
           "resource": "Digital Input 2"
         },
@@ -217,7 +217,7 @@
           "designation": "DIG3",
           "function": "Aux 4",
           "wire": "",
-          "note": "",
+          "note": "spare-aux connector pin 4 — the sheet's \"Dig 4\" is this pin, not DIG4",
           "flag": "",
           "resource": "Digital Input 3"
         },
@@ -227,7 +227,7 @@
           "designation": "DIG4",
           "function": "",
           "wire": "",
-          "note": "",
+          "note": "unused — not the sheet's \"Dig 4\", which is DIG3 on spare-aux pin 4",
           "flag": "",
           "resource": "Digital Input 4"
         },
@@ -327,7 +327,7 @@
           "designation": "SEN 0V C2",
           "function": "Aux ground",
           "wire": "",
-          "note": "",
+          "note": "spare-aux connector pin 6 (\"Sensor grd\")",
           "flag": "",
           "resource": ""
         },
@@ -522,9 +522,9 @@
           "pin": 12,
           "type": "ai",
           "designation": "AV11",
-          "function": "Steering wheel rotary knob",
+          "function": "Aux 3 — steering wheel rotary knob",
           "wire": "",
-          "note": "",
+          "note": "spare-aux connector pin 3 (\"Avi 11 / steering knob switch\")",
           "flag": "",
           "resource": "Analogue Voltage Input 11"
         },
@@ -584,7 +584,7 @@
           "designation": "AV14",
           "function": "Aux 5",
           "wire": "",
-          "note": "",
+          "note": "spare-aux connector pin 5 (\"Avi 14\")",
           "flag": "",
           "resource": "Analogue Voltage Input 14"
         },
