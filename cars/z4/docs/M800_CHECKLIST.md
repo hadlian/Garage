@@ -4,9 +4,9 @@ Nine items in ECU Manager. Items 5 and 9 need no save at all — they are readin
 
 Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU.
 
-## Do these three first — two readings and one save
+## DONE 2026-08-11 — all three answered. Kept as the record of what they cost and what they bought.
 
-Everything else on this list is optional; these three are not, because each one closes a question that currently makes the parser or the schematic say something it cannot support. Between them they are about fifteen minutes with ECU Manager open. Items 1 and 2 need no save at all. Item 3 is one Save As.
+All three were done on 2026-08-11 and all three landed. (1) Ign MAP Comp displays 1, so the scale is x1 and this map had been reporting that table at half size — the one thing here that was actively wrong. (2) The data-set dialog settled the channel id base: 0-based, indexing ECU Manager's own channel list, and it also showed the region is TWO sets of 64 rather than eight of sixteen. (3) Boost Control stores 0x01, the same byte as a selected Off, so those two states are permanently indistinguishable in the file. Estimated fifteen minutes; it corrected four separate things. See closed_edge, channel_id_base, and the Ign MAP Comp table entry.
 
 | # | Open | Do | Write down | What it settles |
 |---|---|---|---|---|

@@ -82,11 +82,11 @@ for p in corpus:
 # The factory calibration and the 4.0-litre tune are what proved the axis
 # semantics; their reads are pinned so the semantics cannot regress silently.
 start = e35.read_tables((SOURCE / "m800-tunes" / "Start.e35").read_bytes())
-check("factory ign load axis is the 21-site default",
+check("factory ign load axis is the 11-site default",
       (start["Ign Main"]["y"]["source"], len(start["Ign Main"]["y"]["values"])),
-      ("default", 21))
-check("factory ign table is 21 rows of flat 10.0 deg — the boundary that "
-      "proved the default",
+      ("default", 11))
+check("factory ign table is flat 10.0 deg throughout — a uniform default fill, "
+      "which is why it never could have fixed the site count either way",
       sorted({v for r in start["Ign Main"]["rows"] for v in r}), [10.0])
 check("factory ign RPM axis — 11 stored sites 0-10000",
       start["Ign Main"]["x"]["values"], list(range(0, 10001, 1000)))
@@ -136,13 +136,23 @@ check("Fuel Main bottom-left cell (load 0, RPM 0)",
       round(fuel["rows"][0][0], 3), 16.5)
 check("Fuel Main top-right cell (load 100, RPM 9000)",
       round(fuel["rows"][-1][-1], 3), 54.4)
-check("Ign Main is 21 load rows by 20 RPM columns",
+check("Ign Main is 11 load rows by 20 RPM columns",
       (len(tables["Ign Main"]["rows"]), len(tables["Ign Main"]["x"]["values"])),
-      (21, 20))
-check("Ign Main's load axis is the default (all-zero 11-slot allocation)",
+      (11, 20))
+check("Ign Main's load axis is the default (all-zero 11-slot allocation), "
+      "eleven sites 0-100 — pinned from the ECU Manager screenshot of "
+      "2026-08-11, which had been read as 21 sites 0-200",
       (tables["Ign Main"]["y"]["source"], tables["Ign Main"]["y"]["values"][:3],
        tables["Ign Main"]["y"]["values"][-1]),
-      ("default", [0.0, 10.0, 20.0], 200.0))
+      ("default", [0.0, 10.0, 20.0], 100.0))
+# The row after the table is what the 21-site reading was rendering as
+# calibration at loads 110-200. Pin it as OUTSIDE the table so the mistake
+# cannot come back: it is stale content, and it does not resemble row 10.
+import struct as _struct2
+_ign_row11 = [_struct2.unpack_from("<h", data, 0x01072 + 11 * 0x6E + c * 2)[0] / 10
+              for c in range(8)]
+check("the row past Ign Main's last load site is stale, not calibration",
+      _ign_row11, [20.0, 20.0, 20.0, 20.0, 20.0, 22.0, 22.0, 22.0])
 check("Ign Main anchor cell — 11.0 deg at (load 0, RPM 0)",
       round(tables["Ign Main"]["rows"][0][0], 3), 11.0)
 

@@ -39,30 +39,40 @@ def parse_master_chl(path=None):
     return {int(k): v for k, v in (_CH.get("names") or {}).items()}
 
 
-DSET_BASE, DSET_COUNT, DSET_LEN = 0x3A, 8, 16
+DSET_BASE, DSET_COUNT, DSET_LEN = 0x3A, 2, 64
 
 
 def parse_datasets(data, base=DSET_BASE, count=DSET_COUNT, size=DSET_LEN):
     """M800 custom data sets: `count` fixed sets of `size` 16-bit channel ids.
 
-    The region is 0x3A–0x139 — 128 slots, exactly 8 x 16 — and 0x7FFF marks an
-    unused slot. The structure is fixed, not sniffed, because three independent
-    observations rule out reading it as one flat list:
+    The region is 0x3A–0x139 — 128 slots — and 0x7FFF marks an unused slot.
 
-      * a partly-filled set has its empties at the END of the set, never
-        scattered (set 5 of 12_19_25test is 15/16);
-      * a whole 16-slot run can be empty with populated sets on both sides of
-        it, which a flat list cannot produce;
-      * the same id appears in more than one set (ids 5 and 6 are in sets 0 and
-        2), which a single selection list cannot contain.
+    TWO sets of 64, corrected 2026-08-11 from a screenshot of ECU Manager's
+    own Custom Data Sets dialog. It had been read as EIGHT sets of 16, on
+    three observations that were all real and none of which actually chose
+    between the two readings:
 
-    Set boundaries are what make the 2_1_25test -> 12_19_25test change legible:
-    set 3 was cleared and its 16 entries re-appear as set 4. Read flat, that
-    looks like a pure append; read as sets, it is a move.
+      * a partly-filled set keeps its empties at the END — true either way;
+      * a whole 16-slot run can be empty with populated slots on both sides —
+        that run is slots 48-63, which under 2 x 64 is simply set 1's trailing
+        empties before set 2 begins at slot 64;
+      * the same id appears twice (5 and 6 at slots 5-6 and again at 36-37) —
+        under 8 x 16 that is "two different sets", under 2 x 64 it is one set
+        listing two channels twice, which a logging template may legitimately do.
 
-    Slot 0 of set 0 holds 0 rather than 0x7FFF on both populated tunes. It is
-    kept — 0 is not the empty marker here — but see the map's open question:
-    whether it is channel id 0 or a "none" placeholder is not established.
+    What settles it is the dialog: it has exactly TWO tabs, Custom Set 1 and
+    Custom Set 2, and Custom Set 1 shows at least 18 items — more than a
+    16-slot set can hold. Item N of the dialog is slot N-1 of the region, and
+    item 18 is slot 17, which holds id 34. The 8 x 16 reading cannot produce an
+    18th item at all.
+
+    This is why the region reads 79 entries "across 5 sets": 48 used in set 1
+    (slots 0-47) and 31 in set 2 (slots 64-94). Under the old reading those
+    same bytes looked like five populated 16-slot sets with gaps.
+
+    Slot 0 of set 0 holds 0 rather than 0x7FFF on both populated tunes, and the
+    dialog confirms it: item 1 of Custom Set 1 is RPM, which is channel id 0.
+    It is a real id, not a placeholder — see CHANNEL_NAMES for the id base.
     """
     sets = []
     for s in range(count):

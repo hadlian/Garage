@@ -98,7 +98,13 @@ def decode_aux(m, value):
     if not enc or value == 0:
         return None
     if value == 1:
-        return 0, enc["names"].get("0", "Off")
+        # AMBIGUOUS, and permanently so. 0x00 is reserved for never-configured,
+        # so a selected Off lands on 0x01 — where function 1, Boost Control,
+        # already sits. Checklist save 3 (AuxTest.e35, 2026-08-11) set aux 5 to
+        # Boost Control and it stored 0x01, the same byte. Reporting only "Off"
+        # here would state one of two readings as fact; see the map's
+        # encodings.aux_function.closed_edge.
+        return None, "Off (0) or Boost Control (1) — one byte, two functions"
     fn = value if value <= 9 else value + 90
     return fn, enc["names"].get(str(fn), "?")
 
@@ -186,8 +192,8 @@ def report(a, b, r, m, survey, aux_decode):
                 for tag, d in (("before", a), ("after", b)):
                     got = decode_aux(m, d[o])
                     if got:
-                        print(f"      aux {idx} {tag:<6} 0x{d[o]:02X} -> function "
-                              f"{got[0]} · {got[1]}")
+                        fn = "function %s · " % got[0] if got[0] is not None else ""
+                        print(f"      aux {idx} {tag:<6} 0x{d[o]:02X} -> {fn}{got[1]}")
                     else:
                         print(f"      aux {idx} {tag:<6} 0x{d[o]:02X} -> unconfigured")
         return None
