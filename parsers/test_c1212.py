@@ -216,12 +216,29 @@ check("every self-named channel sits where the dialog shows it",
        20: "Fuel Pres", 21: "Fuel Temp", 24: "Lambda 1",
        26: "Front Right Shock Pot", 27: "Rear Left Shock Pot",
        28: "Front Left Shock Pot"})
-# The eight ids the pairing names, at the eight positions the screenshot shows
-# as Gear, Throttle Pos, G Force Long, G Force Lat, Lap Distance, Running Lap
-# Time, Lap Number, Lap Time.
-check("the eight named ids are at the positions claimed",
-      [listed[i - 1][0] for i in (3, 4, 7, 8, 9, 10, 11, 12)],
-      [124, 2, 16, 15, 125, 7231, 7050, 6022])
+# All 28 positions, from two screenshots of the same template (top and scrolled
+# to the bottom). The ids the PAIRING names are pinned against the position the
+# dialog showed them at, so if the record order ever shifts, every derived name
+# is invalidated here rather than silently drifting.
+check("the thirteen ids the pairing names sit at their claimed positions",
+      {i: listed[i - 1][0] for i in
+       (3, 4, 7, 8, 9, 10, 11, 12, 18, 19, 22, 23, 25)},
+      {3: 124, 4: 2, 7: 16, 8: 15, 9: 125, 10: 7231, 11: 7050, 12: 6022,
+       18: 400, 19: 505, 22: 7087, 23: 600, 25: 7})
+# The dialog shows STORAGE order, not an alphabetical sort. Positions 13-25 read
+# alphabetically by coincidence of how the config was built, which would make a
+# sort indistinguishable from the real thing — except for these three. Sorted
+# they would be Front Left, Front Right, Rear Left.
+check("the non-alphabetical tail proves it is not a sort",
+      [listed[i - 1] for i in (26, 27, 28)],
+      [(23001, "Front Right Shock Pot"), (23002, "Rear Left Shock Pot"),
+       (23000, "Front Left Shock Pot")])
+# Lambda 1 is named by the file; Lambda 2 falls out of the pairing at the next
+# position, and the two ids are consecutive. Also adjacent bytes of the M800 set.
+m8 = [m for m in d["can"] if m["name"].startswith("MoTeC M800")][0]
+check("Lambda 1 and 2 are consecutive ids in adjacent M800 bytes",
+      sorted((e["pos"], e["dst"]) for e in m8["chans"] if e["dst"] in (6, 7)),
+      [(8, 6), (10, 7)])
 # The OTHER compound, 0xEECC, is the one checklist save 3 edited, and it agrees
 # on all eight from a shorter list — an independent second reading.
 vcs2 = [m for m in d["can"] if m["off"] == 0xEECC][0]
