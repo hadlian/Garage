@@ -7,7 +7,7 @@ the evidence for each entry, is in formats/c1212_map.json.
 
 Returns plain data. Confidence markers belong to the map, not to this file.
 """
-import re, struct
+import json, pathlib, re, struct
 
 from . import binary
 from .binary import ascii_runs, cstr, lp_strings, GUID_RE
@@ -107,12 +107,60 @@ def parse_pins(data, chan_ids=None):
     return [{"key": k, "pins": devs[k]["pins"]} for k in order]
 
 
-def parse_dash(path):
+FORMATS = pathlib.Path(__file__).parents[1] / "formats"
+MAP_JSON = FORMATS / "c1212_map.json"
+
+
+def _declared_sections():
+    """(offset, tag) for every section the map pins to a fixed offset."""
+    if not MAP_JSON.exists():
+        return []
+    spec = json.loads(MAP_JSON.read_text(encoding="utf-8"))
+    return [(int(s["offset"], 16), s["tag"])
+            for s in spec.get("sections", []) if s.get("tag")]
+
+
+def validate_layout(data):
+    """Do the map's fixed offsets actually apply to this file?
+
+    Every offset in c1212_map.json was derived from ONE config, and the format
+    is variable-length: 47 real configs of this car span 21 distinct sizes, and
+    only the 8 at exactly 1,438,121 bytes carry the map's tagged sections where
+    the map says. On the other 39 the offsets land in unrelated content and the
+    reader returns plausible garbage rather than nothing — Demo.c1212v64 reports
+    ZERO channels and the display-slot offset reads "LAP NUMBER".
+
+    Checking the tags is stronger than checking the size, because it tests the
+    thing that actually has to be true. Returns (ok, matched, total).
+    """
+    decl = _declared_sections()
+    hit = sum(1 for off, tag in decl
+              if data[off:off + len(tag)] == tag.encode())
+    return (bool(decl) and hit == len(decl)), hit, len(decl)
+
+
+def parse_dash(path, strict=True):
     """C1212 config. Record layout is not published; the two offsets used here
     (+0x12 long name, +0x30 short name after a CHANL_D tag) were derived from the
     file itself and hold for every one of the 113 records. Everything else is a
-    plain string scan, so treat this section as indicative, not authoritative."""
+    plain string scan, so treat this section as indicative, not authoritative.
+
+    REFUSES a file the map's offsets do not fit, rather than reading it wrongly.
+    Pass strict=False to parse anyway, which is only sensible when you are
+    deliberately exploring a different layout and expect the fixed-offset
+    sections to be nonsense.
+    """
     data, runs = ascii_runs(path)
+    ok, hit, total = validate_layout(data)
+    if strict and not ok:
+        raise ValueError(
+            f"{pathlib.Path(path).name}: this map's offsets do not fit this file "
+            f"— only {hit} of {total} declared section tags are where "
+            f"formats/c1212_map.json says ({len(data):,} bytes; the map was "
+            f"derived from 1,438,121). The .c1212v64 is variable-length, so every "
+            f"fixed offset in that map is specific to one layout. Reading anyway "
+            f"returns plausible nonsense, which is why this raises. Pass "
+            f"strict=False to override.")
     names = [s for _, s in runs]
 
     # CAN templates head each 0x2050-byte block in the first third of the file

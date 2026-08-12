@@ -112,6 +112,7 @@ What they cover:
 | `cars/m3/schematic/test_apply_ecu.py` | the M3's harness ↔ ECU reconciliation |
 | `cars/z4/schematic/test_input_pins.py` | the Z4's transcribed M800 pinout, against the arrays the calibration does carry |
 | `parsers/test_m1pkg.py` | the M1 package reader |
+| `parsers/test_c1212.py` | the dash reader: the layout gate, and the display-page decode |
 | `parsers/test_e35.py` | the M800 reader, sweeping every committed tune |
 | `parsers/test_registry.py` | the format registry against the car manifests |
 | `render/test_generic.py` | the default page, both cars |

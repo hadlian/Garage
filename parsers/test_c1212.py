@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Tests for the MoTeC C1212 dash reader.
+
+    python3 parsers/test_c1212.py
+
+This suite exists because of what a survey on 2026-08-12 found: the 47 real
+configs of this car in the Dash Manager folder span 21 distinct file sizes, and
+only the 8 at exactly 1,438,121 bytes carry the map's tagged sections where the
+map says they are. On the other 39 the fixed offsets land in unrelated content
+and the reader returned plausible nonsense — Demo.c1212v64 reported ZERO
+channels while the display-slot offset read "LAP NUMBER". Nothing refused, and
+nothing warned.
+
+So the first thing checked here is the refusal, and the second is that the
+decode still holds on the file it was derived from. Content values are pinned
+from the Display Setup screenshots of 2026-08-12.
+
+No framework. Failures raise.
+"""
+import pathlib, struct, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
+from parsers import motec_c1212 as c1212
+
+ROOT = pathlib.Path(__file__).parents[1]
+TRACKED = ROOT / "cars" / "z4" / "source" / "C1212 Alsense.c1212v64"
+
+ok = 0
+
+
+def check(label, got, want):
+    global ok
+    if got != want:
+        raise AssertionError(f"{label}\n  got  {got!r}\n  want {want!r}")
+    ok += 1
+
+
+data = TRACKED.read_bytes()
+
+# ------------------------------------------------------- the layout gate
+check("the tracked config satisfies every declared section tag",
+      c1212.validate_layout(data), (True, 8, 8))
+
+# Corrupt one tag in a copy. This is the cheap stand-in for a differently-laid-
+# out file: a 1.4 MB fixture is not worth committing to prove a guard fires.
+broken = bytearray(data)
+broken[0x154600:0x154607] = b"XXXXXXX"          # the CHANL_D tag
+gate, hit, total = c1212.validate_layout(bytes(broken))
+check("moving one tag fails the gate", (gate, hit, total), (False, 7, 8))
+
+try:
+    c1212.parse_dash(TRACKED)
+except Exception as e:                          # noqa: BLE001 - any raise is the failure
+    raise AssertionError(f"the tracked config must parse: {e}")
+ok += 1
+
+# ------------------------------------------------------- what it decodes
+d = c1212.parse_dash(TRACKED)
+check("113 channel records", len(d["channels"]), 113)
+check("28 CAN templates", len(d["can"]), 28)
+check("63 pins across 2 devices",
+      (sum(len(x["pins"]) for x in d["devices"]), len(d["devices"])), (63, 2))
+
+# The reader is SHORT on four templates and must say so rather than look
+# complete. 48 records is exactly three 16-record sub-arrays; see the map.
+check("truncation is reported, not hidden",
+      sorted(m["name"] for m in d["can"] if m.get("truncated")),
+      ["MoTeC M800 (V3.3+) Set 1", "PDM Output Status", "Tire Pressure",
+       "VCS TransmitCompound full"])
+
+# --------------------------------------------- display field slots, 0xCC
+# Located by checklist save 1: label at +0x00, second entry at +0x42, entry
+# count u16 at +0x9E. Six slots per page, and the counts are what the edit
+# moved, so they are the thing most worth pinning.
+def slot(base, i):
+    o = base + i * 0xCC
+    first = data[o:o + 24].split(b"\x00")[0].decode("latin1")
+    return first, struct.unpack_from("<H", data, o + 0x9E)[0]
+
+
+RACE, PRACTICE = 0x1137E6, 0x115262
+check("RACE page Number 1-6, from the Display Setup screen",
+      [slot(RACE, i) for i in range(6)],
+      [("LF TIRE PRESSURE", 2), ("OIL PRESSURE", 1), ("LR TIRE PRESSURE", 2),
+       ("RF TIRE PRESSURE", 2), ("ENGINE TEMP", 1), ("RR TIRE PRESSURE", 2)])
+check("PRACTICE page Number 1-6, every slot a single entry",
+      [slot(PRACTICE, i) for i in range(6)],
+      [("ENGINE TEMP", 1), ("OIL PRESSURE", 1), ("SPEED", 1),
+       ("LAMBDA 1", 1), ("ENG OIL TEMP", 1), ("BATTERY", 1)])
+
+# The Bottom-list labels share the within-slot pitch and are NOT slots. The
+# count field is what tells them apart, so pin that it stays zero there.
+check("a Bottom-list label carries no entry count",
+      struct.unpack_from("<H", data, 0x11259E + 0x9E)[0], 0)
+
+# ------------------------------------------- the reverse-gear cross-check
+# The dash transmits 0x118 on bytes 0/2/4 only, and the PDM reads reverse gear
+# from byte 6 — so PDM pin 29 back-up lights can never fire. A real fault, and
+# this is the assertion that notices if either side is ever fixed.
+tx = [m for m in d["can"] if m["name"].startswith("Transmitt to PDM")][0]
+check("0x118 still binds bytes 0, 2 and 4 only",
+      (tx["id"], sorted(e["pos"] for e in tx["chans"])), (0x118, [0, 2, 4]))
+
+print(f"{ok} checks passed")

@@ -404,6 +404,15 @@
         "how_to_settle": "Either say which field was changed in that save, or repeat it from the baseline with one CAN template's transmit rate set to a different value and nothing else."
     }
   ],
+  "size_dependence": {
+      "status": "confirmed",
+      "date": "2026-08-12",
+      "what": "EVERY FIXED OFFSET IN THIS MAP IS SPECIFIC TO ONE FILE LAYOUT. The .c1212v64 is variable-length: the 47 real configs of this car in the Dash Manager folder span 21 distinct sizes, from 1,408,216 to 1,438,869 bytes.",
+      "how_it_was_measured": "Checking whether the eight tagged sections this map pins to fixed offsets (USERCHN, CHANLST, CHANL_D, CFGENUM, VIMCOM, T2CHANO, DISPDEV, PROPS) actually carry their tag there. Only 8 of the 47 files score 8/8, and all eight are exactly 1,438,121 bytes — the size this map was derived from. The other 39 score 2/8 or 3/8, mostly 3.",
+      "why_it_mattered": "The reader did not notice. On a non-matching file it returned plausible nonsense rather than nothing: Demo.c1212v64 reported ZERO channel records, and the display-slot offset 0x1137E6 read 'LAP NUMBER' — a Bottom-list label — where a page field belongs. Nothing raised and nothing warned, which is the same failure mode as a wrong name: confident and quiet.",
+      "the_gate": "parsers.motec_c1212.validate_layout(data) returns (ok, matched, total) and parse_dash now REFUSES a file that fails it, naming how many tags matched and both sizes. Pass strict=False to read one deliberately. Checking the tags rather than the size is the point: it tests the thing that has to be true, and would still catch a same-size file with a different layout.",
+      "consequence_for_the_lineage": "It also limits the cross-config differencing this repo hoped to do with those 47 files, the way it did with the 12 M800 tunes. Byte comparison only means anything within a size group, and the largest group is the 8 files at 1,438,121 — of which 3 are this session's own saves and one is a fresh 'New file'. The M800 lever does not transfer."
+  },
   "save_behaviour": {
     "guid_regeneration": {
       "status": "confirmed",
