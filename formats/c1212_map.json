@@ -232,7 +232,7 @@
       "But the best reasons to open this tool are not mapping at all: two faults on the car, found by cross-reading the dash against the PDM. They lead the next-trip block immediately below, which is numbered separately from the saves — its item 3 IS save 1."
     ],
     "next_trip": {
-      "title": "Do these three first — and note that two of them are FIXES, not mapping",
+      "title": "Do these first — one is a free READING that gates a fix, and two are FIXES rather than mapping",
       "note": "This list is not like the M800's. Only one of the three below is a mapping save; the other two are faults on the car that this repo found by cross-reading the dash against the PDM, and they have been sitting in the footnotes where nobody reads them. READ THIS BEFORE STARTING: items 1 and 2 change how the car behaves and must be SENT to the dash, then exported and added under cars/z4/source/ with the flash date in the commit message. Item 3 is the opposite — a mapping save that must NEVER be sent to the dash. Do not do them in one session without being clear which file is which.",
       "columns": [
         "#",
@@ -242,6 +242,13 @@
         "What it settles"
       ],
       "rows": [
+        [
+          "0 — READ FIRST, gates item 1",
+          "At the car, ignition on, gearbox in REVERSE. ECU Manager online to the M800 is the easiest place; Gear is also on the dash.",
+          "Read TWO channels in reverse, and read them again in neutral and 1st for comparison: Gear, and Gear Sensor Voltage (the raw AV3 volts behind it). Nothing is changed and nothing is saved.",
+          "Six numbers: Gear and Gear Sensor Voltage, in reverse, in neutral and in 1st.",
+          "Whether item 1 is a dash job at all. The dash does not compute Gear - it RECEIVES it from the M800 on 0x5F0 byte 102, which gets it from an analogue gear position sensor on AV3 (diag range -1.000/6.000 V). A position sensor has a distinct voltage per gate so reverse should be visible; a ratio-derived gear never could. THREE OUTCOMES. (a) Gear reads something distinct, not 0 and not 1: item 1 is a dash job - a calculated channel, Reverse = Gear equals that value, bound to byte 6 at width 1. (b) Gear reads 0 but the VOLTAGE is distinct: the sensor sees reverse and the M800's gear table is not mapping it. That is an M800 calibration fix rather than a dash one, and the gear tables are already decoded. (c) Gear reads 1: indistinguishable from first gear, which is the exact failure item 1 warns about. Gear cannot be used at all and the fallback is a reverse switch into a spare dash digital input, bound to byte 6 the same way."
+        ],
         [
           "1 — FIX, gets flashed",
           "C1212 Dash Manager, the CAN transmit template for 0x118 ('Transmitt to PDM')",
@@ -307,7 +314,7 @@
         "title": "CAN bus mode — the last frame-format question",
         "done_partially": "REWRITTEN 2026-08-12, because BOTH halves of the original item were asking for the wrong thing, and the second half was wrong in the same way as the first. The RATE half landed (Alsense FlagTest.c1212v64): rate is not per-template at all but a bus-level option, one u16 at 0x111FCA, 1M = 1 and 500K = 2, now confirmed. The FRAME FORMAT half still asked for a template's standard/extended setting, and there is no such setting. A screenshot of the CAN 1 tab with the Mode dropdown open shows the format is decided at the BUS: Mode offers CAN or J1939, and J1939 is 29-bit extended by definition. So the remaining edit is a bus mode change and the field to watch is the candidate at 0x111FC8, not +0x1FB4. The whole item descended from one guess — that the template flag words carried direction, rate and frame format — and all three have now been found elsewhere, so nothing is left to ask of those words.",
         "screens": "CAN / communications",
-        "note": "READ IT BEFORE YOU CHANGE IT, and the reading may be all you need: if the CAN 2 tab's Mode already differs from CAN 1's, the pair of values names both enum positions with no edit at all. Only if both read CAN is an edit needed. DO NOT LEAVE J1939 ON THE CAR — save it under the test name below and reload the real config before the dash is used, because J1939 on CAN 1 takes every device on that bus off the air.",
+        "note": "READING DONE 2026-08-12. It did NOT settle the field, but it killed the alternative. CAN 2 reads Mode CAN, Rate 1M - the same as CAN 1 - so no second enum position is named and an edit is still needed. What it settled is the LAYOUT: if 0x111FCC were CAN 2's mode, its value of 1 would have to mean J1939, and the screen says CAN. So 0x111FCC stays CAN 2 rate, the probable claim on it survives, and 0x111FCE (reads 0) becomes the best candidate for CAN 2's mode. Note the field ORDER that implies - mode, rate, rate, mode - is odd and unexplained, which is itself a reason to leave 0x111FC8 at candidate rather than promoting it on position alone. DO NOT LEAVE J1939 ON THE CAR — save it under the test name below and reload the real config before the dash is used, because J1939 on CAN 1 takes every device on that bus off the air.",
         "columns": [
           "Field",
           "Reads now",
