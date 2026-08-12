@@ -3,10 +3,12 @@
 
     python3 parsers/test_c1212.py
 
-This suite exists because of what a survey on 2026-08-12 found: the 47 real
-configs of this car in the Dash Manager folder span 21 distinct file sizes, and
-only the 8 at exactly 1,438,121 bytes carry the map's tagged sections where the
-map says they are. On the other 39 the fixed offsets land in unrelated content
+This suite exists because of what a survey on 2026-08-12 found: the Dash Manager
+folder holds 226 configs of this car spanning 31 distinct file sizes, and only
+the 63 at exactly 1,438,121 bytes carry the map's tagged sections where the map
+says they are. (The first version of this survey said 47 configs, 21 sizes and 8
+passing — it had missed the "From Dash Backups" subfolder entirely. Rescanned
+recursively 2026-08-12.) On the other 39 the fixed offsets land in unrelated content
 and the reader returned plausible nonsense — Demo.c1212v64 reported ZERO
 channels while the display-slot offset read "LAP NUMBER". Nothing refused, and
 nothing warned.
@@ -173,5 +175,16 @@ named = {m["name"]: (int(re.search(r"0x([0-9A-Fa-f]{3})", m["name"]).group(1), 1
          for m in d["can"] if m["raw"] > 0x7FF and re.search(r"0x[0-9A-Fa-f]{3}", m["name"])}
 check("on every flagged template that names its id, the MASKED value is the match",
       named, {"ABS_M4_0x24A Receive": (0x24A, 0x24A)})
+
+# ---------------------------------------------- the bare built-in id count
+# These are the numbers the map's open question used to restate in prose, where
+# they went stale twice - once when the width filter withdrew phantom bindings
+# and once when the compound ordering named eight built-ins. Computed here so a
+# change fails loudly instead of quietly contradicting the map.
+bound = [e for m in d["can"] for e in m["chans"] if (e["src"] or e["dst"])]
+bare = [e for e in bound if not e["label"]]
+check("bound CAN entries, named and bare",
+      (len(bound), len(bound) - len(bare), len(bare)), (148, 83, 65))
+check("distinct bare built-in ids", len({(e["src"] or e["dst"]) for e in bare}), 64)
 
 print(f"{ok} checks passed")
