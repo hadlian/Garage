@@ -123,7 +123,31 @@ for pin, users in sorted(assigned.items()):
         check(f"pin_usage[{pin}] mentions {full}", full in PINS["pin_usage"][pin], True)
 
 doubles = {p for p, u in assigned.items() if len(u) > 1}
-check("the double-assigned pins are exactly the two the JSON flags",
-      doubles, {"AV5", "AV6"})
+check("AV4 is the only pin carrying two channels", doubles, {"AV4"})
+
+# ------------------------------------------------------ the pins are DECODED
+# The whole pin column now comes out of the calibration, so it can be checked
+# absolutely rather than for self-consistency. This is the assertion that would
+# have caught the 2026-08-11 mistake: the screenshots were of a TEST SAVE whose
+# pins DigTest had reassigned, and sixteen channels were written down wrong.
+sys.path.insert(0, str(ROOT))
+from parsers.motec_e35 import read_input_pins, decode_input_resource
+
+decoded = read_input_pins(CALIB)
+for tab in PINS["tabs"].values():
+    for c in tab:
+        if not c.get("id") or not c.get("pin") or str(c["pin"]).startswith("<None>"):
+            continue
+        check(f"{c['short']} pin agrees with the calibration", decoded.get(c["id"]), c["pin"])
+
+check("the tracked tune is NOT the one the screenshots were taken from — "
+      "IgnComps moved Lambda 1 to Dig1, and this file must not say that",
+      decoded[5], "AT6")
+check("the four wheel speeds are on the M800's own digital inputs here",
+      [decoded[i] for i in (54, 55, 56, 57)], ["Dig1", "Dig2", "Dig3", "Dig4"])
+check("the encoding's family boundaries",
+      [decode_input_resource(v) for v in (1, 2, 16, 17, 20, 21, 24, 33)],
+      ["AV1", "AT1", "AT8", "Dig1", "Dig4", "Ex D1", "Ex D4", "Ex A9"])
+check("zero is not a pin", decode_input_resource(0), None)
 
 print(f"{ok} checks passed")

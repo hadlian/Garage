@@ -88,6 +88,69 @@ def parse_datasets(data, base=DSET_BASE, count=DSET_COUNT, size=DSET_LEN):
 _SIZES = {"u8": 1, "u16": 2}
 
 
+PIN_BASE = 0x08932          # + channel id, one byte per channel
+
+
+def decode_input_resource(v):
+    """Stored byte -> the input pin, in ECU Manager's own naming.
+
+    Solved 2026-08-11 against a full set of Input Pins Setup screenshots: the
+    codes interleave the M800's two analog families, then run through its own
+    digital inputs and the expander's.
+
+        1..16   odd  -> AV1..AV8   ((v+1)//2)
+                even -> AT1..AT8   (v//2)
+        17..20       -> Dig1..Dig4      (the M800's own digital inputs)
+        21..24       -> Ex D1..Ex D4    (the E888's digital inputs)
+        25..40       -> Ex A1..Ex A16   (the E888's analog; A9-A14 are TC1-TC6)
+        0            -> not configured
+
+    The Dig/Ex D boundary is the part that had to be earned. Both blocks are
+    four consecutive codes and either split reproduces most of a screenshot;
+    what separates them is that Lambda 1 and 2 read Dig1/Dig2 on screen while
+    the four wheel speeds read Ex D1..D4, and only this split puts both right
+    at once. With it, the decode matches all 25 assignments legible across the
+    seven tabs, with nothing left over.
+    """
+    if not v:
+        return None
+    if v <= 16:
+        return ("AV%d" if v % 2 else "AT%d") % ((v + 1) // 2 if v % 2 else v // 2)
+    if v <= 20:
+        return "Dig%d" % (v - 16)
+    if v <= 24:
+        return "Ex D%d" % (v - 20)
+    return "Ex A%d" % (v - 24)
+
+
+def read_input_pins(data, names=None, limit=64):
+    """Which pin each channel reads from — the pinout, straight out of the file.
+
+    One byte per channel at PIN_BASE + channel id, zero meaning unconfigured.
+    This repo spent a long time believing the .e35 could not answer this: the
+    map's own prose said the pinout "is not recoverable here", and the Z4's was
+    kept as a hand transcription of photographs. It is recoverable, and this
+    reads it.
+
+    Two things pinned the index, both stronger than a value fit. The pattern of
+    zeros matches the pattern of unconfigured channels on the screens for 42 of
+    42 channels — every blank row zero, every populated row not. And two blocks
+    33 positions apart, the six EGTs and the four wheel speeds, land at the same
+    channel-id offset, which no coincidence of alignment produces.
+
+    Returns {channel id: pin}, configured channels only.
+    """
+    out = {}
+    for cid in range(limit):
+        o = PIN_BASE + cid
+        if o >= len(data):
+            break
+        pin = decode_input_resource(data[o])
+        if pin:
+            out[cid] = pin
+    return out
+
+
 def read_mapped(data, map_path=None):
     """Read every simple field the offset map locates, using the map as the spec.
 
