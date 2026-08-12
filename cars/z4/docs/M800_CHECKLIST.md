@@ -4,18 +4,21 @@ Ten items. Six are done — 1 is partly done, and 3, 5, 6, 7 and 9 are answered;
 
 Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU.
 
-## Next trip — save 1, the digital input functions
+## Next trip — two saves, made separately from the same baseline
 
-One save. It is the last place in this map where a list-position assumption is still load-bearing, and that assumption has been wrong here before: the aux output byte was read as a position, fitted its single anchor by coincidence, and turned out to be the function NUMBER. The digital input table at 0x06FA4 is in exactly that state now — located and certain, with only two of its 32 values anchored. OPEN THE RIGHT SCREEN: Digital Input Functions, the submenu beside Auxiliary Output Functions. NOT Input Pins Setup, which is where this save landed on 9 Aug and why it spent two years described as something it never touched.
+Both start from source/Z4 config 12_19_25test.e35 and neither is chained off the other. That is not pedantry: Z4 SensorTest.e35 was saved on top of Z4 DigTest.e35 and had to be isolated by diffing against that file instead of the baseline, which is how two saves' worth of changes ended up attributed to one of them. Open the baseline, make save 1, close without keeping it, open the baseline again, make save 10. Neither goes to the ECU.
 
-| # | Do | Write down | What it settles |
-|---|---|---|---|
-| 1 | Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list — at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Save As Z4 DigFunc.e35 into source/m800-tunes/. Do not send to the ECU. | What each of the six read BEFORE you changed it, and exactly which function you set each to | Whether the stored byte is the position in ECU Manager's list or the function's own number. Two values are anchored (0 = Off, 1 = Speed Measure) and both sit at low positions where every numbering agrees, so only a function from the far end can separate the rules. |
-| — | LEAVE Dig In 1-4 ALONE. | nothing | They read Speed Measure and they are the car's four wheel-speed inputs — the pin array agrees, putting those channels on Dig1-Dig4. Changing them costs the car its speed signal. |
+| Save | Screen | Do | Write down | What it settles |
+|---|---|---|---|---|
+| 1 | Digital Input Functions — the submenu beside Auxiliary Output Functions, NOT Input Pins Setup | Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list, at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Leave Dig In 1-4 alone. Save As Z4 DigFunc.e35 | What each of the six read BEFORE, and exactly what you set each to | Whether the stored byte is the position in ECU Manager's list or the function's own NUMBER. Only 0 and 1 are anchored and both sit where every numbering agrees, so only a function from the far end separates the rules. |
+| 10 | Adjust > Fuel > Compensations > Air Temp — the AXIS editor, not the cells | Change ONE breakpoint: the first site, -50 to -45. Nothing else. Save As Z4 AxisAttrib.e35 | How many sites that axis has — the count is on the same screen and is a separate open question | Which of 0x0AFD8 / 0x0B022 is Fuel AT Comp's temperature axis. Whichever moves is its; the other is Fuel ET Comp's by elimination, and the last two of the four comp-axis attributions close. |
+| — | both | Do NOT send either to the ECU. | — | Save 1 reassigns switch inputs. Save 10 is worse: save 8 established that changing an axis breakpoint makes ECU Manager rewrite the whole table body to renormalise it, so an axis edit is a table-corrupting operation on any file you would flash. |
 
-→ Spread matters more than count. Six functions bunched at the top of the list would confirm both rules equally and settle nothing, which is precisely how the aux table stayed wrong for months.
+→ For save 1, spread matters more than count. Six functions bunched at the top of the list would confirm a position rule and a number rule equally well and settle nothing — which is exactly how the aux table stayed wrong. One from the end is worth three from the start.
 
-→ If you have time for a second, save 10 is the other one worth doing: change ONE breakpoint on Fuel AT Comp's temperature axis and see which of 0x0AFD8 / 0x0B022 moves. That closes the last of the four comp-axis attributions. Test file only — an axis edit makes ECU Manager rewrite the table body.
+→ For save 10, one breakpoint is enough and two would be worse: the point is to see which single copy moves, and moving more of the axis only widens the diff without sharpening it.
+
+→ Leave Dig In 1-4 alone in save 1. They read Speed Measure and they are the car's four wheel-speed inputs — the input pin array independently puts those channels on Dig1-Dig4. Changing them costs the car its speed signal.
 
 → The 11 Aug trip's three all landed, and corrected four things between them: Ign MAP Comp was being reported at half size; the channel ids are 0-based into ECU Manager's own list, taking 17 named channels to 78; the data sets are two sets of 64 rather than eight of sixteen; and Boost Control shares a byte with a selected Off, so those two can never be told apart in a file. Items 3, 5 and 9 carry the detail.
 
