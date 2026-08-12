@@ -305,6 +305,7 @@
       {
         "n": 2,
         "title": "CAN template flag bits",
+        "done_partially": "ATTEMPTED 2026-08-12 as Alsense FlagTest.c1212v64, and it did NOT hit the flag bits. Zero bytes changed in the CAN template region; the whole save is one u16 at 0x111FCA going 1 -> 2, recorded under unattributed_runs. It was also chained off Alsense PageTest.c1212v64 rather than the baseline - harmless here because it is a single byte, but the third chained save of the session. Repeat from the baseline, on the CAN Setup screen, with one template's transfer rate changed and nothing else.",
         "screens": "CAN / communications",
         "note": "+0x1FB4 upper bits and +0x1FB8 are undecoded. Direction no longer needs them — it falls out of which channel word is populated — so this is for rate and frame format only. Change a transmit rate on one template and the frame format on another.",
         "columns": [
@@ -389,6 +390,18 @@
       "status": "candidate",
       "evidence": "the only substantive non-GUID run when AV SPD1 was set to 'Dig In 1 Speed'. Fields were cleared, not set: u32 0x02543448 -> 0, 0x4742 -> 0, 0x76 -> 0, while neighbouring 0x000A / 0x007D / 0x0604 held. Consistent with the pin losing a calibration — the new assignment reads 'Not Calibrated'.",
       "next": "assign a DIFFERENT channel to the same pin and save again; two states of one pin isolate the field"
+    }
+  ],
+  "unattributed_runs": [
+    {
+        "offset": "0x111FCA",
+        "name": "Unattributed — the only byte checklist save 2 moved",
+        "element": "u16",
+        "status": "candidate",
+        "evidence": "Alsense FlagTest.c1212v64 (2026-08-12) is Alsense PageTest.c1212v64 plus exactly this one byte, 1 -> 2, and the config name. Cleanly isolated by diffing against its actual parent.",
+        "the_problem": "Save 2 was written to move CAN template flag bits, and ZERO bytes changed inside the CAN template region 0x006F90-0x043FFF. The map puts those flags at template +0x1FB4 upper bits and +0x1FB8; neither moved in any template. So either the edit went to a screen other than the one the save intended, or the flags are not where this map says. This byte sits at 0x111FCA, in a zero-filled area 0x52A before the display-field section and nowhere near the CAN blocks.",
+        "unknown": "what field it is. A u16 going 1 -> 2 next to the display region could be the RACE page's Bottom-list override count, which the Display Setup screen shows as '1/4 overrides used' — but that is a guess from adjacency and the owner has not said what was changed. Not recorded as anything more. The protocol asks for the before value of every field touched, and that is exactly what is missing here.",
+        "how_to_settle": "Either say which field was changed in that save, or repeat it from the baseline with one CAN template's transmit rate set to a different value and nothing else."
     }
   ],
   "save_behaviour": {

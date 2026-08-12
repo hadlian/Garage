@@ -60,6 +60,8 @@ Save as `Alsense PageTest.c1212v64`.
 
 **Screens:** CAN / communications
 
+**Partly done.** ATTEMPTED 2026-08-12 as Alsense FlagTest.c1212v64, and it did NOT hit the flag bits. Zero bytes changed in the CAN template region; the whole save is one u16 at 0x111FCA going 1 -> 2, recorded under unattributed_runs. It was also chained off Alsense PageTest.c1212v64 rather than the baseline - harmless here because it is a single byte, but the third chained save of the session. Repeat from the baseline, on the CAN Setup screen, with one template's transfer rate changed and nothing else.
+
 +0x1FB4 upper bits and +0x1FB8 are undecoded. Direction no longer needs them — it falls out of which channel word is populated — so this is for rate and frame format only. Change a transmit rate on one template and the frame format on another.
 
 | Field | Reads now | Set to |
