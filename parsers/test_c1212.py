@@ -101,4 +101,25 @@ tx = [m for m in d["can"] if m["name"].startswith("Transmitt to PDM")][0]
 check("0x118 still binds bytes 0, 2 and 4 only",
       (tx["id"], sorted(e["pos"] for e in tx["chans"])), (0x118, [0, 2, 4]))
 
+# ------------------------------------------- the evidence for a confirmed layout
+# PIN_CHANNEL_BINDING is confirmed on the strength of one controlled edit, and
+# until 2026-08-12 the file that made it had never been tracked - the claim
+# existed only as a paragraph. It is archived now, and this holds it to the
+# claim. It is a DIFFERENT LAYOUT (3/8 tags) so the gate refuses it: reading it
+# with strict=False is the intended use of that flag, not a workaround.
+EVID = ROOT / "cars" / "z4" / "source" / "c1212-configs" / "Alsense NameTest1.c1212v64"
+if EVID.exists():
+    check("the evidence file is a layout this map does NOT fit",
+          c1212.validate_layout(EVID.read_bytes())[0], False)
+    ev = c1212.parse_dash(EVID, strict=False)
+    check("it carries one channel more than the baseline",
+          (len(ev["channels"]), len(d["channels"])), (114, 113))
+    check("ZZTESTCHAN exists and Rear Right Shock Pot survives it",
+          ("ZZTESTCHAN (RRSP)" in ev["channels"],
+           "Rear Right Shock Pot (RRSP)" in ev["channels"]), (True, True))
+    o7 = [x for x in ev["devices"][0]["pins"] if x["n"] == 7][0]["chan"]
+    b7 = [x for x in d["devices"][0]["pins"] if x["n"] == 7][0]["chan"]
+    check("device-1 ordinal 7 is what moved", (b7, o7),
+          ("Rear Right Shock Pot", "ZZTESTCHAN"))
+
 print(f"{ok} checks passed")
