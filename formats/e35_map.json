@@ -34,6 +34,66 @@
     "channel_list_verdict": "the exe's channel list is a DIFFERENT REVISION from the one .e35 selection ids index into, so it cannot name channels either. Both copies insert 'Vertical G Force' at id 17 and expand the two obsolete Exhaust Temp entries into eight Exhaust Gas Temp channels. Tested against the six ChannelId/Caption anchors from ECU Manager's own Layouts\\Z4.cml: ids 1, 3, 4, 5 and 6 match at id N -> list[N-1], and id 26 does not — the anchor says Bat V, the exe list says Exhaust Gas Temp 5. master.chl's revision wins where they disagree. This independently confirms the map's existing statement that the two lists stop agreeing, and sharpens it: the divergence starts at id 17, not 'roughly 26' — the anchors simply do not sample between 6 and 26."
   },
   "encodings": {
+    "digital_input_function": {
+      "description": "One byte per digital/switch input at 0x06FA4 + slot; slots 0-9 are Dig In 1-4 then Sw In 1-6. The VALUE is read as the position in ECU Manager's Digital Input Functions list, and that is the assumption to be careful about — see the_caution.",
+      "status": "location confirmed; the enum is PROBABLE and only two values are anchored",
+      "input_order": [
+            "Dig In 1",
+            "Dig In 2",
+            "Dig In 3",
+            "Dig In 4",
+            "Sw In 1",
+            "Sw In 2",
+            "Sw In 3",
+            "Sw In 4",
+            "Sw In 5",
+            "Sw In 6"
+      ],
+      "names": {
+            "0": "Off",
+            "1": "Speed Measure",
+            "2": "Period Measure",
+            "3": "Pulse Measure",
+            "4": "Dual RPM",
+            "5": "A/C Request",
+            "6": "Nitrous",
+            "7": "Not Used",
+            "8": "Ign Switch",
+            "9": "Gear Ign Cut",
+            "10": "Brake",
+            "11": "Log Enable",
+            "12": "Clutch",
+            "13": "Overrun Boost",
+            "14": "TC Disable",
+            "15": "TC Mux",
+            "16": "Speed Limit",
+            "17": "Beacon",
+            "18": "Power Steer",
+            "19": "Cam Position",
+            "20": "Telem Control",
+            "21": "MAF Measure",
+            "22": "RPM Speed Lim",
+            "23": "OMP Switch",
+            "24": "ORB Table",
+            "25": "ORB Select",
+            "26": "APV Switch",
+            "27": "Gear Shift Up",
+            "28": "Gear Shift Down",
+            "29": "Monitor",
+            "30": "Pulse Measure (Scaled)",
+            "31": "Start/Stop Switch"
+      },
+      "names_source": "ECU Manager's own list, mined from WinEMP.exe at 0x306256-0x3063C9, in screen order and immediately followed there by the ten input names Dig In 1-4 / Sw In 1-6 — which is what identifies it as this screen's list rather than another.",
+      "anchored": {
+            "0": "Off — CONFIRMED. The factory Start.e35 holds all ten slots zero with nothing configured, and every unused slot on both configured cars is zero.",
+            "1": "Speed Measure — CONFIRMED independently. Every Z4 tune from 2016 to 2025 holds 01 in all four Dig In slots, and the input resource array at 0x08932 says the four wheel-speed channels claim Dig1-Dig4. Two unrelated regions agreeing that those four pins measure speed."
+      },
+      "plausible": {
+            "16": "Speed Limit — NOT anchored. Sw In 5 holds 0x10 on every Z4 tune and 0x00 on the 4.0 litre; a pit-lane limiter switch fits a race car, and 16 is Speed Limit's position in the list. Position is exactly what was wrong for the aux table, so this is recorded as a guess and rendered with a question mark."
+      },
+      "the_caution": "This map has been burned by this precise inference once. The aux output byte was read as a list position, the reading fit its single anchor by coincidence, and it was wrong — the byte is the function NUMBER, which diverges from the position across the 100-series. Here both anchors sit at low positions where any numbering agrees, so nothing yet distinguishes position from number. Treat every name other than Off and Speed Measure as unverified.",
+      "how_to_settle": "One save. Set the six Sw In slots to six DIFFERENT functions spread across the list — something near the end, like Start/Stop Switch, matters most, because position and number diverge fastest there — and diff. Checklist save 1 is rewritten for exactly this."
+    },
     "aux_function": {
       "description": "CORRECTED 2026-08-09: the stored byte is the FUNCTION NUMBER for functions 0-9, and function minus 90 for the 100-series (101 stores 0x0B). Stored 0 means never-configured; a deliberately selected Off stores 0x01. The old 'position+1' rule is retired — it fit aux 5 by numeric coincidence (101 is both the 11th list entry and 101-90=11), which is why one anchor could not tell the rules apart.",
       "status": "confirmed",
@@ -324,6 +384,40 @@
       "observed": "all zero in the original — never tuned"
     },
     {
+          "name": "Digital and switch input function table",
+          "screen": "Input Setup > Digital Input Functions",
+          "group": "io",
+          "offset": "0x06FA4",
+          "end": "0x06FAD",
+          "element": "u8",
+          "count": 10,
+          "stride": 1,
+          "encoding": "digital_input_function",
+          "status": "confirmed",
+          "evidence": "Located 2026-08-11 by elimination across lineages, after the save that was meant to find it turned out to be doing something else entirely. The ten slots are bounded by zero padding at 0x06F98-0x06FA3 and by unrelated parameters from 0x06FAE on. Every Z4 calibration from the 2016 dyno file to the current tune holds 01 01 01 01 00 00 00 00 10 00; the 4.0 litre holds 01 01 01 01 00 00 00 00 00 00; the factory Start.e35 is all zero. Blank on the factory file, identical across a decade of one car's tunes, and differing by one slot on an unrelated engine is a per-input configuration and not much else.",
+          "corroboration": "The first four slots decode as Speed Measure, and the input resource array at 0x08932 independently says the four wheel-speed channels claim Dig1-Dig4. Two regions with nothing in common agreeing that those four pins measure speed is what promotes this from a shape to a reading.",
+          "unknown": "Most of the enum. Only 0 and 1 are anchored; the 0x10 in Sw In 5 is read as Speed Limit purely from its position in ECU Manager's list, which is the inference that was wrong for the aux table. See encodings.digital_input_function.the_caution.",
+          "supersedes": "0x08933-0x0893F carried this name until 2026-08-11, on the strength of checklist save 1 moving nine of its bytes. That region is the input PIN array, and save 1 was reassigning pins on the Input Pins Setup screen rather than functions on this one. This table is untouched by every save in the repo, which is the other half of that correction."
+    },
+    {
+          "name": "Firing order — one slot per cylinder",
+          "screen": "Engine Setup",
+          "group": "io",
+          "offset": "0x02CB9",
+          "end": "0x02CC4",
+          "element": "u8",
+          "count": 12,
+          "stride": 1,
+          "status": "probable",
+          "evidence": "Found beside the digital input table on 2026-08-11. Twelve slots, six used on both six-cylinder lineages, zero on the factory file. The Z4 reads 1 5 3 6 2 4 on every tune from 2016 to 2025 — the BMW straight-six firing order, exactly. The 4.0 litre reads 1 6 2 4 3 5, a different but equally valid six-cylinder order, which is what rules out a constant. The exe schema types the record 12x1 u8, and twelve is the M800's cylinder maximum.",
+          "unknown": "Probable rather than confirmed because no controlled edit has touched it, and the M800 lets a user set more than one per-cylinder ordering — an injector or ignition output sequence would look identical here. What the values ARE is not in doubt; what the screen calls them is.",
+          "observed": {
+                "Z4": "1 5 3 6 2 4",
+                "4.0 litre": "1 6 2 4 3 5",
+                "factory": "all zero"
+          }
+    },
+    {
       "name": "Input resource assignment — THE PINOUT, one byte per channel at 0x08932 + channel id",
       "screen": "Input Pins Setup, the Input column (every tab)",
       "group": "io",
@@ -334,7 +428,7 @@
       "stride": 1,
       "index_base": 1,
       "status": "confirmed",
-      "supersedes": "This span was recorded as two things, and both were wrong. 0x08933-0x0893F was 'Digital and switch input function table', on the strength of DigTest moving 9 of its 13 bytes; and 0x08944-0x0896B was 'Unattributed — analog input config bytes moved by SensorTest'. They are one array, and DigTest did not reassign digital input functions at all — it reassigned INPUT PINS. Both saves were mis-attributed because nobody had the pinout to check them against.",
+      "supersedes": "This span was recorded as two things, and both were wrong. The digital input function table it was mistaken for has since been found at 0x06FA4, untouched by any save in the repo. 0x08933-0x0893F was 'Digital and switch input function table', on the strength of DigTest moving 9 of its 13 bytes; and 0x08944-0x0896B was 'Unattributed — analog input config bytes moved by SensorTest'. They are one array, and DigTest did not reassign digital input functions at all — it reassigned INPUT PINS. Both saves were mis-attributed because nobody had the pinout to check them against.",
       "the_encoding": "1-16 are the M800's analog inputs interleaved — odd = AV((v+1)/2), even = AT(v/2), so AV1=1, AT1=2, AV2=3, AT2=4 and so on to AT8=16. 17-20 are the M800's own Dig1-Dig4. 21-24 are the expander's Ex D1-Ex D4. 25-40 are the expander's Ex A1-Ex A16, of which A9-A14 are the thermocouples ECU Manager also labels TC1-TC6. Zero means the channel has no input assigned. The Dig-versus-ExD boundary is the only part that needed care: both are four consecutive codes, and what separates them is that Lambda 1/2 read Dig1/Dig2 on screen while the four wheel speeds read Ex D1-D4 — only this split gets both right at once.",
       "how_the_index_was_found": "Not by fitting values. Two ways, both structural. First, the pattern of ZEROS: every channel the Input Pins screens show blank holds 0x00 and every configured one holds non-zero, for 42 of 42 channels across four separated blocks — G-forces and Wheel Slip zero, EGT 1-6 non-zero and EGT 7-8 zero, DC/Stepper Servo zero, User 2/3 zero, Battery Voltage and ECU Internal Temp zero because they are internal. Second, two blocks 33 positions apart — the six EGTs at ids 21-26 and the four wheel speeds at ids 54-57 — land at the same channel-id offset, which no accident of alignment produces. A brute force over every base and every plausible encoding found no other candidate above 60%.",
       "evidence": "CONFIRMED 2026-08-11 against a full set of Input Pins Setup screenshots: the decode reproduces all 25 assignments legible across the seven tabs of IgnComps.e35, with nothing left over. It also reads the tracked tune, which differs from IgnComps in sixteen channels — and those sixteen are exactly the ones DigTest and SensorTest moved. What DigTest actually did: TP AV4->AV5, MAP AV2->AV3, AT AT1->AT2, ET AT2->AT3, La1 AT6->Dig1, La2 AT7->Dig2, FP AV8->AV7, OT AT4->AT5, OP AV7->AV8. Read as a digital-function table those same nine bytes looked like nine reassigned functions, which is why the wrong reading survived: both stories predict nine moved bytes. SensorTest then moved the four wheel speeds off Dig1-4 onto the expander (Ex D1-D4) and shifted Gear Sensor Voltage, Gear Shift Force and Traction mode.",
@@ -520,9 +614,10 @@
     "saves": [
       {
         "n": 1,
-        "title": "Digital and switch inputs",
-        "screens": "Input Setup > digital inputs",
-        "note": "Ten fields sharing one function list (Gear Shift Up, Gear Shift Down, Monitor, Pulse Measure (Scaled), Start/Stop Switch, ...). Pick ten different functions; if the list is shorter, use each once and leave the rest.",
+        "title": "Digital and switch input FUNCTIONS — settle the enum, not the location",
+        "screens": "the Digital Input Functions submenu — NOT Input Pins Setup",
+        "done_partially": "The table was located on 2026-08-11 without a save at all: ten bytes at 0x06FA4, Dig In 1-4 then Sw In 1-6. What is still open is what the VALUES mean. Two are anchored — 0 is Off, and 1 is Speed Measure, corroborated by the input pin array putting the four wheel-speed channels on Dig1-Dig4. The other thirty names are read off ECU Manager's list by position, which is the inference that was wrong for the aux outputs.",
+        "note": "READ THE SCREEN NAME. This save was attempted on 2026-08-09 and landed on the wrong one: the edits went into Input Pins Setup, which reassigns which PIN a channel reads, and the resulting diff was written up as a digital-function table it had never touched. The functions live in their own submenu, beside Auxiliary Output Functions. What is wanted now is six DIFFERENT functions on the six Sw In slots, spread ACROSS the list rather than bunched at the top — the aux table proved a byte can agree with its list position for every low value and diverge higher up, so one function from the end of the list is worth more than three from the start. Leave Dig In 1-4 alone: they are the wheel speeds, and changing them costs the car its speed inputs.",
         "columns": [
           "Field",
           "Reads now",
@@ -530,54 +625,39 @@
         ],
         "rows": [
           [
-            "Dig In 1",
-            "",
-            ""
-          ],
-          [
-            "Dig In 2",
-            "",
-            ""
-          ],
-          [
-            "Dig In 3",
-            "",
-            ""
-          ],
-          [
-            "Dig In 4",
-            "",
-            ""
+            "Dig In 1-4",
+            "Speed Measure (all four)",
+            "LEAVE ALONE — these are the wheel speeds"
           ],
           [
             "Sw In 1",
-            "",
-            ""
+            "Off",
+            "Start/Stop Switch"
           ],
           [
             "Sw In 2",
-            "",
-            ""
+            "Off",
+            "Pulse Measure (Scaled)"
           ],
           [
             "Sw In 3",
-            "",
-            ""
+            "Off",
+            "Monitor"
           ],
           [
             "Sw In 4",
-            "",
-            ""
+            "Off",
+            "Gear Shift Down"
           ],
           [
             "Sw In 5",
-            "",
-            ""
+            "Speed Limit?",
+            "Beacon"
           ],
           [
             "Sw In 6",
-            "",
-            ""
+            "Off",
+            "Brake"
           ]
         ],
         "filename": "Z4 DigTest.e35"

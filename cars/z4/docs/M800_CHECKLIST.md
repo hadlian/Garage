@@ -34,24 +34,23 @@ python cars/z4/tools/diff_e35.py "cars/z4/source/Z4 config 12_19_25test.e35" "ca
 
 ---
 
-## Save 1 — Digital and switch inputs
+## Save 1 — Digital and switch input FUNCTIONS — settle the enum, not the location
 
-**Screens:** Input Setup > digital inputs
+**Screens:** the Digital Input Functions submenu — NOT Input Pins Setup
 
-Ten fields sharing one function list (Gear Shift Up, Gear Shift Down, Monitor, Pulse Measure (Scaled), Start/Stop Switch, ...). Pick ten different functions; if the list is shorter, use each once and leave the rest.
+**Partly done.** The table was located on 2026-08-11 without a save at all: ten bytes at 0x06FA4, Dig In 1-4 then Sw In 1-6. What is still open is what the VALUES mean. Two are anchored — 0 is Off, and 1 is Speed Measure, corroborated by the input pin array putting the four wheel-speed channels on Dig1-Dig4. The other thirty names are read off ECU Manager's list by position, which is the inference that was wrong for the aux outputs.
+
+READ THE SCREEN NAME. This save was attempted on 2026-08-09 and landed on the wrong one: the edits went into Input Pins Setup, which reassigns which PIN a channel reads, and the resulting diff was written up as a digital-function table it had never touched. The functions live in their own submenu, beside Auxiliary Output Functions. What is wanted now is six DIFFERENT functions on the six Sw In slots, spread ACROSS the list rather than bunched at the top — the aux table proved a byte can agree with its list position for every low value and diverge higher up, so one function from the end of the list is worth more than three from the start. Leave Dig In 1-4 alone: they are the wheel speeds, and changing them costs the car its speed inputs.
 
 | Field | Reads now | Set to |
 |---|---|---|
-| Dig In 1 |  |  |
-| Dig In 2 |  |  |
-| Dig In 3 |  |  |
-| Dig In 4 |  |  |
-| Sw In 1 |  |  |
-| Sw In 2 |  |  |
-| Sw In 3 |  |  |
-| Sw In 4 |  |  |
-| Sw In 5 |  |  |
-| Sw In 6 |  |  |
+| Dig In 1-4 | Speed Measure (all four) | LEAVE ALONE — these are the wheel speeds |
+| Sw In 1 | Off | Start/Stop Switch |
+| Sw In 2 | Off | Pulse Measure (Scaled) |
+| Sw In 3 | Off | Monitor |
+| Sw In 4 | Off | Gear Shift Down |
+| Sw In 5 | Speed Limit? | Beacon |
+| Sw In 6 | Off | Brake |
 
 Save as `Z4 DigTest.e35`.
 

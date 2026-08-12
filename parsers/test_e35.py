@@ -209,6 +209,32 @@ check("renaming changes nothing else",
       rounded(e35.read_tables(renamed)["Fuel Main"]["rows"]),
       rounded(fuel["rows"]))
 
+# ------------------------------------ digital input functions, and their limits
+_dig = e35.digital_input_functions(data)
+check("ten slots, Dig In 1-4 then Sw In 1-6",
+      [n for n, _, _ in _dig],
+      ["Dig In 1", "Dig In 2", "Dig In 3", "Dig In 4",
+       "Sw In 1", "Sw In 2", "Sw In 3", "Sw In 4", "Sw In 5", "Sw In 6"])
+check("the four digital inputs are Speed Measure, unflagged — the pin array "
+      "independently puts the wheel speeds on Dig1-Dig4",
+      [f for _, _, f in _dig[:4]], ["Speed Measure"] * 4)
+# The flag is the point. Speed Limit is read off a list by position, which is
+# exactly what was wrong for the aux table, so it must NOT render as fact.
+check("Sw In 5 is flagged, not asserted", _dig[8][2], "Speed Limit?")
+check("Sw In 5's raw byte", _dig[8][1], 0x10)
+check("Off is unflagged — the factory file has all ten slots zero",
+      _dig[4][2], "Off")
+_fac = e35.digital_input_functions((SOURCE / "m800-tunes" / "Start.e35").read_bytes())
+check("the factory calibration configures no digital input at all",
+      {f for _, _, f in _fac}, {"Off"})
+_40 = e35.digital_input_functions(
+    (SOURCE / "m800-tunes" / "Mike Behrman....4.0....QUIET MODE....FINAL.e35 R1.e35").read_bytes())
+check("the 4.0 litre shares the speed inputs and not the switch",
+      [f for _, _, f in _40[:4]] + [_40[8][2]], ["Speed Measure"] * 4 + ["Off"])
+
+check("firing order reads the BMW straight-six order on every Z4 tune",
+      list(data[0x02CB9:0x02CBF]), [1, 5, 3, 6, 2, 4])
+
 # ------------------------------------------------- channel naming is 0-based
 # The .e35's ids index ECU Manager's own list from ZERO. This was 1-based
 # master.chl until 2026-08-11 — the DASH's list — which is off by one AND

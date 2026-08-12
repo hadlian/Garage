@@ -249,6 +249,32 @@ def aux_function_names(map_path=None):
     return enc.get("order") or []
 
 
+def digital_input_functions(data, map_path=None):
+    """Dig In 1-4 and Sw In 1-6, and what each is set to.
+
+    Returns [(input name, stored byte, function name or None)]. The function
+    name is read as the byte's position in ECU Manager's Digital Input
+    Functions list, and only ONE value is anchored — 1, Speed Measure, which
+    the input resource array corroborates by putting the four wheel-speed
+    channels on Dig1-Dig4. Everything else is the same inference that was wrong
+    for the aux outputs, so unanchored values come back flagged rather than
+    named as fact. See formats/e35_map.json, encodings.digital_input_function.
+    """
+    spec = _load_map(map_path)
+    enc = (spec.get("encodings") or {}).get("digital_input_function") or {}
+    names, anchored = enc.get("names") or {}, enc.get("anchored") or {}
+    order = enc.get("input_order") or []
+    out = []
+    for i, label in enumerate(order):
+        b = data[0x06FA4 + i]
+        nm = names.get(str(b))
+        # A trailing "?" is the whole point: it separates the two values this
+        # repo can defend from the thirty it is merely reading off a list.
+        out.append((label, b, nm if str(b) in anchored else
+                    (nm + "?" if nm else None)))
+    return out
+
+
 def _load_map(map_path=None):
     return json.loads((pathlib.Path(map_path) if map_path else
                        FORMATS / "e35_map.json").read_text(encoding="utf-8"))
