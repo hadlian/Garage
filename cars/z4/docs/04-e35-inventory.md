@@ -9,7 +9,7 @@ Generated 2026-08-11 by `tools/e35_inventory.py` from `C:\Motec\M800-v35\Z4 conf
 - vs `Z4 config 12_19_25test.e35`: identical
 - vs `Z4 LambdaChange.e35`: 21 bytes differ
 - vs `save4.e35`: 26 bytes differ
-- vs `DigTest.e35`: 39 bytes differ
+- vs `AxisAttrib.e35`: 34 bytes differ
 - rev limit: **8500 RPM** *(status: probable)*
 
 ## Fuel Main
@@ -67,7 +67,7 @@ Lambda Table (lambda)  —  11 x 10 sites
 
 *status: confirmed*
 
-- x axis **AT C** at `0x0AFD8`, 26 sites, source *stored* — attribution *candidate*
+- x axis **AT C** at `0x0AFD8`, 26 sites, source *stored* — attribution *confirmed*
 - y axis **Effcy %** at `0x0B00C`, 5 sites, source *stored* — attribution *candidate*
 
 ```
@@ -85,7 +85,7 @@ Fuel AT Comp (% trim)  —  5 x 26 sites
 
 *status: confirmed*
 
-- x axis **ET C** at `0x0B022`, 26 sites, source *stored* — attribution *candidate*
+- x axis **ET C** at `0x0B022`, 26 sites, source *stored* — attribution *probable*
 - y axis **Effcy %** at `0x0B056`, 5 sites, source *stored* — attribution *candidate*
 
 ```

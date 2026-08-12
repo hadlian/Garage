@@ -52,7 +52,8 @@ def rounded(rows, nd=3):
 # The corpus as of 2026-08-09. A subset check, not equality: new tunes may
 # arrive, but none of these may go missing without this test noticing.
 KNOWN = {
-    "DigTest.e35", "Frank.e35", "IgnComps.e35", "SensorTest.e35",
+    "AxisAttrib.e35", "AuxTest.e35", "DigTest.e35", "Frank.e35",
+    "IgnComps.e35", "SensorTest.e35",
     "save4.e35", "Start.e35",
     "Mike Behrman....4.0....QUIET MODE....FINAL.e35 R1.e35",
     "Z4 config 12_19_25test.e35", "Z4 config 2_1_25.e35",
@@ -208,6 +209,27 @@ check("the new name reads back", name_field["values"], ["TEST COPY"])
 check("renaming changes nothing else",
       rounded(e35.read_tables(renamed)["Fuel Main"]["rows"]),
       rounded(fuel["rows"]))
+
+# ------------------------------------- the comp axis attributions, save 10
+# 0x0AFD8 is Fuel AT Comp's, proven by moving one breakpoint and watching one
+# byte move. The other three copies must stay put, because "only one moved" IS
+# the evidence — if a future edit to the reader made them move together, the
+# attribution would be worthless and this is what would say so.
+_axis = (SOURCE / "m800-tunes" / "AxisAttrib.e35").read_bytes()
+_base = data
+_moved = [c for c in (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976)
+          if _base[c:c + 52] != _axis[c:c + 52]]
+check("save 10 moved exactly one temperature-axis copy", _moved, [0x0AFD8])
+check("and it moved the first site, -50 -> -45",
+      _struct.unpack_from("<h", _axis, 0x0AFD8)[0], -450)
+check("the four copies have the site counts that separated them",
+      [len(e35.read_tables(_base)[n]["x"]["values"])
+       for n in ("Fuel AT Comp", "Fuel ET Comp", "Ign AT Comp", "Ign ET Comp")],
+      [26, 26, 18, 20])
+check("AxisAttrib still reads all eight tables clean",
+      (len(e35.read_tables(_axis)),
+       [w for x in e35.read_tables(_axis).values() for w in x.get("warnings", [])]),
+      (8, []))
 
 # ------------------------------------ digital input functions, and their limits
 _dig = e35.digital_input_functions(data)

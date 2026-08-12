@@ -566,43 +566,29 @@
       "Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU."
     ],
     "next_trip": {
-      "title": "Next trip — two saves, made separately from the same baseline",
-      "note": "Both start from source/Z4 config 12_19_25test.e35 and neither is chained off the other. That is not pedantry: Z4 SensorTest.e35 was saved on top of Z4 DigTest.e35 and had to be isolated by diffing against that file instead of the baseline, which is how two saves' worth of changes ended up attributed to one of them. Open the baseline, make save 1, close without keeping it, open the baseline again, make save 10. Neither goes to the ECU.",
+      "title": "Next trip — save 1, the digital input functions",
+      "note": "One save left worth a trip. It is the last place in this map where a list-position assumption is load-bearing, and that assumption has already been wrong here once: the aux output byte was read as a position, fitted its single anchor by coincidence, and turned out to be the function NUMBER. The digital input table at 0x06FA4 is in exactly that state — located and certain, with two of its 32 values anchored and both sitting at low positions where every numbering agrees. Start from source/Z4 config 12_19_25test.e35. OPEN THE RIGHT SCREEN: Digital Input Functions, the submenu beside Auxiliary Output Functions, NOT Input Pins Setup — which is where this save landed on 9 Aug and why it spent two years described as a table it never touched.",
       "columns": [
-        "Save",
-        "Screen",
         "Do",
         "Write down",
         "What it settles"
       ],
       "rows": [
         [
-          "1",
-          "Digital Input Functions — the submenu beside Auxiliary Output Functions, NOT Input Pins Setup",
-          "Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list, at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Leave Dig In 1-4 alone. Save As Z4 DigFunc.e35",
+          "Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list, at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Save As Z4 DigFunc.e35. Do not send to the ECU.",
           "What each of the six read BEFORE, and exactly what you set each to",
-          "Whether the stored byte is the position in ECU Manager's list or the function's own NUMBER. Only 0 and 1 are anchored and both sit where every numbering agrees, so only a function from the far end separates the rules."
+          "Whether the stored byte is the position in ECU Manager's list or the function's own NUMBER. Only a function from the far end separates the two rules."
         ],
         [
-          "10",
-          "Adjust > Fuel > Compensations > Air Temp — the AXIS editor, not the cells",
-          "Change ONE breakpoint: the first site, -50 to -45. Nothing else. Save As Z4 AxisAttrib.e35",
-          "How many sites that axis has — the count is on the same screen and is a separate open question",
-          "Which of 0x0AFD8 / 0x0B022 is Fuel AT Comp's temperature axis. Whichever moves is its; the other is Fuel ET Comp's by elimination, and the last two of the four comp-axis attributions close."
-        ],
-        [
-          "—",
-          "both",
-          "Do NOT send either to the ECU.",
-          "—",
-          "Save 1 reassigns switch inputs. Save 10 is worse: save 8 established that changing an axis breakpoint makes ECU Manager rewrite the whole table body to renormalise it, so an axis edit is a table-corrupting operation on any file you would flash."
+          "LEAVE Dig In 1-4 ALONE.",
+          "nothing",
+          "They read Speed Measure and they are the car's four wheel-speed inputs — the input pin array independently puts those channels on Dig1-Dig4. Changing them costs the car its speed signal."
         ]
       ],
       "after": [
-        "For save 1, spread matters more than count. Six functions bunched at the top of the list would confirm a position rule and a number rule equally well and settle nothing — which is exactly how the aux table stayed wrong. One from the end is worth three from the start.",
-        "For save 10, one breakpoint is enough and two would be worse: the point is to see which single copy moves, and moving more of the axis only widens the diff without sharpening it.",
-        "Leave Dig In 1-4 alone in save 1. They read Speed Measure and they are the car's four wheel-speed inputs — the input pin array independently puts those channels on Dig1-Dig4. Changing them costs the car its speed signal.",
-        "The 11 Aug trip's three all landed, and corrected four things between them: Ign MAP Comp was being reported at half size; the channel ids are 0-based into ECU Manager's own list, taking 17 named channels to 78; the data sets are two sets of 64 rather than eight of sixteen; and Boost Control shares a byte with a selected Off, so those two can never be told apart in a file. Items 3, 5 and 9 carry the detail."
+        "Spread matters more than count. Six functions bunched at the top of the list would confirm a position rule and a number rule equally well and settle nothing, which is exactly how the aux table stayed wrong.",
+        "Save 10 is DONE — AxisAttrib.e35, 11 Aug. Moving one breakpoint on Fuel AT Comp's axis moved one byte, 0x0AFD8, and closed the last of the four comp-axis attributions.",
+        "The 11 Aug trip corrected five things in total: Ign MAP Comp was being reported at half size; the channel ids are 0-based into ECU Manager's own list, taking 17 named channels to 78; the data sets are two sets of 64 rather than eight of sixteen; Boost Control shares a byte with a selected Off, so those two can never be told apart in a file; and the four temperature-axis copies are not identical and are now all attributed. Items 3, 5, 9 and 10 carry the detail."
       ]
     },
     "protocol": [
@@ -957,6 +943,7 @@
       {
         "n": 10,
         "title": "Move one comp-table breakpoint — attribute the last two temp axes",
+        "done_partially": "DONE 2026-08-11 as AxisAttrib.e35, and it worked exactly as intended: the first breakpoint went -50 to -45 and ONE byte moved among the four copies, the low byte of 0x0AFD8. Fuel AT Comp's axis is confirmed, Fuel ET Comp's is 0x0B022 by elimination, and all four comp-axis attributions are closed. Two by-products: ECU Manager renormalised the whole table body including its stale rows (see calibration_tables.round_trip.caution), and NO site-count field moved anywhere, which is the same negative save 8 returned — a breakpoint VALUE edit does not touch a count.",
         "screens": "Adjust > Fuel > Compensations > Air Temp, the AXIS editor (not the cells)",
         "note": "Four temperature axis copies serve the four temperature comps. Two are now attributed by site count — Ign AT Comp reads the 18-site copy at 0x0B92C and Ign ET Comp the 20-site copy at 0x0B976, each matching the column where its table goes stale. The fuel pair cannot be separated that way, because both its copies hold 26 sites on this car. An edit settles it in one save: change ONE breakpoint on Fuel AT Comp's temperature axis and see which of 0x0AFD8 / 0x0B022 moves. That names both, since the other is Fuel ET Comp by elimination.",
         "columns": [
@@ -1017,7 +1004,7 @@
       "status": "confirmed",
       "date": "2026-08-07",
       "evidence": "a file written by write_table_cell — Fuel Main (Effcy 0, RPM 0) 16.5 -> 17.0, raw 165 -> 170, plus a renamed config string — opened cleanly in ECU Manager and displayed 17.0. Hand-written bytes are accepted with nothing recomputed, which is the no_global_checksum finding exercised in the writing direction.",
-      "caution": "the first verification file kept the original config name and could not be told apart from the original in ECU Manager's title bar — a 17.3 reading during that attempt turned out to be the wrong file open. A written test file must always change the name string too; e35_tables.py --set now renames it to the output filename automatically."
+      "caution": "the first verification file kept the original config name and could not be told apart from the original in ECU Manager's title bar — a 17.3 reading during that attempt turned out to be the wrong file open. A written test file must always change the name string too; e35_tables.py --set now renames it to the output filename automatically. SECOND INSTANCE, 2026-08-11: save 10 moved one breakpoint on Fuel AT Comp's axis and ECU Manager rewrote that table's whole column 0 — 17.0 to 15.5 on every one of the five live rows, and 22.0 to 20.5 on the six STALE rows as well. So the renormalisation save 8 found on Fuel Main is general, and it does not respect the axis's used extent: it rewrites the full row allocation, stale leftovers included. An axis edit remains a table-corrupting operation on any file bound for the ECU."
     },
     "leftover_values": "Unused slots of a table hold stale leftovers, not zeros or an empty marker. Fuel row 0 reads plausible values through column 18 (RPM 9000) and jumps to a stale 22.0 at column 19; fuel rows 14+ are garbage on the Z4 tunes but hold six MORE real rows on the 4.0-litre tune, whose Effcy axis has 20 sites. Used extent therefore comes from the AXES — the strictly-ascending run from slot 0 — never from scanning the data for a boundary.",
     "tables": [
@@ -1102,8 +1089,8 @@
           "window": 26,
           "element": "s16",
           "scale": 0.1,
-          "status": "candidate",
-          "evidence": "-50..200 C in 10s, 26 sites — the axis values are certain (the screenshot's -50..0 header matches and the row is 26 cells), but four copies exist (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per comp table, and which one this table reads is STILL not established. They were called identical until 2026-08-11 and are not: they hold 26, 26, 18 and 20 used sites here. That pinned the ignition pair by matching each table's stale-column boundary to a site count, and it cannot pin this one, because both fuel copies hold 26."
+          "status": "confirmed",
+          "evidence": "CONFIRMED 2026-08-11 by checklist save 10 (AxisAttrib.e35). Moving Fuel AT Comp's first breakpoint from -50 to -45 in ECU Manager moved exactly ONE byte among the four copies — the low byte of 0x0AFD8 — and left 0x0B022, 0x0B92C and 0x0B976 untouched. This copy is Fuel AT Comp's, and the last of the four attributions is no longer an argument. The axis values themselves were never in doubt: -50..200 C in 10s, 26 sites, matching the screenshot's -50..0 header across a 26-cell row."
         },
         "y_axis": {
           "name": "Effcy %",
@@ -1134,8 +1121,8 @@
           "window": 26,
           "element": "s16",
           "scale": 0.1,
-          "status": "candidate",
-          "evidence": "STILL OPEN, and now the only one. The four copies are NOT identical, which is what finally separated them: on this car they hold 26, 26, 18 and 20 used sites (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), and on the 4.0-litre 6, 18, 8 and 10. They were recorded as identical because only their first values were ever compared. That separates the ignition pair but not this one: on the Z4 both fuel copies hold 26 sites, so there is no boundary to match. The 4.0-litre WOULD separate them — its two fuel copies are 6 and 18 sites — but nobody has a screenshot of that car's comp screens. One breakpoint edit on either fuel comp settles it; see the checklist. The screenshot's visible header (-40..10) is the axis scrolled one column right — the -50 cell exists in the file holding 80."
+          "status": "probable",
+          "evidence": "PROBABLE by elimination, 2026-08-11. Save 10 confirmed 0x0AFD8 as Fuel AT Comp's, and 0x0B022 is the only other 26-site copy, so it is this table's. Not confirmed outright because the edit moved the other one — repeating save 10 on the Eng Temp comp instead would pin it directly, and is the cheapest remaining item in this whole section. The screenshot's visible header (-40..10) is the axis scrolled one column right; the -50 cell exists in the file holding 80."
         },
         "y_axis": {
           "name": "Effcy %",
@@ -1233,7 +1220,7 @@
       }
     ],
     "open_questions": [
-      "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a load/Effcy axis. HALF-RESOLVED 2026-08-11: the copies are NOT identical, which is how two of them got attributed. They hold 26, 26, 18 and 20 used sites on this car and 6, 18, 8 and 10 on the 4.0-litre; 'identical' came from comparing only their first values. Ign AT Comp goes stale at column 18 and Ign ET Comp at column 20, matching the only 18-site and 20-site copies, so those two are paired (probable). The fuel pair is the remainder: both its copies hold 26 sites here, so nothing distinguishes them without an edit.",
+      "RESOLVED 2026-08-09: the -50..-10 values at 0x0AFD8 were never stale ign-axis sites — 0x0AFD8 is a TEMPERATURE axis, -50..200 C, and there are four copies (0x0AFD8, 0x0B022, 0x0B92C, 0x0B976), one per compensation table, each followed by a load/Effcy axis. RESOLVED 2026-08-11, in two steps. The copies are NOT identical — 'identical' came from comparing only their first values, which are all -50. They hold 26, 26, 18 and 20 used sites on this car and 6, 18, 8 and 10 on the 4.0-litre. That pinned the ignition pair by stale-column boundary: Ign AT Comp goes flat at column 18 against the only 18-site copy (0x0B92C), Ign ET Comp at column 20 against the only 20-site copy (0x0B976), both probable. Checklist save 10 then closed the fuel pair by controlled edit: moving Fuel AT Comp's first breakpoint -50 to -45 moved 0x0AFD8 and nothing else, confirming it, and 0x0B022 is Fuel ET Comp's as the only other 26-site copy. All four attributed; only Fuel ET and the ignition pair are short of a direct edit.",
       "RESOLVED 2026-08-09: the Ign Main Load axis's true storage is 0x0AF84, the 11-slot record after the ign RPM axis, with ALL ZERO meaning the 21-site 0-200 default (which cannot fit 11 slots). Found because the old tail-of-temp-axis read at 0x0AFE2 broke on the factory and 4.0-litre files; the 4.0 tune stores a real 8-site axis at 0x0AF84 and the factory ign table holds exactly 21 rows of 10.0 deg with garbage from row 21 on. Every Z4 read had been right for the wrong reason. Residual (candidate, one screenshot settles it): whether a non-lineage COMP table with an all-zero load allocation displays one row in ECU Manager, as the single-site reading says, or five — the 4.0 tune's Fuel AT Comp holds a uniform 0.2 in rows 1-10 that is stale under the single-site reading and live under a five-row one.",
       "Where each axis's site COUNT is stored, STILL OPEN after save 8 (2026-08-09): changing a breakpoint's value located the axis (see Fuel Main x_axis) but not the count — a value edit is not a site add/remove. And the count matters little: the ascending-run heuristic reproduces every observed table. Locating it needs an actual delete-site operation, which in ECU Manager's UI is easy to confuse with delete-gauge (which removes the whole table); low priority, parked.",
       "RESOLVED 2026-08-09 by checklist save 7: Ign AT Comp is at 0x04461 and Ign ET Comp at 0x0457F — NOT the 0x02FDE zero field this question nominated, which is a fuel compensation and remains unnamed (see its fields[] entry, and the naming attempt retracted there). The save also corrected the premise: Ign AT Comp is not all zeros. The screenshots only showed the cold corner; the hot side holds real load-progressive knock protection, -0.5 deg at +50 C growing to -9.0 at +120 C full load. Ign ET Comp's USED region genuinely is zero, and its stale rows 5-10 are now the leading suspect for the logged warm-up advance — see the open question below. Still open: which of the four identical temperature-axis copies each comp table reads. Adjacency did not settle it, because the comp tables and the axis copies are in different regions.",
