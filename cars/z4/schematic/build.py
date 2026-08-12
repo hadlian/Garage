@@ -46,7 +46,7 @@ from render.page import document
 from render.style import stylesheet
 from parsers.motec_pdm import parse_pdm, OPS, OPS_SOURCE, SYMBOL, UNARY_TEXT
 from parsers.motec_c1212 import parse_dash
-from parsers.motec_e35 import parse_ecu, ANCHORS, ANCHOR_MAX, DSET_COUNT, DSET_LEN
+from parsers.motec_e35 import parse_ecu, ANCHORS, DSET_COUNT, DSET_LEN
 SOURCE = ROOT / "source"
 DOCS = ROOT / "docs"
 # Offset maps describe FORMATS, not cars: e35_map.json is the layout of ECU
@@ -118,13 +118,14 @@ MAPS = [("e35_map.json", "M800 calibration", "M800_CHECKLIST.md"),
 
 
 def render_input_pins():
-    """The pinout, from data/ — the one thing on this page nothing parsed.
+    """The pinout. The pin column is DECODED from the calibration.
 
-    It is transcription from photographs of ECU Manager, so it is drawn with
-    that said out loud rather than sitting alongside decoded data looking the
-    same. The Filter and Diag columns ARE checkable against the calibration and
-    are checked, by test_input_pins.py beside this file; the pin column is not
-    checkable by anything and says so.
+    It was transcription from photographs until 2026-08-11, and that went wrong
+    in the way transcription does: the photographs were of a test save whose
+    pins had been reassigned, and sixteen channels were written down as the
+    car's. The pins now come out of the file itself, so the page cannot be
+    wrong about which calibration it is describing. What is still read off a
+    screen is the calibration NAME, the default and the warn thresholds.
     """
     p = ROOT / "data" / "m800_input_pins.json"
     if not p.exists():
@@ -152,15 +153,12 @@ def render_input_pins():
                      f'<td class=m>{col(c.get("diag_lo"))} / {col(c.get("diag_hi"))}</td>'
                      f'</tr>')
     dbl = d.get("double_assignments") or {}
-    warn = (f'<div class="note w"><b>Two pins are assigned twice.</b> {esc(dbl.get("what",""))} '
-            f'{esc(dbl.get("why_it_matters",""))} <b>How to settle it:</b> '
-            f'{esc(dbl.get("how_to_settle",""))}</div>') if dbl else ""
+    warn = (f'<div class="note w"><b>{esc(dbl.get("what",""))}</b> '
+            f'{esc(dbl.get("why_it_matters",""))}</div>') if dbl else ""
     x = d.get("cross_check") or {}
     return (f'<h3 class="sec">Input pinout &mdash; which pin carries which sensor</h3>'
-            f'<div class="note w"><b>This is the only transcribed data on this page.</b> '
-            f'{esc(d.get("source",""))} Everything else here was parsed out of a file; '
-            f'this was read off a screen by eye, and a previous pass at it was wrong in '
-            f'almost every analog assignment.</div>'
+            f'<div class="note i"><b>The pin column is decoded, not transcribed.</b> '
+            f'{esc(d.get("source",""))}</div>'
             f'<div class="note i"><b>What corroborates it.</b> {esc(x.get("filter_column",""))} '
             f'{esc(x.get("diag_columns",""))} <b>{esc(x.get("what_it_does_NOT_prove",""))}</b></div>'
             + warn +
@@ -915,7 +913,7 @@ touched.</div>
 <table><thead><tr><th>File</th><th>Channels</th><th></th></tr></thead>
 <tbody>{peer_rows}</tbody></table>
 
-<div class="note w">{ECU_NARR['channel_names'].format(n_anchors=len(ANCHORS), anchor_max=ANCHOR_MAX, anchor_list=esc(', '.join(f'{k}={v}' for k, v in sorted(ANCHORS.items()))))}</div>
+<div class="note w">{ECU_NARR['channel_names'].format(n_anchors=len(ANCHORS), anchor_max=26, anchor_list=esc(', '.join(f'{k}={v}' for k, v in sorted(ANCHORS.items()))))}</div>
 <table><thead><tr><th>#</th><th>ID</th><th>Channel</th><th></th></tr></thead>
 <tbody>{ecu_rows}</tbody></table>
 
@@ -945,11 +943,13 @@ This is the part of the M800 configuration that is verifiable from the files pre
 <div class="note i">Both remaining gaps close by opening
 <code>{esc(ECU_FILE)}</code> in <code>ECU Manager 3.5</code>, and
 neither can be closed by more work on the binary.
-<b>1 &mdash; the logging / telemetry channel screen</b> lists the {this_n} channels above in
-order, which confirms or kills this whole reading in one look and names every entry past
-id&nbsp;{ANCHOR_MAX}. <b>2 &mdash; the sensor and auxiliary output setup screens</b> give the
-pinout: which analog input carries which sensor, what each auxiliary output drives. Export or
-screenshot either and this section can be rebuilt from fact instead of inference.</div>
+<b>Both were opened on 11 Aug 2026, and both closed.</b> The Custom Data Sets
+screen confirmed the channel list and its zero-based ids; the Input Pins Setup screens gave
+the pinout &mdash; and then the pinout turned out to be in the file all along, one byte per
+channel at <code>0x08932</code>, so this section is now rebuilt from the calibration rather
+than from either screen. What remains needs neither: id&nbsp;391 is past the end of the
+extracted name run, and the digital/switch input FUNCTION table has no known offset, since
+the save that was thought to have located it was reassigning pins instead.</div>
 <div class="note w">{ECU_NARR['why_not_differencing']}</div>
 
 <h2>Binary offset maps</h2>

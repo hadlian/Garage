@@ -137,19 +137,9 @@ Ign MAP Comp (deg)  —  5 x 26 sites
 *status: confirmed; axes as recorded in the map — see calibration_tables*
 
 ```
-Ign Main (deg BTDC)  —  21 x 20 sites
+Ign Main (deg BTDC)  —  11 x 20 sites
              RPM
   Load %       0    500   1000   1500   2000   2500   3000   3500   4000   4500   5000   5500   6000   6500   7000   7500   8000   8500   9000   9500
-     200    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     190    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     180    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     170    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     160    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     150    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     140    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     130    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     120    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   22.5   22.5
-     110    20.0   20.0   20.0   20.0   20.0   22.0   22.0   22.0   22.0   22.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   25.0   23.5   23.5
      100    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
       90    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
       80    11.0   11.0   15.0   15.0   17.0   19.0   21.0   24.0   26.0   27.0   28.0   28.0   28.0   28.0   28.0   28.5   29.0   29.0   29.0   27.0
@@ -181,9 +171,8 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 | Unidentified 20x11 fuel-ish table, RPM-indexed (schema-typed, screen NOT found) | `0x057B4` | candidate | 0x3C 0x2E 0x24 0x1F 0x1B 0x18 0x15 0x13 0x12 0x11 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
 | Ign Comp 2 / Comp 1 / EMAP Comp — three one-row tables, REVERSED menu order | `0x047BB` | confirmed | 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
 | Gear Comp — per-gear ignition trim | `0x05265` | confirmed | 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 |
-| Digital and switch input function table | `0x08933` | probable | 0x07 0x03 0x02 0x04 0x0C 0x0E 0x00 0x00 0x00 0x00 0x0F 0x08 0x0D |
-| Unattributed — analog input config bytes moved by SensorTest | `0x08944` | candidate | 0x05 |
-| Input filter array — one byte per channel, index = channel id - 2 | `0x08973` | confirmed | 0x03 0x03 0x08 0x0A 0x08 0x08 0x01 0x01 0x0A 0x0A 0x05 0x05 0x02 0x05 |
+| Input resource assignment — THE PINOUT, one byte per channel at 0x08932 + channel id | `0x08933` | confirmed | 0x07 0x03 0x02 0x04 0x0C 0x0E 0x00 0x00 0x00 0x00 0x0F 0x08 0x0D 0x00 0x00 0x00 0x00 0x05 0x00 0x10 0x21 0x22 0x23 0x24 0x25 0x26 0x00 0x00 0x07 0x09 0x0B 0x00 0x00 0x06 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x11 0x12 0x13 0x14 0x00 0x00 |
+| Input filter array — one byte per channel, index = channel id - 1 | `0x08973` | confirmed | 0x03 0x03 0x08 0x0A 0x08 0x08 0x01 0x01 0x0A 0x0A 0x05 0x05 0x02 0x05 |
 | Input Diag Lo / Diag Hi arrays (millivolts), sentinel 0x8000/0x7FFF when unset | `0x08B36` | probable | 100 100 100 100 100 100 32768 32768 32768 32768 100 100 100 32768 32768 32768 32768 64536 32768 100 32768 32768 32768 32768 32768 32768 32768 32768 100 100 100 32768 32768 0 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 32768 0 0 0 0 0 0 0 4900 4900 4900 4900 4900 4900 32767 32767 32767 32767 4900 4900 4900 32767 32767 32767 32767 6000 32767 4900 32767 32767 32767 32767 32767 32767 32767 32767 4900 4900 4900 32767 32767 6000 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 32767 0 0 0 0 0 0 0 |
 | Lambda sensor setting, per sensor | `0x0603E` | probable | 0x08 0x08 |
 | Lambda block, second paired value | `0x06046` | candidate | 0x64 0x64 |
@@ -194,13 +183,10 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 
 ## Custom data sets (channel selection)
 
-79 entries across 5 populated sets. Names shown only where anchored (id ≤ 26); the log-derived telemetry pairs in `formats/m800_channels.json` use a DIFFERENT id space and deliberately do not name these.
+79 entries across 2 populated sets. Ids are ZERO-BASED into ECU Manager's own channel list (`formats/e35_names.json`) — id 0 is RPM. Ids past the end of that run stay bare rather than being guessed at.
 
-- set 0: 0, 391, 2·Throttle Pos, 3·Manifold Pres, 4·Air Temp Inlet, 5·Engine Temp, 6·Lambda 1, 7·Lambda 2, 8·Exhaust Pres, 10·Baro Pres, 11·Fuel Temp, 12·Fuel Pres, 13·Eng Oil Temp, 18·Gear Pos Volts, 20·Exhaust Temp 1 (Obsolete), 21·Exhaust Temp 2 (Obsolete)
-- set 1: 22·User 1, 34, 35, 36, 37, 58, 59, 56, 57, 54, 55, 75, 76, 77, 78, 80
-- set 2: 94, 95, 96, 97, 5·Engine Temp, 6·Lambda 1, 108, 109, 311, 69, 70, 117, 136, 137, 138, 139
-- set 4: 140, 141, 142, 143, 115, 116, 120, 68, 66, 244, 245, 193, 194, 195, 196, 197
-- set 5: 198, 199, 200, 201, 202, 206, 220, 221, 222, 223, 224, 225, 226, 30, 31
+- set 0: 0·RPM, 391, 2·Manifold Pressure, 3·Inlet Air Temp, 4·Engine Temp, 5·Lambda 1, 6·Lambda 2, 7·Exhaust Man Pressure, 8·Mass Air Flow, 10·Fuel Temp, 11·Fuel Pressure, 12·Oil Temp, 13·Oil Pressure, 18·Gear Sensor Voltage, 20·Gear Shift Force, 21·Exhaust Gas Temp 1, 22·Exhaust Gas Temp 2, 34·User Channel 1, 35·User Channel 2, 36·User Channel 3, 37·User Channel 4, 58·Battery Voltage, 59·ECU Internal Temp, 56·Left Ground Speed, 57·Right Ground Speed, 54·Left Drive Speed, 55·Right Drive Speed, 75·Drive Speed, 76·Ground Speed, 77·Wheel Slip, 78·TC Slip Aim Value, 80·TC Launch Aim RPM, 94·La1 Short Term Trim, 95·La2 Short Term Trim, 96·La1 Long Term Trim, 97·La2 Long Term Trim, 5·Lambda 1, 6·Lambda 2, 108·Fuel Cut Level Total, 109·Ign Cut Level Total, 311·Knock 3, 69·Load Point, 70·Efficiency Point, 117·Fuel Used, 136·Aux Out1 Duty Cycle, 137·Aux Out2 Duty Cycle, 138·Aux Out3 Duty Cycle, 139·Aux Out4 Duty Cycle
+- set 1: 140·Aux Out5 Duty Cycle, 141·Aux Out6 Duty Cycle, 142·Aux Out7 Duty Cycle, 143·Aux Out8 Duty Cycle, 115·Fuel Actual Pulse W, 116·Fuel Effective PW, 120·Fuel Inj Duty Cycle, 68·Gear, 66·Sync Relative Position, 244·Fuel 2 Indiv Trim, 245·Fuel 3 Indiv Trim, 193·Error Group 13, 194·Error Group 14, 195·Error Group 15, 196·Error Group 16, 197·Error Group 17, 198·Error Group 18, 199·Error Group 19, 200·Error Group 20, 201·Error Group 21, 202·Error Group 22, 206·Error Group 26, 220·Fuel Second Offset, 221·Fuel Second Percent, 222·Fuel MAP Comp, 223·Fuel EMAP Comp, 224·Fuel BAP Comp, 225·Fuel AT Comp, 226·Fuel ET Comp, 30·Throttle Pos Driver, 31·Throttle Pos Driver2
 
 ## Schema-typed structures — the exe's map of this file
 
@@ -437,11 +423,10 @@ Ign Main (deg BTDC)  —  21 x 20 sites
 - `0x00FDA` Unattributed — 8-value RPM-shaped curve after the Lambda Table: an idle-target-RPM-vs-temperature curve, or another small 1-D RPM function; one ECU Manager screen showing 825/882 would name it
 - `0x0106E` Unattributed — lambda-shaped pair before Ign Main: aim-related per-sensor values, or the tail of the lambda block
 - `0x057B4` Unidentified 20x11 fuel-ish table, RPM-indexed (schema-typed, screen NOT found): the exe schema types 0x057B4 as a 20x11 u8 x0.1 table (range 0..25); only ROW 0 is used, 10 sites, decaying with RPM: 6.0, 4.6, 3.6, 3.1, 2.7, 2.4, 2.1, 1.9, 1.8, 1.7 on the Z4 line, paired with the 10-site RPM axis at 0x0BD8E.
-- `0x08944` Unattributed — analog input config bytes moved by SensorTest: checklist save 2 (Z4 SensorTest, 2026-08-09 — chained off DigTest, isolated by diffing against it): three runs. 0x08944-46: 05->0b, 10->03. 0x08954: 06->08. 0x08968-6B: 11 12 13 14 -> 15 16 17 18, four consecutive bytes each +4. All inside the input-configuration region, just before the filter array. The lambda byte 0x0603E did NOT move, so LA1 Sensor Type either was not changed in this save or does not live there.
 - `0x06046` Lambda block, second paired value: 0x64 0x64 (100/100) on every Z4 tune including Frank.e35, 00 00 on the 4.0 litre, 00 00 factory. Same 16-byte block as the field above and paired the same way.
-- `0x00330` Unattributed - moved with the aux 5 edit: REVISED: it tracks the LAMBDA configuration, not the aux table. Its zero state coincides with 0x0603E being zero in both files where that happens, which the aux-parameter-block reading does not explain. Weak, though: two files is a thin correlation, and the retired reading rested on a file that no longer exists. What it is not, either way, is a global checksum — most edits leave it alone.
+- `0x00330` Unattributed - moved with the aux 5 edit: REVISED AGAIN 2026-08-11, and the previous revision was wrong. Checklist save 3 recreated the aux 5 edit that had been lost, and this byte moved 0x1E -> 0x10 — exactly the value the original, supposedly unverifiable evidence recorded. So it moves for the AUX edit and for the LAMBDA edit (0x1E -> 0x00), which kills the 'it tracks the lambda configuration' reading I substituted when only the lambda pair was on disk. One byte responding to two unrelated configuration changes, with a different value each time, looks like a count or a packed field over the configured resources rather than a parameter of either. Still a candidate; what it is not, on the evidence of every other diff, is a global checksum.
 - `0x06FD5` Unattributed - toggles 0x00 <-> 0x03: possibly UI or display state rather than calibration; low priority
 
 ## Coverage — the honest numbers
 
-NAMED regions — the map's fields, tables and axes — account for **6827 of 73728 bytes (9.3%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43625 bytes (59.2%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.
+NAMED regions — the map's fields, tables and axes — account for **6833 of 73728 bytes (9.3%)**. Adding the schema's typed-but-unnamed records brings the structurally understood share to **43631 bytes (59.2%)**. The rest is the IO/comms region the checklist saves cover, record families the schema extraction window missed, and padding. Typed is not named: a schema record answers 'what shape and scale', a name still needs a screenshot or an edit.

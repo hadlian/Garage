@@ -15,7 +15,7 @@ still renders raw, and says so.
 import json
 import pathlib
 
-from parsers.motec_e35 import ANCHOR_MAX, parse_master_chl, read_mapped
+from parsers.motec_e35 import channel_name, read_mapped
 from . import kv, table, note
 
 FORMATS = pathlib.Path(__file__).parents[1] / "formats"
@@ -89,15 +89,15 @@ def _io_sections(io, aux_names):
 
     flt = next((r for n, r in io.items() if n.startswith(FILTER_FIELD)), None)
     if flt and flt["values"]:
-        chl, base = parse_master_chl(), flt["index_base"]
+        base = flt["index_base"]
         secs.append(table(
             "Input filters", ["Channel id", "Channel", "Filter", "Status"],
-            [[base + i, chl.get(base + i, "") if base + i <= ANCHOR_MAX else "",
-              v, flt["status"]] for i, v in enumerate(flt["values"])],
+            [[base + i, channel_name(base + i, ""), v, flt["status"]]
+             for i, v in enumerate(flt["values"])],
             note="The Input Pins Setup Filter column, stored per channel at "
-                 "index = channel id - 2 (confirmed, matched 9/9 on configured "
-                 "channels). Names resolve against the master channel list, "
-                 "trustworthy to id 26; the array's full length is open — this "
+                 "index = channel id - 1 (confirmed, matched 9/9 on configured "
+                 "channels). Names resolve against ECU Manager's own channel "
+                 "list, zero-based; the array's full length is open — this "
                  "span is what the screenshot matched."))
 
     diag = next((r for n, r in io.items() if n.startswith(DIAG_FIELD)), None)

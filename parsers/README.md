@@ -107,11 +107,21 @@ sibling tunes to survey, and it takes that as an argument rather than reaching
 for one, because which tunes are siblings is a fact about a car. Anything a
 parser cannot learn from the file in front of it belongs in the caller.
 
-**Formats can genuinely depend on each other.** `motec_c1212` imports `ANCHORS`
-from `motec_e35`, and that is not laziness: the C1212 and the M800 share a
-channel id space — id 1 resolves to RPM and id 5 to Engine Temp on both,
-confirmed against the dash's own channel records. The M800's anchor list
-therefore names dash ids that the dash never stores as text.
+**Formats can genuinely depend on each other** — but check *which* space you are
+in. `motec_c1212` imports `ANCHORS` from `motec_e35`, and that import is still
+correct, because `ANCHORS` is the **dash's** 1-based space: dash id 1 is RPM,
+id 5 Engine Temp, confirmed against the dash's own channel records.
+
+What was wrong until 11 Aug 2026 is the sentence that used to sit here — that
+the two devices *share* that space. They do not. The **M800's** ids are
+**0-based** into ECU Manager's own list: `.e35` id 1 is Throttle Position, and
+RPM is id 0. The two lists also diverge past id 16, where ECU Manager inserts
+Vertical G Force and expands two obsolete exhaust-temperature entries into
+eight. Both faults hid behind the same thing — the head of both lists is
+MoTeC's standard order, so every anchor anyone checked agreed.
+
+Use `channel_name()` for an `.e35` id and `ANCHORS` / `parse_master_chl()` for a
+dash id. They are one apart at the head and unrelated further out.
 
 ## Why parse rather than read documentation
 

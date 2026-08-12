@@ -209,6 +209,27 @@ check("renaming changes nothing else",
       rounded(e35.read_tables(renamed)["Fuel Main"]["rows"]),
       rounded(fuel["rows"]))
 
+# ------------------------------------------------- channel naming is 0-based
+# The .e35's ids index ECU Manager's own list from ZERO. This was 1-based
+# master.chl until 2026-08-11 — the DASH's list — which is off by one AND
+# diverges past id 16. Both faults hid because the two lists share a head, so
+# these checks deliberately pin ids on BOTH sides of the divergence.
+check("id 0 is RPM, and is a real channel rather than 'not established'",
+      e35.channel_name(0), "RPM")
+check("id 1 is Throttle Position, NOT RPM — this is the off-by-one",
+      e35.channel_name(1), "Throttle Position")
+check("id 16 is Vertical G Force — the entry master.chl does not have here",
+      e35.channel_name(16), "Vertical G Force")
+check("id 21 is Exhaust Gas Temp 1, past the divergence",
+      e35.channel_name(21), "Exhaust Gas Temp 1")
+check("ids past the extracted run stay unnamed rather than guessed",
+      e35.channel_name(391), None)
+check("the dash's space is kept separate and still 1-based",
+      e35.ANCHORS.get(1), "RPM")
+_named = sum(1 for s in e35.parse_datasets(data) for i in s["ids"]
+             if e35.channel_name(i))
+check("78 of the 79 selected channels resolve", _named, 78)
+
 # ------------------------------------------- the name vocabulary stays unbound
 # formats/e35_names.json is ECU Manager's own name strings, and the one thing
 # it must never grow is an offset. Binding the Nth name to the Nth parameter

@@ -11,7 +11,7 @@
     "26": "Bat V"
   },
   "anchor_evidence": "validated 6/6 against ChannelId/Caption pairs in ECU Manager's Layouts/Z4.cml",
-  "caution": "Names above anchor_max are NOT trustworthy for the M800: master.chl is the dash master list and diverges from ECU Manager's internal table past roughly id 26. Both open with MoTeC's standard channel order, which is why the head agrees. The builder publishes names only up to anchor_max.",
+  "caution": "THIS IS THE DASH'S LIST, 1-BASED, and as of 2026-08-11 it is no longer used to name M800 channels at all. It is master.chl from the Dash Manager install; the anchors are genuine and were validated 6/6 against ECU Manager's Layouts/Z4.cml, which is a DASH layout. Two things make it wrong for the .e35: the M800's channel ids are 0-based (its id 1 is Throttle Position, not RPM), and the two lists diverge past id 16 where ECU Manager inserts Vertical G Force and expands two obsolete Exhaust Temp entries into eight. Both lists open with MoTeC's standard order, which is why every anchor checked at the head agreed and neither fault showed. For .e35 ids use parsers.motec_e35.channel_name, which reads formats/e35_names.json 0-based.",
   "names": {
     "1": "Engine RPM",
     "2": "Throttle Pos",
@@ -214,5 +214,6 @@
       "1505": "Ign Overall Trim",
       "7837": "Sync Relative Position"
     }
-  }
+  },
+  "superseded_for_m800": "anchor_max existed because nobody knew which list the .e35 indexed, so naming stopped at the furthest validated anchor. That was the right call on the evidence and it cost 61 of the Z4's 79 selected channels their names; 78 of 79 resolve now."
 }

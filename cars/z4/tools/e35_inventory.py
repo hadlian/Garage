@@ -20,8 +20,8 @@ HERE = pathlib.Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[3]))
 sys.path.insert(0, str(HERE.parent))
 from e35_tables import fmt_table
-from parsers.motec_e35 import (ANCHOR_MAX, aux_function_names, block_state,
-                               load_schema, parse_datasets, parse_master_chl,
+from parsers.motec_e35 import (aux_function_names, block_state, channel_name,
+                               load_schema, parse_datasets,
                                read_block, read_mapped, read_tables)
 
 FORMATS = HERE.parents[3] / "formats"
@@ -88,7 +88,6 @@ def main():
     fields = read_mapped(data)
     tables = read_tables(data)
     sets = parse_datasets(data)
-    chl = parse_master_chl()
 
     print(f"# M800 calibration inventory — {fields['Config name string']['values'][0]}")
     print()
@@ -151,14 +150,14 @@ def main():
     print()
     total_ids = sum(len(s["ids"]) for s in sets)
     print(f"{total_ids} entries across {sum(1 for s in sets if s['ids'])} populated sets. "
-          f"Names shown only where anchored (id ≤ {ANCHOR_MAX}); the log-derived "
-          f"telemetry pairs in `formats/m800_channels.json` use a DIFFERENT id space "
-          f"and deliberately do not name these.")
+          f"Ids are ZERO-BASED into ECU Manager's own channel list "
+          f"(`formats/e35_names.json`) — id 0 is RPM. Ids past the end of that "
+          f"run stay bare rather than being guessed at.")
     print()
     for s in sets:
         if not s["ids"]:
             continue
-        shown = [f"{i}·{chl[i]}" if 0 < i <= ANCHOR_MAX and i in chl else str(i)
+        shown = [f"{i}·{channel_name(i)}" if channel_name(i) else str(i)
                  for i in s["ids"]]
         print(f"- set {s['n']}: {', '.join(shown)}")
     print()

@@ -6,10 +6,16 @@ channel, sensor or output name as text. Everything known about it was won by
 controlled edit: change one setting in ECU Manager, Save As, diff. The offsets
 and the evidence are in formats/e35_map.json.
 
-Channel names are resolved against MoTeC's master list, committed as
-formats/m800_channels.json, and are only trustworthy to id 26 — past the
-furthest validated anchor that list and ECU Manager's internal table stop
-agreeing. Do not extend it without a new anchor.
+Channel names come from ECU Manager's own list, mined out of WinEMP.exe into
+formats/e35_names.json, and the .e35's channel ids index it ZERO-BASED: id 0 is
+RPM. That resolves 78 of this car's 79 data-set entries.
+
+It used to resolve 17. Names were taken from MoTeC's master.chl — the DASH's
+list, and 1-based — which agrees with ECU Manager's for the first sixteen
+entries and then diverges, so naming had to stop at id 26 and everything past
+it printed as a bare number. Both the off-by-one and the divergence were
+invisible while only the head was checked. Anything holding an .e35 id belongs
+in channel_name(); ANCHORS and parse_master_chl are the dash's space.
 """
 import json, pathlib, re, struct
 
@@ -25,17 +31,55 @@ EMPTY = 0x7FFF
 CHANNELS_JSON = FORMATS / "m800_channels.json"
 _CH = (json.loads(CHANNELS_JSON.read_text(encoding="utf-8"))
        if CHANNELS_JSON.exists() else {})
-# Names are published only up to ANCHOR_MAX: past the furthest validated anchor
-# the dash master list and ECU Manager's internal table stop agreeing.
+# ANCHORS is the DASH's id space, not the M800's — 1-based, from master.chl and
+# validated against ECU Manager's Layouts/Z4.cml. motec_c1212 imports it for
+# exactly that reason. Do NOT resolve an .e35 channel id through it: the two
+# spaces differ by one, and the head of the two lists agreeing is what hid that
+# for months. dash id 1 is RPM; .e35 id 1 is Throttle Position.
 ANCHOR_MAX = _CH.get("anchor_max", 26)
 ANCHORS = {int(k): v for k, v in (_CH.get("anchors") or
                                   {"1": "RPM", "3": "MAP", "4": "Air Temp",
                                    "5": "Engine Temp", "6": "Lambda 1",
                                    "26": "Bat V"}).items()}
 
+# ECU Manager's own channel list, mined from WinEMP.exe. This is the M800's id
+# space and it is ZERO-BASED: id 0 is RPM. See formats/e35_map.json,
+# channel_id_base, for the evidence — a Custom Data Sets screenshot resolving
+# 16 of 18 rows, the diag arrays' channel order, the Input Pins "Other" tab's
+# row order, and the pin array decoding 25 of 25 assignments through it.
+NAMES_JSON = FORMATS / "e35_names.json"
+
+
+def _channel_list():
+    if not NAMES_JSON.exists():
+        return []
+    for run in json.loads(NAMES_JSON.read_text(encoding="utf-8")).get("runs", []):
+        if run["names"][:1] == ["RPM"]:
+            return run["names"]
+    return []
+
+
+CHANNELS = _channel_list()
+
+
+def channel_name(cid, default=None):
+    """.e35 channel id -> name. Zero-based into ECU Manager's own list.
+
+    Returns `default` past the end of the extracted run rather than guessing;
+    this car's data sets reach id 391 while the run holds 376 names, so a
+    handful still come out bare, and bare is the honest answer for those.
+    """
+    return CHANNELS[cid] if 0 <= cid < len(CHANNELS) else default
+
 
 def parse_master_chl(path=None):
-    """id -> channel name, from the committed reference derived from master.chl."""
+    """id -> channel name in the DASH's 1-based space, from master.chl.
+
+    Kept for the dash and for provenance. It was used to name .e35 channels
+    until 2026-08-11 and was wrong to be — off by one, and diverging outright
+    past id 16, which is why naming had to stop at ANCHOR_MAX. Use
+    channel_name() for anything holding an .e35 id.
+    """
     return {int(k): v for k, v in (_CH.get("names") or {}).items()}
 
 
@@ -416,14 +460,15 @@ def parse_ecu(path, tunes_dir=None):
              and re.fullmatch(r"[A-Za-z][\w ]{3,}", s)
              and len(set(s.strip())) >= 5 and s != name]
     sets = parse_datasets(data)
-    chl = parse_master_chl()
     chans, n = [], 0
     for t in sets:
         for x in t["ids"]:
             n += 1
+            # id 0 is RPM, not "not established". It used to be rendered as the
+            # latter because naming was 1-based and a zero id had nowhere to go.
             chans.append({"n": n, "set": t["n"], "id": x,
-                          "name": chl.get(x, "") if 0 < x <= ANCHOR_MAX else "",
-                          "beyond": x > ANCHOR_MAX, "zero": x == 0})
+                          "name": channel_name(x, ""),
+                          "beyond": channel_name(x) is None, "zero": False})
 
     # Sibling tunes: how many channels each selects. This is what establishes the
     # region as a user-built list rather than fixed data — the factory Start.e35
@@ -443,5 +488,5 @@ def parse_ecu(path, tunes_dir=None):
 
     return {"size": len(data), "name": name, "notes": notes, "other": ident,
             "sets": sets, "channels": chans, "peers": peers,
-            "have_chl": bool(chl)}
+            "have_names": bool(CHANNELS)}
 
