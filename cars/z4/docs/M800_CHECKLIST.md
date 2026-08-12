@@ -1,17 +1,18 @@
 # M800 mapping checklist — IO and communications
 
-Ten items, and eight are finished — each says so where it stands. Two are not: item 1, whose table is located but whose 32-value enum rests on two anchors, and item 8, which needs an actual delete-site operation and is parked as the riskiest thing on the list. Item 1 is the block immediately below; item 8 is worth doing only alongside something else.
+Eleven items, and eight are finished — each says so where it stands. Three are not: item 1, whose table is located but whose 32-value enum rests on two anchors; item 11, a free reading that would attribute two bytes CommsTest.e35 moved; and item 8, which needs an actual delete-site operation and is parked as the riskiest thing on the list. Items 1 and 11 are the block immediately below; item 8 is worth doing only alongside something else.
 
 Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU.
 
-## Next trip — save 1, the digital input functions
+## Next trip — one save and one reading
 
-One save left worth a trip. It is the last place in this map where a list-position assumption is load-bearing, and that assumption has already been wrong here once: the aux output byte was read as a position, fitted its single anchor by coincidence, and turned out to be the function NUMBER. The digital input table at 0x06FA4 is in exactly that state — located and certain, with two of its 32 values anchored and both sitting at low positions where every numbering agrees. Start from source/Z4 config 12_19_25test.e35. OPEN THE RIGHT SCREEN: Digital Input Functions, the submenu beside Auxiliary Output Functions, NOT Input Pins Setup — which is where this save landed on 9 Aug and why it spent two years described as a table it never touched.
+Two things, and only one of them is a save. SAVE 1 is the last place in this map where a list-position assumption is load-bearing, and that assumption has already been wrong here once: the aux output byte was read as a position, fitted its single anchor by coincidence, and turned out to be the function NUMBER. The digital input table at 0x06FA4 is in exactly that state — located and certain, with two of its 32 values anchored and both sitting at low positions where every numbering agrees. Start it from source/Z4 config 12_19_25test.e35, and OPEN THE RIGHT SCREEN: Digital Input Functions, the submenu beside Auxiliary Output Functions, NOT Input Pins Setup — which is where this save landed on 9 Aug and why it spent two years described as a table it never touched. ITEM 11 is free: a reading off CAN Setup with CommsTest.e35 open, which costs nothing and may close a question outright.
 
 | Do | Write down | What it settles |
 |---|---|---|
 | Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list, at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Save As DigFunc.e35. Do not send to the ECU. | What each of the six read BEFORE, and exactly what you set each to | Whether the stored byte is the position in ECU Manager's list or the function's own NUMBER. Only a function from the far end separates the two rules. |
 | LEAVE Dig In 1-4 ALONE. | nothing | They read Speed Measure and they are the car's four wheel-speed inputs — the input pin array independently puts those channels on Dig1-Dig4. Changing them costs the car its speed signal. |
+| Item 11 — a READING, no save. Open CommsTest.e35 (not the working tune), Communications > CAN Setup. | CAN 0's Transfer Rate and Data selector, and the same two for CAN 1 and CAN 2 | Which of 0x06FB7 and 0x07CE2 is the Data selector and which the Transfer Rate. If CAN 0 reads rate 200 both are attributed on sight, and the half of save 4 open since 9 Aug closes with no further edit. |
 
 → Spread matters more than count. Six functions bunched at the top of the list would confirm a position rule and a number rule equally well and settle nothing, which is exactly how the aux table stayed wrong.
 
@@ -249,6 +250,27 @@ Save as `AxisAttrib.e35`.
 → TEST FILE ONLY. Save 8 established that changing an axis breakpoint makes ECU Manager rewrite the table body to match the new interpolation — a table-corrupting operation on any file you would send to the ECU. Never flash this save.
 
 → While the axis editor is open, the site COUNT is on the same screen. Write down how many sites Fuel AT Comp's axis has: that is the other half of a question this map has had open since save 8.
+
+---
+
+## Item 11 — Read CAN 0's Data selector and Transfer Rate — no save needed
+
+**Screens:** Communications > CAN Setup, with CommsTest.e35 open — not the working tune
+
+OPEN CommsTest.e35, because it is the file where these fields were changed. That save moved CAN 0's address to 0x7A0 and two bytes nothing else in the repo touches: 0x06FB7 (3 -> 0) and 0x07CE2 (50 -> 200). The map has named the Data selector and the Transfer Rate as unpinned since save 4, and those two bytes are almost certainly them — 0x07CE2's BEFORE value is exactly the 'rate 50' the CAN Setup screenshot already recorded. What is missing is which byte is which, and nobody wrote down what was typed. Reading the screen supplies it. Write down all three CAN channels, not just CAN 0: the open question says these fields exist per channel, so three pairs of values would let the other two be found by stride rather than by another save.
+
+| Question | Answer |
+|---|---|
+| CAN 0 — Transfer Rate in CommsTest.e35 | if 200, then 0x07CE2 is the rate and 0x06FB7 is the Data selector |
+| CAN 0 — Data selector in CommsTest.e35 | the tracked tune reads 'ADL Dash Logger'; note what this one reads |
+| CAN 1 — Data selector and Transfer Rate | both values |
+| CAN 2 — Data selector and Transfer Rate | both values |
+
+→ If CAN 0 reads rate 200, both bytes are attributed in one look and save 4's remaining half closes with no further edit.
+
+→ If it reads 50 still, then 0x07CE2 is something else that happens to have held 50, and the pair needs a proper save with each field set to a DIFFERENT distinctive value.
+
+→ The three channels' values together are worth more than CAN 0's alone: if the fields repeat at a fixed stride, two more pairs fall out of the file without another trip.
 
 ---
 
