@@ -48,8 +48,8 @@
       "offset": "0x1124F4",
       "end": "0x117324",
       "name": "Display screen field labels",
-      "status": "probable",
-      "note": "labels at a regular 0x3E-0x44 pitch within a screen; screens separated by much larger gaps. Segmenting at 0x300 gives 4 screens, but the gap distribution is not cleanly bimodal (0x2C8 to 0x144A) so the count is threshold-dependent. Nothing in the file marks a page boundary."
+      "status": "confirmed",
+      "note": "DECODED 2026-08-12. Display field slots are 0xCC-stride records: label at +0x00, second entry's label at +0x42, entry count u16 at +0x9E. Six per page for the Number 1-6 fields, RACE at 0x1137E6 and PRACTICE at 0x115262. The earlier reading - labels at a 0x3E-0x44 pitch segmented at a 0x300 gap threshold, giving 4 screens - was measuring the pitch WITHIN a slot and mistaking slot gaps for page gaps. There are two pages. The Bottom-list labels at 0x11259E onward are a different structure: they sit at the same 0x3E-0x44 pitch but carry 0 at +0x9E, so the count field distinguishes them."
     },
     {
       "offset": "0x154400",
@@ -177,6 +177,18 @@
       "evidence": "a controlled edit setting the three alarm thresholds moved exactly three u16s, each at name-0xA6. That fixes the record base at 0x117728 and puts the name at +0xA6, which is why an earlier comparison keyed on the name position was skewed.",
       "note": "buttons and alarms share this record type; the threshold field is only meaningful for alarms."
     },
+    "DISPLAY_FIELD_SLOT": {
+      "status": "confirmed",
+      "stride": "0xCC",
+      "bases": {"RACE page Number 1-6": "0x1137E6", "PRACTICE page Number 1-6": "0x115262"},
+      "fields": [
+        "+0x00  asciiz  first entry label, upper case",
+        "+0x42  asciiz  second entry label, present only when the count is 2",
+        "+0x9E  u16     number of entries shown in this slot"
+      ],
+      "evidence": "Located by checklist save 1 (2026-08-12): adding Gear to the PRACTICE page's Number 4 field wrote GEAR at 0x1154C6+0x42 and took the u16 at 0x1154C6+0x9E from 1 to 2, with nothing else moving in the region. Both pages then decode in order against their Display Setup screens - twelve slots, twelve matches, including the counts.",
+      "unknown": "Whether a slot can hold more than two entries, and where the Gauge, Gear and Bar 1-4 fields live - only the six Number slots per page are located. The page arrays are 0x15B4 apart and nothing yet says what fills the gap."
+    },
     "PIN_CHANNEL_BINDING": {
       "status": "confirmed",
       "detail": "Each VIMCOM pin object contains a u16 channel id pointing into the CHANL_D table. The offset within the object varies (+0x156 to +0x388) because the object stream is variable-length; the rule that works is: the LAST id greater than 100 that exists in the channel table, within the pin's byte span.",
@@ -206,7 +218,7 @@
     }
   },
   "open_questions": [
-    "Which display field sits on which page. The labels segment at a 0x300 gap threshold, but the gap distribution is not cleanly bimodal and nothing in the file marks a page boundary, so the count of 4 screens is threshold-dependent.",
+    "RESOLVED 2026-08-12 by checklist save 1 (Alsense PageTest.c1212v64). The labels were being read as one flat run and segmented by gap size, which is why the count came out threshold-dependent. They are RECORDS: a display field slot is 0xCC long, with its first entry's label at +0x00, a second entry's at +0x42, and THE NUMBER OF ENTRIES IN THAT SLOT as a u16 at +0x9E. Each page holds a contiguous run of six of them for its Number 1-6 fields. RACE's array starts at 0x1137E6 and PRACTICE's at 0x115262, 0x15B4 apart. Both decode in order against the Display Setup screens: RACE reads LF Tire Pressure+FL Tire Temp, Oil Pressure, LR+RL, RF+FR, Engine Temp, RR+RR with counts 2/1/2/2/1/2, and PRACTICE reads Engine Temp, Oil Pressure, Speed, Lambda 1, Eng Oil Temp, Battery, all count 1. The save proved it by controlled edit: moving Gear onto PRACTICE's Number 4 wrote GEAR at 0x1154C6+0x42 and took that slot's count at +0x9E from 1 to 2, and nothing else in the region moved. There are TWO display pages, not the four the gap-threshold guess produced.",
     "The flag bits at CAN template +0x1FB4 upper bits and +0x1FB8. Direction is now recoverable from the channel records instead, so these matter for rate and frame format only.",
     "Built-in channel names are not stored as text anywhere in the config - only the 113 user channels are. 68 of the 154 bound CAN entries therefore stay bare ids. The ids are shared with the M800 (1 = RPM, 5 = Engine Temp resolve on both), so the M800 anchor list covers the low ones and nothing covers the rest.",
     "Byte 0 of MoTeC M800 Set 1 binds id 2 where the message starts with RPM, which is id 1 on the transmit side. The received copy is a different channel from the dash's own and which is not established.",
