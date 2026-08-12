@@ -11,10 +11,13 @@ import re, struct
 
 from . import binary
 from .binary import ascii_runs, cstr, lp_strings, GUID_RE
-# The C1212 and the M800 share a channel id space — id 1 resolves to RPM and id 5
-# to Engine Temp on both, confirmed against the dash's own channel records. So the
-# M800's anchor list names dash ids that the dash itself never stores as text.
-# A real dependency between two formats, not an accident of layout.
+# ANCHORS is the DASH's channel id space — 1-based, id 1 = RPM, id 5 = Engine
+# Temp, confirmed against the dash's own records. It is imported here because
+# this file needs exactly that, to name dash ids the dash stores no text for.
+# It is NOT the M800's space: corrected 2026-08-11, the .e35's ids are 0-BASED
+# (its id 1 is Throttle Position) and the two lists diverge past id 16. Both
+# head lists start with MoTeC's standard order, which is what hid it. Use
+# motec_e35.channel_name for an .e35 id and this for a dash id.
 from .motec_e35 import ANCHORS
 
 
@@ -164,6 +167,16 @@ def parse_dash(path):
     # whose records are width 1. Caught by counting rendered layout cards before
     # and after. A filter that removes a real message is worse than the bug it
     # fixes, so it checks for a width rather than for one particular width.
+    # SUB-ARRAYS OF 16, 0x1E0 apart, one per compound identifier — established
+    # 2026-08-12 by checklist save 3: two channels added to VCS
+    # TransmitCompound's identifier 5 landed in slots 0 and 1 of the FIFTH
+    # 16-record group. So limit=48 is exactly three identifiers' worth, and any
+    # template using a fourth is read short. Tire Pressure demonstrably is.
+    # The cap is left at 48 deliberately rather than raised on a guess: 256
+    # admits 57 more records of which 22 carry no preamble this format is known
+    # to use, and 267 admits a phantom at slot 256 in nearly every template.
+    # Raising it means understanding those 22 first. Until then the reader says
+    # when it has truncated instead of pretending it has not.
     def can_entries(base, limit=48):
         out = []
         for k in range(limit):
@@ -180,6 +193,11 @@ def parse_dash(path):
 
     for m in canmsgs:
         m["chans"] = can_entries(m["off"])
+        # Truncation is reported, not guessed: peek one 16-record sub-array PAST
+        # the cap and say so if anything width-bearing lives there. Silently
+        # short output is what let the compound template read from the wrong
+        # block for months.
+        m["truncated"] = len(can_entries(m["off"], 64)) > len(m["chans"])
 
     pairs, chan_recs = [], []
     for off, s in runs:

@@ -20,7 +20,9 @@
       "device": "MoTeC C1212 dash logger + E888 expander",
       "format": "motec_c1212",
       "file": "C1212 Alsense.c1212v64",
-      "reflects": "as-exported"
+      "reflects": "as-exported",
+      "siblings": "c1212-configs",
+      "note": "Sibling dash configs live in c1212-configs/, the same arrangement the ECU has with m800-tunes/. Added 2026-08-12 with the first one: Alsense IdTest.c1212v64, checklist save 3. The Dash Manager folder holds 47 more that this repo has never seen, including what look like earlier mapping saves (Alsense NameTest, AlsensePinTest, tire pressure) and a long dated history of this car's dash. Differencing across them is the same lever the 12 M800 tunes gave, and it has not been pulled."
     },
     "ecu": {
       "device": "MoTeC M800",
