@@ -40,8 +40,8 @@
     },
     "pwr": {
       "label": "Battery power",
-      "light": "#e34948",
-      "dark": "#e66767"
+      "light": "#571a3f",
+      "dark": "#8f286d"
     },
     "gnd": {
       "label": "Ground",

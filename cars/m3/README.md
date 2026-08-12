@@ -165,9 +165,26 @@ In rough priority order. The first is the one everything else is queued behind.
    the PDM. REV 01 reassigns D17/18 to the Racespec wideband and moves the PDM to CAN3.
 5. **Normalise the aux naming** (A15 DIG2 = "Aux2", A16 DIG3 = "Aux4", spare-aux pin 4 =
    "Dig 4", B18 AV14 = "Aux 5"/"Avi 14") before it bites during troubleshooting.
-6. **Palette collision:** PDM `pwr` (Battery power, Grey 23) and `hpo` (High power out)
-   are both `#e34948`, so they're indistinguishable in the PDM legend. The CVD validation
-   quoted in the footer predates the `pwr` entry. Give `pwr` its own colour and re-check.
+6. **Palette collision — the collision is fixed, the palette is not.** `pwr` (Battery
+   power) was `#e34948` in both legends, identical to `hpo` (High power out) at ΔE 0.00
+   in every theme and every vision. `pwr` is now plum (`#571a3f` / `#8f286d`), outside
+   the `hpo → mpo → lpo → hbpo` power-rating ramp, which keeps red. Done 12 Aug 2026.
+
+   Two things came out of measuring it, and only the first is closed:
+
+   - The footer's old figure (*worst adjacent ΔE 9.1 protan*) came from a check that
+     compared only **consecutive** legend entries, so it could never have found this —
+     `hpo` is 1st in the PDM legend and `pwr` 8th. `render/cvd.py` now compares every
+     pair (CIEDE2000, Viénot 1999 dichromacy), the footer figure is computed at build
+     time from the JSON so it cannot go stale, and `render/test_palette.py` fails the
+     suite if any legend regresses.
+   - **Still open:** measured properly, several pairs are far worse than the retired
+     figure implied. Under tritanopia `inj`/`sup` sit at ΔE 0.8 on the M150 legend and
+     `mpo`/`sup` at ΔE 0.8 on the PDM32 legend; under protanopia `ai`/`can` are at 1.65
+     in dark mode. The Z4 is no better — `abs`/`light` are ΔE 1.12 deutan. Nothing on
+     these pages depends on colour alone, so this is a scanning-speed defect rather than
+     a correctness one, but repainting to fix it changes how every pin reads on both
+     cars' pages and is a bigger decision than this question was.
 7. **Which engine is in the car — S52 or S54?** The harness sheet header says S52; the
    MoTeC package in `source/` is named `…FRANK M3 S54.m1pkg-archive`. The answer sets `redline_rpm` in
    `tools/audit_profile.json`, which is what the shift-light finding is measured against.

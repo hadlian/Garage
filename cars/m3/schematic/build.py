@@ -34,6 +34,7 @@ ECU = CAR / "ecu"                             # what the ECU is configured to do
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 import model
+from render import cvd
 from render.page import document
 from render.style import stylesheet
 from parsers import motec_m1pkg
@@ -255,6 +256,23 @@ def build(date_str=None, out=None):
     date_str = date_str or datetime.date.today().strftime("%d %b %Y").lstrip("0")
 
     l_light, l_dark = css_vars(m150["legend"], pdm["legend"])
+
+    # Measured here rather than asserted in the footer prose: the figure that used
+    # to be quoted was computed by a method that compared only *consecutive*
+    # legend entries, which is why it never caught `pwr` and `hpo` being the same
+    # colour — they sit 1st and 8th in the PDM legend. render/cvd.py compares every
+    # pair, and render/test_palette.py fails the suite if a legend regresses.
+    def closest(which, lg):
+        d, vision, k1, k2 = cvd.floor(lg)
+        return (f"on the {which} legend “{lg[k1]['label']}” and “{lg[k2]['label']}” "
+                f"are only ΔE {d:.1f} apart under {vision}opia")
+
+    palette_note = (
+        "Legend colours are checked pairwise for colour-vision deficiency at build "
+        "time (CIEDE2000 over a Viénot 1999 dichromacy simulation); the weakest "
+        f"pairs are the ones to read by text rather than colour — "
+        f"{closest('M150', m150['legend'])}, and "
+        f"{closest('PDM32', pdm['legend'])}.")
     m_cols = [("function", "fn"), ("wire", "wc"), ("note", "nt")]
     m_head = ["Function", "Wire", "Note"]
     p_cols = [("load", "fn"), ("trigger", "wc"), ("note", "nt")]
@@ -371,8 +389,7 @@ layout sheet · keypad K11 “Compressor power” is not referenced by any outpu
 <div class="kp">{''.join(f'<div class="k"><b>{esc(k["key"])}</b>{esc(k["function"])}</div>' for k in pdm['keypad'])}</div>
 
 <footer>Colour marks the signal class and is a scanning aid only — every pin carries its
-designation and function in text, so nothing depends on colour alone. Palette validated for
-colour-vision deficiency (worst adjacent ΔE 9.1 protan, normal-vision floor 19.6).
+designation and function in text, so nothing depends on colour alone. {esc(palette_note)}
 Prints to A4/Letter in two columns. Built by <code>build.py</code> from <code>data/*.json</code>.</footer>
 """)
 

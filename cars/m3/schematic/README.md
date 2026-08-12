@@ -135,6 +135,16 @@ different names, so that call stays with a human.
 ## Colour
 
 Signal class is a scanning aid only — every pin carries its designation and
-function as text, so nothing depends on colour. The palette is validated for
-colour-vision deficiency (worst adjacent ΔE 9.1 protan, normal-vision floor 19.6)
-and has a dark mode.
+function as text, so nothing depends on colour. There is a dark mode.
+
+The palette is checked for colour-vision deficiency by `render/cvd.py` — every
+pair within a legend, both themes, protanopia/deuteranopia/tritanopia, CIEDE2000
+over a Viénot 1999 dichromacy simulation. The figure in the page footer is
+computed at build time from the JSON, so it cannot go stale; `render/
+test_palette.py` fails the suite if a legend regresses.
+
+The check this replaced compared only *consecutive* legend entries, which is how
+`pwr` and `hpo` came to be the identical colour in the PDM32 legend without
+anything noticing — they are 1st and 8th in it. Fixed 12 Aug 2026. Several pairs
+are still weak under tritanopia; that is open question 6's remainder, not a
+settled result.
