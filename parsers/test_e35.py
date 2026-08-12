@@ -52,7 +52,7 @@ def rounded(rows, nd=3):
 # The corpus as of 2026-08-09. A subset check, not equality: new tunes may
 # arrive, but none of these may go missing without this test noticing.
 KNOWN = {
-    "AxisAttrib.e35", "AuxTest.e35", "DigTest.e35", "Frank.e35",
+    "AxisAttrib.e35", "AuxTest.e35", "CommsTest.e35", "DigTest.e35", "Frank.e35",
     "IgnComps.e35", "SensorTest.e35",
     "save4.e35", "Start.e35",
     "Mike Behrman....4.0....QUIET MODE....FINAL.e35 R1.e35",

@@ -1,12 +1,13 @@
 # Z4 tuning history — what the twelve tunes actually changed
 
-> **On the count.** `source/m800-tunes/` holds **18** `.e35` files as of
-> 11 Aug 2026, and the number keeps moving. Twelve are calibrations and are
+> **On the count.** `source/m800-tunes/` holds **19** `.e35` files as of
+> 12 Aug 2026, and the number keeps moving. Twelve are calibrations and are
 > what this doc analyses — the ten in the lineage below plus the two foreign
-> files. The other six (`DigTest`, `SensorTest`, `IgnComps`, `save4`,
-> `AuxTest`, `AxisAttrib`) are controlled edits for the IO and format map, not
-> tuning: Fuel Main and Ign Main are byte-identical to the current tune in all
-> six, checked, so nothing in this doc moves when another one arrives.
+> files. The other seven (`DigTest`, `SensorTest`, `IgnComps`, `save4`,
+> `AuxTest`, `AxisAttrib`, `CommsTest`) are controlled edits for the IO and
+> format map, not tuning: Fuel Main and Ign Main are byte-identical to the
+> current tune in all seven, checked, so nothing in this doc moves when another
+> one arrives.
 > `LambdaChange` is a controlled edit too, but it predates this doc and sits in
 > the lineage diagram, so it is counted among the twelve.
 
@@ -139,10 +140,15 @@ rested on Group 2 being cranking enrichment, which it is not known to be.
 > time. Three losses now, all the same shape: made in the ECU Manager folder,
 > never taken in through `add-source`.
 >
-> The habit is still live. As of 11 Aug the ECU Manager folder holds two files
-> this repo has never seen — `CommsTest.e35` and `garbage.e35`, both chained
-> off `IgnComps.e35` and both carrying real edits. Neither looks like evidence
-> worth keeping, but neither did `AxisCount2.e35` at the time.
+> The habit is still live, and checking it paid immediately. On 11 Aug the ECU
+> Manager folder held two files this repo had never seen, both chained off
+> `IgnComps.e35`. Looking before deleting was the whole point: `garbage.e35`
+> was that file with only its config name changed and was deleted, while
+> **`CommsTest.e35` turned out to be a fuller save 4 than the one committed** —
+> it moves CAN 0's address to `0x7A0` *and* two bytes nothing had ever touched,
+> which are very likely the Data-selector and Transfer Rate the map has had
+> open since 9 Aug. It is archived under `source/` (12 Aug). Neither looked
+> like evidence from its name; neither did `AxisCount2.e35`.
 > Group 1 is reproducible — it is six Fuel Main cells copied from
 > `Z4-3.4Stroker404whp.e35TC.e35` into the current tune, and
 > `tools/e35_tables.py --set` can rebuild it — so this costs a rebuild, not a
