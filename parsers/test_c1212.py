@@ -59,16 +59,26 @@ ok += 1
 # ------------------------------------------------------- what it decodes
 d = c1212.parse_dash(TRACKED)
 check("113 channel records", len(d["channels"]), 113)
-check("28 CAN templates", len(d["can"]), 28)
+# 29, not 28: TWO of them are named "VCS TransmitCompound full". The reader
+# used to dedupe by name and dropped the second, hiding a ten-binding compound.
+check("29 CAN templates, two of which share a name", len(d["can"]), 29)
+check("both VCS TransmitCompound blocks are read, at their own offsets",
+      sorted((m["off"], len(m["chans"])) for m in d["can"]
+             if m["name"] == "VCS TransmitCompound full"),
+      [(0xCE7C, 28), (0xEECC, 10)])
 check("63 pins across 2 devices",
       (sum(len(x["pins"]) for x in d["devices"]), len(d["devices"])), (63, 2))
 
-# The reader is SHORT on four templates and must say so rather than look
-# complete. 48 records is exactly three 16-record sub-arrays; see the map.
-check("truncation is reported, not hidden",
-      sorted(m["name"] for m in d["can"] if m.get("truncated")),
-      ["MoTeC M800 (V3.3+) Set 1", "PDM Output Status", "Tire Pressure",
-       "VCS TransmitCompound full"])
+# NOTHING is truncated any more. The cap was 48 slots — three 16-record
+# sub-arrays — which cut the 0xCE7C compound off at 9 records of 28 and made it
+# disagree with a Communications Setup screenshot. Raised to 160 after measuring
+# the count flat at 160, 176 and 256 across every template.
+check("no template is read short any more",
+      sorted(m["name"] for m in d["can"] if m.get("truncated")), [])
+check("the big three are now read whole",
+      sorted((m["name"], len(m["chans"])) for m in d["can"]
+             if m["name"] in ("MoTeC M800 (V3.3+) Set 1", "PDM Output Status")),
+      [("MoTeC M800 (V3.3+) Set 1", 77), ("PDM Output Status", 32)])
 
 # --------------------------------------------- display field slots, 0xCC
 # Located by checklist save 1: label at +0x00, second entry at +0x42, entry
@@ -165,7 +175,7 @@ check("only five templates carry upper bits at +0x1FB4", flagged,
       {"Display buttons PDM": 0x5A180524, "ABS_M4_0x24A Receive": 0x1C7B024A,
        "MoTeC M800 (V3.3+) Set 1": 0x1C7905F0, "Expander Inputs": 0x1F8500F0,
        "Tire Pressure": 0xF433})
-check("+0x1FB8 takes only six values across 28 templates",
+check("+0x1FB8 takes only six values across the 29 templates",
       sorted({m["flags"] for m in d["can"]}),
       [0, 170, 65536, 65591, 65597, 262301])
 # Two templates name an id that only matches after the 11-bit mask, which is
@@ -184,7 +194,40 @@ check("on every flagged template that names its id, the MASKED value is the matc
 bound = [e for m in d["can"] for e in m["chans"] if (e["src"] or e["dst"])]
 bare = [e for e in bound if not e["label"]]
 check("bound CAN entries, named and bare",
-      (len(bound), len(bound) - len(bare), len(bare)), (148, 83, 65))
-check("distinct bare built-in ids", len({(e["src"] or e["dst"]) for e in bare}), 64)
+      (len(bound), len(bound) - len(bare), len(bare)), (212, 96, 116))
+check("distinct bare built-in ids", len({(e["src"] or e["dst"]) for e in bare}), 101)
+
+# ------------------------------- the compound ordering, against the dialog
+# Communications Setup lists a compound's Transmitted Channels sub-array by
+# sub-array, and byte position ascending within each. A screenshot of CAN 2
+# section 1 on 2026-08-12 gives 16 visible names. EIGHT of the sixteen are
+# channels this file names on its own, and they land INTERLEAVED through the
+# list — positions 1, 2, 5, 6, 13, 14, 15, 16 — not clustered at one end. That
+# interleaving is what licenses reading the bare ids between them off the same
+# screenshot, and it is the check that would break first if the rule were wrong.
+vcs = [m for m in d["can"] if m["off"] == 0xCE7C][0]
+listed = [(e["src"] or e["dst"], e["label"]) for e in vcs["chans"]]
+check("the 0xCE7C compound reads 28 records in storage order", len(listed), 28)
+check("every self-named channel sits where the dialog shows it",
+      {i: lbl for i, (cid, lbl) in enumerate(listed, 1) if lbl},
+      {1: "Ground Speed", 2: "RPM", 5: "Brake Pres Rear",
+       6: "Rear Right Shock Pot", 13: "Air Temp Inlet", 14: "Coolant Pressure",
+       15: "Eng Oil Pres", 16: "Eng Oil Temp", 17: "Engine Temp",
+       20: "Fuel Pres", 21: "Fuel Temp", 24: "Lambda 1",
+       26: "Front Right Shock Pot", 27: "Rear Left Shock Pot",
+       28: "Front Left Shock Pot"})
+# The eight ids the pairing names, at the eight positions the screenshot shows
+# as Gear, Throttle Pos, G Force Long, G Force Lat, Lap Distance, Running Lap
+# Time, Lap Number, Lap Time.
+check("the eight named ids are at the positions claimed",
+      [listed[i - 1][0] for i in (3, 4, 7, 8, 9, 10, 11, 12)],
+      [124, 2, 16, 15, 125, 7231, 7050, 6022])
+# The OTHER compound, 0xEECC, is the one checklist save 3 edited, and it agrees
+# on all eight from a shorter list — an independent second reading.
+vcs2 = [m for m in d["can"] if m["off"] == 0xEECC][0]
+l2 = [(e["src"] or e["dst"], e["label"]) for e in vcs2["chans"]]
+check("the second compound agrees on the same eight ids, from 10 records",
+      (len(l2), [l2[i - 1][0] for i in (3, 4, 5, 6, 7, 8, 9, 10)]),
+      (10, [124, 2, 16, 15, 125, 7231, 7050, 6022]))
 
 print(f"{ok} checks passed")

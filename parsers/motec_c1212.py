@@ -163,11 +163,21 @@ def parse_dash(path, strict=True):
             f"strict=False to override.")
     names = [s for _, s in runs]
 
-    # CAN templates head each 0x2050-byte block in the first third of the file
-    canmsgs, seen = [], set()
+    # CAN templates head each 0x2050-byte block in the first third of the file.
+    #
+    # DEDUPE BY BLOCK, NOT BY NAME. It was `s not in seen`, and TEMPLATE NAMES ARE
+    # NOT UNIQUE: this config has TWO blocks both called "VCS TransmitCompound
+    # full", at 0xCE7C and 0xEECC, and the name filter silently dropped the second
+    # one. That is how a whole compound with ten bindings stayed invisible, and it
+    # made the map's own addresses for it (0x0EFB6 and the identifier-5 slots at
+    # 0x0F736/0x0F754) look like they belonged to no template at all. Dropping a
+    # real message because something else shares its name is the same class of bug
+    # as the width filter that deleted 0x504 and 0x525.
+    canmsgs, taken = [], []
     for off, s in runs:
-        if 0x1000 < off < 0x110000 and s not in seen and not s.startswith("ges selected"):
-            seen.add(s)
+        if 0x1000 < off < 0x110000 and not s.startswith("ges selected") \
+                and not any(o <= off < o + 0x2050 for o in taken):
+            taken.append(off)
             # CAN id lives at +0x1FB4 in the 0x2050-byte template block; the low
             # 11 bits are the base id, the upper bits are undecoded flags
             raw = struct.unpack_from("<I", data, off + 0x1FB4)[0] \
@@ -218,14 +228,20 @@ def parse_dash(path, strict=True):
     # SUB-ARRAYS OF 16, 0x1E0 apart, one per compound identifier — established
     # 2026-08-12 by checklist save 3: two channels added to VCS
     # TransmitCompound's identifier 5 landed in slots 0 and 1 of the FIFTH
-    # 16-record group. So limit=48 is exactly three identifiers' worth, and any
-    # template using a fourth is read short. Tire Pressure demonstrably is.
-    # The cap is left at 48 deliberately rather than raised on a guess: 256
-    # admits 57 more records of which 22 carry no preamble this format is known
-    # to use, and 267 admits a phantom at slot 256 in nearly every template.
-    # Raising it means understanding those 22 first. Until then the reader says
-    # when it has truncated instead of pretending it has not.
-    def can_entries(base, limit=48):
+    # 16-record group.
+    #
+    # THE CAP WAS 48 AND THAT WAS THREE IDENTIFIERS' WORTH — far too few. It cut
+    # VCS TransmitCompound full off at 9 records of 28, which is what made a
+    # Communications Setup screenshot disagree with this reader on 2026-08-12 and
+    # is how the undercount was finally caught. It was left at 48 on the grounds
+    # that 256 admitted 57 more records, 22 of them with no preamble, plus a
+    # phantom at slot 256 in nearly every template. That measurement PREDATED the
+    # width filter above, which removes exactly that junk: with the filter in
+    # place the record count is IDENTICAL at 160, 176 and 256 for all 28
+    # templates in the tracked config. So the cap is now ten identifiers, which is
+    # what the compound actually uses, and the peek reaches 256 — measured, not
+    # guessed. Nothing in this config is truncated any more.
+    def can_entries(base, limit=160):
         out = []
         for k in range(limit):
             o = base + 0x00EA + k * 0x1E
@@ -241,11 +257,10 @@ def parse_dash(path, strict=True):
 
     for m in canmsgs:
         m["chans"] = can_entries(m["off"])
-        # Truncation is reported, not guessed: peek one 16-record sub-array PAST
-        # the cap and say so if anything width-bearing lives there. Silently
-        # short output is what let the compound template read from the wrong
-        # block for months.
-        m["truncated"] = len(can_entries(m["off"], 64)) > len(m["chans"])
+        # Truncation is still reported rather than assumed away. The peek runs to
+        # 256 because that is how far the count was measured flat; if a config
+        # ever binds past ten identifiers this fires instead of reading short.
+        m["truncated"] = len(can_entries(m["off"], 256)) > len(m["chans"])
 
     pairs, chan_recs = [], []
     for off, s in runs:
