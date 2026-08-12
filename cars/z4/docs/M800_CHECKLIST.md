@@ -1,6 +1,6 @@
 # M800 mapping checklist — IO and communications
 
-Ten items. Six are done — 1 is partly done, and 3, 5, 6, 7 and 9 are answered; each says so where it stands. What is left worth a trip is the block immediately below.
+Ten items, and eight are finished — each says so where it stands. Two are not: item 1, whose table is located but whose 32-value enum rests on two anchors, and item 8, which needs an actual delete-site operation and is parked as the riskiest thing on the list. Item 1 is the block immediately below; item 8 is worth doing only alongside something else.
 
 Nothing here touches the fuel or ignition tables except item 6, which touches exactly one cell of one on purpose, and item 8, which reshapes an axis and must never be sent to the ECU.
 
@@ -10,7 +10,7 @@ One save left worth a trip. It is the last place in this map where a list-positi
 
 | Do | Write down | What it settles |
 |---|---|---|
-| Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list, at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Save As Z4 DigFunc.e35. Do not send to the ECU. | What each of the six read BEFORE, and exactly what you set each to | Whether the stored byte is the position in ECU Manager's list or the function's own NUMBER. Only a function from the far end separates the two rules. |
+| Set the six Sw In slots to six DIFFERENT functions, spread ACROSS the list, at least one from the far end (Start/Stop Switch, Pulse Measure (Scaled), Monitor). Save As DigFunc.e35. Do not send to the ECU. | What each of the six read BEFORE, and exactly what you set each to | Whether the stored byte is the position in ECU Manager's list or the function's own NUMBER. Only a function from the far end separates the two rules. |
 | LEAVE Dig In 1-4 ALONE. | nothing | They read Speed Measure and they are the car's four wheel-speed inputs — the input pin array independently puts those channels on Dig1-Dig4. Changing them costs the car its speed signal. |
 
 → Spread matters more than count. Six functions bunched at the top of the list would confirm a position rule and a number rule equally well and settle nothing, which is exactly how the aux table stayed wrong.
@@ -21,7 +21,7 @@ One save left worth a trip. It is the last place in this map where a list-positi
 
 ## Protocol
 
-1. Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file: Z4 SensorTest.e35 was chained off Z4 DigTest.e35 and had to be isolated by diffing against that instead of the baseline. Save new tunes into source/m800-tunes/.
+1. Always start from the same baseline — source/Z4 config 12_19_25test.e35. Never chain edits off a previous test file: SensorTest.e35 was chained off DigTest.e35 and had to be isolated by diffing against that instead of the baseline. Save new tunes into source/m800-tunes/.
 2. Give every field in a save a DIFFERENT value. The diff shows one run per field; you match run to field by the value you typed. Same value twice and the two runs become indistinguishable.
 3. Write down what each field read BEFORE you change it. The before/after pair is what pins an ENCODING rather than merely locating a byte — save 7's 2.5 stored as 0x05 is what gave Ign AT Comp its s8 x0.5 scale, which the after value alone could not. But one pair is not always enough, and the aux table is the standing warning: aux 5's 101-to-0 pair (0x0B to 0x01) fits the function-number rule AND the retired list-position rule equally well, because 101 - 90 and 101's index in the function list are the same number. When a single anchor can be read two ways, record both readings and get a second anchor — see encodings.aux_function.
 4. Save As a new filename. Do not overwrite, do not send to the ECU.
@@ -53,13 +53,15 @@ READ THE SCREEN NAME. This save was attempted on 2026-08-09 and landed on the wr
 | Sw In 5 | Speed Limit? | Beacon |
 | Sw In 6 | Off | Brake |
 
-Save as `Z4 DigTest.e35`.
+Save as `DigFunc.e35`.
 
 ---
 
 ## Save 2 — Analog inputs and sensors
 
 **Screens:** Sensor Setup · Input Setup · Wide Band Lambda Setup
+
+**Partly done.** DONE 2026-08-09 as SensorTest.e35. It was chained off DigTest.e35 rather than the baseline, so its three runs had to be isolated by diffing against that file instead — the reason the protocol now says never chain. What it actually moved is the input PIN array at 0x08932, not the sensor parameters it was written to find: the wheel speeds went from the M800's own Dig1-4 onto the expander's Ex D1-D4, and Gear Sensor Voltage, Gear Shift Force and Traction mode each shifted a pin.
 
 This is the save that produces the actual pinout — which analog pin carries which sensor. Change as many analog inputs as the screen exposes, each to a different sensor.
 
@@ -71,7 +73,7 @@ This is the save that produces the actual pinout — which analog pin carries wh
 | Wide Band Lambda — Sensor Type (LA1) |  |  |
 | Wide Band Lambda — Calibration Number (LA1) |  |  |
 
-Save as `Z4 SensorTest.e35`.
+Save as `SensorTest.e35`.
 
 → If LA1 Sensor Type moves 0x0603E, that field is confirmed as Sensor Type rather than merely 'a lambda setting'.
 
@@ -96,7 +98,7 @@ Expected bytes are computed under the CORRECTED rule — stored byte = function 
 | 5 | Fuel Pump (101) | Boost Control (1) | 0x01 — the one that matters |
 | 6 | Aux Table (3) | Power Hold (118) | 0x1C |
 
-Save as `Z4 AuxTest.e35`.
+Save as `AuxTest.e35`.
 
 → Rows 1-4 and 6 are a confirmation pass: if all five land as predicted, the function-number rule is proven across the 100-series rather than resting on the submenu screenshot alone.
 
@@ -110,6 +112,8 @@ Save as `Z4 AuxTest.e35`.
 
 **Screens:** Communications > CAN Setup · RS232 Telemetry Setup · Setup Custom Data Sets · MDD Setup
 
+**Partly done.** DONE 2026-08-09, saved as save4.e35 rather than the name suggested here. It resolved this map's oldest open question: the ECU side of the CAN link is in the file after all, at 0x34 (CAN 0, 0x5F0 — the id the dash template expects) and 0x14C/0x14E (CAN 1 and 2). The Data-selector and Transfer Rate fields were not edited and remain unpinned.
+
 The custom data set is very likely the 77-entry list already mapped at 0x0003A — adding one channel there confirms it and tells us which screen owns it.
 
 | Field | Reads now | Set to |
@@ -119,7 +123,7 @@ The custom data set is very likely the 77-entry list already mapped at 0x0003A �
 | CAN mode / data set |  |  |
 | RS232 telemetry enable or rate |  |  |
 
-Save as `Z4 CommsTest.e35`.
+Save as `save4.e35`.
 
 ---
 
@@ -156,7 +160,7 @@ The tuning tables ARE in the file, unencrypted and table-shaped: 173 ascending u
 | Which cell — its RPM site and its load site |  |  |
 | The value in that cell |  | something unmistakable |
 
-Save as `Z4 TableTest.e35`.
+Save as `TableTest.e35`.
 
 → One changed u16 in a 73,728-byte file is unmissable in the diff, and it gives the table, its stride and both its axes at once — the same way one aux edit gave the whole aux table.
 
@@ -168,6 +172,8 @@ Save as `Z4 TableTest.e35`.
 
 **Screens:** Adjust > Ignition > Compensations > Air Temp · Eng Temp · MAP · Comp 1 · Comp 2
 
+**Partly done.** DONE 2026-08-09 as IgnComps.e35, and it is the most productive save in this list. It located five compensation tables in one diff — Ign AT, Ign ET, Ign MAP, plus the one-row Comp 1/Comp 2/EMAP group — established that the file stores that group in REVERSED menu order, and gave Gear Comp. It also produced the Ign MAP Comp value whose displayed reading, two days later, corrected that table's scale from x0.5 to x1.
+
 All five read zero everywhere (verified by screenshot 2026-08-09), which makes them invisible to value-search — the one table class only an edit can locate. Set ONE cell in EACH to the DISTINCT value below, all five in one save. The diff pins all five tables at once. (It does NOT settle the axis attribution, which this note used to promise: putting a value in a table body never moves that table's axis, and save 7 in fact moved none of the four copies. Two of the four were attributed on 2026-08-11 by site count instead — see calibration_tables.open_questions.)
 
 | Table | Cell | Set to |
@@ -178,7 +184,7 @@ All five read zero everywhere (verified by screenshot 2026-08-09), which makes t
 | Comp 1 | first cell | 0.5 |
 | Comp 2 | first cell | 1.0 |
 
-Save as `Z4 IgnComps.e35`.
+Save as `IgnComps.e35`.
 
 → Five tables located in one diff, and the exe schema's typed-but-unnamed records in the zero field get their names.
 
@@ -190,23 +196,25 @@ Save as `Z4 IgnComps.e35`.
 
 **Screens:** Fuel Main's RPM axis editor
 
+**Partly done.** PARTLY DONE 2026-08-09, and the file is gone. A save was made as AxisCount2.e35 and it confirmed the Fuel Main RPM axis by moving the top breakpoint 9000 to 9500 — that is the evidence behind that axis being confirmed rather than probable. It did NOT find a site count, because changing a breakpoint's VALUE is not adding or removing a site; save 10 returned the same negative independently. AxisCount2.e35 is not on disk anywhere, so the byte values recorded in the Fuel Main x_axis entry are all that survives of it. What is still wanted is an actual delete-site operation, which is the risky part of this item.
+
 Every axis reads correctly by the ascending-run heuristic, but the ECU must store site COUNTS somewhere and no read has found them. Removing one site moves the count field in the diff — and probably reveals the whole count array for every axis at once. TEST FILE ONLY: an axis change re-shapes the table's interpolation; never send this save to the ECU.
 
 | Field | Reads now | Set to |
 |---|---|---|
 | Number of RPM sites (or delete the 9000 site) | 19 sites, 0-9000 | 18 sites |
 
-Save as `Z4 AxisCount.e35`.
+Save as `AxisCount.e35`.
 
 ---
 
 ## Item 9 — Read one cell to settle the Ign MAP Comp scale — no save needed
 
-**Screens:** Adjust > Ignition > Compensations > MAP, with Z4 IgnComps.e35 open
+**Screens:** Adjust > Ignition > Compensations > MAP, with IgnComps.e35 open
 
 **Partly done.** DONE 2026-08-11. The cell displays 1, and the field refuses decimals, so Ign MAP Comp is integer degrees at scale x1 — this map had been reading it s8 x0.5 and reporting every value in that table at half its real size. The three confirmation rows read back exactly as typed (2.5, 3.5, 5), so the save-7 attribution stands. Ign AT and Ign ET keep x0.5: the family is genuinely mixed, and which fields accept a decimal is what separates them.
 
-OPEN THE RIGHT FILE. The value that decides this exists only in source/m800-tunes/Z4 IgnComps.e35, where save 7 put it — 0x01 at 0x0469D. The car's own tune reads 0x00 there and would settle nothing. Save 7 typed 1.5 into the first cell and the file stored 1, which is consistent with two different readings and they disagree by a factor of two: either the field is integer-degrees like Gear Comp and Ign Comp 1/2 (so 1.5 snapped to 1, scale x1), or the scale is s8 x0.5 like Fuel AT Comp and Ign AT/ET Comp (so the stored 1 means 0.5). The parser currently assumes x0.5. While you are on this screen the other three save-7 cells are worth a glance too — they are already confirmed and should read back exactly as typed.
+OPEN THE RIGHT FILE. The value that decides this exists only in source/m800-tunes/IgnComps.e35, where save 7 put it — 0x01 at 0x0469D. The car's own tune reads 0x00 there and would settle nothing. Save 7 typed 1.5 into the first cell and the file stored 1, which is consistent with two different readings and they disagree by a factor of two: either the field is integer-degrees like Gear Comp and Ign Comp 1/2 (so 1.5 snapped to 1, scale x1), or the scale is s8 x0.5 like Fuel AT Comp and Ign AT/ET Comp (so the stored 1 means 0.5). The parser currently assumes x0.5. While you are on this screen the other three save-7 cells are worth a glance too — they are already confirmed and should read back exactly as typed.
 
 | Question | Answer |
 |---|---|
@@ -234,7 +242,7 @@ Four temperature axis copies serve the four temperature comps. Two are now attri
 | Fuel AT Comp — first axis site | -50 | -45 |
 | everything else |  | leave alone |
 
-Save as `Z4 AxisAttrib.e35`.
+Save as `AxisAttrib.e35`.
 
 → Whichever copy moves is Fuel AT Comp's, and 0x0AFD8 versus 0x0B022 stops being a coin toss. Both fuel entries go from candidate to confirmed, and with the ignition pair already probable the four-copy question closes.
 
