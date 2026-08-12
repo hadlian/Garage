@@ -248,6 +248,14 @@ def write_checklist_md(fn, m, out):
               f"**Screens:** {s['screens']}", ""]
         # An item can be partly settled by evidence that arrived some other way
         # — the tables were pinned by screenshots, not by this checklist's save.
+        # BOTH keys are handled. `done` was written into the dash map on 12 Aug
+        # and rendered NOWHERE, because only `done_partially` was read here: the
+        # map said a save was finished while the page still asked for it. A
+        # checklist asking for an edit already made is the defect this repo's
+        # cleanup began on, so a done marker that silently does not render is
+        # worse than none.
+        if s.get("done"):
+            L += [f"**Done.** {s['done']}", ""]
         if s.get("done_partially"):
             L += [f"**Partly done.** {s['done_partially']}", ""]
         L += [s.get("note", ""), ""]
@@ -302,6 +310,8 @@ def render_checklist(label, m):
         out.append(
             f'<div class="save"><b>{"Save" if s.get("filename") else "Item"} {s.get("n")} &mdash; {esc(s.get("title"))}</b>'
             f'<p class=m><b>Screens:</b> {esc(s.get("screens"))}</p>'
+            + (f'<p class=m><b>Done.</b> {esc(s["done"])}</p>'
+               if s.get("done") else "")
             + (f'<p class=m><b>Partly done.</b> {esc(s["done_partially"])}</p>'
                if s.get("done_partially") else "")
             + f'<p class=m>{esc(s.get("note"))}</p>'
