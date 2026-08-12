@@ -1,13 +1,14 @@
 # Z4 tuning history — what the twelve tunes actually changed
 
-> **On the count.** `source/m800-tunes/` now holds **16** `.e35` files. Twelve
-> are calibrations and are what this doc analyses — the ten in the lineage
-> below plus the two foreign files. The other four (`DigTest`, `SensorTest`,
-> `IgnComps`, `save4`) arrived on 9 Aug 2026 as controlled edits for the IO
-> map, not as tuning: Fuel Main and Ign Main are byte-identical to the current
-> tune in all four, so nothing here changes. `LambdaChange` is a controlled
-> edit too, but it predates this doc and is in the lineage diagram, so it is
-> counted among the twelve.
+> **On the count.** `source/m800-tunes/` holds **18** `.e35` files as of
+> 11 Aug 2026, and the number keeps moving. Twelve are calibrations and are
+> what this doc analyses — the ten in the lineage below plus the two foreign
+> files. The other six (`DigTest`, `SensorTest`, `IgnComps`, `save4`,
+> `AuxTest`, `AxisAttrib`) are controlled edits for the IO and format map, not
+> tuning: Fuel Main and Ign Main are byte-identical to the current tune in all
+> six, checked, so nothing in this doc moves when another one arrives.
+> `LambdaChange` is a controlled edit too, but it predates this doc and sits in
+> the lineage diagram, so it is counted among the twelve.
 
 Written 2026-08-07, the day the fuel and ignition tables became readable
 (`formats/e35_map.json`, `calibration_tables`). Everything below comes from
@@ -122,12 +123,26 @@ rested on Group 2 being cranking enrichment, which it is not known to be.
 
 > **Neither file is on disk.** Searched 10 Aug 2026: `..\..\..\Z4\`,
 > `C:\Motec\M800-v35\`, this repo, and the user's Documents/Desktop/Downloads.
-> The M800 working directory holds the same 16 `.e35` files this repo tracks
-> and nothing else — no `8_7_26 stroker merge`, no `8_9_26 offidle only`.
+> Nothing anywhere named `8_7_26 stroker merge` or `8_9_26 offidle only`.
 > **Not retained**, and no record survives of whether the off-idle file was
 > ever sent to the ECU. Neither was ever added under `source/`, which is why
 > nothing caught it: the repo's rule is that files arrive through
 > `garage.py add-source`, and these were written beside ECU Manager instead.
+>
+> **A third file went the same way, and it was evidence rather than tuning.**
+> `AxisCount2.e35` — checklist save 8, 9 Aug 2026 — is what confirmed the Fuel
+> Main RPM axis, by moving the top breakpoint from 9000 to 9500 and watching
+> exactly one slot move. That single save is why that axis reads *confirmed*
+> rather than *probable*, and the file is gone too. What survives is the byte
+> values written into `formats/e35_map.json`; the save itself cannot be
+> re-diffed, re-checked, or used to answer anything it was not asked at the
+> time. Three losses now, all the same shape: made in the ECU Manager folder,
+> never taken in through `add-source`.
+>
+> The habit is still live. As of 11 Aug the ECU Manager folder holds two files
+> this repo has never seen — `CommsTest.e35` and `garbage.e35`, both chained
+> off `IgnComps.e35` and both carrying real edits. Neither looks like evidence
+> worth keeping, but neither did `AxisCount2.e35` at the time.
 > Group 1 is reproducible — it is six Fuel Main cells copied from
 > `Z4-3.4Stroker404whp.e35TC.e35` into the current tune, and
 > `tools/e35_tables.py --set` can rebuild it — so this costs a rebuild, not a
