@@ -392,16 +392,33 @@
       "next": "assign a DIFFERENT channel to the same pin and save again; two states of one pin isolate the field"
     }
   ],
-  "unattributed_runs": [
+  "can_bus_options": [
     {
-        "offset": "0x111FCA",
-        "name": "Unattributed — the only byte checklist save 2 moved",
-        "element": "u16",
-        "status": "candidate",
-        "evidence": "Alsense FlagTest.c1212v64 (2026-08-12) is Alsense PageTest.c1212v64 plus exactly this one byte, 1 -> 2, and the config name. Cleanly isolated by diffing against its actual parent.",
-        "the_problem": "Save 2 was written to move CAN template flag bits, and ZERO bytes changed inside the CAN template region 0x006F90-0x043FFF. The map puts those flags at template +0x1FB4 upper bits and +0x1FB8; neither moved in any template. So either the edit went to a screen other than the one the save intended, or the flags are not where this map says. This byte sits at 0x111FCA, in a zero-filled area 0x52A before the display-field section and nowhere near the CAN blocks.",
-        "unknown": "what field it is. A u16 going 1 -> 2 next to the display region could be the RACE page's Bottom-list override count, which the Display Setup screen shows as '1/4 overrides used' — but that is a guess from adjacency and the owner has not said what was changed. Not recorded as anything more. The protocol asks for the before value of every field touched, and that is exactly what is missing here.",
-        "how_to_settle": "Either say which field was changed in that save, or repeat it from the baseline with one CAN template's transmit rate set to a different value and nothing else."
+      "offset": "0x111FCA",
+      "name": "CAN 1 bus rate",
+      "screen": "Communications Setup > CAN 1 > Options > Rate",
+      "element": "u16",
+      "status": "confirmed",
+      "encoding": {
+        "1": "1M",
+        "2": "500K"
+      },
+      "evidence": "checklist save 2 (Alsense FlagTest.c1212v64, 2026-08-12): the owner changed CAN 1's Rate from 1M to 500K and this was the ONLY byte that moved, 1 -> 2. The whole save is that byte plus the config name. It is also why the save appeared to miss — the checklist asked for a per-template transmit rate and no such field exists; rate is a bus-level option.",
+      "unknown": "the rest of the enum. Two values are anchored and the dropdown holds more (250K, 125K and so on); whether the numbering simply descends is not established.",
+      "caution": "FlagTest.c1212v64 therefore carries a 500K bus rate against a car whose CAN runs at 1M. It is a test file, and sending it to the dash would take the bus down."
+    },
+    {
+      "offset": "0x111FCC",
+      "name": "CAN 2 bus rate",
+      "screen": "Communications Setup > CAN 2 > Options > Rate",
+      "element": "u16",
+      "status": "probable",
+      "encoding": {
+        "1": "1M",
+        "2": "500K"
+      },
+      "evidence": "sits immediately after the confirmed CAN 1 rate, holds the same u16, and is the only other non-zero value in that neighbourhood; the dialog has a CAN 2 tab carrying the same Options group. CORROBORATED 2026-08-12: the owner confirms CAN 2 runs at 1M and this field reads 1, which is 1M under the encoding the CAN 1 edit established. A weak test but a real one — had CAN 2 been at 500K with this byte still reading 1, the pairing would be dead.",
+      "unknown": "probable rather than confirmed because no edit has moved it. Any unrelated field holding 1 would agree with a 1M reading just as well. Changing CAN 2's rate and nothing else would settle it, and would also test whether the two buses share one enum."
     }
   ],
   "size_dependence": {

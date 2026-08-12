@@ -122,4 +122,17 @@ if EVID.exists():
     check("device-1 ordinal 7 is what moved", (b7, o7),
           ("Rear Right Shock Pot", "ZZTESTCHAN"))
 
+# ----------------------------------------------------- the CAN bus rate
+# Confirmed by checklist save 2: the owner changed CAN 1 from 1M to 500K and
+# this one u16 moved. The car runs 1M on both buses, so the baseline reads 1
+# twice. FlagTest is the test file carrying 500K and must never reach the dash.
+check("CAN 1 rate reads 1M on the tracked config",
+      struct.unpack_from("<H", data, 0x111FCA)[0], 1)
+check("CAN 2 reads 1M too, which the owner confirms",
+      struct.unpack_from("<H", data, 0x111FCC)[0], 1)
+FLAG = ROOT / "cars" / "z4" / "source" / "c1212-configs" / "Alsense FlagTest.c1212v64"
+if FLAG.exists():
+    check("FlagTest carries 500K on CAN 1 — the edit that confirmed the field",
+          struct.unpack_from("<H", FLAG.read_bytes(), 0x111FCA)[0], 2)
+
 print(f"{ok} checks passed")
