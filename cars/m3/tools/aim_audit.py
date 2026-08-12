@@ -243,6 +243,33 @@ def audit(cfg, profile):
     if sh and not sh.get("rpm_channel"):
         add("WARN", "Shift lights have no RPM channel bound", "", "Assign the ECU RPM channel.")
 
+    # -- automation that depends on the ECU stream, with no way to see it
+    #
+    # An output triggered by an ECU channel is only as good as the ECU stream
+    # arriving. If that same channel is on no display page, the failure is
+    # silent in both directions: the output never fires, and there is nothing on
+    # the dash to say why. That is an inspection problem, not a config bug, so
+    # it is reported per channel rather than per output.
+    shown = displayed(cfg)
+    ecu_driven = {}
+    for o in cfg["outputs"]:
+        if not o["enabled"]:
+            continue
+        for src in (o.get("sources") or []):
+            if re.match(r"(?i)^(ecu\b|rpm\b|water temp|oil (p|temp)|air temp)", src or ""):
+                ecu_driven.setdefault(src, []).append(o["name"])
+    for src, outs in sorted(ecu_driven.items()):
+        if src in shown:
+            continue
+        names = ", ".join(sorted(set(outs)))
+        add("WARN", f'"{src}" drives an output but appears on no display page',
+            f"{names} switch on {src}, which arrives over the ECU CAN stream. It is "
+            f"on none of the {len(cfg['pages'])} display pages, so if the stream stops "
+            f"or the ECU protocol does not match, the output silently stops working "
+            f"and the dash shows nothing about it.",
+            f"Put {src} on a page before relying on the automation — it is also how "
+            f"you bench-check that the ECU is really transmitting it.")
+
     # -- keypad
     for k in cfg["keypad"]["functions"]:
         if not k["used"]:

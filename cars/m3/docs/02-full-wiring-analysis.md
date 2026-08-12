@@ -27,13 +27,33 @@ Also worth documenting: which of the four branches (MoTeC, coils, injectors, VSS
 
 ## 2. HIGH — PDM automatic logic depends on ECU CAN data that must be re-verified after the MoTeC swap
 
-PDM CAN1 (Black 30/31) ↔ M150 **CAN3** (A28/29) is the ECU↔PDM bus — both documents agree on the physical link. But the PDM's automation reads ECU channels over that bus:
+PDM CAN1 (Black 30/31) ↔ M150 **CAN3** (A28/29) is the ECU↔PDM bus — both documents agree on the physical link. What the archive adds is exactly which channels the automation depends on, read out of the trigger formulas themselves:
 
-- **Fuel pumps** (B2+B3): auto-run when **RPM > 50**, OR keypad
-- **Rad fans** (B4+B5): auto at **coolant ≥ 90.6 °C** / off < 85 °C, OR keypad
-- Dash display: coolant temp, gear, oil pressure channels
+| Output | Pins | Trigger, decoded from the formula | Channel | FID |
+|---|---|---|---|---|
+| Fuel Pump 1 / 2 | B2 / B3 | `RPM 01 > 50 rpm` OR `Fuel Pump` key | RPM 01 | 15 |
+| Rad Fan 1 / 2 | B4 / B5 | latched: ON `Water Temp 01 > 90.556 °C`, OFF `< 85 °C`; OR/AND `Rad Fan` key | Water Temp 01 | 4241 |
 
-The PDM config (and its ECU protocol binary) dates to the pre-MoTeC install. If the PDM's CAN1 ECU protocol isn't set to match what the M150 GPRP package actually transmits, **fuel pumps won't auto-prime on crank and fans will never auto-trigger** — the keypad becomes the only path. Bench-verify: with the M150 live, confirm RPM and coolant temp appear on the PDM before relying on automation.
+Both channels carry `ChTipoFeatCont=14` — the **CAN1 Stream** feature, which is the ECU protocol. They do not come from a PDM input pin or a math channel. So the dependency is not an inference from the layout sheet: the two automations read the ECU stream and nothing else. If the stream does not match what the M150 transmits, **fuel pumps do not prime on crank and the fans never auto-trigger**, and the keypad is the only path.
+
+The CAN1 Stream feature is present and selected, and defines **73 ECU channels** (`ECU IGN TIME`, `ECU THROTTLE`, `ECU CY1–8 KNK`, `ECU IN/EX CM P1/P2`, `ECU V BATT`, …).
+
+### What the archive will not give up
+
+**The protocol's identity and its CAN IDs are not in readable form.** The device manifest names `can1_stream.c1.xml`, but the archive contains only `can1_stream.c1.xc1`: a 4-byte little-endian plaintext-length header followed by a body padded to the next multiple of 8. It is encrypted, not compressed — no standard container decompresses it, and the block structure gives the mode away:
+
+- CAN1 and CAN1V2 share exactly **304 identical leading bytes — 38 whole 8-byte blocks, block-aligned**, because they start with the same plaintext.
+- The CAN1 body is 63 022 blocks but only **11 640 distinct**, one repeating 730 times.
+
+Identical plaintext producing identical ciphertext, in 8-byte units, is **ECB with a 64-bit block cipher and a fixed vendor key**. The companion `can1.kff` is obfuscated too (byte range 1–159). So "check for RPM on CAN ID 0x___" cannot be answered from this file — that has to come off the device or out of RaceStudio's protocol list.
+
+### What that leaves for the bench
+
+- **RPM 01 is on two display pages**, so the RPM half is checkable at the car with no laptop: crank and watch it move.
+- **Water Temp 01 is on none of the three pages.** The channel the rad fans depend on cannot be seen at the car at all — the fans would simply never come on, with nothing on the dash to say why. `tools/aim_audit.py` now raises this as its own finding rather than leaving it to prose.
+- Many other ECU channels *are* displayed (`ECU FUEL P`, `ECU IGN TIME`, `ECU THROTTLE`, `ECU CY1/2/4 KNK`, `ECU IAT`, `ECU GEAR`). If the protocol is wrong they all go dead together, which is a faster tell than watching one field.
+
+Decoded from the archive 12 Aug 2026. Note this describes `source/M3 PDM32.zconf2`, which is **not what is on the device** — see the note at the top of the car README.
 
 ## 3. CAN bus map + termination issues
 

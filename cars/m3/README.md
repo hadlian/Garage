@@ -157,10 +157,22 @@ In rough priority order. The first is the one everything else is queued behind.
    unassigned (`docs/03` found 11 unassigned resources, but against the wrong file).
 2. **Which branch — MoTeC, coils, injectors, VSS — rides on which of the three PDM
    feeds?** The harness doc doesn't say, and fault-finding fault 1 needs it.
-3. **Does the PDM's CAN1 ECU protocol match what the M150 actually transmits?** The
-   PDM config predates the MoTeC swap. If it doesn't match, fuel pumps won't auto-prime
-   on crank (RPM > 50) and rad fans won't auto-trigger (≥ 90.6 °C) — the keypad becomes
-   the only path. Bench-verify RPM and coolant temp arrive at the PDM.
+3. **Does the PDM's CAN1 ECU protocol match what the M150 actually transmits?** Still
+   open, but the desk half is done — see `docs/02` §2. Decoded from the archive
+   12 Aug 2026:
+   - The dependency is now proven rather than inferred. Fuel Pump 1/2 trigger on
+     **`RPM 01` (FID 15) > 50 rpm**; Rad Fan 1/2 latch on **`Water Temp 01` (FID 4241)
+     > 90.556 °C, off < 85 °C**. Both channels belong to the **CAN1 Stream** feature —
+     the ECU protocol — so if it doesn't match, both automations are dead and the keypad
+     is the only path.
+   - **The CAN IDs cannot be got from the file.** `can1_stream.c1.xml` exists in the
+     archive only as `can1_stream.c1.xc1`, encrypted under a fixed vendor key (ECB,
+     64-bit block — identical plaintext gives identical 8-byte ciphertext blocks; CAN1
+     and CAN1V2 share 38 whole blocks). So the bench check can't be reduced to "look for
+     ID 0x___"; the protocol name has to come from RaceStudio or the device.
+   - **What to do at the car:** `RPM 01` is on two display pages, so crank and watch it.
+     `Water Temp 01` is on **none** — the channel the fans depend on is invisible, so put
+     it on a page first. `aim_audit.py` now raises that as a finding of its own.
 4. **Retire or annotate the old "M150 M3" sheet** — done inside this repo, still open
    outside it. `docs/01` now carries a superseded banner and its CAN1→PDM row is struck
    through with the correction (REV 01 puts the Racespec wideband on D17/D18 and the PDM

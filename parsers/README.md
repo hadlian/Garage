@@ -100,6 +100,35 @@ package sits behind four XZ streams, and a scan of the outer tree alone reads as
 nearly empty — which produced a confidently wrong negative result in this repo
 once already. `motec_m1pkg.payloads()` exists because of it.
 
+## How far to trust `aim_zconf.py` (the PDM32 archive)
+
+Most of an AiM `.zconf2` is plain XML plus firmware-side `.cff` files in a
+`key=value|` format, which is why the PDM decode took an afternoon. Outputs,
+their trigger formulas, alarms, display pages, shift lights and the keypad all
+come out readable, and every channel a trigger reads resolves by `(FID, IDFis)`.
+
+**One part does not, and it is the part the M3's open question 3 needs.** The
+received-CAN definitions — which ECU protocol a stream is set to, and which CAN
+ID and byte each channel is read from — live in the file the device manifest
+calls `can1_stream.c1.xml`. The archive contains only `can1_stream.c1.xc1`:
+
+- 4-byte little-endian plaintext length, then a body padded to a multiple of 8
+- no standard container decompresses it at any offset
+- CAN1 and CAN1V2 share **exactly 304 identical leading bytes** — 38 whole
+  8-byte blocks, block-aligned — because both begin with the same plaintext
+- the CAN1 body is 63 022 blocks with only 11 640 distinct, one repeating 730×
+
+That is ECB with a 64-bit block cipher under a fixed vendor key, and no amount
+of reading the archive will change it. The `.kff` companions are obfuscated too
+(byte range 1–159, not plaintext). **What is still recoverable without it:** the
+channel *identities* an automation depends on, and their feature type — a
+channel carrying `ChTipoFeatCont=14` comes off the CAN1 ECU stream. That is
+enough to prove a dependency and not enough to bench-check it by CAN ID. The
+protocol name has to come from RaceStudio or off the device.
+
+This is a negative result recorded on purpose. Without it the next session
+re-runs the same three hours to reach the same wall.
+
 ## Two things worth knowing before adding one
 
 **A parser takes no car-specific paths.** `parse_ecu` needs a directory of

@@ -1,6 +1,6 @@
 # AiM configuration audit — M3 PDM32 
 
-`M3 PDM32.zconf2` · PDM32 · 567 channels · last transmitted 25 Jul 2026 · generated 2 Aug 2026
+`M3 PDM32.zconf2` · PDM32 · 567 channels · last transmitted 25 Jul 2026 · generated 12 Aug 2026
 
 Produced by `tools/aim_audit.py` straight from the archive in `source/`. Findings describe the configuration file, not the car — a fault here is only on the car if this config is what was flashed.
 
@@ -76,6 +76,12 @@ Tire Pressure 1, Tire Pressure 2, Tire Pressure 3, Tire Pressure 4 — this conf
 ECU V BATT, Oil P 01, Water Temp 01. The warning fires and the driver has no number to report, and no way to see whether it is drifting or recovering.
 
 **Fix:** Put each on the page that is up when it would fire — the race page for anything that ends a lap early, the in/out-lap page for the rest.
+
+### WARN — "Water Temp 01" drives an output but appears on no display page
+
+Rad Fan1, Rad Fan2 switch on Water Temp 01, which arrives over the ECU CAN stream. It is on none of the 3 display pages, so if the stream stops or the ECU protocol does not match, the output silently stops working and the dash shows nothing about it.
+
+**Fix:** Put Water Temp 01 on a page before relying on the automation — it is also how you bench-check that the ECU is really transmitting it.
 
 ### WARN — Keypad button "Compressor power" does nothing
 
