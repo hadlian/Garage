@@ -1263,7 +1263,7 @@
           "element": "u16",
           "scale": 1,
           "status": "probable",
-          "evidence": "reads 0-9500 in 500s, 20 sites, on every Z4 tune; ignition rows carry shaped advance through column 19 and a stale constant 30.0 from column 20 on — the boundary lands exactly at the run length. Window narrowed 55 -> 20 to the exe-schema allocation: the load axis begins at 0x0AF84, inside the old window."
+          "evidence": "reads 0-9500 in 20 sites on every Z4 tune, and the CONTENT agrees: column 19 (9500) carries a distinct 27.0 across loads 50-100 where column 18 (9000) holds 29.0 — a deliberate 2-degree pull above the 8500 rev limit — while columns 20 and beyond hold a per-row constant that differs row to row (30.0 at low load, 29.0/28.0/27.5/26.5/25.0 higher up), which is what this file's stale tails look like. Re-checked 2026-08-12 after an ECU Manager screenshot appeared to show only 19 columns ending at 9000: the screenshot was cropped at the right edge, and the 20-site read stands. Window narrowed 55 -> 20 to the exe-schema allocation: the load axis begins at 0x0AF84, inside the old window."
         },
         "y_axis": {
           "name": "Load %",
