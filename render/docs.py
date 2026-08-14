@@ -27,14 +27,37 @@ from render.style import stylesheet
 
 
 def build(docs):
+    """Render docs/*.md into docs/html/.
+
+    A .md that already has an .html next to it in docs/ is left alone: that
+    sibling was written by a tool built for the job — the M3's config audit
+    renders its own page, with a scorecard the markdown does not carry — and
+    rendering the markdown over the top would publish two differently-styled
+    copies of one document that drift the moment only one is regenerated.
+    Links to it point at the real page instead.
+    """
     out_dir = docs / "html"
     out_dir.mkdir(exist_ok=True)
     mds = sorted(p for p in docs.glob("*.md"))
-    links = {p.name: ("index.html" if p.name == "README.md" else p.stem + ".html")
-             for p in mds}
+    purpose_built = {p.name for p in mds if (docs / (p.stem + ".html")).exists()}
+    # A page in html/ is one level below the docs folder, so every link to a
+    # file that stays up there needs "../" — including .html links the source
+    # markdown already writes, which are correct when the .md is read in place
+    # and would otherwise dangle once rendered.
+    links = {h.name: f"../{h.name}" for h in docs.glob("*.html")}
+    for p in mds:
+        if p.name in purpose_built:
+            links[p.name] = f"../{p.stem}.html"
+        elif p.name == "README.md":
+            links[p.name] = "index.html"
+        else:
+            links[p.name] = p.stem + ".html"
     css = stylesheet("", "", CSS)
     written = []
     for p in mds:
+        if p.name in purpose_built:
+            print(f"skipped {p.name} — {p.stem}.html is built by its own tool")
+            continue
         md = p.read_text(encoding="utf-8")
         out_name = links[p.name]
         nav = "" if out_name == "index.html" else \

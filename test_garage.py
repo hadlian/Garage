@@ -49,8 +49,8 @@ except SystemExit as e:
 
 # ------------------------------------------------------------------- builders
 labels = [l for l, _ in garage.builders_for(garage.car_dir("m3"))]
-check("M3 builds schematic and ecu, no docs render (none opted in)",
-      labels, ["m3/schematic", "m3/ecu"])
+check("M3 builds schematic, ecu, then docs (opted in 12 Aug 2026)",
+      labels, ["m3/schematic", "m3/ecu", "m3/docs"])
 labels = [l for l, _ in garage.builders_for(garage.car_dir("z4"))]
 check("Z4 builds schematic, ecu, then docs (order is a dependency)",
       labels, ["z4/schematic", "z4/ecu", "z4/docs"])
@@ -63,6 +63,17 @@ with tempfile.TemporaryDirectory() as td:
     labels = [l for l, _ in garage.builders_for(fake)]
     check("a builder-less car falls back to the default page",
           any("default page" in l for l in labels))
+
+# The docs render opts in by the directory existing, so a car with docs but no
+# docs/html/ must still skip it — that is what keeps `build --check` clean for a
+# car that never asked for rendered docs.
+with tempfile.TemporaryDirectory() as td:
+    bare = pathlib.Path(td)
+    (bare / "car.json").write_text("{}", encoding="utf-8")
+    (bare / "docs").mkdir()
+    (bare / "docs" / "README.md").write_text("# x\n", encoding="utf-8")
+    check("a docs/ folder with no html/ renders nothing",
+          not any(l.endswith("/docs") for l, _ in garage.builders_for(bare)))
 
 # ---------------------------------------------------------------------- dates
 DATE_SHAPE = re.compile(r"^\d{1,2} \w{3} \d{4}$")
