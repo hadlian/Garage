@@ -154,7 +154,17 @@ package in `source/` is named for an S54. That is question 7 below.
 
 In rough priority order. The first is the one everything else is queued behind.
 
-1. **Read the M150 resource map out of the ECU.** Go online in M1 Tune →
+1. **Read the M150 resource map out of the ECU.** *(14 Aug 2026: a map has been read
+   out and filed — `source/m1-exports/M1 Tune wiring summary 2026-08-14.pdf`, M1 Tune's
+   own Wiring Summary report, which lists pin numbers and is a far better artifact than
+   screenshots. But it does not fit REV 01 — fuel on four peak-hold pins the loom does
+   not wire, no drivers on coils 5 and 6, the throttle servo on the pin the loom uses for
+   the compressor relay — and the package's Modified date is 7 Dec 2025, six weeks before
+   REV 01. So either it was read from the package rather than the device, or the car does
+   not run on this loom. `docs/03`'s banner has the evidence and the two questions that
+   settle it. `resources.json` stays empty until then.)*
+
+   Go online in M1 Tune →
    Input/Output Resources, copy each assignment into `ecu/resources.json`, and fill in
    `calibration` and `read_from`. The moment any value is non-empty the schematic grows
    an ECU column and auto-lists every wired-but-unassigned and assigned-but-unwired pin.

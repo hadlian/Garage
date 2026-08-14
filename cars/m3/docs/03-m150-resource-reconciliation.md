@@ -2,15 +2,55 @@
 
 **Date:** 2026-08-01
 
-> ## ⚠️ STATUS: FILE IDENTITY UNCONFIRMED — read this first
+> ## ⚠️ STATUS: the map is now read at pin level — whose map it is, is still open
 >
-> The owner reports **the car runs**. That is not compatible with the resource map analysed below, which supplies fuel only to Peak Hold Injectors 1–4 (pins the harness leaves unwired) and spark only to cylinders 1–4 of a six-cylinder engine. An engine cannot run on it.
+> **Updated 14 Aug 2026.** The I/O map has been read out of M1 Tune and exported as a
+> *Wiring Summary* report, filed at `source/m1-exports/M1 Tune wiring summary
+> 2026-08-14.pdf`. That report lists M150 pin numbers, so §1–§5 below are no longer
+> inferred from screenshots of an unidentified file — the content is known exactly.
+> What is **not** settled is whether it is what the ECU contains.
 >
-> **Therefore the file inspected here is almost certainly not the calibration in the ECU.** The most likely candidate is the generic start calibration bundled inside `GPRP Pro ... .m1pkgarchive`, whose internal strings read *"GPRP Pro - Generic 4 Cyl Start File - Non Turbo"*, viewed offline in M1 Tune.
+> **What the map says, against REV 01:**
 >
-> **Everything in §1–§5 describes the file that was inspected. Do not act on it until the file has been identified.** Confirm by going online to the ECU over Ethernet (D23–D26) and re-opening Input/Output Resources; compare the calibration name and the Fuel/Ignition Cylinder 5 and 6 rows.
+> | M150 pin | Loom (REV 01) | This calibration |
+> |---|---|---|
+> | C19–C22 `INJ_PH1–4` | *not wired* | Fuel cylinders 1–4 |
+> | C23, B8 `INJ_LS1, LS5` | Injectors 1 and 5 | nothing |
+> | C24, B9, B15, B14 | Injectors 2, 3, 4, 6 | Coolant fan, ECU relay, fuel pump, warning light |
+> | C7, C8 `IGN_LS5/6` | Coils 5 and 6 | nothing |
+> | B20/B21 `OUT_HB7/8` | DBW 1 and 2 | nothing |
+> | **C1 `OUT_HB2`** | **Compressor relay trigger** | **Throttle servo motor** |
+> | C16, C17 `AV3/AV4` | Gear 1, Gear 2 | Throttle pedal / servo position |
+> | D8, D9 `UDIG3/4` | Down-shift, up-shift paddle | Inlet cam position, clutch switch |
 >
-> Findings that do **not** depend on this — the harness pinout itself, and all PDM32 findings in the companion analysis — remain valid.
+> Crank (D1), cam (D2), coolant temp (D3) and coils 1–4 do agree — which is where
+> MoTeC's defaults fall anyway, so it is weak evidence either way.
+>
+> **The decisive date.** The package's own *Modified* timestamp is **7 December 2025**.
+> Harness REV 01 is dated **18 January 2026**. Whatever this calibration describes, it
+> was last touched six weeks before the loom existed in its present form, so it cannot
+> have been written for it.
+>
+> **What is still open.** The owner reports the car runs, and an inline six cannot run on
+> this. Two readings survive:
+>
+> - the report was produced from the package rather than from the device — M1 Tune shows
+>   both the same way; or
+> - the ECU really does hold this, and the car does not currently run on this loom.
+>
+> **Two questions settle it, and nothing in this repo can answer either:** does the car
+> start and run today, and was M1 Tune online to the ECU when the report was taken?
+>
+> Package identity, for whoever picks this up: firmware GPRP Pro (M150) 01.06.0552,
+> `VehicleId` T1, `Comment` "FRANK M3 S54", state *Matched ECU*, **ECU serial 25631**,
+> imported into that M1 Tune installation 25 Jul 2026. Worth confirming the M150 in the
+> car is serial 25631.
+>
+> `ecu/resources.json` is deliberately **still empty**. Filling it from a map that may
+> not be the car's would make the schematic report roughly thirty false discrepancies.
+>
+> Findings that do **not** depend on this — the harness pinout itself, and all PDM32
+> findings in the companion analysis — remain valid.
 
 **Verdict on the file inspected: an unconfigured generic 4-cylinder start file, which would be unsafe to crank.**
 
