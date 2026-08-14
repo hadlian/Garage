@@ -10,6 +10,7 @@ dicts and lists, and what to draw is somebody else's problem.
     motec_m1pkg   MoTeC M1 package (.m1pkg, .m1pkg-archive)
     motec_ld      MoTeC logged data (.ld) — binary, self-describing channel list
     aim_zconf     AiM RaceStudio 3 archive (.zconf2, .zconfig) — zip of XML
+    aim_xrk       AiM RaceStudio 3 logged data (.xrk) — undocumented binary
     binary        low-level helpers the binary formats share
 
 The offset maps that say what has been located inside the undocumented formats,
@@ -70,6 +71,12 @@ def _sniff_e35(head, size):
     return head[:2] == b"\x00\x00" and head[4:8] == b"\x5e\x01\x00\x00"
 
 
+def _sniff_xrk(head, size):
+    # Every .xrk observed opens with the configuration record. Same <hXXXX
+    # grammar the .zconf2's compiled .cff files use — same vendor.
+    return head[:5] == b"<hCNF"
+
+
 def _sniff_ld(head, size):
     # Structural, not magic: the header's two pointers (meta at +0x08, data at
     # +0x0C — see motec_ld) must be nonzero and land inside the file, with room
@@ -113,6 +120,10 @@ def _parse_m1pkg(path, car_dir, device):
 
 def _parse_ld(path, car_dir, device):
     return importlib.import_module("parsers.motec_ld").parse_log(path)
+
+
+def _parse_xrk(path, car_dir, device):
+    return importlib.import_module("parsers.aim_xrk").parse_log(path)
 
 
 # The format names are the ones car.json already uses in its "format" fields —
@@ -168,6 +179,14 @@ REGISTRY = {
         "map": "",
         "sniff": _sniff_ld,
         "parse": _parse_ld,
+    },
+    "aim_xrk": {
+        "label": "AiM RaceStudio 3 logged data",
+        "ext": (".xrk",),
+        "kind": "opaque",
+        "map": "",
+        "sniff": _sniff_xrk,
+        "parse": _parse_xrk,
     },
 }
 

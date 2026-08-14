@@ -32,7 +32,37 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from parsers import motec_ld  # noqa: E402
+import parsers  # noqa: E402
+from parsers import aim_xrk, motec_ld  # noqa: E402
+
+
+def read_channels(path):
+    """(log, [(name, unit, freq, values), ...]) for any log format we read.
+
+    The inventory works on decoded channels, so a new log format costs an entry
+    here and nothing else in the file.
+    """
+    path = pathlib.Path(path)
+    fmt = parsers.detect(path)
+    data = path.read_bytes()
+    if fmt == "motec_ld":
+        log = motec_ld.parse_log(path)
+        out = []
+        for ch in log["channels"]:
+            try:
+                out.append((ch["name"], ch["unit"], ch["freq"],
+                            motec_ld.values(data, ch)))
+            except Exception as exc:
+                out.append((ch["name"], ch["unit"], ch["freq"], exc))
+        return log, out
+    if fmt == "aim_xrk":
+        log = aim_xrk.parse_log(path)
+        got = aim_xrk.samples(data, log)
+        return log, [(c["name"] or c["short"], c["unit"], c["freq"],
+                      got.get(c["index"], [])) for c in log["channels"]]
+    raise SystemExit(
+        f"no log reader for {path.name} — the inventory reads "
+        f"{', '.join(sorted(e for f in ('motec_ld', 'aim_xrk') for e in parsers.REGISTRY[f]['ext']))}")
 
 #: A capability is a question the diagnostics layer can ask. Each names the
 #: channels it needs (any one of each group) and the rate it needs them at.
@@ -134,15 +164,18 @@ def suspect_decode(p1, p50, p99):
 
 
 def summarise(path):
-    path = pathlib.Path(path)
-    data = path.read_bytes()
-    log = motec_ld.parse_log(path)
+    log, chans = read_channels(path)
     rows = []
-    for ch in log["channels"]:
-        try:
-            vals = motec_ld.values(data, ch)
-        except Exception as exc:                       # unreadable channel
-            rows.append({**ch, "error": str(exc), "n_used": 0})
+    for name, unit, freq, vals in chans:
+        ch = {"name": name, "unit": unit, "freq": freq}
+        if isinstance(vals, Exception):                # unreadable channel
+            rows.append({**ch, "error": str(vals), "n_used": 0})
+            continue
+        if not vals:                                   # declared, never written
+            rows.append({**ch, "count": 0, "invalid": 0, "invalid_pct": 0.0,
+                         "min": None, "max": None, "p1": None, "p50": None,
+                         "p99": None, "flat": True, "constant": True,
+                         "suspect": False, "implausible": None})
             continue
         # The format marks an invalid sample 0xFFFF, which decodes to -1 before
         # scaling. Count them rather than letting them drag a mean.
@@ -166,7 +199,7 @@ def summarise(path):
             # keeps min and max apart. A trim pinned at its clamp looks like this.
             "constant": p1 is not None and p1 == p99,
             "suspect": suspect_decode(p1, p50, p99),
-            "implausible": implausible(ch.get("unit", ""), p50),
+            "implausible": implausible(unit, p50),
         })
     seconds = max((r["count"] / r["freq"] for r in rows
                    if r.get("count") and r.get("freq")), default=0)
