@@ -212,26 +212,32 @@ In rough priority order. The first is the one everything else is queued behind.
      shows DIG3 = "Aux4" and DIG4 blank. That one would have cost a probing session.
    - **B12 AV11 had lost its aux number in transcription** — REV 01 reads "Aux 3 /
      steering wheel turn knob switch", the data said only "Steering wheel rotary knob".
-6. **Palette collision — the collision is fixed, the palette is not.** `pwr` (Battery
-   power) was `#e34948` in both legends, identical to `hpo` (High power out) at ΔE 0.00
-   in every theme and every vision. `pwr` is now plum (`#571a3f` / `#8f286d`), outside
-   the `hpo → mpo → lpo → hbpo` power-rating ramp, which keeps red. Done 12 Aug 2026.
+6. **Palette — closed, both parts.** Done 12 Aug 2026.
 
-   Two things came out of measuring it, and only the first is closed:
+   - **The collision.** `pwr` (Battery power) was `#e34948` in both legends, identical
+     to `hpo` (High power out) at ΔE 0.00 in every theme and every vision. `pwr` is now
+     plum (`#571a3f` / `#8f286d`), outside the `hpo → mpo → lpo → hbpo` power-rating
+     ramp, which keeps red. The old check compared only **consecutive** legend entries,
+     so it could never have found this — `hpo` is 1st in the PDM legend and `pwr` 8th.
+   - **The repaint.** Both M3 legends now hold a worst pair of about **ΔE 9**, up from
+     1.65; the Z4's signal legend about **18**, up from 1.12. Hues were locked — every
+     class kept its identity, only lightness and chroma moved — because under these
+     dichromacies hue is largely gone and lightness is what survives. The old palette's
+     real fault was crowding: nine of thirteen classes sat inside seven points of L\*.
+     `render/test_palette.py` fails the suite below ΔE 8.
+   - **A correction.** The "several pairs are terrible under tritanopia" finding that
+     used to sit here was **wrong, and it was published before it was checked**. The
+     tritan simulation was using coefficients that, in this matrix, collapse red against
+     green — the protan/deutan axis, not tritanopia's — so it reported unrelated warm
+     colours as identical. Tritanopia is now not modelled rather than modelled badly,
+     and `render/cvd.py` records why. The protan/deutan numbers were never affected, and
+     the `pwr`/`hpo` collision was ΔE 0.00 under *normal* vision, so neither depended on
+     the broken model.
 
-   - The footer's old figure (*worst adjacent ΔE 9.1 protan*) came from a check that
-     compared only **consecutive** legend entries, so it could never have found this —
-     `hpo` is 1st in the PDM legend and `pwr` 8th. `render/cvd.py` now compares every
-     pair (CIEDE2000, Viénot 1999 dichromacy), the footer figure is computed at build
-     time from the JSON so it cannot go stale, and `render/test_palette.py` fails the
-     suite if any legend regresses.
-   - **Still open:** measured properly, several pairs are far worse than the retired
-     figure implied. Under tritanopia `inj`/`sup` sit at ΔE 0.8 on the M150 legend and
-     `mpo`/`sup` at ΔE 0.8 on the PDM32 legend; under protanopia `ai`/`can` are at 1.65
-     in dark mode. The Z4 is no better — `abs`/`light` are ΔE 1.12 deutan. Nothing on
-     these pages depends on colour alone, so this is a scanning-speed defect rather than
-     a correctness one, but repainting to fix it changes how every pin reads on both
-     cars' pages and is a bigger decision than this question was.
+   Also folded in: the Z4's palette was written out twice, in
+   `cars/z4/schematic/build.py` and `render/generic.py`, with a comment asking for them
+   to be kept in step. Repainting would have moved one and left the other. It has one
+   definition now, `render/palette.py`, and a test that both readers use it.
 7. **Which engine is in the car — S52 or S54?** The harness sheet header says S52; the
    MoTeC package in `source/` is named `…FRANK M3 S54.m1pkg-archive`. The answer sets `redline_rpm` in
    `tools/audit_profile.json`, which is what the shift-light finding is measured against.

@@ -7,37 +7,37 @@
     "ai": {
       "label": "Analogue input",
       "light": "#2a78d6",
-      "dark": "#3987e5"
+      "dark": "#4c94f3"
     },
     "inj": {
       "label": "Injector driver",
       "light": "#eb6834",
-      "dark": "#d95926"
+      "dark": "#cf4509"
     },
     "di": {
       "label": "Digital input",
-      "light": "#1baf7a",
-      "dark": "#199e70"
+      "light": "#37b27f",
+      "dark": "#3cb686"
     },
     "ign": {
       "label": "Ignition driver",
       "light": "#eda100",
-      "dark": "#c98500"
+      "dark": "#c98810"
     },
     "sup": {
       "label": "Sensor supply",
       "light": "#e87ba4",
-      "dark": "#d55181"
+      "dark": "#af4069"
     },
     "hb": {
       "label": "Half bridge / actuator",
-      "light": "#008300",
-      "dark": "#008300"
+      "light": "#0f6e07",
+      "dark": "#3a802d"
     },
     "can": {
       "label": "CAN / comms",
       "light": "#4a3aa7",
-      "dark": "#9085e9"
+      "dark": "#756cc7"
     },
     "pwr": {
       "label": "Battery power",
@@ -51,7 +51,7 @@
     },
     "nc": {
       "label": "Unassigned",
-      "light": "#c3c2b7",
+      "light": "#c0beac",
       "dark": "#4a4a46"
     }
   },

@@ -42,6 +42,7 @@ sys.path.insert(0, str(GARAGE))
 # The parsers are keyed to formats, not to this car, and live at the root. This
 # file is now what remains once they are taken out: the house style, and the
 # things that are true of the Z4 in particular.
+from render import palette
 from render.page import document
 from render.style import stylesheet
 from parsers.motec_pdm import parse_pdm, OPS, OPS_SOURCE, SYMBOL, UNARY_TEXT
@@ -85,19 +86,17 @@ if _missing:
                      chr(10).join("  " + m for m in _missing))
 
 
-LEGEND = {
-    "eng":   {"label": "Engine / driveline", "light": "#c0492b", "dark": "#e0704f"},
-    "fuel":  {"label": "Fuel",               "light": "#b8860b", "dark": "#e0ab2b"},
-    "abs":   {"label": "ABS",                "light": "#2f6fa8", "dark": "#5fa0d8"},
-    "light": {"label": "Lighting",           "light": "#7a5aa8", "dark": "#a98ad8"},
-    "cab":   {"label": "Cabin / body",       "light": "#2f8a68", "dark": "#4fbf94"},
-    "in":    {"label": "Hardwired input",    "light": "#6b6a63", "dark": "#9a998f"},
-}
-DASH_LEGEND = {
-    "din":  {"label": "Analog / digital input", "light": "#2f6fa8", "dark": "#5fa0d8"},
-    "dspd": {"label": "Speed input",            "light": "#2f8a68", "dark": "#4fbf94"},
-    "dout": {"label": "Output",                 "light": "#c0492b", "dark": "#e0704f"},
-}
+# Labels are this car's; the colours are the house palette, defined once in
+# render/palette.py and read by the default car page too. Keeping them here as
+# literals meant two copies with a comment asking for them to be kept in step,
+# and a repaint would have moved one and left the other.
+LEGEND = {k: {"label": lbl, "light": palette.ALL[k][0], "dark": palette.ALL[k][1]}
+          for k, lbl in (("eng", "Engine / driveline"), ("fuel", "Fuel"),
+                         ("abs", "ABS"), ("light", "Lighting"),
+                         ("cab", "Cabin / body"), ("in", "Hardwired input"))}
+DASH_LEGEND = {k: {"label": lbl, "light": palette.ALL[k][0], "dark": palette.ALL[k][1]}
+               for k, lbl in (("din", "Analog / digital input"),
+                              ("dspd", "Speed input"), ("dout", "Output"))}
 KIND_CLS = {"input": "din", "speed": "dspd", "output": "dout"}
 
 

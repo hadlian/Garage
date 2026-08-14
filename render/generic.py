@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 import parsers
 import sections as sections_pkg
+from render import palette
 from render.page import document
 from render.style import stylesheet
 
@@ -61,23 +62,13 @@ border:1px solid var(--bd);border-radius:8px;font-size:12px;margin:0 0 16px}
 STATUSES = ("confirmed", "probable", "candidate")
 
 # The signal palette behind the --c-<class> variables the section vocabulary
-# names — same classes, labels and colours as the Z4 schematic's legends
-# (cars/z4/schematic/build.py LEGEND / DASH_LEGEND), so an output reads the
-# same colour on both pages. The classes come from the parsers; which of them
-# a page explains is the sections' business, via the legend kind.
-PALETTE = {
-    "eng":   ("#c0492b", "#e0704f"),
-    "fuel":  ("#b8860b", "#e0ab2b"),
-    "abs":   ("#2f6fa8", "#5fa0d8"),
-    "light": ("#7a5aa8", "#a98ad8"),
-    "cab":   ("#2f8a68", "#4fbf94"),
-    "in":    ("#6b6a63", "#9a998f"),
-    "din":   ("#2f6fa8", "#5fa0d8"),
-    "dspd":  ("#2f8a68", "#4fbf94"),
-    "dout":  ("#c0492b", "#e0704f"),
-}
-SIG_LIGHT = "".join(f"--c-{k}:{v[0]};" for k, v in PALETTE.items())
-SIG_DARK = "".join(f"--c-{k}:{v[1]};" for k, v in PALETTE.items())
+# names. It is defined once, in render/palette.py, and the Z4 schematic's
+# legends read the same definition — so an output is the same colour on both
+# pages by construction rather than by two files agreeing to be kept in step.
+# The classes come from the parsers; which of them a page explains is the
+# sections' business, via the legend kind.
+PALETTE = palette.ALL
+SIG_LIGHT, SIG_DARK = palette.css_vars()
 
 # The three confidence words, in the same semantic colours they carry on every
 # page, with the meanings the offset maps define — see e.g. formats/

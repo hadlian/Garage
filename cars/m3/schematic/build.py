@@ -264,14 +264,14 @@ def build(date_str=None, out=None):
     # pair, and render/test_palette.py fails the suite if a legend regresses.
     def closest(which, lg):
         d, vision, k1, k2 = cvd.floor(lg)
-        return (f"on the {which} legend “{lg[k1]['label']}” and “{lg[k2]['label']}” "
-                f"are only ΔE {d:.1f} apart under {vision}opia")
+        return (f"on the {which} legend “{lg[k1]['label']}” and “{lg[k2]['label']}”, "
+                f"ΔE {d:.1f} under {cvd.VISION_NAMES[vision]}")
 
     palette_note = (
-        "Legend colours are checked pairwise for colour-vision deficiency at build "
-        "time (CIEDE2000 over a Viénot 1999 dichromacy simulation); the weakest "
-        f"pairs are the ones to read by text rather than colour — "
-        f"{closest('M150', m150['legend'])}, and "
+        "Every pair of legend colours is checked at build time for colour-vision "
+        "deficiency — CIEDE2000 over a Viénot 1999 simulation of protanopia and "
+        "deuteranopia, the two that between them affect about one man in twelve. "
+        f"The closest pair is {closest('M150', m150['legend'])}; "
         f"{closest('PDM32', pdm['legend'])}.")
     m_cols = [("function", "fn"), ("wire", "wc"), ("note", "nt")]
     m_head = ["Function", "Wire", "Note"]

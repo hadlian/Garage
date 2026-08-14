@@ -138,13 +138,24 @@ Signal class is a scanning aid only — every pin carries its designation and
 function as text, so nothing depends on colour. There is a dark mode.
 
 The palette is checked for colour-vision deficiency by `render/cvd.py` — every
-pair within a legend, both themes, protanopia/deuteranopia/tritanopia, CIEDE2000
-over a Viénot 1999 dichromacy simulation. The figure in the page footer is
-computed at build time from the JSON, so it cannot go stale; `render/
-test_palette.py` fails the suite if a legend regresses.
+pair within a legend, both themes, protanopia and deuteranopia, CIEDE2000 over a
+Viénot 1999 simulation. The figure in the page footer is computed at build time
+from the JSON, so it cannot go stale; `render/test_palette.py` fails the suite if
+a legend regresses.
 
-The check this replaced compared only *consecutive* legend entries, which is how
-`pwr` and `hpo` came to be the identical colour in the PDM32 legend without
-anything noticing — they are 1st and 8th in it. Fixed 12 Aug 2026. Several pairs
-are still weak under tritanopia; that is open question 6's remainder, not a
-settled result.
+Both legends were repainted on 12 Aug 2026 and now hold a worst pair of about
+**ΔE 9**, up from 1.65. Hues were locked throughout — every class kept its
+colour identity and only lightness and chroma moved — because under these two
+dichromacies hue is largely gone and lightness is what survives. The classes were
+also spread across the lightness band, which is what the old palette lacked: nine
+of its thirteen sat inside seven points of L\*.
+
+Two things this replaced, both worth remembering:
+
+- The original check compared only *consecutive* legend entries, which is how
+  `pwr` and `hpo` came to be the identical colour in the PDM32 legend without
+  anything noticing — they are 1st and 8th in it.
+- It then also modelled **tritanopia**, wrongly, and reported pairs as
+  indistinguishable that are not. Those findings were published before the model
+  was checked. `render/cvd.py` records what went wrong; tritanopia is now not
+  modelled at all rather than modelled badly.

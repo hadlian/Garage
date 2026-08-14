@@ -15,8 +15,33 @@ Method, stated so the numbers mean something:
   projection, applied to *linear* sRGB — which is the space that derivation is
   for, though the widely-copied "daltonize" implementations apply it to the
   gamma-encoded values and get slightly different answers.
+- **Protanopia and deuteranopia only.** Viénot 1999 derives its single-plane
+  projection for those two and says so; tritanopia needs Brettel 1997's
+  two-half-plane construction. This module carried a `tritan` branch using the
+  coefficients that circulate alongside the other two, and it was wrong — see
+  below. Between them protanopia and deuteranopia are ~8% of men; tritanopia is
+  about 1 in 10 000 and not sex-linked.
 - Anomalous trichromacy (protanomaly and friends) is *not* modelled. Dichromacy
   is the worst case, so passing it is the stronger claim.
+
+The retired tritan branch is worth recording, because it produced confident
+numbers that were read and published. It set `S' = -0.395913·L + 0.801109·M`,
+the constant that circulates alongside the other two — but substituted into
+*this* LMS→RGB matrix the R and G rows come out algebraically identical (both
+reduce to `0.03473·L - 0.03700·M`), so every "tritanopic" colour came back with
+R = G.
+
+R = G is not wrong in itself: it is exactly what protan and deutan simulations
+produce, because those viewers keep the blue–yellow axis and that axis is where
+R = G lives. It is wrong *for tritanopia*, whose surviving axis is red–green.
+The branch was simulating the wrong dichromacy, and it duly reported unrelated
+warm colours — an orange injector class against a pink sensor-supply class — as
+indistinguishable at ΔE 0.8 when to a tritanope they are not. Findings were
+written up and published off the back of that before it was caught.
+
+`test_palette.py` now states the property instead: each dichromacy must collapse
+its own confusion axis and preserve the other. A future tritan implementation
+has to satisfy that rather than merely exist.
 
 What counts as a collision is a rendering question, not a colour-science one:
 two entries in the *same* legend block that a reader is meant to tell apart.
@@ -28,7 +53,11 @@ other.
 import itertools
 import math
 
-VISIONS = ("normal", "protan", "deutan", "tritan")
+VISIONS = ("normal", "protan", "deutan")
+
+#: for prose — "deutan" is a stem, not a word
+VISION_NAMES = {"normal": "normal vision", "protan": "protanopia",
+                "deutan": "deuteranopia", "tritan": "tritanopia"}
 
 # Viénot/Brettel/Mollon 1999, linear sRGB <-> LMS (Smith & Pokorny fundamentals)
 _RGB_LMS = ((17.8824, 43.5161, 4.11935),
@@ -82,7 +111,11 @@ def simulate(hexstr, vision):
     elif vision == "deutan":
         m = 0.494207 * l + 1.24827 * s
     elif vision == "tritan":
-        s = -0.395913 * l + 0.801109 * m
+        raise ValueError(
+            "tritanopia is not modelled — the single-plane projection this "
+            "module uses is derived for protanopia and deuteranopia only, and "
+            "the tritan coefficients that circulate with it collapse red "
+            "against green here. See the module docstring.")
     else:
         raise ValueError(f"unknown vision: {vision!r}")
     return to_hex(tuple(_to_srgb(c) for c in _mul(_LMS_RGB, (l, m, s))))
@@ -105,8 +138,18 @@ def cie76(a, b):
 
 def ciede2000(a, b):
     """CIEDE2000 difference between two hex colours (kL = kC = kH = 1)."""
-    l1, a1, b1 = lab(a)
-    l2, a2, b2 = lab(b)
+    return ciede2000_lab(lab(a), lab(b))
+
+
+def ciede2000_lab(lab1, lab2):
+    """CIEDE2000 between two CIELAB triples.
+
+    Separate from `ciede2000` so a search over palettes can convert and simulate
+    each colour once and then compare thousands of pairs — the hex form re-parses
+    both colours on every call, which dominates any optimisation loop.
+    """
+    l1, a1, b1 = lab1
+    l2, a2, b2 = lab2
     c1, c2 = math.hypot(a1, b1), math.hypot(a2, b2)
     cbar = (c1 + c2) / 2
     g = 0.5 * (1 - math.sqrt(cbar ** 7 / (cbar ** 7 + 25 ** 7))) if cbar else 0.5
