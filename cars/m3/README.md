@@ -59,14 +59,16 @@ is physically connected today.
 configured to switch on when ignition is **OFF** — the exact inverse of its two
 sister feeds on Grey 1/2 (`PCM 12VPWR`, HBPO1) and Black 6/7 (`Ign On 1/2`).
 Whatever branch lands on Grey 24/25 is dead while the engine runs and hot with the
-key out.
+ignition off. There is no ignition key on this car — ignition is keypad button **K1**,
+and the PDM itself is awake whenever the battery cutoff is on (Grey 23), so "ignition
+off" still means a live PDM.
 
 **Fix:** in RaceStudio, set HBPO3 trigger to `IGNITION == ON` to match HBPO1.
 See `docs/02-full-wiring-analysis.md` §1.
 
 ⚠️ **Measure before you fix.** This fault is currently the only thing that makes the
-three MoTeC feeds distinguishable — Grey 24/25 is the sole output live with the key
-out, so anything hot key-off is on it. That is what answers open question 2, and
+three MoTeC feeds distinguishable — Grey 24/25 is the sole output live with K1
+ignition off, so anything hot in that state is on it. That is what answers question 2, and
 correcting the trigger destroys it. Ten minutes with a multimeter first; the pin list
 and decision rule are in `docs/02` §1.
 
@@ -181,13 +183,13 @@ In rough priority order. The first is the one everything else is queued behind.
    What it *is* bounded by, given that the car runs: with the ignition on Grey 24/25 is
    off, so **everything the engine needs is on Black 6/7 and/or Grey 1/2**, and Grey 24/25
    is either an orphan feed or a parallel one. The second case means a branch running its
-   full load on one feed with no redundancy and sitting at 12 V with the key out — and
+   full load on one feed with no redundancy and sitting at 12 V whenever the cutoff is on — and
    the car runs identically either way, so symptoms can't tell them apart.
 
    **A multimeter at the 61-pin bulkhead settles it in ten minutes** (pin list and
    decision rule in `docs/02` §1). Do it **before** flipping the HBPO3 trigger: the
    inverted fault is the only thing that currently makes the feeds distinguishable —
-   Grey 24/25 is the sole output live with the key out. Fix the trigger first and all
+   Grey 24/25 is the sole output live with K1 off. Fix the trigger first and all
    three switch together, and the mapping can only be had by tracing the loom.
 3. **Does the PDM's CAN1 ECU protocol match what the M150 actually transmits?** Still
    open, but the desk half is done — see `docs/02` §2. Decoded from the archive

@@ -32,13 +32,13 @@ What it *is* bounded by, using one fact from outside the file — **the car runs
 With the ignition ON, Grey 24/25 is OFF. So **every load the engine needs to run is fed by Black 6/7 and/or Grey 1/2**, and whatever is on Grey 24/25 is either unused or duplicated. Two readings survive that, with very different consequences:
 
 - **(a) Orphan feed.** Grey 24/25 feeds a branch nothing depends on. The fault is inert and a 35 A output is wasted.
-- **(b) Parallel feed.** Grey 24/25 is spliced alongside Grey 1/2 (or Black 6/7) into the same branch. The car runs on the surviving feed, so nothing looks wrong — but that branch carries its whole load on one feed instead of two, with no redundancy, **and it sits at 12 V with the key out.**
+- **(b) Parallel feed.** Grey 24/25 is spliced alongside Grey 1/2 (or Black 6/7) into the same branch. The car runs on the surviving feed, so nothing looks wrong — but that branch carries its whole load on one feed instead of two, with no redundancy, **and it sits at 12 V whenever the battery cutoff is on, ignition or not.**
 
 The symptoms cannot separate them: in both cases the car simply runs. (b) is the one worth knowing about.
 
 ### The test that settles it — and why it has to happen first
 
-The branch supplies are individually accessible at the 61-pin milspec bulkhead (p.6), so this is a multimeter job, not a loom trace. Probe each to ground, **key OFF, then key ON**:
+The branch supplies are individually accessible at the 61-pin milspec bulkhead (p.6), so this is a multimeter job, not a loom trace. There is no ignition key on this car — ignition is keypad button **K1**, and the PDM is awake whenever the battery cutoff is on (Grey 23). So both states are taken with the cutoff ON: **K1 ignition OFF, then K1 ignition ON**. Probe each to ground:
 
 | Pins | Branch |
 |---|---|
@@ -48,11 +48,11 @@ The branch supplies are individually accessible at the 61-pin milspec bulkhead (
 | c / FF | CAN 1 / CAN 2 power |
 | B13, B19, C26 | M150 battery feeds, at the ECU |
 
-- **hot with the key OFF** → that branch is on Grey 24/25
-- **dead with the key ON** → on Grey 24/25 *only* — reading (a)
+- **hot with ignition OFF (K1 off, cutoff on)** → that branch is on Grey 24/25
+- **dead with ignition ON** → on Grey 24/25 *only* — reading (a)
 - **hot in both** → parallel-fed — reading (b), the case that matters
 
-**Do this before flipping the HBPO3 trigger.** Right now the inverted fault is the only thing making the feeds distinguishable: Grey 24/25 is the sole output live with the key out, so anything hot key-off is unambiguously on it. Correct the trigger first and all three feeds switch together — key off, everything dead; key on, everything live — and the mapping becomes untestable without tracing the loom. The bug is currently doing the diagnostic work for you, and fixing it destroys the evidence.
+**Do this before flipping the HBPO3 trigger.** Right now the inverted fault is the only thing making the feeds distinguishable: Grey 24/25 is the sole output live with K1 off, so anything hot in that state is unambiguously on it. Correct the trigger first and all three feeds switch together — ignition off, everything dead; ignition on, everything live — and the mapping becomes untestable without tracing the loom. The bug is currently doing the diagnostic work for you, and fixing it destroys the evidence.
 
 ## 2. HIGH — PDM automatic logic depends on ECU CAN data that must be re-verified after the MoTeC swap
 
@@ -161,7 +161,7 @@ table (p.9). Resolved 12 Aug 2026.
 
 ## 7. Action list (priority order)
 
-1. **Measure the three MoTeC feeds at the 61-pin bulkhead, key off and key on** (§1). This is what answers "which branch is on which feed", and it has to happen **before** step 2 — correcting the trigger is what destroys the evidence.
+1. **Measure the three MoTeC feeds at the 61-pin bulkhead, K1 ignition off then on, cutoff on throughout** (§1). This is what answers "which branch is on which feed", and it has to happen **before** step 2 — correcting the trigger is what destroys the evidence.
 2. **Flip `PCM12Vpwr2` (HBPO3) trigger to IGNITION == ON** in RaceStudio. *(Critical — a third of the ECU/coil/inj/VSS supply is dead while running.)*
 3. **Add 120 Ω termination at the M150 end of CAN3** (ECU↔PDM bus currently single-terminated).
 4. **Verify the PDM CAN1 ECU protocol against the M150 stream** so fuel-pump and fan automation work (§2). `RPM 01` is already on two display pages; **put `Water Temp 01` on a page first**, because the channel the fans depend on is currently invisible at the car.
