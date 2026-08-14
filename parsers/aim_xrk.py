@@ -57,6 +57,25 @@ import struct
 CHS_BLOCK = 112
 GPS_PAYLOAD = 56
 
+#: Divisor and unit per channel, keyed by the short name AiM uses. NOT read from
+#: the file — the file declares no scaling (see formats/aim_xrk_map.json). These
+#: are recovered from physical anchors across every .xrk available, which is the
+#: only honest way to get them and is why each entry states its evidence.
+#:
+#: Add an entry only when a channel's true value is known independently and the
+#: divisor holds across files from different cars. One file is an anchor; the
+#: repo has been wrong from a single anchor before.
+SCALE = {
+    "VBat": (2000.0, "V",
+             "20 files, many different cars: /2000 gives 12.78-14.71 V, and the "
+             "spread is bimodal — the B Spec cars sit at 12.78 (not charging) "
+             "and the rest at 14.7 (alternator on). /1000 would give 25-29 V."),
+    "IBat": (2000.0, "V",
+             "19 files: /2000 gives 13.77-13.84 V and barely moves between "
+             "cars, which is what a logger's own internal supply should do."),
+}
+
+#: The zero-offset at +96 applies to these; see OFFSET_FIELD in the format map.
 #: session metadata tags -> the key they land on
 META_TAGS = {
     b"<hVEH": "vehicle", b"<hNDV": "driver", b"<hTRK": "track",
@@ -109,6 +128,12 @@ def _channels(data, end):
                 "width": _u32(data, b + 72),
                 "dtype": _u32(data, b + 20),
                 "group": _u32(data, b + 8),
+                # +96 is a zero-offset calibration; +100 is 1.0 in every channel
+                # of every file seen, so its meaning stays unproven. +104/+108
+                # are a low/high limit.
+                "zero_offset": struct.unpack_from("<f", data, b + 96)[0],
+                "unproven_gain": struct.unpack_from("<f", data, b + 100)[0],
+                "limits": struct.unpack_from("<2f", data, b + 104),
                 "offset": i,
             })
         except struct.error:
@@ -255,6 +280,23 @@ def samples(path_or_data, log):
         else:
             pos += 1
     return out
+
+
+def scaled(ch, raw):
+    """(values, unit) in engineering units where the divisor is known.
+
+    Applies the channel's own zero-offset — confirmed, it is what RaceStudio's
+    stationary calibration writes — and then a divisor from SCALE if there is
+    one for this channel. Returns the raw counts and an empty unit when there is
+    not, so a caller can always tell the two apart rather than being handed
+    plausible-looking numbers of unknown provenance.
+    """
+    off = ch.get("zero_offset") or 0.0
+    ent = SCALE.get(ch.get("short"))
+    if not ent:
+        return ([v - off for v in raw] if off else list(raw)), ch.get("unit", "")
+    div, unit, _ = ent
+    return [(v - off) / div for v in raw], unit
 
 
 def values(path_or_data, log, ch):

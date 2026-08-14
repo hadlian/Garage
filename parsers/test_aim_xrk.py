@@ -155,5 +155,44 @@ class TestXrk(unittest.TestCase):
         self.assertEqual([l["duration_ms"] for l in log["laps"]], [91000, 88500])
 
 
+class TestScaling(unittest.TestCase):
+    def test_zero_offset_is_subtracted(self):
+        p = write(build_xrk([(1, "LatA", "LateralAcc", "", 20, 2)],
+                            [(1, 100), (1, 200)]))
+        log = aim_xrk.parse_log(p)
+        ch = log["channels"][0]
+        ch["zero_offset"] = 10.0                 # as a calibrated file would carry
+        got, unit = aim_xrk.scaled(ch, [100, 200])
+        self.assertEqual(got, [90.0, 190.0])
+        self.assertEqual(unit, "")               # no divisor known -> still raw
+
+    def test_a_known_divisor_gives_engineering_units(self):
+        ch = {"short": "VBat", "unit": "", "zero_offset": 0.0}
+        got, unit = aim_xrk.scaled(ch, [29403, 25553])
+        self.assertEqual(unit, "V")
+        self.assertAlmostEqual(got[0], 14.7015, places=3)
+        self.assertAlmostEqual(got[1], 12.7765, places=3)
+
+    def test_an_unknown_channel_stays_raw_and_says_so(self):
+        ch = {"short": "Luma", "unit": "", "zero_offset": 0.0}
+        got, unit = aim_xrk.scaled(ch, [18113])
+        self.assertEqual(got, [18113])
+        self.assertEqual(unit, "")
+
+    def test_every_scale_entry_carries_its_evidence(self):
+        for short, ent in aim_xrk.SCALE.items():
+            with self.subTest(channel=short):
+                div, unit, why = ent
+                self.assertGreater(div, 0)
+                self.assertTrue(unit)
+                self.assertGreater(len(why), 40, "an entry must say how it is known")
+
+    def test_the_channel_block_exposes_the_calibration_fields(self):
+        p = write(build_xrk([(1, "RPM", "Engine Speed", "rpm", 20, 2)]))
+        ch = aim_xrk.parse_log(p)["channels"][0]
+        for k in ("zero_offset", "unproven_gain", "limits"):
+            self.assertIn(k, ch)
+
+
 if __name__ == "__main__":
     unittest.main()
