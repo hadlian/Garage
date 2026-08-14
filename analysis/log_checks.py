@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Findings from a log alone — no tune required.
+
+The inventory says which questions a log can answer. This asks them. Every
+check is gated on that answer, so a check never runs against a channel that is
+flatlined, all-invalid, pinned at a clamp or decoding to nonsense: it reports
+that it could not run, which is a different and more useful thing than passing.
+
+Thresholds are the weak point and are treated as such. A real limit is a fact
+about an engine — oil pressure at idle, a coolant ceiling, a rev limit — and
+belongs in a per-car profile beside its evidence, exactly as
+`cars/m3/tools/audit_profile.json` holds the PDM's. Until a car has one, the
+generic values in DEFAULTS are used and every finding says so. They are set
+where almost any engine would agree, so they under-report rather than cry wolf:
+a quiet report here means "nothing obvious", never "nothing wrong".
+
+Findings come back in the same shape `aim_audit.py` produces — severity, title,
+detail, fix — so both render the same way and neither needs its own vocabulary.
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from analysis import log_inventory as inv  # noqa: E402
+
+#: Generic limits. Deliberately loose — see the module docstring.
+DEFAULTS = {
+    "oil_psi_per_1000rpm": 10.0,   # the old rule of thumb, as a floor not a target
+    "oil_psi_floor": 15.0,         # below this while running is a finding at any rpm
+    "running_rpm": 1200,           # above this the engine is turning under its own power
+    "coolant_max_c": 110.0,
+    "oil_max_c": 130.0,
+    "fuel_psi_floor": 30.0,
+    "lean_lambda": 1.05,           # above this at load is lean for a petrol engine
+    "load_throttle_pct": 60.0,
+    "battery_min_v": 11.5,
+    "battery_max_v": 15.2,
+    "trim_rail_pct": 24.0,         # a trim sitting here is out of authority
+    "divergence_pct": 8.0,         # redundant pair disagreeing by more than this
+}
+
+#: name candidates per role, first match wins
+ROLES = {
+    "rpm": ["Engine RPM", "RPM", "Engine Speed"],
+    "oil_p": ["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres"],
+    "oil_t": ["Eng Oil Temp", "Engine Oil Temperature", "Oil Temp"],
+    "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01", "ECT"],
+    "fuel_p": ["Fuel Pres", "Fuel Pressure"],
+    "lambda": ["Lambda 1", "Lambda"],
+    "lambda2": ["Lambda 2"],
+    "throttle": ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos"],
+    "throttle_b": ["Throttle Pos B", "TPS2"],
+    "battery": ["Battery Volts", "Battery Voltage", "VBat", "ECU V BATT"],
+    "trim1": ["La 1 Short Trim", "La1 Short Term Trim"],
+    "trim2": ["La 2 Short Trim"],
+}
+
+
+#: What a channel filling a ROLE must look like, in the role's natural unit
+#: (temperatures in C). This is narrower than log_inventory.PLAUSIBLE on
+#: purpose: that one asks "is this a temperature at all", this one asks "is this
+#: COOLANT". A log in hand had an Engine Temp channel sitting at 290-402 F —
+#: inside any sane band for "a temperature", nowhere near coolant — and it
+#: produced a confident over-temperature finding until this gate existed.
+ROLE_SANITY = {
+    "rpm": (0, 20000), "oil_p": (-5, 250), "fuel_p": (-5, 300),
+    "oil_t": (-40, 180), "coolant": (-40, 140),
+    "lambda": (0.4, 2.0), "lambda2": (0.4, 2.0),
+    "throttle": (-5, 105), "throttle_b": (-5, 105),
+    "battery": (0, 32), "trim1": (-100, 100), "trim2": (-100, 100),
+}
+
+
+def _f_to_c(v):
+    return (v - 32.0) * 5.0 / 9.0
+
+
+def role_median(row):
+    """A row's median in the role's natural unit — temperatures converted."""
+    v = row.get("p50")
+    if v is None:
+        return None
+    return _f_to_c(v) if (row.get("unit") or "").upper() == "F" else v
+
+
+def usable(rows):
+    """({role: row}, {role: why not}) — what can be checked, and what cannot.
+
+    A channel is rejected for being untrustworthy in general (the inventory's
+    judgement) or for being implausible AS THIS ROLE (ROLE_SANITY). The second
+    matters: a channel can be a perfectly good temperature and still not be the
+    coolant temperature, and a check that runs anyway produces a confident
+    finding about nothing.
+    """
+    bad = {r["name"] for r in rows
+           if r.get("suspect") or r.get("implausible") or r.get("flat")
+           or r.get("constant") or r.get("invalid_pct", 0) > 99 or not r.get("count")}
+    by_name = {r["name"]: r for r in rows}
+    out, refused = {}, {}
+    for role, names in ROLES.items():
+        for n in names:
+            if n not in by_name:
+                continue
+            row = by_name[n]
+            if n in bad:
+                continue
+            lo, hi = ROLE_SANITY.get(role, (float("-inf"), float("inf")))
+            med = role_median(row)
+            if med is not None and not (lo <= med <= hi):
+                unit = "°C" if (row.get("unit") or "").upper() == "F" else (row.get("unit") or "")
+                refused[role] = (n, f"its median is {med:,.1f} {unit}, outside "
+                                    f"{lo:g}..{hi:g} for {role}")
+                continue
+            out[role] = row
+            break
+    return out, refused
+
+
+def _series(path, name):
+    _, chans = inv.read_channels(path)
+    for n, unit, freq, vals in chans:
+        if n == name and not isinstance(vals, Exception):
+            return [v for v in vals if v != -1], unit
+    return [], ""
+
+
+def run(path, rows, profile=None):
+    """Findings, most severe first. `rows` is analysis.log_inventory.summarise()."""
+    p = {**DEFAULTS, **(profile or {})}
+    generic = not profile
+    have, refused = usable(rows)
+    out = []
+
+    def add(sev, title, detail, fix=""):
+        if generic:
+            detail += (" Threshold is a generic default, not this car's — see "
+                       "log_checks.DEFAULTS.")
+        out.append({"severity": sev, "title": title, "detail": detail, "fix": fix})
+
+    def temp_c(row, vals):
+        u = (row.get("unit") or "").upper()
+        return [_f_to_c(v) for v in vals] if u == "F" else vals
+
+    # -- channels the report must not be read as having checked
+    blocked = [r for r in rows
+               if (r.get("suspect") or r.get("implausible"))
+               and any(r["name"] in names for names in ROLES.values())]
+    for r in blocked:
+        why = (r["implausible"][0] if r.get("implausible")
+               else "decodes as a symmetric spread about zero")
+        add("WARN", f'"{r["name"]}" could not be checked',
+            f"It is one of the channels this report would use, but {why}. "
+            f"Every check that needed it was skipped, not passed.",
+            "Settle the decode or the sensor before trusting a quiet report.")
+
+    for role, (name, why) in sorted(refused.items()):
+        add("WARN", f'"{name}" is not usable as {role}',
+            f"It was the candidate channel for {role}, but {why}. The checks that "
+            f"needed it were skipped, not passed.",
+            "Either the channel is mislabelled, the sensor is wrong, or the "
+            "decode is — worth knowing which before reading a quiet report.")
+
+    # -- oil pressure against engine speed
+    if "oil_p" in have and "rpm" in have:
+        oil, _ = _series(path, have["oil_p"]["name"])
+        rpm, _ = _series(path, have["rpm"]["name"])
+        n = min(len(oil), len(rpm))
+        if n:
+            step_o, step_r = len(oil) / n, len(rpm) / n
+            worst, bad = None, 0
+            for i in range(n):
+                r = rpm[int(i * step_r)]
+                o = oil[int(i * step_o)]
+                if r < p["running_rpm"]:
+                    continue
+                floor = max(p["oil_psi_floor"],
+                            p["oil_psi_per_1000rpm"] * r / 1000.0)
+                if o < floor:
+                    bad += 1
+                    if worst is None or o < worst[0]:
+                        worst = (o, r, floor)
+            if bad:
+                pct = 100.0 * bad / max(1, n)
+                add("CRIT" if pct > 1 else "WARN",
+                    "Oil pressure below the floor while running",
+                    f"{bad:,} samples ({pct:.1f}% of the log) are under the floor. "
+                    f"Worst: {worst[0]:.1f} psi at {worst[1]:,.0f} rpm, where the "
+                    f"floor is {worst[2]:.1f}.",
+                    "Confirm the sender and the actual pressure before running again.")
+
+    # -- temperatures
+    for role, key, label in (("coolant", "coolant_max_c", "Coolant"),
+                             ("oil_t", "oil_max_c", "Oil")):
+        if role not in have:
+            continue
+        vals, _ = _series(path, have[role]["name"])
+        vals = temp_c(have[role], vals)
+        if not vals:
+            continue
+        over = [v for v in vals if v > p[key]]
+        peak = max(vals)
+        if over:
+            secs = len(over) / max(1e-9, have[role]["freq"] or 1)
+            add("WARN", f"{label} temperature over limit",
+                f"Peak {peak:.1f} °C, {secs:.0f} s above {p[key]:.0f} °C.",
+                "Check the limit is right for this engine before acting on it.")
+
+    # -- fuel pressure
+    if "fuel_p" in have and "rpm" in have:
+        fp, _ = _series(path, have["fuel_p"]["name"])
+        run_frac = [v for v in fp if v < p["fuel_psi_floor"]]
+        if len(run_frac) > 0.02 * max(1, len(fp)):
+            add("WARN", "Fuel pressure below floor",
+                f"{len(run_frac):,} samples ({100.0*len(run_frac)/len(fp):.1f}%) "
+                f"under {p['fuel_psi_floor']:.0f} psi; minimum {min(fp):.1f}.",
+                "Rule out a failing pump or a blocked filter.")
+
+    # -- lean under load
+    if "lambda" in have and "throttle" in have:
+        la, _ = _series(path, have["lambda"]["name"])
+        th, _ = _series(path, have["throttle"]["name"])
+        n = min(len(la), len(th))
+        if n:
+            so, st = len(la) / n, len(th) / n
+            lean = [(la[int(i*so)], th[int(i*st)]) for i in range(n)
+                    if th[int(i*st)] > p["load_throttle_pct"]
+                    and la[int(i*so)] > p["lean_lambda"]]
+            if lean:
+                secs = len(lean) / max(1e-9, have["lambda"]["freq"] or 1)
+                add("CRIT" if secs > 1.0 else "WARN", "Lean under load",
+                    f"{len(lean):,} samples ({secs:.1f} s) above lambda "
+                    f"{p['lean_lambda']:.2f} with throttle over "
+                    f"{p['load_throttle_pct']:.0f}%. Leanest {max(l for l, _ in lean):.3f}.",
+                    "Sustained lean at load is what damages pistons — investigate "
+                    "before the next session.")
+
+    # -- closed-loop trims out of authority
+    for role in ("trim1", "trim2"):
+        if role not in have:
+            continue
+        vals, _ = _series(path, have[role]["name"])
+        railed = [v for v in vals if abs(v) >= p["trim_rail_pct"]]
+        if len(railed) > 0.10 * max(1, len(vals)):
+            add("WARN", f'"{have[role]["name"]}" spends its time at the stop',
+                f"{100.0*len(railed)/len(vals):.0f}% of samples at or beyond "
+                f"±{p['trim_rail_pct']:.0f}%. The loop is out of authority, so the "
+                f"table underneath it is wrong by more than the trim can absorb.",
+                "Correct the fuel table rather than the trim.")
+
+    # -- electrical. Percentiles, not min/max: one junk sample is not a sag,
+    # and this check reported a -0.01 V "sag" from exactly that before.
+    if "battery" in have:
+        v, _ = _series(path, have["battery"]["name"])
+        if v:
+            v = sorted(v)
+            lo, hi = v[int(0.01 * (len(v) - 1))], v[int(0.99 * (len(v) - 1))]
+            if lo < p["battery_min_v"]:
+                add("WARN", "Battery voltage sags",
+                    f"Minimum {lo:.2f} V, below {p['battery_min_v']:.1f}.",
+                    "Check charging and earths under load.")
+            if hi > p["battery_max_v"]:
+                add("WARN", "Charging voltage high",
+                    f"Peak {hi:.2f} V, above {p['battery_max_v']:.1f}.",
+                    "An over-charging alternator cooks batteries and electronics.")
+
+    # -- redundant pair divergence
+    if "throttle" in have and "throttle_b" in have:
+        a, _ = _series(path, have["throttle"]["name"])
+        b, _ = _series(path, have["throttle_b"]["name"])
+        n = min(len(a), len(b))
+        if n:
+            sa, sb = len(a) / n, len(b) / n
+            d = [abs(a[int(i*sa)] - b[int(i*sb)]) for i in range(n)]
+            worst = max(d)
+            if worst > p["divergence_pct"]:
+                bad = sum(1 for x in d if x > p["divergence_pct"])
+                add("WARN", "Redundant throttle sensors disagree",
+                    f"{have['throttle']['name']} and {have['throttle_b']['name']} "
+                    f"differ by up to {worst:.1f}% ({bad:,} samples over "
+                    f"{p['divergence_pct']:.0f}%).",
+                    "A drifting tracking sensor is a limp-mode waiting to happen.")
+
+    order = {"CRIT": 0, "WARN": 1, "INFO": 2}
+    return sorted(out, key=lambda f: order.get(f["severity"], 3))

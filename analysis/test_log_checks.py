@@ -1,0 +1,138 @@
+"""The checks, against logs this module builds.
+
+What matters here is not the arithmetic — it is the refusals. Every one of these
+tests exists because a check that runs on a channel it should not produces a
+confident finding about nothing, and a reader has no way to tell that from a
+real one.
+
+Two of them are regressions from a real log: a battery "sag" invented by one
+junk sample, and an over-temperature invented by a channel that was a perfectly
+good temperature but was not coolant.
+"""
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from analysis import log_checks as lc  # noqa: E402
+from analysis.test_log_inventory import written  # noqa: E402
+
+
+def titles(findings):
+    return " | ".join(f["title"] for f in findings)
+
+
+class TestRefusals(unittest.TestCase):
+    def test_a_temperature_that_is_not_coolant_is_refused(self):
+        # 402 F is a fine temperature and nowhere near coolant. From a real log.
+        p, rows, _ = _mk([("Engine Temp", "F", 1, wob(4020, 60), 10, 1, 0)])
+        have, refused = lc.usable(rows)
+        self.assertNotIn("coolant", have)
+        self.assertIn("coolant", refused)
+        f = lc.run(p, rows)
+        self.assertIn("not usable as coolant", titles(f))
+        self.assertNotIn("over limit", titles(f))
+
+    def test_a_real_coolant_overtemp_is_still_found(self):
+        p, rows, _ = _mk([("Engine Temp", "C", 1, wob(1180, 60), 10, 1, 0)])
+        f = lc.run(p, rows)
+        self.assertIn("Coolant temperature over limit", titles(f))
+
+    def test_one_junk_sample_is_not_a_voltage_sag(self):
+        raw = wob(1380, 200) + [-1]          # -1 is the format's invalid marker
+        p, rows, _ = _mk([("Battery Volts", "V", 25, raw, 100, 1, 0)])
+        f = lc.run(p, rows)
+        self.assertNotIn("sags", titles(f))
+
+    def test_a_real_sag_is_still_found(self):
+        raw = wob(1000, 200)               # about 10.0 V throughout
+        p, rows, _ = _mk([("Battery Volts", "V", 25, raw, 100, 1, 0)])
+        f = lc.run(p, rows)
+        self.assertIn("Battery voltage sags", titles(f))
+
+    def test_an_implausible_channel_is_reported_not_silently_skipped(self):
+        p, rows, _ = _mk([("Lambda 1", "LA", 10, wob(11100, 60), 1, 1, 3),
+                          ("Throttle Pos A", "angle%", 10, wob(800, 60), 10, 1, 0)])
+        f = lc.run(p, rows)
+        self.assertIn("could not be checked", titles(f))
+
+    def test_a_flatlined_channel_yields_no_finding_and_no_false_pass(self):
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, [0] * 60, 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(3000, 60), 1, 1, 0)])
+        have, _ = lc.usable(rows)
+        self.assertNotIn("oil_p", have)
+        self.assertNotIn("Oil pressure", titles(lc.run(p, rows)))
+
+
+class TestFindings(unittest.TestCase):
+    def test_oil_pressure_below_the_floor_at_speed(self):
+        n = 120
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(5, n), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(4000, n), 1, 1, 0)])
+        f = lc.run(p, rows)
+        self.assertIn("Oil pressure below the floor", titles(f))
+        self.assertEqual(f[0]["severity"], "CRIT")
+
+    def test_healthy_oil_pressure_is_quiet(self):
+        n = 120
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(80, n), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(4000, n), 1, 1, 0)])
+        self.assertNotIn("Oil pressure", titles(lc.run(p, rows)))
+
+    def test_lean_under_load(self):
+        n = 120
+        p, rows, _ = _mk([("Lambda 1", "LA", 10, wob(1150, n), 1, 1, 3),
+                          ("Throttle Pos A", "angle%", 10, wob(900, n), 10, 1, 0)])
+        self.assertIn("Lean under load", titles(lc.run(p, rows)))
+
+    def test_a_trim_at_its_stop(self):
+        p, rows, _ = _mk([("La 1 Short Trim", "%", 10,
+                           wob(300, 90) + wob(100, 10), 10, 1, 0)])
+        self.assertIn("at the stop", titles(lc.run(p, rows)))
+
+    def test_redundant_throttle_divergence(self):
+        n = 100
+        p, rows, _ = _mk([("Throttle Pos A", "angle%", 10, wob(500, n), 10, 1, 0),
+                          ("Throttle Pos B", "angle%", 10, wob(700, n), 10, 1, 0)])
+        self.assertIn("disagree", titles(lc.run(p, rows)))
+
+    def test_every_finding_says_its_threshold_is_generic(self):
+        n = 120
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(5, n), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(4000, n), 1, 1, 0)])
+        for f in lc.run(p, rows):
+            self.assertIn("generic default", f["detail"])
+
+    def test_a_profile_suppresses_the_generic_warning(self):
+        n = 120
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(5, n), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(4000, n), 1, 1, 0)])
+        for f in lc.run(p, rows, profile={"oil_psi_floor": 15.0}):
+            self.assertNotIn("generic default", f["detail"])
+
+
+def wob(value, n, spread=3):
+    """n samples around `value`, never constant.
+
+    A genuinely constant channel is flatlined and the checks refuse it — rightly,
+    and that is tested elsewhere. Fixtures that mean to exercise a check have to
+    look like a real signal, so they wobble.
+    """
+    return [value + (i % spread) for i in range(n)]
+
+
+def _mk(channels):
+    """Build a .ld, return (path, rows, seconds). Reuses the inventory's builder."""
+    import analysis.test_log_inventory as ti
+    import tempfile
+    from analysis import log_inventory as inv
+    d = pathlib.Path(tempfile.mkdtemp()) / "t.ld"
+    d.write_bytes(ti.build_log(channels))
+    log, rows, secs = inv.summarise(d)
+    return d, rows, secs
+
+
+if __name__ == "__main__":
+    unittest.main()
