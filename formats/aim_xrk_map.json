@@ -1,0 +1,70 @@
+{
+  "format": "AiM RaceStudio 3 logged data — .xrk",
+  "tool": "AiM Race Studio 3",
+  "about": [
+    "What has been located inside the .xrk, and the evidence for each entry.",
+    "The reader is parsers/aim_xrk.py. Structural work adapted from the",
+    "reverse-engineered reader in hadlian/DSSS-Driver-Coach; the corrections and",
+    "the evidence below are this repo's.",
+    "The container is the same <hXXXX size flags> record grammar aim_zconf.py",
+    "reads inside a .zconf2 — same vendor, same idea — so the header side needed",
+    "no guessing."
+  ],
+  "status_meaning": {
+    "confirmed": "demonstrated on a real file by something that could have failed",
+    "probable": "consistent with everything seen, not yet forced",
+    "candidate": "inferred from position or shape alone — do not build on it"
+  },
+  "sample": {
+    "file": "Frank McCleneghen_49_RA GP_Generic testing_a_1717.xrk",
+    "size": 33244936,
+    "note": "204 channels, 16 laps, 410,579 samples, 42,998 GPS fixes. Not the M3 or the Z4 — a dash logger on a third car. Held outside the repo; logs are never committed."
+  },
+  "record_layouts": {
+    "CHANNEL_BLOCK": {
+      "status": "confirmed",
+      "detail": "<hCHS + 12-byte record header, then 112 bytes. Fields located, all little-endian, offsets from the start of the 112: +0 channel index, +8 group, +16 declared sample count, +20 data type, +24 short name (8 bytes), +32 long name (32), +64 rate in mHz, +72 bytes per sample, +76 unit (12).",
+      "evidence": "Names and units read as text on all 204 channels; rate/1000 gives 1000, 100, 50 and 0 Hz, which match the sample counts over the session's 793 s; bytes-per-sample of 2 and 4 predicts the sample record length correctly (see SAMPLE_RECORD)."
+    },
+    "SAMPLE_RECORD": {
+      "status": "confirmed",
+      "detail": ")(S = tag 3 + timestamp u32 + channel u16 + value, where the VALUE IS AS WIDE AS THE CHANNEL DECLARES — 2 or 4 bytes — so the record is 11 or 13 bytes, not always 13.",
+      "evidence": "Reading u32 for every channel made every 2-byte channel decode to about 673,775,616 = 0x28290000, which is the ')(' of the following record. Using the declared width takes the record count on the sample file from 219,232 to 410,579 and turns 37 digital channels into clean 0/1. Nothing else about the parse changed.",
+      "corrected": "The reference reader advanced 13 bytes always and read u32 always."
+    },
+    "BATCH_RECORD": {
+      "status": "candidate",
+      "detail": ")(M = tag 3 + timestamp u32 + channel u16 + count u16 + count*int16.",
+      "evidence": "None. The sample file contains zero )(M records, so this path is written and never exercised."
+    },
+    "RANGE_PAIR": {
+      "status": "confirmed",
+      "detail": "Two float32 at +104 and +108 of the channel block: a low and a high display/valid limit.",
+      "evidence": "lo < hi on all 204 channels with no exceptions. Where the pair is finite it is legible: LoggerTemp reads -99.9 .. 999.9, a one-decimal temperature range, and External Voltage 0 .. 100000. 188 channels carry ±1e30 and 13 carry 0 .. 1e30, i.e. unbounded."
+    },
+    "IDENTITY_PAIR": {
+      "status": "candidate",
+      "detail": "Two float32 at +96 and +100 of the channel block, reading 0.0 and 1.0. Position and shape suggest an offset and a scale.",
+      "evidence": "NONE beyond position. The pair is 0.0/1.0 on all 204 channels in the only file available, so nothing distinguishes 'an offset and scale that happen to be identity' from 'two constants that mean something else entirely'. A file where these vary would settle it in one read."
+    }
+  },
+  "metadata_blocks": {
+    "status": "confirmed",
+    "finding": "A .xrk can carry more than one session-metadata block, and the first is not necessarily the session the file is named for.",
+    "evidence": "The sample file has two. At 0x0082xx: <hRCR 'Jim Keown', <hVEH '111', <hNDV 'Sabine M2 TBR S', <hVTY 'Race'. At 0x1fb46xx: <hRCR 'Frank McCleneghen', <hVEH '49', <hVTY 'Generic testing', <hCMP 'BMWCCA'. The filename is 'Frank McCleneghen_49_RA GP_Generic testing_a_1717.xrk' — the second.",
+    "consequence": "Taking the first hit per tag, which both earlier readers did, attributes the log to the wrong driver and the wrong car. parsers/aim_xrk.py returns every block in file order and uses the filename as the tie-breaker; it never silently picks. This is the same failure cars/z4/source/README.md already records from a different direction."
+  },
+  "does_not_contain": {
+    "status": "probable",
+    "finding": "No per-channel scale factor that turns a raw count into an engineering value.",
+    "evidence": "The only float pair in the channel block that could be one (+96/+100) is 0.0/1.0 on every channel in the sample file — identity, so it cannot explain anything. Nothing else in the 112 bytes varies in a way that tracks the expected divisors: External Voltage would need about 2000 to reach a believable 14.7 V and LoggerTemp about 1000 to reach 20.3 C, and no field holds 2000 and 1000 for those two channels.",
+    "consequence": "Analogue values come out of parsers/aim_xrk.py as RAW COUNTS and are labelled as such. The likeliest explanation is that the divisor follows the channel's measure type — the small integers at +68 and +88 look like type or table ids — and that RaceStudio resolves it from its own tables rather than from the file. If so it is not recoverable from a .xrk alone, and the way in is a channel whose true value is known independently.",
+    "not_established": "Only one .xrk has been read. A second file, especially one from a different logger, would test both this and IDENTITY_PAIR cheaply."
+  },
+  "open_questions": [
+    "Where the engineering scaling lives. Two anchors exist for testing any candidate: External Voltage should land near 14.7 V and LoggerTemp near 20 C, and 37 digital channels must come out exactly 0/1, which forces identity for those.",
+    "The small integers at +68 and +88 of the channel block, which increase with channel index and differ between analogue and digital channels. Type ids, table indices or offsets — unknown.",
+    "GPS payload scaling is carried over from the reference reader unchanged and has never been checked against a known position.",
+    "Whether )(M batch records appear in files from other AiM loggers."
+  ]
+}

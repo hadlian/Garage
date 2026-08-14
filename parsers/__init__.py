@@ -184,7 +184,7 @@ REGISTRY = {
         "label": "AiM RaceStudio 3 logged data",
         "ext": (".xrk",),
         "kind": "opaque",
-        "map": "",
+        "map": "aim_xrk_map.json",
         "sniff": _sniff_xrk,
         "parse": _parse_xrk,
     },

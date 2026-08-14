@@ -32,18 +32,21 @@ CONFIRMED, and how
 
 NOT CONFIRMED — do not build on these
 
-- **Analogue channels come out as raw counts, not engineering units.** The scale
-  and offset are somewhere in the 112-byte `<hCHS` block that this reader does
-  not yet decode. The shape of the answer is visible — `External Voltage` has a
-  median of 29,403 where /2000 would give 14.7 V, and `LoggerTemp` 20,334 where
-  /1000 would give 20.3 °C — but two coincidences are not a rule, and guessing
-  a divisor per channel is exactly the "one anchor" mistake `formats/README.md`
-  records this repo making before. `values()` therefore returns raw counts and
-  says so, and `analysis/log_inventory.py` will correctly report those channels
-  as physically implausible until the field is found.
+- **Analogue channels come out as raw counts, not engineering units, and the
+  scale is not in this file.** It was looked for: the one float pair in the
+  channel block that could be an offset and a scale (+96, +100) reads 0.0 and
+  1.0 on all 204 channels, which is identity and therefore explains nothing,
+  and no other field tracks the divisors the anchors imply — about 2000 for
+  `External Voltage` to reach a believable 14.7 V, about 1000 for `LoggerTemp`
+  to reach 20.3 °C. The likeliest reading is that the divisor follows the
+  channel's measure type and RaceStudio resolves it from its own tables. See
+  `formats/aim_xrk_map.json`, which records what was tested and what would
+  settle it.
 - **`)(M` batch records.** The sample file contains none, so that path has been
   read but never exercised.
 - **GPS scaling** is carried over from the reference unchanged and unverified.
+- **The float pair at +104/+108 IS confirmed** — a low/high limit, lo < hi on all
+  204 channels, and legible where finite (`LoggerTemp` −99.9 … 999.9).
 
 So: channel names, units, rates, sample counts, laps, session metadata and
 digital channels are usable now. Analogue *values* are not.
