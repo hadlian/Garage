@@ -25,7 +25,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from analysis import log_checks, log_inventory as inv  # noqa: E402
+from analysis import log_checks, log_inventory as inv, tuning  # noqa: E402
 from render.page import document  # noqa: E402
 from render.style import stylesheet  # noqa: E402
 
@@ -83,6 +83,85 @@ def build(path, out=None):
         body.append('<div class="ok">Nothing flagged. Read that against the next '
                     'section before taking it as a clean bill of health — a check '
                     'that could not run is not a check that passed.</div>')
+
+    # ---------------------------------------------------------------- tuning
+    grid, meta = tuning.cells(path, rows)
+    have = tuning.resolve(rows)
+    body.append("<h2>Where the power is</h2>")
+    curve, npulls = tuning.torque_curve(path, rows)
+    if curve:
+        peak_t = max(curve, key=lambda r: curve[r]["torque"])
+        peak_p = max(curve, key=lambda r: curve[r]["power"])
+        body.append(f'<p class="meta">From {npulls} wide-open-throttle pull(s). '
+                    f'Shape only — no mass, no gearing, no dyno: this says where '
+                    f'peak torque and peak power fall and how sharply it signs '
+                    f'off, not how much of either.</p>')
+        body.append(f"<p><b>Peak torque near {peak_t:,} rpm · peak power near "
+                    f"{peak_p:,} rpm.</b></p>")
+        body.append(table(["RPM", "Torque (rel)", "Power (rel)", "Samples"],
+                          [(f"{rb:,}", f'{v["torque"]:.0f}', f'{v["power"]:.0f}',
+                            f'{v["n"]:,}') for rb, v in curve.items()]))
+    else:
+        body.append('<div class="ok">No wide-open-throttle pull long enough to '
+                    'measure. A power curve needs the engine accelerating against '
+                    'its own load at full throttle for a sustained run; without '
+                    'one, nothing here can say where the power is — and inventing '
+                    'a curve from a few samples would be worse than saying so.</div>')
+
+    body.append("<h2>How lean or rich</h2>")
+    mix = tuning.mixture(grid) if grid else []
+    if mix:
+        body.append(f'<p class="meta">Lambda against a load-dependent target — '
+                    f'about 1.00 off throttle, richening to 0.87 at full load. '
+                    f'Worst cells first; load axis is {esc(meta.get("load_kind",""))}.</p>')
+        body.append(table(["RPM", "Load", "Lambda", "Target", "Off by", "Samples"],
+                          [(f'{m["rpm"]:,}', f'{100*m["load_frac"]:.0f}%',
+                            f'{m["lambda"]:.3f}', f'{m["target"]:.2f}',
+                            ("<b>lean</b> " if m["delta"] > 0 else "rich ")
+                            + f'{abs(m["pct"]):.1f}%', f'{m["n"]:,}')
+                           for m in mix[:20]]))
+    elif "lambda1" not in have:
+        body.append('<div class="ok">No usable lambda channel, so nothing here can '
+                    'say how lean or rich it is. This is the single most valuable '
+                    'channel for tuning — a wideband per bank is the minimum, per '
+                    'cylinder is better.</div>')
+    else:
+        body.append('<div class="ok">Lambda is present but no cell gathered enough '
+                    'samples to judge.</div>')
+
+    body.append("<h2>What is being lost</h2>")
+    lost = tuning.losses(grid, path, rows) if grid else []
+    if lost:
+        body.append(table(["Where", "What", "Why it matters"],
+                          [((f'{l["rpm"]:,} rpm' if l["rpm"] else "session")
+                            + (f' · load bin {l["load_bin"]}' if l["load_bin"] is not None else ""),
+                            f'<b>{esc(l["kind"])}</b> — {esc(l["detail"])}',
+                            esc(l["why"])) for l in lost]))
+    else:
+        body.append('<div class="ok">Nothing obvious given up — no ignition retard '
+                    'against the best that cell saw, no injector near its ceiling, '
+                    'no fuel-pressure sag inside a pull. Read that against the '
+                    'channel list: a loss cannot be seen without the channel that '
+                    'shows it.</div>')
+
+    egt = tuning.egt_balance(path, rows)
+    if egt:
+        body.append("<h2>Cylinder balance</h2>")
+        body.append(f'<p class="meta">Exhaust gas temperature at the 90th percentile '
+                    f'per runner. Spread {egt["spread"]:.0f}° between '
+                    f'{esc(egt["hottest"])} (hottest) and {esc(egt["coldest"])}.</p>')
+        body.append(table(["Cylinder", "EGT (p90)"],
+                          [(esc(k), f"{v:,.0f}") for k, v in
+                           sorted(egt["per_cylinder"].items(), key=lambda kv: -kv[1])]))
+
+    if grid:
+        body.append("<h2>Where the engine actually ran</h2>")
+        body.append(f'<p class="meta">{len(grid)} RPM × load cells visited, on a '
+                    f'{esc(meta.get("load_kind",""))} load axis'
+                    + (f' ({esc(meta["load_name"])})' if meta.get("load_name") else "")
+                    + '. A cell nobody drove is a cell no log can tune.</p>')
+        if meta.get("load_caveat"):
+            body.append(f'<div class="ok">{esc(meta["load_caveat"])}</div>')
 
     body.append("<h2>What could and could not be asked</h2>")
     rowsc = []
