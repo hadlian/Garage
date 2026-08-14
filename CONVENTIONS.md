@@ -78,7 +78,7 @@ at the car — no toolchain, no network:
 | `cars/z4/schematic/z4_pinout_schematic.html` | `cars/z4/car.json`, `cars/z4/source/*`, `formats/*.json` | `python3 cars/z4/schematic/build.py` |
 | `cars/z4/ecu/resources.html` | `cars/z4/ecu/resources.json`, `cars/z4/source/*.e35`, `formats/e35_map.json` | `python3 cars/z4/ecu/build.py` |
 | `cars/z4/docs/M800_CHECKLIST.md`, `C1212_CHECKLIST.md` | `formats/e35_map.json`, `formats/c1212_map.json` | the same build |
-| `cars/z4/docs/html/*.html` | every `cars/z4/docs/*.md` | `python3 cars/z4/tools/build_docs.py cars/z4/docs` |
+| `cars/z4/docs/html/*.html` | every `cars/z4/docs/*.md` | `python3 render/docs.py cars/z4/docs` |
 | `index.html` (repo root) | `cars/*/car.json`, `cars/*/logs/index.json`, the pages on disk, `<car>-*` tags | any `python3 garage.py build`, or `python3 render/index.py` |
 
 Change an input, rebuild the output, and put both in the same commit, so the

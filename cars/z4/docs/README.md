@@ -15,8 +15,9 @@ Analysis and findings.
 | [`C1212_CHECKLIST.md`](C1212_CHECKLIST.md) | **Generated** from `formats/c1212_map.json`. Same, for the dash. The dash's IO and CAN are mapped; what remains is display paging, the template flag bits, and harvesting built-in channel ids. Only save 1 is worth a trip on its own. |
 
 Everything here also renders to `html/` — one styled page per doc, built by
-`tools/build_docs.py`, with `html/index.html` as the entry point. The `.md`
-files remain the source of truth.
+`render/docs.py`, with `html/index.html` as the entry point. The `.md`
+files remain the source of truth. That renderer is shared: it belongs to no car
+and the M3's docs go through it too.
 
 The pinout, the config audit and the offset maps currently all render into
 `schematic/z4_pinout_schematic.html`. Splitting the audit and the mapping method

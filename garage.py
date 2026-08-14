@@ -106,7 +106,7 @@ def builders_for(car):
     if (car / "docs" / "html").exists():
         def run_docs(date):
             r = subprocess.run(
-                [PY, str(ROOT / "cars/z4/tools/build_docs.py"), str(car / "docs")],
+                [PY, str(ROOT / "render/docs.py"), str(car / "docs")],
                 cwd=ROOT)
             if r.returncode:
                 raise SystemExit(f"docs render for {car.name} failed ({r.returncode})")

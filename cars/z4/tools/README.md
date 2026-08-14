@@ -28,13 +28,13 @@ Verify any written file with `diff_e35.py`: it should report exactly one run,
 decoded to the cell you named. Axis offsets are established for the Z4 lineage
 only; foreign tunes get a warning instead of a guess.
 
-## build_docs.py
+## build_docs.py — moved
 
-Renders `../docs/*.md` into `../docs/html/` — one house-style, self-contained
-page per doc plus an index from the README, readable on a phone without a
-markdown viewer. The `.md` files stay the source of truth; run this after
-`schematic/build.py` when the maps changed, because two of the docs are
-generated from them. Pass another docs folder to render a different car's.
+It is `render/docs.py` now. It renders any car's `docs/*.md` into that car's
+`docs/html/`, it belongs to no car, and the M3 uses it too — so it stopped being
+one of this car's tools the moment a second car depended on it. `garage.py` runs
+it for any car with a `docs/html/` directory. Run it directly with
+`python3 render/docs.py cars/z4/docs`.
 
 ## fuel_correction.py
 

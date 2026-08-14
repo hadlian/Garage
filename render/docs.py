@@ -6,16 +6,21 @@ self-contained files in the same style as the schematic, for reading on a
 phone without a markdown viewer. Cross-links between the docs are rewritten
 to the .html versions; everything else is left alone.
 
-    python build_docs.py             # this car's ../docs
-    python build_docs.py <docs-dir>  # any other docs folder (the M3's, say)
+    python render/docs.py <docs-dir>      # e.g. cars/m3/docs
 
-The .md files stay the source of truth. Two of them are themselves generated
-from formats/*.json — this renders whatever is current, so run it after
+This belongs to no car. It lived in `cars/z4/tools/` while the Z4 was the only
+car rendering its docs, which made it look like the Z4's; the moment the M3
+turned its own docs on, that was a shared renderer sitting inside one car's
+folder — the shape this repo has already been bitten by. `garage.py` runs it
+for any car that has a `docs/html/` directory.
+
+The .md files stay the source of truth. Some are themselves generated from
+formats/*.json — this renders whatever is current, so run it after
 schematic/build.py when the maps changed.
 """
 import pathlib, sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from render.md import CSS, body, title_of
 from render.page import document
 from render.style import stylesheet
@@ -35,7 +40,7 @@ def build(docs):
         nav = "" if out_name == "index.html" else \
             '<p class="meta"><a href="index.html">&larr; all docs</a></p>'
         foot = (f"<footer>rendered from <code>{p.name}</code> — edit that, "
-                "not this — <code>tools/build_docs.py</code></footer>")
+                "not this — <code>render/docs.py</code></footer>")
         page = document(title_of(md, p.stem), css,
                         nav + body(md, links) + foot)
         out = out_dir / out_name
@@ -46,5 +51,6 @@ def build(docs):
 
 
 if __name__ == "__main__":
-    build(pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1
-          else pathlib.Path(__file__).resolve().parents[1] / "docs")
+    if len(sys.argv) != 2:
+        raise SystemExit(f"usage: {pathlib.Path(sys.argv[0]).name} <docs-dir>")
+    build(pathlib.Path(sys.argv[1]).resolve())
