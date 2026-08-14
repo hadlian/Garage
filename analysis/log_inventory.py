@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""What a log actually contains, before anyone asks it a question.
+
+The first tool in the diagnostics layer, and deliberately the dullest: it makes
+no judgement about the car. It reports every channel, its rate, its range, how
+much of it is invalid, and — the part that matters — **which checks that does
+and does not unlock**. A check nobody can run is better known about than
+discovered as a silent pass.
+
+Three things it exists to prevent:
+
+- *Analysing a channel that was never really logged.* A flatlined or
+  all-invalid channel decodes to plausible numbers and reads as data.
+- *Trusting a check the rate cannot support.* Oil pressure at 1 Hz cannot see a
+  200 ms dip over a kerb, and that dip is the whole reason to look. Rate is
+  reported per channel and every capability states the rate it needs.
+- *Attributing a log to the wrong car.* `cars/z4/source/README.md` records a
+  near-miss from a file named after its owner rather than its vehicle. This
+  fingerprints a log against what each car's `car.json` says it has, and
+  reports the evidence rather than picking a winner.
+
+    python3 analysis/log_inventory.py <file.ld>
+    python3 analysis/log_inventory.py <file.ld> --md report.md
+
+Format-level: it takes decoded channels, so a second log format costs a reader
+and nothing here.
+"""
+import argparse
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from parsers import motec_ld  # noqa: E402
+
+#: A capability is a question the diagnostics layer can ask. Each names the
+#: channels it needs (any one of each group) and the rate it needs them at.
+#: Rates are the honest minimum, not a preference — below them the check
+#: silently stops seeing the event it exists to catch.
+CAPABILITIES = [
+    ("engine speed reference", 10, [["Engine RPM", "RPM", "Engine Speed"]],
+     "anchors nearly every other check"),
+    ("oil pressure vs RPM", 10,
+     [["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres"],
+      ["Engine RPM", "RPM", "Engine Speed"]],
+     "the check that saves engines; wants 20 Hz+ to catch a transient dip"),
+    ("coolant / oil temperature limits", 1,
+     [["Engine Temp", "Coolant Temperature", "Eng Oil Temp"]],
+     "time-above-limit and peak"),
+    ("fuel pressure", 10, [["Fuel Pres", "Fuel Pressure", "Fuel Rail Pres Prim"]],
+     "absolute floor, and collapse under demand"),
+    ("lean-under-load excursions", 10,
+     [["Lambda 1", "Lambda", "Lambda 2"],
+      ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos"]],
+     "sustained lean at high throttle is what melts pistons"),
+    ("closed-loop trim health", 5,
+     [["La 1 Short Trim", "La1 Short Term Trim", "La 2 Short Trim"]],
+     "a trim pinned at its clamp means the table is wrong beyond the loop"),
+    ("per-cell fuel correction", 10,
+     [["Lambda 1", "Lambda"],
+      ["Manifold Pres", "Inlet Manifold Pressure", "MAP", "Efficiency"],
+      ["Engine RPM", "RPM", "Engine Speed"]],
+     "needs a real load axis AND a readable fuel table from the tune"),
+    ("electrical health", 5, [["Battery Volts", "Battery Voltage", "ECU V BATT"]],
+     "sag under load, overcharge"),
+    ("redundant sensor divergence", 10,
+     [["Throttle Pos A", "TPS1"], ["Throttle Pos B", "TPS2"]],
+     "catches a failing sensor with no tune at all"),
+    ("wheel speed cross-check", 10,
+     [["Wheel Speed FL"], ["Wheel Speed FR"]],
+     "a disagreeing corner, and gear-ratio plausibility"),
+    ("gear / driveline", 5, [["Gear"]], "ratio sanity against speed and RPM"),
+]
+
+#: What each car's manifest says it has, as channel-name evidence. Keys are car
+#: directory names; a log matching many of one car's markers and none of the
+#: other's is evidence, not proof.
+FINGERPRINTS = {
+    "z4": (["PDM Output", "PDM Input", "PDM Total Current", "PDM Temp"],
+           "MoTeC PDM channels — the Z4's PDM is a MoTeC one"),
+    "m3": (["ECU CY", "ECU IGN TIME", "ECU THROTTLE", "RPM 01", "Water Temp 01"],
+           "AiM PDM32 channel naming — the M3's PDM is an AiM"),
+}
+
+
+#: What a physical quantity can actually be, by logged unit. Physics and sensor
+#: ranges — not car knowledge, so it lives here rather than in a car profile. A
+#: median outside these means the channel is not carrying what its name says,
+#: whether that is a decode fault, a dead sensor or a mislabelled channel.
+#: Deliberately generous: this is for catching nonsense, not for judging tune.
+PLAUSIBLE = {
+    "LA":     (0.4, 2.0,  "lambda"),
+    "rpm":    (0, 20000,  "engine speed"),
+    "psi":    (-2, 500,   "pressure"),
+    "kPa":    (-10, 10000, "pressure"),
+    "mbar":   (0, 5000,   "pressure"),
+    "V":      (-1, 32,    "voltage"),
+    "ms":     (0, 200,    "a time"),
+    "angle%": (-5, 105,   "a percentage"),
+    "%":      (-105, 105, "a percentage"),
+    "F":      (-40, 500,  "a temperature"),
+    "C":      (-40, 260,  "a temperature"),
+}
+
+
+def implausible(unit, p50):
+    """(reason, expected) if the median cannot be what the unit claims."""
+    if p50 is None or unit not in PLAUSIBLE:
+        return None
+    lo, hi, what = PLAUSIBLE[unit]
+    if lo <= p50 <= hi:
+        return None
+    return (f"median {p50:,.2f} {unit} is not {what}", f"{lo}–{hi} {unit}")
+
+
+def suspect_decode(p1, p50, p99):
+    """Does this channel's distribution look like a decode fault rather than data?
+
+    The signature is a spread that is near-symmetric about zero across a wide
+    range, with a median close to nothing — which is what a 16-bit quantity
+    read with the wrong signedness or the wrong stride looks like, and what no
+    physical channel looks like. It is a smell, not a proof: a genuinely
+    bipolar channel (lateral G, steering angle, a trim) sits about zero
+    honestly, so this only fires when the spread is also large.
+    """
+    if None in (p1, p50, p99) or p1 >= 0 or p99 <= 0:
+        return False
+    span = p99 - p1
+    if span < 20:                       # small bipolar signals are fine
+        return False
+    lopsided = abs(abs(p99) - abs(p1)) / max(abs(p99), abs(p1))
+    return lopsided < 0.25 and abs(p50) < 0.05 * span
+
+
+def summarise(path):
+    path = pathlib.Path(path)
+    data = path.read_bytes()
+    log = motec_ld.parse_log(path)
+    rows = []
+    for ch in log["channels"]:
+        try:
+            vals = motec_ld.values(data, ch)
+        except Exception as exc:                       # unreadable channel
+            rows.append({**ch, "error": str(exc), "n_used": 0})
+            continue
+        # The format marks an invalid sample 0xFFFF, which decodes to -1 before
+        # scaling. Count them rather than letting them drag a mean.
+        bad = sum(1 for v in vals if v == -1)
+        good = sorted(v for v in vals if v != -1)
+
+        def pc(q):
+            return good[int(q * (len(good) - 1))] if good else None
+
+        p1, p50, p99 = pc(0.01), pc(0.50), pc(0.99)
+        rows.append({
+            **ch,
+            "count": len(vals),
+            "invalid": bad,
+            "invalid_pct": 100.0 * bad / len(vals) if vals else 0.0,
+            "min": good[0] if good else None,
+            "max": good[-1] if good else None,
+            "p1": p1, "p50": p50, "p99": p99,
+            "flat": bool(good) and good[0] == good[-1],
+            # p1 == p99 means the channel says nothing, even if a stray outlier
+            # keeps min and max apart. A trim pinned at its clamp looks like this.
+            "constant": p1 is not None and p1 == p99,
+            "suspect": suspect_decode(p1, p50, p99),
+            "implausible": implausible(ch.get("unit", ""), p50),
+        })
+    seconds = max((r["count"] / r["freq"] for r in rows
+                   if r.get("count") and r.get("freq")), default=0)
+    return log, rows, seconds
+
+
+def capabilities(rows):
+    """Which checks this log supports.
+
+    A channel that is present but flatlined, all-invalid or decoding
+    implausibly does NOT count as available. Saying "yes" on the strength of a
+    channel full of nonsense is the failure this whole tool exists to stop —
+    the check would run, find nothing, and read as a clean bill of health.
+    """
+    def why_unusable(r):
+        if r.get("suspect"):
+            return "decodes implausibly"
+        if r.get("implausible"):
+            return r["implausible"][0]
+        if r.get("flat") or r.get("constant"):
+            return "never changes"
+        if r.get("invalid_pct", 0) > 99:
+            return "all invalid"
+        return None
+
+    unusable = {r["name"]: why_unusable(r) for r in rows if why_unusable(r)}
+    have = {r["name"] for r in rows if r.get("count") and r["name"] not in unusable}
+    rates = {r["name"]: r["freq"] for r in rows}
+    out = []
+    for name, need_hz, groups, why in CAPABILITIES:
+        found, missing, slow, broken = [], [], [], []
+        for group in groups:
+            hit = next((g for g in group if g in have), None)
+            if hit is None:
+                dud = next((g for g in group if g in unusable), None)
+                (broken if dud else missing).append(
+                    f"{dud} ({unusable[dud]})" if dud else group[0])
+            else:
+                found.append(hit)
+                if rates.get(hit, 0) < need_hz:
+                    slow.append(f"{hit} at {rates[hit]} Hz, wants {need_hz}")
+        state = ("no" if missing else "broken" if broken
+                 else "rate" if slow else "yes")
+        out.append({"check": name, "state": state, "why": why, "found": found,
+                    "missing": missing, "slow": slow, "broken": broken})
+    return out
+
+
+def fingerprint(rows):
+    names = " | ".join(r["name"] for r in rows)
+    out = []
+    for car, (markers, note) in FINGERPRINTS.items():
+        hits = [m for m in markers if m in names]
+        out.append({"car": car, "hits": hits, "of": len(markers), "note": note})
+    return sorted(out, key=lambda x: -len(x["hits"]))
+
+
+def render(log, rows, seconds, caps, prints):
+    L = []
+    L.append(f"# Log inventory — {log['file']}")
+    L.append("")
+    L.append(f"- **Recorded** {log['date']} {log['time']}"
+             + (f" · label “{log['label']}”" if log["label"] else ""))
+    L.append(f"- **{len(rows)} channels**, longest run {seconds:,.0f} s "
+             f"({seconds/60:.1f} min), {log['size']:,} bytes")
+    flat = [r for r in rows if r.get("flat")]
+    dead = [r for r in rows if r.get("invalid_pct", 0) > 99]
+    if flat:
+        L.append(f"- **{len(flat)} channels never change** — logged, but saying nothing")
+    if dead:
+        L.append(f"- **{len(dead)} channels are >99% invalid**")
+    L.append("")
+    L.append("## Which car is this?")
+    L.append("")
+    L.append("Evidence only — a log is named after whoever downloaded it, not the car "
+             "it came off, and this repo has been caught by that before.")
+    L.append("")
+    for p in prints:
+        mark = "**" if p["hits"] else ""
+        L.append(f"- {mark}{p['car']}{mark}: {len(p['hits'])} of {p['of']} markers"
+                 + (f" — {', '.join(p['hits'])}" if p["hits"] else " — none")
+                 + f". {p['note']}")
+    L.append("")
+    L.append("## What this log can and cannot be asked")
+    L.append("")
+    L.append("| Check | Available | Needs |")
+    L.append("|---|---|---|")
+    for c in caps:
+        if c["state"] == "yes":
+            avail = "yes"
+        elif c["state"] == "rate":
+            avail = "**too slow** — " + "; ".join(c["slow"])
+        elif c["state"] == "broken":
+            avail = "**no** — channel present but unusable: " + ", ".join(c["broken"])
+        else:
+            avail = "**no** — missing " + ", ".join(c["missing"])
+        L.append(f"| {c['check']} | {avail} | {c['why']} |")
+    L.append("")
+    sus = [r for r in rows if r.get("suspect") or r.get("implausible")]
+    if sus:
+        L.append("## Channels that do not decode plausibly")
+        L.append("")
+        L.append("Either the median is outside what the unit can physically be, or the "
+                 "spread is near-symmetric about zero across a wide range — which is "
+                 "what a 16-bit quantity read with the wrong signedness or stride looks "
+                 "like, and what no real channel looks like. Could equally be a dead "
+                 "sensor or a mislabelled channel. **Do not build a check on these until "
+                 "it is settled which.**")
+        L.append("")
+        L.append("| Channel | Unit | p1 | median | p99 | Why |")
+        L.append("|---|---|---|---|---|---|")
+        for r in sorted(sus, key=lambda r: r["name"].lower()):
+            why = (r["implausible"][0] if r.get("implausible")
+                   else "symmetric about zero across a wide range")
+            L.append(f"| {r['name']} | {r['unit']} | {r['p1']:,.2f} "
+                     f"| {r['p50']:,.2f} | {r['p99']:,.2f} | {why} |")
+        L.append("")
+
+    L.append("## Every channel")
+    L.append("")
+    L.append("Percentiles, not min/max: one junk sample sets a min, and several "
+             "channels here are invalid at the extremes while sane in the middle.")
+    L.append("")
+    L.append("| Channel | Unit | Rate | Samples | p1 | median | p99 | Invalid | Note |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
+    for r in sorted(rows, key=lambda r: r["name"].lower()):
+        if r.get("error"):
+            L.append(f"| {r['name']} | {r['unit']} | {r['freq']} Hz | — | — | — | — | — "
+                     f"| unreadable: {r['error']} |")
+            continue
+        note = "never changes" if (r["flat"] or r.get("constant")) else ""
+        if r["invalid_pct"] > 99:
+            note = "all invalid"
+        if r["suspect"]:
+            note = (note + "; " if note else "") + "**decode suspect**"
+        if r.get("implausible"):
+            note = (note + "; " if note else "") + f"**{r['implausible'][0]}**"
+        cols = ((f"{r['p1']:,.2f}", f"{r['p50']:,.2f}", f"{r['p99']:,.2f}")
+                if r["p1"] is not None else ("—", "—", "—"))
+        L.append(f"| {r['name']} | {r['unit']} | {r['freq']} Hz | {r['count']:,} "
+                 f"| {cols[0]} | {cols[1]} | {cols[2]} | {r['invalid_pct']:.1f}% | {note} |")
+    L.append("")
+    return "\n".join(L)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="what a log contains, and what it "
+                                             "can therefore be asked")
+    ap.add_argument("log")
+    ap.add_argument("--md", help="write the report here instead of stdout")
+    a = ap.parse_args(argv)
+    log, rows, seconds = summarise(a.log)
+    text = render(log, rows, seconds, capabilities(rows), fingerprint(rows))
+    if a.md:
+        pathlib.Path(a.md).write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote {a.md}")
+    else:
+        print(text)
+
+
+if __name__ == "__main__":
+    main()

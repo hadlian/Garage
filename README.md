@@ -215,10 +215,21 @@ parsers/     one module per FILE FORMAT, never per car
 formats/     what has been located inside each format, and the evidence
 sections/    one page adapter per FILE FORMAT: parser output in, sections out
 render/      the house style, and the pages nobody owns: stylesheet, page
-             skeleton, markdown, the default car page, the root index
+             skeleton, markdown, the default car page, the root index, the
+             signal palette and its colour-vision check
+analysis/    reading meaning out of parsed data — the diagnostics layer
 garage.py    the one command over all of it; garage_app.py is a window over that
 cars/        a car is its sources, its own data, and what only it needs
 ```
+
+`analysis/` is the newest and the thinnest. Its first tool is `log_inventory.py`,
+which answers "what is in this log, and what can it therefore be asked" — and
+answers the second half honestly, refusing to call a check available when the
+channel it needs is flatlined, all-invalid, pinned at a clamp, or decoding to
+something the unit cannot physically be. The order matters: the first real log
+it was pointed at had three channels that decode to nonsense, and without that
+gate the lean-excursion check would have run against them, found nothing, and
+reported a clean engine.
 
 Each piece was lifted out of a car one step at a time, and every step was held
 to the same test: rebuild all four generated files and compare. Where a page had
