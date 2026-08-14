@@ -35,7 +35,7 @@
       "reflects": "as-exported",
       "origin": "parsed",
       "siblings": "m1-exports",
-      "note": "The package gives firmware identity and the list of assignable parameters. This repo's readers do not extract the bindings from it — but 'encrypted', which this note used to say, was never established: the TuneConfig payload gives every IO resource parameter a real address (Base 0, Offset 0x…), so the values are addressed rather than hidden, and whether they are present in the package has not been tested. What did produce a pin-level map is M1 Tune's own Wiring Summary report — see m1-exports/. See formats/m1pkg_map.json."
+      "note": "The package gives firmware identity and the list of assignable parameters, not the calibration — those values are behind an encrypted section and have to be read off the ECU with M1 Tune. Confirmed twice over: formats/m1pkg_map.json records the labelled high-entropy region, and a direct decode attempt on 14 Aug 2026 got the TuneConfig's own addresses for 140 resource parameters and found nothing at them in any readable payload. M1 Tune can of course decrypt its own format, so it will show these bindings from the package alone — which is why a report from it is not by itself evidence about the ECU. See formats/m1pkg_map.json and m1-exports/."
     }
   },
   "not_established": "No device here records whether its file matches what is on the hardware; reflects is 'as-exported' because that is all the files support. CONVENTIONS.md asks the commit message to carry the flashing date instead."

@@ -31,15 +31,30 @@
 > was last touched six weeks before the loom existed in its present form, so it cannot
 > have been written for it.
 >
-> **What is still open.** The owner reports the car runs, and an inline six cannot run on
-> this. Two readings survive:
+> **Resolved 14 Aug 2026, and not the way the report suggests.** The owner confirms the
+> car **starts and runs today**, and that M1 Tune was **online with the engine running**
+> when this was captured. Those two facts cannot both hold alongside the map above: an
+> inline six does not run on four ignition outputs, and it does not run on fuel routed to
+> four peak-hold pins the loom leaves unwired. So whatever the connection state,
+> **the report does not describe the calibration the engine is running on.**
 >
-> - the report was produced from the package rather than from the device — M1 Tune shows
->   both the same way; or
-> - the ECU really does hold this, and the car does not currently run on this loom.
+> The likeliest mechanism is that it was produced from the package open in the workspace
+> rather than from the device — the capture came from the *Open Package* dialog, which is
+> the local library, and being online does not make a report about the loaded package
+> into a report about the ECU. That is a claim about M1 Tune's behaviour, not something
+> this repo can verify.
 >
-> **Two questions settle it, and nothing in this repo can answer either:** does the car
-> start and run today, and was M1 Tune online to the ECU when the report was taken?
+> **A decode attempt the same day rules out one shortcut.** The TuneConfig gives 140 IO
+> resource parameters a real address, but nothing sits at those addresses in any readable
+> payload — the values are in the encrypted section `formats/m1pkg_map.json` documents.
+> M1 Tune decrypts its own format, so it will happily show these bindings from the
+> package alone. **A report out of M1 Tune is therefore not, on its own, evidence about
+> the ECU** — which is the trap this whole document exists to describe, hit a second time
+> by a different route.
+>
+> **What would actually settle it:** with M1 Tune online, save the calibration *from the
+> ECU* to a new package and send that file. Then it can be diffed against the one in
+> `source/`, and a difference is proof of provenance in a way a report is not.
 >
 > Package identity, for whoever picks this up: firmware GPRP Pro (M150) 01.06.0552,
 > `VehicleId` T1, `Comment` "FRANK M3 S54", state *Matched ECU*, **ECU serial 25631**,
