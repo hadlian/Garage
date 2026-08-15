@@ -140,5 +140,46 @@ class TestInventory(unittest.TestCase):
         self.assertIn("Which car is this?", text)
 
 
+class TestMarkersAreGroundedInADevice(unittest.TestCase):
+    """The markers have to name channels the car will actually emit.
+
+    This is the regression for a real bug: the M3's five markers were taken
+    from the PDM32 config's channel table — every channel the device knows
+    about — when what an .xrk contains is the far shorter list of channels it
+    is configured to LOG. None of the five was in that list, so a genuine M3
+    log matched zero of five and the fingerprint reported neither car. Nothing
+    errored; it just quietly identified nothing, which is the worst way for a
+    check to fail.
+    """
+
+    def test_every_m3_marker_is_a_channel_the_pdm32_logs(self):
+        cfg = ROOT / "cars" / "m3" / "source" / "M3 PDM32.zconf2"
+        if not cfg.exists():
+            self.skipTest("source config not present")
+        sys.path.insert(0, str(ROOT))
+        from parsers import aim_zconf
+        logged = {c["name"] for c in aim_zconf.parse(cfg)["logged"]}
+        markers = li.fingerprints()["m3"][0]
+        self.assertTrue(markers)
+        for m in markers:
+            with self.subTest(marker=m):
+                self.assertIn(m, logged,
+                              f"{m!r} is not in the PDM32's logged-channel list, "
+                              f"so no log off this car can carry it")
+
+    def test_the_two_cars_do_not_share_a_marker(self):
+        fp = li.fingerprints()
+        m3, z4 = set(fp["m3"][0]), set(fp["z4"][0])
+        self.assertFalse(m3 & z4, "a shared marker identifies nothing")
+
+    def test_markers_come_from_the_manifests_not_from_this_layer(self):
+        """analysis/ is shared; what a Ravin M3 is belongs to cars/m3/."""
+        src = (ROOT / "analysis" / "log_inventory.py").read_text(encoding="utf-8")
+        for name in ("PCM12Vpwr2", "Caveman_Sw", "PDM Total Current"):
+            self.assertNotIn(name, src,
+                             "car-specific channel names belong in car.json")
+
+
+
 if __name__ == "__main__":
     unittest.main()

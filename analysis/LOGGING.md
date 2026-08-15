@@ -18,9 +18,15 @@ lean-under-load. Wide-open-throttle pulls are what the power read is built from:
 without one it refuses to draw a curve rather than inventing one.
 
 Names are matched flexibly — `analysis/tuning.py` `ROLES` and
-`analysis/log_inventory.py` `CAPABILITIES` carry the aliases, and a name nothing
-recognises is reported as unmatched rather than silently skipped. If a logger
-insists on a name none of them know, add it there.
+`analysis/log_inventory.py` `CAPABILITIES` carry the aliases, punctuation and
+case are ignored (`Oil_Pressure`, `OilPressure` and `Oil Pressure` are one
+channel), and a name nothing recognises is reported as unmatched rather than
+silently skipped. If a logger insists on a name none of them know, add it there.
+
+Air-fuel ratio is accepted where lambda is absent and divided by 14.7. That is
+the petrol figure; **on E85 it is nearer 9.8 and every mixture number will read
+far leaner than the engine is**. The report says so whenever it has done this.
+Log lambda if the sensor can publish it and the question does not arise.
 
 ---
 
@@ -85,6 +91,20 @@ insists on a name none of them know, add it there.
 | Fuel used / fuel level | Consumption per lap, and it makes a lean condition legible as a supply problem. |
 
 ---
+
+## Measured against the M3's own logger
+
+The PDM32 on this car is configured to log 70 channels, and only four of them
+are engine channels: `AFR`, `Oil_Pressure`, `Water_Temperature` and
+`Battery_Voltage`, all at 10 Hz. Everything else is electrical — outputs,
+currents, switch states.
+
+So an `.xrk` off the M3 as configured today resolves **no engine speed and no
+load axis at all**, which means nothing on this page's tier 1 exists and every
+map-based check is refused before it starts. AFR at 10 Hz is also half the rate
+the mixture read asks for. Adding engine speed, manifold pressure and throttle
+from the M150 over CAN is the smallest change that turns this logger from an
+electrical recorder into something the tuning read can use.
 
 ## Measured against a real log
 

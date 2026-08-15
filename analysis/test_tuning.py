@@ -150,6 +150,52 @@ def _chans(rows):
     return [(r["name"], r["unit"], r["freq"], []) for r in rows]
 
 
+
+class TestNameMatching(unittest.TestCase):
+    """A channel present under a logger's own punctuation must still resolve.
+
+    The regression this is for: run a real AiM channel list past `resolve` and
+    every single role came back missing — `Oil_Pressure`, `Water_Temperature`,
+    `AFR`. Nothing errored and no check complained; the report simply said the
+    log had none of it. A matcher that only accepts one spelling turns a
+    well-instrumented car into an empty one.
+    """
+
+    def test_underscores_and_case_do_not_hide_a_channel(self):
+        _, rows, _ = _mk([("Engine RPM", "rpm", 20, wob(3000, 200), 1, 1, 0),
+                          ("Oil_Pressure", "psi", 20, wob(600, 200), 10, 1, 0),
+                          ("Water_Temperature", "C", 1, wob(900, 200), 10, 1, 0)])
+        have = tuning.resolve(rows)
+        self.assertEqual(have.get("oil_p"), "Oil_Pressure")
+        self.assertEqual(have.get("coolant"), "Water_Temperature")
+
+    def test_afr_stands_in_for_lambda_and_is_converted(self):
+        n = 300
+        p, rows, _ = _mk([
+            ("Engine RPM", "rpm", 20, wob(4000, n), 1, 1, 0),
+            ("Manifold Pres", "mbar", 20, wob(950, n), 1, 1, 0),
+            ("AFR", "", 20, wob(13200, n), 1, 1, 3)])       # 13.2:1, i.e. rich
+        have = tuning.resolve(rows)
+        self.assertEqual(have.get("lambda1"), "AFR")
+        grid, meta = tuning.cells(p, rows)
+        self.assertIn("lambda_caveat", meta)
+        mix = tuning.mixture(grid)
+        self.assertTrue(mix)
+        self.assertAlmostEqual(mix[0]["lambda"], 13.2 / tuning.STOICH, places=2)
+        self.assertLess(mix[0]["delta"], 0, "13.2:1 at full load is rich, not lean")
+
+    def test_a_channel_named_afr_that_reads_lambda_is_not_divided_again(self):
+        """0.89 under the name AFR is lambda mislabelled. Dividing by 14.7
+        would report 0.06 — an engine that would not be running."""
+        n = 300
+        p, rows, _ = _mk([
+            ("Engine RPM", "rpm", 20, wob(4000, n), 1, 1, 0),
+            ("Manifold Pres", "mbar", 20, wob(950, n), 1, 1, 0),
+            ("AFR", "", 20, wob(890, n), 1, 1, 3)])
+        have = tuning.resolve(rows)
+        self.assertNotIn("afr_as_lambda", have)
+
+
 if __name__ == "__main__":
     unittest.main()
 

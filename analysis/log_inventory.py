@@ -26,6 +26,7 @@ Format-level: it takes decoded channels, so a second log format costs a reader
 and nothing here.
 """
 import argparse
+import json
 import pathlib
 import sys
 
@@ -103,15 +104,31 @@ CAPABILITIES = [
     ("gear / driveline", 5, [["Gear"]], "ratio sanity against speed and RPM"),
 ]
 
-#: What each car's manifest says it has, as channel-name evidence. Keys are car
-#: directory names; a log matching many of one car's markers and none of the
-#: other's is evidence, not proof.
-FINGERPRINTS = {
-    "z4": (["PDM Output", "PDM Input", "PDM Total Current", "PDM Temp"],
-           "MoTeC PDM channels — the Z4's PDM is a MoTeC one"),
-    "m3": (["ECU CY", "ECU IGN TIME", "ECU THROTTLE", "RPM 01", "Water Temp 01"],
-           "AiM PDM32 channel naming — the M3's PDM is an AiM"),
-}
+def fingerprints():
+    """{car: (markers, note)} read from each car's own manifest.
+
+    Which channel names identify a car is a fact about that car, so it lives in
+    its `car.json` beside everything else about it, not in a table here. This
+    layer knows how to compare; it does not know what a Ravin M3 is.
+
+    The first version of this hard-coded five M3 markers taken from the PDM32
+    config's channel TABLE — the channels the device *could* log. What an .xrk
+    actually contains is the logged-channel list, which shares none of those
+    names, so a real M3 log would have matched zero of five and been reported as
+    neither car. Reading the manifest, which records where its names came from,
+    is what stops that being repeated by hand.
+    """
+    out = {}
+    for manifest in sorted(ROOT.glob("cars/*/car.json")):
+        try:
+            m = json.loads(manifest.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        lm = m.get("log_markers") or {}
+        names = lm.get("names") or []
+        if names:
+            out[manifest.parent.name] = (names, lm.get("about", ""))
+    return out
 
 
 #: What a physical quantity can actually be, by logged unit. Physics and sensor
@@ -248,10 +265,10 @@ def capabilities(rows):
     return out
 
 
-def fingerprint(rows):
+def fingerprint(rows, cars=None):
     names = " | ".join(r["name"] for r in rows)
     out = []
-    for car, (markers, note) in FINGERPRINTS.items():
+    for car, (markers, note) in (cars or fingerprints()).items():
         hits = [m for m in markers if m in names]
         out.append({"car": car, "hits": hits, "of": len(markers), "note": note})
     return sorted(out, key=lambda x: -len(x["hits"]))

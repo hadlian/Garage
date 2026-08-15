@@ -8,6 +8,12 @@
     "calibration the car runs on meant editing a builder."
   ],
   "provenance": "parsed/confirmed",
+  "log_markers": {
+    "about": "Channel names that identify a log as this car's. Taken from a real MoTeC log rather than from a config: a .ld off this car carries PDM Output/Input channels because its PDM is a MoTeC one, which the M3's is not.",
+    "provenance": "parsed/confirmed",
+    "names": ["PDM Output", "PDM Input", "PDM Total Current", "PDM Temp"],
+    "note": "These are device-family markers, not this car's own wiring, so they say 'a car with a MoTeC PDM' rather than 'this car'. Good enough to separate the two cars here; it would not separate two MoTeC-PDM cars from each other."
+  },
   "devices": {
     "pdm": {
       "device": "MoTeC PDM",

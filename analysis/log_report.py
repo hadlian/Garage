@@ -114,6 +114,8 @@ def build(path, out=None):
         body.append(f'<p class="meta">Lambda against a load-dependent target — '
                     f'about 1.00 off throttle, richening to 0.87 at full load. '
                     f'Worst cells first; load axis is {esc(meta.get("load_kind",""))}.</p>')
+        if meta.get("lambda_caveat"):
+            body.append(f'<div class="ok">{esc(meta["lambda_caveat"])}</div>')
         body.append(table(["RPM", "Load", "Lambda", "Target", "Off by", "Samples"],
                           [(f'{m["rpm"]:,}', f'{100*m["load_frac"]:.0f}%',
                             f'{m["lambda"]:.3f}', f'{m["target"]:.2f}',

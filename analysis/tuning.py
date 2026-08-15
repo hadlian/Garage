@@ -34,6 +34,7 @@ same instant, the spread between runners is a direct read on distribution, and
 one cylinder consistently high or low is a real finding.
 """
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -64,11 +65,11 @@ ROLES = {
                "Inj PW"],
     "inj_duty": ["Injector Duty Cycle", "Fuel Injector Duty", "Inj Duty"],
     "fuel_p": ["Fuel Pres", "Fuel Pressure", "Fuel Rail Pres Prim"],
-    "oil_p": ["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres"],
+    "oil_p": ["Eng Oil Pres", "Engine Oil Pressure", "Oil Pressure", "Oil Pres"],
     "iat": ["Air Temp Inlet", "Inlet Air Temperature", "IAT", "Airbox Temperature",
             "Ambient Air Temp", "Air Temp"],
-    "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01", "Water Temp",
-                "Coolant Temp"],
+    "coolant": ["Engine Temp", "Coolant Temperature", "Water Temperature",
+                "Water Temp 01", "Water Temp", "Coolant Temp"],
     "oil_t": ["Eng Oil Temp", "Engine Oil Temperature", "Oil Temp"],
     "baro": ["Ambient Pres", "Barometric Pressure", "Ambient Pressure", "Baro Pres"],
     #: Some ECUs publish their own torque model. When they do it beats any
@@ -79,6 +80,28 @@ ROLES = {
     "gear": ["Gear"],
     "speed": ["GPS Speed", "Ground Speed", "Vehicle Speed"],
 }
+
+#: Air-fuel ratio is the same measurement as lambda in different clothes, and
+#: some loggers only publish it that way — the M3's PDM32 logs `AFR` and no
+#: lambda at all. Accepted as a lambda source, divided by the stoichiometric
+#: ratio, but only when the numbers actually look like AFR: a channel NAMED afr
+#: that reads 0.9 is already lambda, and dividing it again would invent a
+#: catastrophically lean engine out of a healthy one.
+AFR_NAMES = ["AFR", "Air Fuel Ratio", "AFR 1", "Air/Fuel Ratio"]
+STOICH = 14.7          #: petrol. E85 is ~9.8, and this assumption is reported.
+
+
+def _squash(name):
+    """Fold a channel name to letters and digits.
+
+    `Oil_Pressure`, `OilPressure` and `Oil Pressure` are one channel with three
+    loggers' punctuation on it. Exact matching missed all of the M3's names —
+    every role came back unresolved against a real PDM32 channel list, so every
+    check silently did nothing. Matching on the squashed form fixes that without
+    resorting to prefixes, which would start confusing `Oil Temp` with
+    `Oil Temp Sensor Fault`.
+    """
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 #: What lambda should be, by load fraction (0-1). Petrol, naturally aspirated or
 #: mild boost. Deliberately a band and not a number — this is for spotting a cell
@@ -103,12 +126,28 @@ def resolve(rows):
            if r.get("suspect") or r.get("implausible") or r.get("flat")
            or r.get("constant") or r.get("invalid_pct", 0) > 99 or not r.get("count")}
     have = {r["name"]: r for r in rows}
+    fold = {}
+    for r in rows:
+        fold.setdefault(_squash(r["name"]), r["name"])
     out = {}
     for role, names in ROLES.items():
         for n in names:
-            if n in have and n not in bad:
-                out[role] = n
+            got = n if n in have else fold.get(_squash(n))
+            if got and got not in bad:
+                out[role] = got
                 break
+
+    if "lambda1" not in out:
+        for n in AFR_NAMES:
+            got = n if n in have else fold.get(_squash(n))
+            if not got or got in bad:
+                continue
+            med = have[got].get("p50")
+            if med is None or med < 5:      # already lambda despite the name
+                continue
+            out["lambda1"] = got
+            out["afr_as_lambda"] = got
+            break
     # EGT is a family, not one channel
     egt = [r["name"] for r in rows
            if r["name"] not in bad
@@ -166,6 +205,8 @@ def cells(path, rows):
         return {}, {"error": "no usable load channel (manifold pressure, mass air "
                              "flow, throttle or pedal) — nothing can be binned"}
 
+    afr_div = STOICH if have.get("afr_as_lambda") else 1.0
+
     lo, hi = min(load), max(load)
     span = (hi - lo) or 1.0
     n = max(len(rpm), len(load))
@@ -187,11 +228,19 @@ def cells(path, rows):
             if role in have:
                 v = at(data[have[role]][0], f)
                 if v is not None:
-                    c.setdefault(role, []).append(v)
+                    c.setdefault(role, []).append(v / afr_div if role.startswith("lambda")
+                                                 else v)
     for c in grid.values():
         c["load_frac"] /= max(1, c["n"])
-    return grid, {"have": have, "load_name": lname, "load_kind": lkind,
-                  "load_caveat": lcaveat, "rpm_name": have["rpm"]}
+    meta = {"have": have, "load_name": lname, "load_kind": lkind,
+            "load_caveat": lcaveat, "rpm_name": have["rpm"]}
+    if have.get("afr_as_lambda"):
+        meta["lambda_caveat"] = (
+            f'No lambda channel; {have["afr_as_lambda"]} was read as air-fuel '
+            f"ratio and divided by {STOICH} for petrol. On E85 the true "
+            f"stoichiometric ratio is nearer 9.8, which would make every "
+            f"figure here read far leaner than the engine actually is.")
+    return grid, meta
 
 
 def pulls(path, rows, min_seconds=1.0, min_gain=400):
