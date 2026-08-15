@@ -152,3 +152,39 @@ def _chans(rows):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLoggingSpec(unittest.TestCase):
+    """The channel list in LOGGING.md has to stay true to the code.
+
+    A spec that drifts from what the tools actually look for is worse than no
+    spec: someone configures a logger from it, the channel arrives under a name
+    nothing matches, and the check silently never runs.
+    """
+
+    def test_every_role_the_engine_read_uses_is_in_the_spec(self):
+        doc = (ROOT / "analysis" / "LOGGING.md").read_text(encoding="utf-8").lower()
+        # the human words the spec uses for each role it must cover
+        expected = {
+            "rpm": "engine speed", "map": "manifold pressure", "maf": "mass air flow",
+            "tps": "throttle position", "lambda1": "lambda", "ign": "ignition timing",
+            "inj_duty": "duty cycle", "inj_pw": "pulse width", "fuel_p": "fuel pressure",
+            "oil_p": "oil pressure", "iat": "intake air temperature",
+            "coolant": "coolant temperature", "oil_t": "oil temperature",
+            "baro": "barometric pressure", "torque": "engine torque",
+            "knock": "knock", "gear": "gear", "speed": "gps speed",
+            "lambda2": "per bank", "pedal": "pedal",
+        }
+        for role in tuning.ROLES:
+            with self.subTest(role=role):
+                self.assertIn(role, expected, f"{role} has no entry in LOGGING.md")
+                self.assertIn(expected[role], doc,
+                              f"LOGGING.md never mentions {expected[role]}")
+
+    def test_the_spec_states_a_rate_for_the_checks_that_need_one(self):
+        doc = (ROOT / "analysis" / "LOGGING.md").read_text(encoding="utf-8")
+        for name, hz, _, _ in inv.CAPABILITIES:
+            if hz >= 10:
+                with self.subTest(check=name):
+                    self.assertIn(f"{hz} Hz", doc,
+                                  f"no {hz} Hz rate stated anywhere in the spec")
