@@ -65,10 +65,16 @@ ROLES = {
     "inj_duty": ["Injector Duty Cycle", "Fuel Injector Duty", "Inj Duty"],
     "fuel_p": ["Fuel Pres", "Fuel Pressure", "Fuel Rail Pres Prim"],
     "oil_p": ["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres"],
-    "iat": ["Air Temp Inlet", "Inlet Air Temperature", "IAT", "Airbox Temperature"],
-    "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01"],
-    "oil_t": ["Eng Oil Temp", "Engine Oil Temperature"],
-    "baro": ["Ambient Pres", "Barometric Pressure", "Ambient Pressure"],
+    "iat": ["Air Temp Inlet", "Inlet Air Temperature", "IAT", "Airbox Temperature",
+            "Ambient Air Temp", "Air Temp"],
+    "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01", "Water Temp",
+                "Coolant Temp"],
+    "oil_t": ["Eng Oil Temp", "Engine Oil Temperature", "Oil Temp"],
+    "baro": ["Ambient Pres", "Barometric Pressure", "Ambient Pressure", "Baro Pres"],
+    #: Some ECUs publish their own torque model. When they do it beats any
+    #: proxy derived from how fast the engine spun up — it is the ECU's own
+    #: answer, at load, without assuming anything about mass or gearing.
+    "torque": ["Engine Torque", "Torque", "Engine Torque Actual"],
     "knock": ["Knock Level", "Knock", "Ign Retard", "Knock Retard"],
     "gear": ["Gear"],
     "speed": ["GPS Speed", "Ground Speed", "Vehicle Speed"],
@@ -188,8 +194,16 @@ def cells(path, rows):
                   "load_caveat": lcaveat, "rpm_name": have["rpm"]}
 
 
-def pulls(path, rows, min_len=15):
-    """Wide-open-throttle pulls: contiguous runs at high throttle with rpm rising."""
+def pulls(path, rows, min_seconds=1.0, min_gain=400):
+    """Wide-open-throttle pulls: sustained high throttle with a net rpm gain.
+
+    Deliberately NOT "rpm rose at every sample". Engine speed at 100 Hz is a
+    noisy signal and a strictly monotonic run of any length barely exists in it:
+    that test found zero pulls in a 57-minute Watkins Glen log whose median
+    throttle was 78%. What identifies a pull is sustained throttle for a real
+    length of time and a net gain in engine speed across it, both measured in
+    seconds and rpm rather than in samples.
+    """
     have = resolve(rows)
     data = series(path)
     if "rpm" not in have:
@@ -197,28 +211,34 @@ def pulls(path, rows, min_len=15):
     thr_role = "tps" if "tps" in have else ("pedal" if "pedal" in have else None)
     if not thr_role:
         return []
-    rpm = data[have["rpm"]][0]
+    rpm, _, rfreq = data[have["rpm"]]
     thr = data[have[thr_role]][0]
     if not rpm or not thr:
         return []
-    tmax = max(thr)
-    gate = 0.80 * tmax
+    rfreq = rfreq or 1
+    gate = 0.80 * max(thr)
+    min_n = max(3, int(min_seconds * rfreq))
+
+    runs, cur = [], []
     n = len(rpm)
-    freq = data[have["rpm"]][2] or 1
-    out, cur = [], []
-    for i in range(1, n):
-        f = i / max(1, n - 1)
-        t = at(thr, f)
-        rising = rpm[i] > rpm[i - 1]
-        if t is not None and t >= gate and rising:
+    for i in range(n):
+        t = at(thr, i / max(1, n - 1))
+        if t is not None and t >= gate:
             cur.append(i)
         else:
-            if len(cur) >= min_len:
-                out.append(cur)
+            if len(cur) >= min_n:
+                runs.append(cur)
             cur = []
-    if len(cur) >= min_len:
-        out.append(cur)
-    return [{"idx": p, "rpm": [rpm[i] for i in p], "freq": freq} for p in out]
+    if len(cur) >= min_n:
+        runs.append(cur)
+
+    out = []
+    for idx in runs:
+        seq = [rpm[i] for i in idx]
+        if max(seq) - min(seq) < min_gain:      # sustained throttle, no pull
+            continue
+        out.append({"idx": idx, "rpm": seq, "freq": rfreq})
+    return out
 
 
 def torque_curve(path, rows):
@@ -230,15 +250,42 @@ def torque_curve(path, rows):
     own peak — they say WHERE peak torque and peak power fall and how sharply it
     signs off after, which is what a log can honestly support.
     """
+    have = resolve(rows)
+    data = series(path)
     ps = pulls(path, rows)
     if not ps:
         return {}, 0
+
+    # If the ECU publishes a torque model, use it: it is a real answer at load
+    # rather than a proxy, and it does not care about gear or mass.
+    if "torque" in have:
+        tq = data[have["torque"]][0]
+        rpm_len = len(data[have["rpm"]][0])
+        acc = {}
+        for p in ps:
+            for i, r in enumerate(p["rpm"]):
+                v = at(tq, p["idx"][i] / max(1, rpm_len - 1))
+                if v is not None and v > 0:
+                    acc.setdefault(int(r // RPM_STEP) * RPM_STEP, []).append(v)
+        curve = {rb: sum(v) / len(v) for rb, v in acc.items() if len(v) >= 3}
+        if curve:
+            t_peak = max(curve.values()) or 1.0
+            power = {rb: v * rb for rb, v in curve.items()}
+            p_peak = max(power.values()) or 1.0
+            return ({rb: {"torque": 100.0 * curve[rb] / t_peak,
+                          "power": 100.0 * power[rb] / p_peak,
+                          "n": len(acc[rb]), "source": "ECU torque model"}
+                     for rb in sorted(curve)}, len(ps))
+
     acc = {}
     for p in ps:
         freq = p["freq"] or 1
         r = p["rpm"]
-        for i in range(1, len(r)):
-            drpm = (r[i] - r[i - 1]) * freq              # rpm per second
+        # Slope over a window, not between neighbours: at 100 Hz the difference
+        # between two adjacent samples is mostly noise.
+        w = max(2, int(0.2 * freq))
+        for i in range(w, len(r)):
+            drpm = (r[i] - r[i - w]) * freq / w          # rpm per second
             if drpm <= 0:
                 continue
             acc.setdefault(int(r[i] // RPM_STEP) * RPM_STEP, []).append(drpm)
@@ -250,7 +297,7 @@ def torque_curve(path, rows):
     p_peak = max(power.values()) or 1.0
     return ({rb: {"torque": 100.0 * curve[rb] / t_peak,
                   "power": 100.0 * power[rb] / p_peak,
-                  "n": len(acc[rb])}
+                  "n": len(acc[rb]), "source": "dRPM/dt in gear"}
              for rb in sorted(curve)}, len(ps))
 
 
