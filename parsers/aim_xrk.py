@@ -162,7 +162,9 @@ SCALE = {
 STREAM_CHANNELS = {
     (100, 0): ("RPM", "rpm", "probable",
                "6139 at the cursor where RaceStudio shows 6122, and 1427-8527 "
-               "over the session, which is an S54's idle-to-limiter range."),
+               "over the session, which is an idle-to-limiter range and is not "
+               "a range anything else in the stream occupies. Which engine "
+               "this is does not enter into it and is not known from the file."),
     (101, 3): ("Throttle1", "%", "probable",
                "100.0 at the cursor where RaceStudio shows 100.00, range "
                "0-100 exactly, and +0.48 correlated with RPM."),
