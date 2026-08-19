@@ -689,73 +689,65 @@ def stage_site(dest):
     return staged
 
 
-def site_name_leaks(root=None, cars=None):
-    """[(car, log, page)] where a log's own filename would reach the public site.
-
-    The companion to log_name_warning, and the reason there are two: that one
-    guards the door, this one guards the boundary. A log cataloged before the
-    door check existed, or renamed to something odd afterwards, walks straight
-    past it -- and the only moment that actually matters is the one where a
-    page leaves the private repo.
-
-    It needs no list of names to look for, which is the point. Every car's
-    catalog already says which logs exist, and log_name_warning already says
-    which of those names fail the rule; the only question left is whether such
-    a name appears in a page that is about to be staged. A check that needed a
-    list of people's names would have to be maintained by the person most
-    likely to forget, and would hold the very data it exists to keep out.
-
-    What it does NOT cover, deliberately: names inside SOURCE filenames, such
-    as the M1 package's "FRANK M3 S54", which car.json names and the M3's pages
-    have printed since long before this. Refusing that here would block every
-    publish until a source file is renamed, and CONVENTIONS.md says not to
-    rename those. That one is a decision, not a leak to be caught by a rule.
-    """
-    root = pathlib.Path(root) if root else ROOT
-    out = []
-    pages = [f for pat in SITE_PATTERNS for f in sorted(root.glob(pat))]
-    for car in (cars if cars is not None else discover_cars()):
-        bad = [e["file"] for e in _catalog(car)["logs"]
-               if log_name_warning(car.name, e["file"])]
-        if not bad:
-            continue
-        for f in pages:
-            text = f.read_text(encoding="utf-8", errors="replace")
-            for name in bad:
-                if name in text or pathlib.Path(name).stem in text:
-                    out.append((car.name, name, f.relative_to(root)))
-    return out
+#: What the publish gate refuses, and what to do about each. Two sources of
+#: forbidden text, one question: does a page about to leave the private repo
+#: carry something the repo's own records say must not be published?
+LEAK_FIX = {
+    "log name":
+        "A log's name is not private even though its bytes are: it is printed as "
+        "the report's page title, in the report header and on the root index card. "
+        "These names do not identify the car, so they most likely identify a "
+        "person. Rename the file in logs/, set the 'file' field in logs/index.json "
+        "to match (sha256 is unchanged, so nothing else moves), rebuild, commit.",
+    "display override":
+        "car.json declares a display name for this file so that what is printed "
+        "does not carry what the real filename carries, and this is a word the "
+        "override removes. Either a renderer is printing the raw filename instead "
+        "of asking model.display_name, or a doc writes it out by hand. Fix the "
+        "renderer, not the override.",
+}
 
 
-def display_override_leaks(root=None, cars=None):
-    """[(car, hidden, page)] where an override's own reason for existing leaks.
+def site_leaks(root=None, cars=None):
+    """[(kind, needle, cars, page)] — text a staged page must not carry.
 
-    A `display` in car.json says: do not print this filename. It works by every
-    renderer asking model.display_name -- and a renderer that forgets, a doc
-    that writes the name out by hand, or an evidence string quoting it, all
-    walk straight past. Each of those actually happened here on 19 Aug 2026,
-    which is why the enforcement is separate from the mechanism.
+    One scan over the publishable pages, because the two things worth refusing
+    are the same question asked of two records:
 
-    What it looks for is derived, not configured: the word tokens that are in a
-    file's real name and NOT in its display name are precisely what the
-    override removes, so those are what must not appear. No list of people's
-    names is kept anywhere -- a check that had to be fed them would be
-    maintained by whoever is most likely to forget, and would store the very
-    thing it exists to keep off the site.
+    - a cataloged log whose filename does not name the car (log_name_warning's
+      rule, applied at the boundary rather than at the door, because a log
+      cataloged before that check existed walks straight past it), and
+    - a word a `display` override removes, which is the override's whole reason
+      for existing and holds only while every renderer asks model.display_name.
 
-    Case-insensitive, because a name is a name whatever its capitalisation. On
-    this repo that is the difference between catching "FRANK M3 S54" only and
-    also catching the tune called Frank.e35, which is 20 more occurrences
-    across three pages.
+    Both needles are DERIVED, from the catalogs and the manifests. No list of
+    anyone's name is stored anywhere to protect them, which is the point: a
+    check that had to be fed people's names would be maintained by whoever is
+    most likely to forget and would hold the very data it exists to keep off a
+    public site.
+
+    Matching is case-insensitive -- a name is a name however it is capitalised,
+    and on this repo that is the difference between catching one occurrence and
+    catching twenty. Override words shorter than three characters are not
+    enforced: "a" is on every page ever written, and a gate that fires
+    constantly gets switched off.
     """
     root = pathlib.Path(root) if root else ROOT
     words = lambda t: set(re.findall(r"[A-Za-z0-9]+", t.lower()))
 
-    # token -> the cars whose override removes it. Collected across every car
-    # first so the pages are read once, and so one page carrying one word is
-    # one finding rather than one per car that happens to hide the same word.
-    hidden = {}
+    # needle -> (kind, the cars whose records forbid it). Collected first so the
+    # pages are read once, and so one page carrying one needle is one finding
+    # rather than one per car that happens to forbid the same text.
+    # key is the lowercased needle; the value carries how to report it. The
+    # stem alone, not the whole filename: any page printing the filename
+    # contains the stem, so one needle catches both and reports once.
+    forbidden = {}
     for car in (cars if cars is not None else discover_cars()):
+        for e in _catalog(car)["logs"]:
+            if log_name_warning(car.name, e["file"]):
+                stem = pathlib.Path(e["file"]).stem
+                forbidden.setdefault(stem.lower(),
+                                     ["log name", set(), stem])[1].add(car.name)
         for dev in (_manifest(car).get("devices") or {}).values():
             pairs = []
             if dev.get("file") and dev.get("display"):
@@ -763,23 +755,24 @@ def display_override_leaks(root=None, cars=None):
             pairs += list((dev.get("display_files") or {}).items())
             for raw, shown in pairs:
                 for w in words(raw) - words(shown):
-                    # Tokens under three characters are not enforceable: "a"
-                    # and "of" appear on every page ever written, and a gate
-                    # that fires on all of them gets switched off. The cost is
-                    # honest -- an override that removes only a very short word
-                    # is not checked -- and it is not the case this exists for.
                     if len(w) >= 3:
-                        hidden.setdefault(w, set()).add(car.name)
-    if not hidden:
+                        forbidden.setdefault(w, ["display override",
+                                                 set(), w])[1].add(car.name)
+    if not forbidden:
         return []
 
     out = []
     for pat in SITE_PATTERNS:
         for f in sorted(root.glob(pat)):
             low = f.read_text(encoding="utf-8", errors="replace").lower()
-            for w in sorted(hidden):
-                if re.search(rf"\b{re.escape(w)}\b", low):
-                    out.append((",".join(sorted(hidden[w])), w,
+            for needle in sorted(forbidden):
+                kind, who, shown_as = forbidden[needle]
+                # A filename is matched whole and literally; an override word is
+                # matched on word boundaries, so "personal" is not "person".
+                hit = (needle in low if kind == "log name"
+                       else re.search(rf"\b{re.escape(needle)}\b", low))
+                if hit:
+                    out.append((kind, shown_as, ",".join(sorted(who)),
                                 f.relative_to(root)))
     return out
 
@@ -789,33 +782,17 @@ def cmd_publish(to=None):
     if dirt:
         raise SystemExit("publish refuses a dirty tree — commit or stash first:"
                          + chr(10) + chr(10).join("  " + l for l in dirt))
-    print("-- checking no run-data name reaches the site", flush=True)
-    leaks = site_name_leaks()
+    print("-- checking nothing private reaches the site", flush=True)
+    leaks = site_leaks()
     if leaks:
-        lines = [f"  {car}: {log!r}" + chr(10) + f"      appears in {page}"
-                 for car, log, page in leaks]
-        raise SystemExit(
-            "publish refuses: a log's filename would be published." + chr(10)
-            + chr(10).join(lines) + chr(10) + chr(10)
-            + "A log's name is not private even though its bytes are - it is" + chr(10)
-            + "printed in the pages above, which are staged for the PUBLIC site." + chr(10)
-            + "These names do not identify the car, so they most likely identify" + chr(10)
-            + "a person. To fix: rename the file in logs/, set the 'file' field in" + chr(10)
-            + "logs/index.json to match (sha256 is unchanged, so nothing else" + chr(10)
-            + "moves), rebuild, and commit.")
-
-    hidden = display_override_leaks()
-    if hidden:
-        lines = [f"  {car}: {word!r} in {page}" for car, word, page in hidden]
-        raise SystemExit(
-            "publish refuses: a display override is not holding." + chr(10)
-            + chr(10).join(lines) + chr(10) + chr(10)
-            + "car.json declares a display name for these files so that what is" + chr(10)
-            + "printed does not carry what the real filename carries - and the" + chr(10)
-            + "words above are exactly what the override removes, yet they are on" + chr(10)
-            + "a page staged for the PUBLIC site. Either a renderer is printing" + chr(10)
-            + "the raw filename instead of asking model.display_name, or a doc" + chr(10)
-            + "writes it out by hand. Fix the renderer, not the override.")
+        msg = ["publish refuses: a page would publish something it should not."]
+        for kind in sorted({k for k, _, _, _ in leaks}):
+            msg.append("")
+            msg.append(f"{kind}:")
+            for _, needle, who, page in [l for l in leaks if l[0] == kind]:
+                msg.append(f"  {needle!r} ({who}) in {page}")
+            msg.append("  " + LEAK_FIX[kind])
+        raise SystemExit(chr(10).join(msg))
 
     print("-- proving the tree rebuilds clean", flush=True)
     cmd_build(discover_cars(), check=True)

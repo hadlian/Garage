@@ -278,29 +278,33 @@ with tempfile.TemporaryDirectory() as td:
           (garage.log_name_warning("z4", "session1.ld") or ""))
 
     # ---- publish's boundary check: the door guards intake, this guards the site
-    # A log cataloged before the door check existed walks past it, and the only
-    # moment that matters is the one where a page leaves the private repo. It
-    # needs no list of names: the catalog says which logs exist and the door
-    # rule says which of those names fail it.
+    # One gate, two records asked the same question: does a page about to leave
+    # the private repo carry something the repo's own files say must not be
+    # published? Both needles are DERIVED — from the log catalog and from the
+    # display overrides — so no list of anyone's name is stored to protect them.
     site = td / "cars" / "e90" / "schematic"
     site.mkdir(parents=True, exist_ok=True)
     page = site / "e90_schematic.html"
 
     def leaks():
-        return garage.site_name_leaks(root=td, cars=[car])
+        return garage.site_leaks(root=td, cars=[car])
 
+    # (1) a cataloged log whose name does not identify the car. A log cataloged
+    # before add-log's warning existed walks past the door; this is the backstop.
     page.write_text("<p>run data: 1 log(s), latest session1.ld</p>", encoding="utf-8")
     found = leaks()
     check("a log whose name fails the rule is caught in a staged page",
-          [(c, l) for c, l, _ in found], [("e90", "session1.ld")])
+          [(k, n, c) for k, n, c, _ in found], [("log name", "session1", "e90")])
     check("...and the page it would be published in is named",
-          found[0][2].as_posix(), "cars/e90/schematic/e90_schematic.html")
+          found[0][3].as_posix(), "cars/e90/schematic/e90_schematic.html")
+    check("one needle on one page is one finding, not one per form of the name",
+          len(found), 1)
 
     page.write_text("<p>nothing about run data here</p>", encoding="utf-8")
     check("a page that does not name the log is not a leak", leaks(), [])
 
-    # A car-named log is fine even when the page does print it — which is the
-    # whole point: the rule is about the NAME, not about mentioning a log.
+    # A car-named log is fine even when the page prints it — the rule is about
+    # the NAME, not about mentioning a log at all.
     cat = json.loads((car / "logs" / "index.json").read_text(encoding="utf-8"))
     cat["logs"][0]["file"] = "e90_sebring_2026-09-01.ld"
     (car / "logs" / "index.json").write_text(json.dumps(cat, indent=2) + chr(10),
@@ -308,44 +312,48 @@ with tempfile.TemporaryDirectory() as td:
     page.write_text("<p>latest e90_sebring_2026-09-01.ld</p>", encoding="utf-8")
     check("a car-named log printed on a page is not a leak", leaks(), [])
 
-    # ---- the display-override gate. A `display` in car.json says "do not print
-    # this filename"; it works only while every renderer asks. What must not
-    # appear is DERIVED, not configured: the word tokens in the real name that
-    # the display name drops. No list of people's names is kept anywhere.
+    # (2) a display override that is not holding. It works only while every
+    # renderer asks model.display_name; what must not appear is derived — the
+    # word tokens the real filename has and the display name drops.
     dev = {"ecu": {"file": "Pkg T1 , A PERSON.m1pkg-archive",
                    "display": "Pkg T1 - M3.m1pkg-archive"}}
     manifest_before = (car / "car.json").read_text(encoding="utf-8")
     (car / "car.json").write_text(json.dumps({"car": "E90", "devices": dev}, indent=2),
                                   encoding="utf-8")
 
-    def hidden():
-        return garage.display_override_leaks(root=td, cars=[car])
-
     page.write_text("<p>Read from Pkg T1 - M3.m1pkg-archive</p>", encoding="utf-8")
-    check("the display name itself is not a leak", hidden(), [])
+    check("the display name itself is not a leak", leaks(), [])
     page.write_text("<p>Read from Pkg T1 , A PERSON.m1pkg-archive</p>", encoding="utf-8")
-    found = hidden()
     check("a renderer printing the raw filename is caught",
-          [(c, w) for c, w, _ in found], [("e90", "person")])
-    check("...and the page is named", found[0][2].as_posix(),
-          "cars/e90/schematic/e90_schematic.html")
+          [(k, n) for k, n, _, _ in leaks()], [("display override", "person")])
     page.write_text("<p>the owner is A PERSON, mentioned in prose</p>", encoding="utf-8")
     check("prose naming the hidden word is caught too, not just the filename",
-          [w for _, w, _ in hidden()], ["person"])
-    # Matching is case-insensitive and on whole words: a name is a name however
-    # it is capitalised, and "personal" is not "person".
+          [n for _, n, _, _ in leaks()], ["person"])
+    # Case-insensitive and on whole words: a name is a name however it is
+    # capitalised, and "personal" is not "person".
     page.write_text("<p>a personal note about persons</p>", encoding="utf-8")
-    check("a longer word that merely contains it is not a leak", hidden(), [])
-    # A token under three characters is deliberately not enforced: "a" is on
-    # every page ever written, and a gate that fires constantly gets ignored.
-    check("very short tokens are not enforced, so 'a' raises nothing",
-          [w for _, w, _ in hidden() if len(w) < 3], [])
+    check("a longer word that merely contains it is not a leak", leaks(), [])
+    # Under three characters is deliberately not enforced: "a" is on every page
+    # ever written, and a gate that fires constantly gets ignored.
+    page.write_text("<p>a</p>", encoding="utf-8")
+    check("very short tokens are not enforced", leaks(), [])
+
+    # Both kinds at once, from one scan, each with its own remedy to print.
+    cat["logs"][0]["file"] = "Someone Else_track.ld"
+    (car / "logs" / "index.json").write_text(json.dumps(cat, indent=2) + chr(10),
+                                             encoding="utf-8")
+    page.write_text("<p>Someone Else_track.ld and A PERSON</p>", encoding="utf-8")
+    check("one scan reports both kinds",
+          sorted({k for k, _, _, _ in leaks()}), ["display override", "log name"])
+    check("and every kind carries a remedy for the message",
+          sorted(garage.LEAK_FIX), ["display override", "log name"])
+
     (car / "car.json").write_text(manifest_before, encoding="utf-8")
+    page.unlink()
 
     cat["logs"][0]["file"] = "session1.ld"        # the checks below expect it back
     (car / "logs" / "index.json").write_text(json.dumps(cat, indent=2) + chr(10),
                                              encoding="utf-8")
-    page.unlink()
 
     try:
         garage.add_log(car, PDM)
