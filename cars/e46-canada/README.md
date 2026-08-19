@@ -32,8 +32,14 @@ There is no ECU export, so `garage.py compare` has nothing to compare a log
 against and refuses. Of the 11 checks in the diagnostics layer, 3 can run
 against this log; the rest are missing channels, not missing analysis.
 
-The log carries an ECU stream of 40 values (`)(G` records) that the channel
-table does not describe. **4 of the 40 are identified** — RPM, Throttle1,
+**There is no ECU on this car — the dash measures everything itself.** The
+config corroborates it: all 61 of its channels are the dash's own (feature type
+1), none is fed by an ECU stream (type 14), and it declares no expansions.
+
+The log carries a second block of 40 values (`)(G` records) that the channel
+table does not describe. Their names are AiM's standard set — RPM, Gear,
+VehSpd, EngTmp — which an MXG exposes whether or not anything feeds them, which
+is why most of them are dead. **4 of the 40 are identified** — RPM, Throttle1,
 Lambda1 and ChargeT — each anchored on a RaceStudio screenshot of this session.
 Of the other 36, **25 hold a single constant** for the whole 10.6 minutes (17
 of them flat zero), so no amount of analysis of this log will name them. The

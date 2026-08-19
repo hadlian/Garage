@@ -241,7 +241,7 @@ def g_record(ts, group, four):
 
 
 class TestStream(unittest.TestCase):
-    """The )(G ECU stream.
+    """The )(G channel block.
 
     Skipped entirely until 19 Aug 2026, and the reason it went unnoticed is the
     thing worth testing: these channels ARE in the channel table, so ignoring

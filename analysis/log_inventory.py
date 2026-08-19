@@ -98,8 +98,9 @@ def read_channels(path):
                  units.get(c["name"] or c["short"], c["unit"]),
                  hz.get(c["index"], c["freq"]), got.get(c["index"], []))
                 for c in log["channels"]]
-        # The ECU stream lives in )(G records, which the channel table does not
-        # describe: RPM, Lambda1 and Throttle1 are all declared as ordinary
+        # A second block of channels lives in )(G records, which the channel
+        # table does not describe. They are the DASH's own inputs, not an ECU
+        # feed - this car has no ECU. RPM, Lambda1 and Throttle1 are declared
         # channels and none of them ever appears in a )(S. Reading only the
         # table reported an engine log as having no engine in it. A named
         # stream series REPLACES the empty table row of the same name rather

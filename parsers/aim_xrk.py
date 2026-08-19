@@ -18,7 +18,7 @@ header side needed no guessing:
     <hLAP ...>      lap boundary and duration
     )(S             one sample: tag3 + timestamp4 + channel2 + value
     )(M             a batch of int16 samples for one channel
-    )(G             four float32 of an ECU stream: tag3 + ts4 + group2 + 4f
+    )(G             four float32 of a channel block: tag3 + ts4 + group2 + 4f
 
 CONFIRMED, and how
 
@@ -50,7 +50,7 @@ NOT CONFIRMED — do not build on these
 - **The float pair at +104/+108 IS confirmed** — a low/high limit, lo < hi on all
   204 channels, and legible where finite (`LoggerTemp` −99.9 … 999.9).
 
-THE ECU STREAM, and why the channel table is not the whole log
+THE SECOND CHANNEL BLOCK, and why the channel table is not the whole log
 
 `)(G` records were skipped entirely until 19 Aug 2026, and skipping them does
 not look like a bug. The channel table declares RPM, Lambda1, Throttle1 and 37
@@ -59,6 +59,18 @@ or a `)(M`; so every one came back with zero samples and the log read as a
 track session with no engine data in it. That was reported as a finding about
 the car — that the dash's ECU stream was not connected — when RaceStudio 3
 opens the same file and draws all of them. A confident empty answer again.
+
+The name was wrong too, and worth correcting rather than quietly fixing: this
+was called an ECU stream here until 19 Aug 2026, on the strength of the channel
+NAMES. There is no ECU on the car it came from. Every one of the .zconfig's 61
+channels is feature type 1, the dash's own, and NONE is type 14, which is what a
+channel fed by the CAN1 ECU stream carries; the configuration declares no
+expansions either. That evidence had been read and misread as "the ECU stream
+definition must be behind the encrypted .xc1". RPM, Gear, VehSpd, EngTmp and the
+rest are AiM's standard channel names, which an MXG exposes whether or not
+anything feeds them — which is exactly why 26 of the 40 hold one constant for
+the whole session. Nothing is feeding those. The ones that carry data are the
+dash's own inputs.
 
 The record is fixed at 25 bytes: `)(G` + timestamp u32 + group u16 + four
 float32. Ten groups, 100-109, times four slots is exactly the 40 stream
@@ -76,7 +88,7 @@ an unnamed series someone can still name later is worth more than a guessed one
 that gets built on.
 
 So: channel names, units, rates, sample counts, laps, session metadata, digital
-channels and the ECU stream's *values* are usable now. What is not: analogue
+channels and the second block's *values* are usable now. What is not: analogue
 `)(S` values, which are still raw counts, and the identity of 36 of the 40
 stream series.
 """
@@ -137,7 +149,7 @@ SCALE = {
 }
 
 #: What the )(G stream's (group, slot) positions carry. NOT read from the file:
-#: the stream carries values and no names, and the mapping is not positional
+#: the block carries values and no names, and the mapping is not positional
 #: into the channel table - that was tried and it fails. RPM sits at (100, 0)
 #: and the table's next entry, Gear, is not at (100, 1); Throttle1 is table
 #: position 9 and arrives at stream position 7, Lambda1 is table position 18 and
@@ -157,8 +169,8 @@ SCALE = {
 #: between 88 and 101 mph.
 #:
 #: probable, not confirmed: one session, one screenshot, one car. A second .xrk
-#: with a different ECU stream is what would settle whether these positions are
-#: a property of the format or of this car's stream configuration.
+#: from another device is what would settle whether these positions are a
+#: property of the format or of this dash's own configuration.
 STREAM_CHANNELS = {
     (100, 0): ("RPM", "rpm", "confirmed",
                "Two independent cursors. 6139 where RaceStudio shows 6122, and "
@@ -207,7 +219,7 @@ WITHDRAWN = {
               "stream position reads it. Leading candidate InjDuty, unanchored.",
 }
 
-#: What the ECU stream demonstrably does NOT carry. Negative results, kept
+#: What the block demonstrably does NOT carry. Negative results, kept
 #: because they cost the same to establish and stop the next reader looking.
 #:
 #: At the second cursor RaceStudio shows Oil Pressure 43.5 psi and GPS Speed 46
@@ -555,7 +567,7 @@ def measured_rates(path_or_data, log):
 
 
 def stream(path_or_data, log=None):
-    """The )(G records — an ECU stream the channel table does not describe.
+    """The )(G records — a second channel block the channel table does not describe.
 
     This is where the engine is. The channel table lists RPM, Lambda1,
     Throttle1 and 37 more as ordinary 4-byte 100 Hz channels, and not one of
