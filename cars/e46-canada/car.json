@@ -15,5 +15,18 @@
       "origin": "parsed"
     }
   },
-  "not_established": "THIS CAR IS TWO FILES: a dash configuration and one session log. Nothing else about it is established and nothing should be carried over from cars/m3, which is also an E46 M3 and is a different vehicle. Not known here: the engine, the ECU, the harness, the wiring, who owns or drives it. 'E46 M3' is the vehicle string the log itself records, and is the only vehicle fact either file gives. The log's metadata names no driver and no owner. No device here records whether its file matches what is on the hardware; reflects is 'as-exported' because that is all an export supports. CONVENTIONS.md asks the commit message to carry the flashing date, and the tag name to carry the car."
+  "not_established": "THIS CAR IS TWO FILES: a dash configuration and one session log. Nothing else about it is established and nothing should be carried over from cars/m3, which is also an E46 M3 and is a different vehicle. Not known here: the engine, the ECU, the harness, the wiring, who owns or drives it. 'E46 M3' is the vehicle string the log itself records, and is the only vehicle fact either file gives. The log's metadata names no driver and no owner. No device here records whether its file matches what is on the hardware; reflects is 'as-exported' because that is all an export supports. CONVENTIONS.md asks the commit message to carry the flashing date, and the tag name to carry the car.",
+  "log_markers": {
+    "about": "Channel names that identify a log as this car's. Read off the device's own configuration rather than guessed: all five are in the MXG's logged-channel list in source/MXG 1.2.zconfig, and all five were checked to appear in the cataloged .xrk. Without this the report could not name this car at all - it compared the log against m3 and z4 only, matched neither, and read as though the log came from no car in the garage when it came from this one.",
+    "provenance": "parsed/confirmed",
+    "names": [
+      "Fuel_Pressure",
+      "Water_Temp",
+      "Oil_Pressure",
+      "Oil_Temp",
+      "StrtRec"
+    ],
+    "note": "Weaker markers than the M3's, and the difference is worth stating. The M3's are its own PDM output names - Caveman_Sw, EPSTrigger - which no other car would have. These are the dash's four analogue inputs plus a start-record channel, named with underscores by whoever configured this MXG. That naming is this car's, but it is the kind of name a second AiM install could coincide with, so treat a match here as good evidence and not as proof.",
+    "not_markers": "The other logged channels are AiM's own defaults and identify nothing: InlineAcc, LateralAcc, VerticalAcc, RollRate, PitchRate, YawRate, Luminosity and LoggerTemp are on every MXG ever configured. The six GPS_* entries the configuration lists are not in the .xrk at all, so they could never match."
+  }
 }

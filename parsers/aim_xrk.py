@@ -258,7 +258,15 @@ def _rate_hz(period_us):
     """
     if not period_us:
         return 0.0
-    return round(1_000_000 / period_us, 3)
+    hz = 1_000_000 / period_us
+    # One channel in the sample does not obey this: GPS, the 56-byte composite,
+    # stores 40 here and would read as 25 kHz. Whatever that field means for a
+    # composite record it is not a period in microseconds, and no channel on
+    # this device is logged above 50 Hz. Returning 0.0 - the same "not stated"
+    # every unrated channel already gets - is better than printing a rate that
+    # cannot be true: a wrong rate is what makes a capability check lie about
+    # what it can see, which is the whole reason this function was corrected.
+    return round(hz, 3) if hz <= 1000 else 0.0
 
 
 def _channels(data, end):

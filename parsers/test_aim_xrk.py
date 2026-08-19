@@ -204,6 +204,24 @@ class TestTypedValues(unittest.TestCase):
         got_int, _ = aim_xrk.scaled(ch_int, [29301])
         self.assertNotEqual(got_int, [29301])       # the divisor does apply here
 
+    def test_an_impossible_rate_is_reported_as_unknown(self):
+        # The GPS channel stores 40 in this field and would read as 25 kHz.
+        # No channel on the device is logged above 50 Hz, so whatever that
+        # field means for a 56-byte composite it is not a period. 0.0 is the
+        # same "not stated" an unrated channel already gets, and it is better
+        # than a rate that cannot be true — a wrong rate makes a capability
+        # check lie about what it can resolve.
+        d = bytearray(build_xrk([(1, "GPS", "GPS", "", 10, 2)]))
+        struct.pack_into("<I", d, chans_off(d) + 64, 40)     # 40 us = 25 kHz
+        c = aim_xrk.parse_log(write(bytes(d), "g.xrk"))["channels"][0]
+        self.assertEqual(c["freq"], 0.0)
+
+    def test_a_high_but_possible_rate_still_reports(self):
+        d = bytearray(build_xrk([(1, "A", "A", "", 10, 2)]))
+        struct.pack_into("<I", d, chans_off(d) + 64, 2000)   # 2 ms = 500 Hz
+        c = aim_xrk.parse_log(write(bytes(d), "h.xrk"))["channels"][0]
+        self.assertEqual(c["freq"], 500.0)
+
     def test_rate_comes_from_the_period_at_76(self):
         # 100000 us = 10 Hz. The old field at +64 is kept but not trusted.
         p = write(build_xrk([(1, "A", "A", "", 10, 2)]))
