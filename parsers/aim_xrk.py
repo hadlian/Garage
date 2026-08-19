@@ -46,7 +46,12 @@ NOT CONFIRMED — do not build on these
 - **`)(M` batch records are now exercised.** The first sample file contained
   none. The MXG log has 18,157 of them and they read exactly as written: the six
   inertial channels arrive only this way, ten int16 to a record.
-- **GPS scaling** is carried over from the reference unchanged and unverified.
+- **GPS is decoded and checked against the world** — see `gps()`. The 56-byte
+  payload carries ECEF position in centimetres and ECEF velocity in cm/s, and
+  the check that settles it is not a value match: converted to geodetic it
+  lands on Watkins Glen, and the lap the car drove measures 3.360, 3.361 and
+  3.362 miles on three successive laps against a circuit whose published
+  length is 3.4.
 - **The float pair at +104/+108 IS confirmed** — a low/high limit, lo < hi on all
   204 channels, and legible where finite (`LoggerTemp` −99.9 … 999.9).
 
@@ -92,6 +97,7 @@ channels and the second block's *values* are usable now. What is not: analogue
 `)(S` values, which are still raw counts, and the identity of 36 of the 40
 stream series.
 """
+import math
 import pathlib
 import struct
 
@@ -723,6 +729,130 @@ def stream(path_or_data, log=None):
             "freq": round(len(times) / span, 1) if span else 0.0,
             "times": times,
             "values": values,
+        })
+    return out
+
+
+#: The `<hGPS` payload: 56 bytes, all little-endian, offsets from the payload
+#: start. 15,850 of them in the MXG log, every one 56 bytes with the `>`
+#: terminator in place, so the framing is not in question - only the meaning was.
+#:
+#: These records were skipped for the same reason the ECU stream was: they are
+#: not `)(S` samples and the sample walker never lands on them. They are in the
+#: container grammar, which is why the channel table declares a channel `GPS` of
+#: width 56 that appears to have no samples at all. It has 15,850.
+#:
+#: POSITION IS ECEF IN CENTIMETRES, and it was found by magnitude rather than by
+#: guessing units. Three fields move by about a kilometre each over the session -
+#: the size of a circuit - and sit at 1.07e8, -4.60e8 and 4.27e8, which as
+#: centimetres are 1,068 km, -4,600 km and 4,274 km. Those are the ECEF
+#: coordinates of a point in the northern hemisphere, western longitude, at
+#: about 42 degrees north. Converting the whole trace to geodetic with the
+#: standard WGS84 inverse and no free parameters puts it at 42.328-42.344 N,
+#: 76.920-76.929 W, in a box 1.77 by 0.73 km. That is Watkins Glen
+#: International, which is where the log says it was recorded.
+#:
+#: Four more things had to agree and did:
+#:   - lap distance along the trace is 3.360, 3.361 and 3.362 miles on laps 2, 3
+#:     and 4 - three independent laps agreeing to about 3 m in 5.4 km - against a
+#:     circuit published at 3.4 miles. Slightly under is what a racing line does
+#:     to a centreline measurement.
+#:   - speed from the velocity triple peaks at 147.2 mph and bottoms at 0.1.
+#:   - altitude spans 46.8 m, and the ECU's own Baro channel falls as it rises at
+#:     12.19 Pa/m against the standard atmosphere's 11.9 near this altitude. Two
+#:     unrelated sensors in one file, agreeing to 2.4% with nothing fitted. That
+#:     is what promoted (106,3) to confirmed.
+#:   - time of week at +4 reads day 2 at 13:41:57 UTC. 18 Aug 2026 was a Tuesday
+#:     and RaceStudio's session title says 9:41 AM; EDT is UTC-4. The file dates
+#:     itself, which matters because its own date field is empty and the
+#:     catalog's date had to be read off a screenshot.
+#:
+#: What is NOT named is left unnamed: +12 is one constant across every record,
+#: +44 moves in a small band, +48 reads as two u16 with a near-constant high
+#: half, and +8 and +52 are always zero.
+GPS_FIELDS = {
+    0:  ("t_ms", "logger clock, ms - same range and origin as the )(S timestamps"),
+    4:  ("tow_ms", "GPS time of week, ms - decodes to the session's own date and time"),
+    8:  ("zero_1", "always 0 in 15,850 records"),
+    12: ("const_1", "201525632 in every record; unknown"),
+    16: ("ecef_x_cm", "ECEF X, centimetres"),
+    20: ("ecef_y_cm", "ECEF Y, centimetres"),
+    24: ("ecef_z_cm", "ECEF Z, centimetres"),
+    28: ("satellites", "19-28, and it changes on only 0.5% of records - the way a "
+                       "satellite count moves and nothing else in the record does. "
+                       "Probable, not confirmed: no independent reading of it exists."),
+    32: ("ecef_vx_cms", "ECEF velocity X, cm/s"),
+    36: ("ecef_vy_cms", "ECEF velocity Y, cm/s"),
+    40: ("ecef_vz_cms", "ECEF velocity Z, cm/s"),
+    44: ("unknown_44", "7-43, changes on 25% of records; an accuracy or DOP figure "
+                       "would look like this, and so would other things"),
+    48: ("unknown_48", "two u16, the high half almost always 4096 or 3328"),
+    52: ("zero_2", "always 0 in 15,850 records"),
+}
+
+_WGS84_A = 6378137.0
+_WGS84_F = 1.0 / 298.257223563
+
+
+def _geodetic(x, y, z):
+    """(latitude, longitude, height) in degrees and metres, from ECEF metres.
+
+    The standard closed-form WGS84 inverse (Bowring). No parameters of this
+    repo's own: if the constants were wrong the trace would not land on a
+    circuit, let alone measure one to 3 m a lap.
+    """
+    b = _WGS84_A * (1 - _WGS84_F)
+    e2 = _WGS84_F * (2 - _WGS84_F)
+    ep2 = (_WGS84_A ** 2 - b ** 2) / (b ** 2)
+    p = math.hypot(x, y)
+    if p == 0.0:
+        return (90.0 if z >= 0 else -90.0), 0.0, abs(z) - b
+    th = math.atan2(z * _WGS84_A, p * b)
+    lat = math.atan2(z + ep2 * b * math.sin(th) ** 3,
+                     p - e2 * _WGS84_A * math.cos(th) ** 3)
+    n = _WGS84_A / math.sqrt(1 - e2 * math.sin(lat) ** 2)
+    return math.degrees(lat), math.degrees(math.atan2(y, x)), p / math.cos(lat) - n
+
+
+def gps(path_or_data):
+    """Every GPS fix in the file, in file order. See GPS_FIELDS for the evidence.
+
+    Each fix is a dict: `t_ms` on the logger's own clock, `tow_ms`, `lat`, `lon`
+    and `alt_m` in degrees and metres, `speed_ms` from the velocity triple,
+    `satellites`, and `raw` carrying every field including the four that are not
+    named. Nothing is dropped because it is not understood.
+    """
+    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
+            else pathlib.Path(path_or_data).read_bytes())
+    out, pos = [], 0
+    while True:
+        i = data.find(b"<hGPS\x00", pos)
+        if i < 0:
+            break
+        pos = i + 1
+        if i + 12 + GPS_PAYLOAD > len(data):
+            continue
+        # The record header is the container's own: <h + 3 chars + NUL, a u32
+        # size, one flag byte, '>'. A payload that is not 56 bytes is not a fix
+        # this function claims to understand, so it is skipped rather than
+        # read at the wrong width.
+        if _u32(data, i + 6) != GPS_PAYLOAD or data[i + 11:i + 12] != b">":
+            continue
+        r = data[i + 12:i + 12 + GPS_PAYLOAD]
+        raw = {}
+        for off, (name, _why) in GPS_FIELDS.items():
+            raw[name] = struct.unpack_from("<i", r, off)[0]
+        lat, lon, alt = _geodetic(raw["ecef_x_cm"] / 100.0,
+                                  raw["ecef_y_cm"] / 100.0,
+                                  raw["ecef_z_cm"] / 100.0)
+        out.append({
+            "t_ms": raw["t_ms"] & 0xFFFFFFFF,
+            "tow_ms": raw["tow_ms"] & 0xFFFFFFFF,
+            "lat": lat, "lon": lon, "alt_m": alt,
+            "speed_ms": math.sqrt(raw["ecef_vx_cms"] ** 2 + raw["ecef_vy_cms"] ** 2
+                                  + raw["ecef_vz_cms"] ** 2) / 100.0,
+            "satellites": raw["satellites"],
+            "raw": raw,
         })
     return out
 

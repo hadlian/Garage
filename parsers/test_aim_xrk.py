@@ -10,6 +10,7 @@ reader gets wrong and neither announces itself:
   necessarily the session. Picking the first attributes the log to the wrong
   driver and the wrong car.
 """
+import math
 import pathlib
 import struct
 import sys
@@ -222,11 +223,95 @@ class TestTypedValues(unittest.TestCase):
         c = aim_xrk.parse_log(write(bytes(d), "h.xrk"))["channels"][0]
         self.assertEqual(c["freq"], 500.0)
 
-    def test_rate_comes_from_the_period_at_76(self):
-        # 100000 us = 10 Hz. The old field at +64 is kept but not trusted.
+    def test_rate_comes_from_the_period_at_64(self):
+        # 100000 us = 10 Hz. +64 is the period; +76 is the numeric field that
+        # was read as a unit string and is not one.
         p = write(build_xrk([(1, "A", "A", "", 10, 2)]))
         c = aim_xrk.parse_log(p)["channels"][0]
         self.assertEqual(c["freq"], 10.0)
+
+
+def gps_record(t_ms=0, tow_ms=0, ecef_cm=(0, 0, 0), vel_cms=(0, 0, 0), sats=0,
+               size=None, terminator=b">"):
+    """One <hGPS record: the container header, then 56 bytes of payload."""
+    payload = bytearray(56)
+    struct.pack_into("<I", payload, 0, t_ms)
+    struct.pack_into("<I", payload, 4, tow_ms)
+    struct.pack_into("<i", payload, 12, 201525632)
+    for k, off in enumerate((16, 20, 24)):
+        struct.pack_into("<i", payload, off, int(round(ecef_cm[k])))
+    struct.pack_into("<i", payload, 28, sats)
+    for k, off in enumerate((32, 36, 40)):
+        struct.pack_into("<i", payload, off, int(round(vel_cms[k])))
+    head = bytearray(b"<hGPS\x00")
+    head += struct.pack("<I", 56 if size is None else size)
+    head += b"\x01" + terminator
+    return bytes(head + payload)
+
+
+def ecef_cm(lat, lon, alt_m):
+    """Forward WGS84, so the test states a place and the reader has to find it."""
+    a, f = 6378137.0, 1 / 298.257223563
+    e2 = f * (2 - f)
+    la, lo = math.radians(lat), math.radians(lon)
+    n = a / math.sqrt(1 - e2 * math.sin(la) ** 2)
+    return (100 * (n + alt_m) * math.cos(la) * math.cos(lo),
+            100 * (n + alt_m) * math.cos(la) * math.sin(lo),
+            100 * (n * (1 - e2) + alt_m) * math.sin(la))
+
+
+class TestGps(unittest.TestCase):
+    """The <hGPS payload.
+
+    These records sat unread not because they are hard but because they are not
+    `)(S` samples, so the sample walker never lands on one — and the channel
+    table declares a `GPS` channel of width 56 that then looks like it has no
+    samples at all. It had 15,850. The lesson is the same one the ECU stream
+    taught: a reader that cannot see something is not evidence that it is absent.
+    """
+
+    PLACES = [(42.33978, -76.92819, 450.0),   # northern, western, on a hill
+              (-33.02, 151.66, 15.0),         # southern and eastern
+              (0.0, 0.0, 0.0)]                # the null island edge case
+
+    def test_a_position_round_trips_through_ecef(self):
+        data = b"".join(gps_record(t_ms=i, ecef_cm=ecef_cm(*pl))
+                        for i, pl in enumerate(self.PLACES))
+        fixes = aim_xrk.gps(data)
+        self.assertEqual(len(fixes), len(self.PLACES))
+        for fix, (lat, lon, alt) in zip(fixes, self.PLACES):
+            self.assertAlmostEqual(fix["lat"], lat, places=6)
+            self.assertAlmostEqual(fix["lon"], lon, places=6)
+            self.assertAlmostEqual(fix["alt_m"], alt, places=2)
+
+    def test_velocity_becomes_a_speed(self):
+        # 3-4-5: 300, 400 and 1200 cm/s is 13 m/s exactly.
+        fixes = aim_xrk.gps(gps_record(vel_cms=(300, 400, 1200),
+                                       ecef_cm=ecef_cm(*self.PLACES[0])))
+        self.assertAlmostEqual(fixes[0]["speed_ms"], 13.0, places=6)
+
+    def test_the_fields_that_are_not_understood_are_returned_anyway(self):
+        # Nothing is dropped for being unnamed — that is how the next person
+        # gets a chance at +12 and +44 without re-finding the record.
+        fixes = aim_xrk.gps(gps_record(sats=24, tow_ms=222117040,
+                                       ecef_cm=ecef_cm(*self.PLACES[0])))
+        self.assertEqual(fixes[0]["satellites"], 24)
+        self.assertEqual(fixes[0]["tow_ms"], 222117040)
+        self.assertEqual(fixes[0]["raw"]["const_1"], 201525632)
+        self.assertIn("unknown_44", fixes[0]["raw"])
+
+    def test_a_payload_of_another_size_is_skipped_not_read_at_56(self):
+        good = gps_record(t_ms=7, ecef_cm=ecef_cm(*self.PLACES[0]))
+        odd = gps_record(t_ms=9, ecef_cm=ecef_cm(*self.PLACES[0]), size=40)
+        fixes = aim_xrk.gps(odd + good)
+        self.assertEqual([f["t_ms"] for f in fixes], [7])
+
+    def test_a_record_without_its_terminator_is_skipped(self):
+        bad = gps_record(t_ms=9, ecef_cm=ecef_cm(*self.PLACES[0]), terminator=b"\x00")
+        self.assertEqual(aim_xrk.gps(bad), [])
+
+    def test_a_file_with_no_fixes_is_empty_not_an_error(self):
+        self.assertEqual(aim_xrk.gps(build_xrk([(1, "A", "A", "", 10, 2)])), [])
 
 
 def chans_off(data):
