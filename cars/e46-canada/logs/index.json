@@ -6,7 +6,7 @@
   ],
   "logs": [
     {
-      "file": "Frank McCleneghen_E46 M3_Watkins Glen_Generic testing_a_0265.xrk",
+      "file": "e46-canada_watkins-glen_2026-08-18_0265.xrk",
       "format": "aim_xrk",
       "sha256": "c0522211749a5e5a94f350435f4b1ceca2a36e38f406087939d3646ae7b51777",
       "size": 4145574,
@@ -14,7 +14,8 @@
       "time": "",
       "label": "Watkins Glen",
       "channels": 72,
-      "duration_s": 636.6
+      "duration_s": 636.6,
+      "renamed_from_owner_name": "Downloaded as an owner-named file. Renamed 19 Aug 2026 for the reason the repo already gives for not naming files after people - it says nothing about which vehicle - and because the catalog's filename reaches the PUBLIC pages through the log report and the root index, which would have put a private individual's full name on the site. The bytes are untouched: sha256 is the same, which is why the catalog identifies a log by hash and not by name. Session date from the RaceStudio 3 session title (2026, Aug 18 9:41 AM); the file's own date field is empty."
     }
   ]
 }
