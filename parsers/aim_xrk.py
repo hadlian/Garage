@@ -352,7 +352,7 @@ def _unit(s):
 
 
 def _rate_hz(period_us):
-    """Hz from the sample PERIOD in microseconds at +76.
+    """Hz from the sample PERIOD in microseconds at +64.
 
     The reference reader took the rate from +64 and applied a "Hz, or mHz once
     it gets large" rule. That is wrong on every channel of the MXG log, and
