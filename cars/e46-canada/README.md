@@ -29,5 +29,16 @@ in the downloaded filename, which is a label and not evidence, and the file was
 renamed because that name reached the published pages.
 
 There is no ECU export, so `garage.py compare` has nothing to compare a log
-against and refuses. Of the 11 checks in the diagnostics layer, 4 can run
-against this log; the other 7 are missing channels, not missing analysis.
+against and refuses. Of the 11 checks in the diagnostics layer, 3 can run
+against this log; the rest are missing channels, not missing analysis.
+
+The log carries an ECU stream of 40 values (`)(G` records) that the channel
+table does not describe. **4 of the 40 are identified** — RPM, Throttle1,
+Lambda1 and ChargeT — each anchored on a RaceStudio screenshot of this session.
+Of the other 36, **25 hold a single constant** for the whole 10.6 minutes (17
+of them flat zero), so no amount of analysis of this log will name them. The
+remaining **11 vary and are unnamed**: their signatures are distinctive, and one
+more RaceStudio screenshot showing those channels at any cursor would name them
+all. Until then they are reported as `stream <group>/<slot>` rather than
+guessed at — one that *was* guessed had to be withdrawn, see
+`parsers/aim_xrk.py`.

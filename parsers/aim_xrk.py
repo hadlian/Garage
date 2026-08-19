@@ -172,10 +172,37 @@ STREAM_CHANNELS = {
                "0.839 at the cursor where RaceStudio shows 0.84, range "
                "0.676-1.277, which is a wideband's working range and nothing "
                "else in the stream occupies it."),
-    (106, 1): ("Oil Pressure", "psi", "probable",
-               "47.0 at the cursor where RaceStudio shows 46.9, range "
-               "2.5-77.4 psi, and +0.61 correlated with RPM - which is what "
-               "oil pressure does and what fixed the value match in place."),
+    (101, 2): ("ChargeT", "C", "probable",
+               "constant -50.0, and RaceStudio's channel list shows ChargeT at "
+               "-58.0 F, which is -50.0 C exactly. The only position in the "
+               "stream holding that value. -50 is also the usual "
+               "sensor-not-connected default, which is consistent with a "
+               "channel that never moves in 10.6 minutes."),
+}
+
+#: WITHDRAWN, and kept visible rather than deleted, because the reason it was
+#: wrong is the reason to distrust the next easy one.
+#:
+#: (106, 1) was named "Oil Pressure" on 19 Aug 2026: it read 47.0 at the cursor
+#: where RaceStudio showed Oil Pressure 46.9, its range looked like psi, and it
+#: correlated +0.61 with RPM, which is what oil pressure does. All true, and the
+#: name was still wrong. The MXG logs its OWN oil pressure sensor, so the two
+#: can be compared directly - and they correlate only +0.29 with each other
+#: while each correlates about +0.6 with RPM. Two senders on one oil gallery
+#: would sit near +1.0. What they share is that both rise with engine speed,
+#: which is true of half the channels on an engine.
+#:
+#: The value match was a coincidence at one instant, which is precisely the test
+#: (100, 1) had already been REJECTED for - it reads 94.4 where the screenshot
+#: shows GPS Speed 94. Applying that test to one candidate and not to the other
+#: is how this got through. What (106, 1) actually looks like: 2.7 whenever RPM
+#: is below 1600, rising to 77.4, which is a load or duty channel at rest at
+#: idle. InjDuty fits and is NOT recorded as the name, because "fits" is what
+#: the withdrawn entry had too.
+WITHDRAWN = {
+    (106, 1): "named Oil Pressure on one cursor match; refuted by the MXG's own "
+              "oil pressure sensor correlating +0.29 with it. Leading candidate "
+              "InjDuty, unanchored.",
 }
 
 #: The zero-offset at +96 applies to these; see OFFSET_FIELD in the format map.
