@@ -181,12 +181,38 @@ class TestFindings(unittest.TestCase):
         self.assertIn("plateau", titles(lc.run(p, rows, profile=PLATEAU)))
 
     def test_a_flat_floor_does_not_rise_into_the_relief_valve(self):
-        # The generic 10 psi/1000 demands 75 psi at 7,500 rpm. An engine whose
-        # relief valve holds 60 is not faulty for reading 60 there.
+        # An engine whose relief valve holds 60 psi is not faulty for reading 60
+        # at 7,500 rpm. Quiet under this car's profile AND under the generic
+        # defaults, which no longer extrapolate the rule of thumb that far.
         p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(60, 200), 1, 1, 0),
                           ("Engine RPM", "rpm", 10, wob(7500, 200), 1, 1, 0)])
-        self.assertIn("below the floor", titles(lc.run(p, rows)))
         self.assertNotIn("below the floor", titles(lc.run(p, rows, profile=PLATEAU)))
+        self.assertNotIn("below the floor", titles(lc.run(p, rows)))
+
+    def test_the_generic_floor_stops_climbing_at_its_ceiling(self):
+        # Uncapped, 10 psi/1000 demands 75 psi here and the healthy engine above
+        # would have been a CRIT. Capped, the demand is 45.
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(50, 200), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(7500, 200), 1, 1, 0)])
+        self.assertNotIn("below the floor", titles(lc.run(p, rows)))
+        self.assertIn("below the floor",
+                      titles(lc.run(p, rows, profile={"oil_psi_ceiling": None})))
+
+    def test_a_real_loss_at_speed_survives_the_ceiling(self):
+        # The ceiling must not make the check toothless: 20 psi at 7,500 rpm is
+        # under the 45 psi cap and still a finding.
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(20, 200), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(7500, 200), 1, 1, 0)])
+        f = lc.run(p, rows)
+        self.assertIn("below the floor", titles(f))
+        self.assertIn("oil_psi_ceiling", f[0]["detail"])
+
+    def test_the_ceiling_is_named_generic_only_when_it_bound(self):
+        # At 2,000 rpm the ramp asks 20 psi and the ceiling never applies, so
+        # naming it as a generic value the finding used would be false.
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(5, 200), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(2000, 200), 1, 1, 0)])
+        self.assertNotIn("oil_psi_ceiling", lc.run(p, rows)[0]["detail"])
 
 
 class TestProfileLoading(unittest.TestCase):

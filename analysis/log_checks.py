@@ -30,6 +30,15 @@ from analysis import log_inventory as inv  # noqa: E402
 DEFAULTS = {
     "oil_psi_per_1000rpm": 10.0,   # the old rule of thumb, as a floor not a target
     "oil_psi_floor": 15.0,         # below this while running is a finding at any rpm
+    # Where the rule of thumb stops being evidence. Left uncapped it demanded 85
+    # psi at 8,500 rpm from an engine measured at 64.6 and reported every fast
+    # lap on a healthy engine as a loss of oil pressure - the first real log this
+    # layer met, and a CRIT at that. This is NOT a claim about any particular
+    # relief valve: it is the point past which 10 psi per 1,000 rpm is
+    # extrapolation, set low on purpose so the generic layer under-reports. A car
+    # that knows its own relief setting says so in its profile, as
+    # cars/e46-canada/tools/log_profile.json does.
+    "oil_psi_ceiling": 45.0,
     # An engine with an oil pressure relief valve does not keep making more
     # pressure as it revs - it plateaus, and a floor that keeps rising past that
     # plateau demands what the engine cannot deliver. Both None generically,
@@ -274,7 +283,7 @@ def run(path, rows, profile=None):
         n = min(len(oil), len(rpm))
         if n:
             step_o, step_r = len(oil) / n, len(rpm) / n
-            worst, bad = None, 0
+            worst, bad, capped = None, 0, False
             for i in range(n):
                 r = rpm[int(i * step_r)]
                 o = oil[int(i * step_o)]
@@ -282,6 +291,9 @@ def run(path, rows, profile=None):
                     continue
                 floor = max(p["oil_psi_floor"],
                             p["oil_psi_per_1000rpm"] * r / 1000.0)
+                if p["oil_psi_ceiling"] is not None and floor > p["oil_psi_ceiling"]:
+                    floor = p["oil_psi_ceiling"]
+                    capped = True
                 if o < floor:
                     bad += 1
                     if worst is None or o < worst[0]:
@@ -294,7 +306,8 @@ def run(path, rows, profile=None):
                     f"Worst: {worst[0]:.1f} psi at {worst[1]:,.0f} rpm, where the "
                     f"floor is {worst[2]:.1f}.",
                     "Confirm the sender and the actual pressure before running again.",
-                    keys=("oil_psi_floor", "oil_psi_per_1000rpm", "running_rpm"))
+                    keys=("oil_psi_floor", "oil_psi_per_1000rpm", "running_rpm")
+                    + (("oil_psi_ceiling",) if capped else ()))
 
             # -- and the other half: an engine that never REACHES its plateau.
             # On the median, because a per-sample floor up here reports surge in
