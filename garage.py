@@ -689,11 +689,64 @@ def stage_site(dest):
     return staged
 
 
+def site_name_leaks(root=None, cars=None):
+    """[(car, log, page)] where a log's own filename would reach the public site.
+
+    The companion to log_name_warning, and the reason there are two: that one
+    guards the door, this one guards the boundary. A log cataloged before the
+    door check existed, or renamed to something odd afterwards, walks straight
+    past it -- and the only moment that actually matters is the one where a
+    page leaves the private repo.
+
+    It needs no list of names to look for, which is the point. Every car's
+    catalog already says which logs exist, and log_name_warning already says
+    which of those names fail the rule; the only question left is whether such
+    a name appears in a page that is about to be staged. A check that needed a
+    list of people's names would have to be maintained by the person most
+    likely to forget, and would hold the very data it exists to keep out.
+
+    What it does NOT cover, deliberately: names inside SOURCE filenames, such
+    as the M1 package's "FRANK M3 S54", which car.json names and the M3's pages
+    have printed since long before this. Refusing that here would block every
+    publish until a source file is renamed, and CONVENTIONS.md says not to
+    rename those. That one is a decision, not a leak to be caught by a rule.
+    """
+    root = pathlib.Path(root) if root else ROOT
+    out = []
+    pages = [f for pat in SITE_PATTERNS for f in sorted(root.glob(pat))]
+    for car in (cars if cars is not None else discover_cars()):
+        bad = [e["file"] for e in _catalog(car)["logs"]
+               if log_name_warning(car.name, e["file"])]
+        if not bad:
+            continue
+        for f in pages:
+            text = f.read_text(encoding="utf-8", errors="replace")
+            for name in bad:
+                if name in text or pathlib.Path(name).stem in text:
+                    out.append((car.name, name, f.relative_to(root)))
+    return out
+
+
 def cmd_publish(to=None):
     dirt = sorted(l for l in porcelain() if not l.startswith("??"))
     if dirt:
         raise SystemExit("publish refuses a dirty tree — commit or stash first:"
                          + chr(10) + chr(10).join("  " + l for l in dirt))
+    print("-- checking no run-data name reaches the site", flush=True)
+    leaks = site_name_leaks()
+    if leaks:
+        lines = [f"  {car}: {log!r}" + chr(10) + f"      appears in {page}"
+                 for car, log, page in leaks]
+        raise SystemExit(
+            "publish refuses: a log's filename would be published." + chr(10)
+            + chr(10).join(lines) + chr(10) + chr(10)
+            + "A log's name is not private even though its bytes are - it is" + chr(10)
+            + "printed in the pages above, which are staged for the PUBLIC site." + chr(10)
+            + "These names do not identify the car, so they most likely identify" + chr(10)
+            + "a person. To fix: rename the file in logs/, set the 'file' field in" + chr(10)
+            + "logs/index.json to match (sha256 is unchanged, so nothing else" + chr(10)
+            + "moves), rebuild, and commit.")
+
     print("-- proving the tree rebuilds clean", flush=True)
     cmd_build(discover_cars(), check=True)
 

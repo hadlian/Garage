@@ -277,6 +277,42 @@ with tempfile.TemporaryDirectory() as td:
           "not named after the car" in
           (garage.log_name_warning("z4", "session1.ld") or ""))
 
+    # ---- publish's boundary check: the door guards intake, this guards the site
+    # A log cataloged before the door check existed walks past it, and the only
+    # moment that matters is the one where a page leaves the private repo. It
+    # needs no list of names: the catalog says which logs exist and the door
+    # rule says which of those names fail it.
+    site = td / "cars" / "e90" / "schematic"
+    site.mkdir(parents=True, exist_ok=True)
+    page = site / "e90_schematic.html"
+
+    def leaks():
+        return garage.site_name_leaks(root=td, cars=[car])
+
+    page.write_text("<p>run data: 1 log(s), latest session1.ld</p>", encoding="utf-8")
+    found = leaks()
+    check("a log whose name fails the rule is caught in a staged page",
+          [(c, l) for c, l, _ in found], [("e90", "session1.ld")])
+    check("...and the page it would be published in is named",
+          found[0][2].as_posix(), "cars/e90/schematic/e90_schematic.html")
+
+    page.write_text("<p>nothing about run data here</p>", encoding="utf-8")
+    check("a page that does not name the log is not a leak", leaks(), [])
+
+    # A car-named log is fine even when the page does print it — which is the
+    # whole point: the rule is about the NAME, not about mentioning a log.
+    cat = json.loads((car / "logs" / "index.json").read_text(encoding="utf-8"))
+    cat["logs"][0]["file"] = "e90_sebring_2026-09-01.ld"
+    (car / "logs" / "index.json").write_text(json.dumps(cat, indent=2) + chr(10),
+                                             encoding="utf-8")
+    page.write_text("<p>latest e90_sebring_2026-09-01.ld</p>", encoding="utf-8")
+    check("a car-named log printed on a page is not a leak", leaks(), [])
+
+    cat["logs"][0]["file"] = "session1.ld"        # the checks below expect it back
+    (car / "logs" / "index.json").write_text(json.dumps(cat, indent=2) + chr(10),
+                                             encoding="utf-8")
+    page.unlink()
+
     try:
         garage.add_log(car, PDM)
         raise AssertionError("a config is not a log")
