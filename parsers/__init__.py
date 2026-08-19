@@ -177,6 +177,7 @@ REGISTRY = {
         "ext": (".ld",),
         "kind": "structured",
         "map": "",
+        "logs": True,
         "sniff": _sniff_ld,
         "parse": _parse_ld,
     },
@@ -185,12 +186,21 @@ REGISTRY = {
         "ext": (".xrk",),
         "kind": "opaque",
         "map": "aim_xrk_map.json",
+        "logs": True,
         "sniff": _sniff_xrk,
         "parse": _parse_xrk,
     },
 }
 
 _BY_EXT = {ext: name for name, f in REGISTRY.items() for ext in f["ext"]}
+
+#: The formats that are RUN DATA rather than configuration. Which is which is
+#: the registry's fact, for the same reason the extensions are: garage.py's
+#: add-log has to refuse a config and accept any log, and it had been doing the
+#: first half by naming ".ld" in its own code. That kept the .xrk out of the
+#: catalog for as long as the reader existed, which is exactly the drift this
+#: table exists to prevent.
+LOG_FORMATS = tuple(n for n, f in REGISTRY.items() if f.get("logs"))
 
 
 def detect(path):

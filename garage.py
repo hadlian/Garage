@@ -385,44 +385,71 @@ def _write_catalog(car, cat):
 def add_log(car, src):
     """One log into the car's local library, cataloged. Same door policy as
     add-source: validated by parsing before anything records it, rolled back
-    whole on failure, and never overwriting — plus a content check, because
-    the same session gets downloaded twice under two names."""
+    whole on failure, and never overwriting - plus a content check, because
+    the same session gets downloaded twice under two names.
+
+    Which formats are run data comes from parsers.LOG_FORMATS rather than from
+    an extension written out here. This door named ".ld" in its own code for as
+    long as the .xrk reader existed, so a real AiM log could be inventoried but
+    not cataloged.
+
+    The duration is counted from decoded samples rather than read off the
+    channel table, because only one of the two formats has a count there worth
+    trusting. The .ld's is correct. The .xrk field at +16 that the format map
+    calls a declared sample count reads 9 and 5 on a genuine 1,585 s session,
+    which as a catalog duration would be 0.1 s. analysis.log_inventory is
+    already the one place that turns any log format into decoded channels, so
+    counting there is also what stops the catalog and the inventory disagreeing
+    about how long a run was.
+    """
     sys.path.insert(0, str(ROOT))
     import parsers
-    from parsers.motec_ld import parse_log
+    from analysis.log_inventory import read_channels
 
     src = pathlib.Path(src)
     if not src.is_file():
         raise SystemExit(f"no such file: {src}")
-    if parsers.detect(src) != "motec_ld":
-        raise SystemExit(f"{src.name} is not a .ld log — add-log catalogs "
-                         f"logged data; configs go through add-source")
+    fmt = parsers.detect(src)
+    if fmt not in parsers.LOG_FORMATS:
+        exts = ", ".join(sorted(e for f in parsers.LOG_FORMATS
+                                for e in parsers.REGISTRY[f]["ext"]))
+        raise SystemExit(f"{src.name} is not logged data the garage reads "
+                         f"({exts}) - add-log catalogs run data; configs go "
+                         f"through add-source")
+    label = parsers.REGISTRY[fmt]["label"]
 
     cat = _catalog(car)
     dest = car / "logs" / src.name
     if dest.exists():
-        raise SystemExit(f"logs/{src.name} already exists — never overwritten. "
+        raise SystemExit(f"logs/{src.name} already exists - never overwritten. "
                          f"If this is a different session, put the date in the name.")
     sha = _sha256(src)
     dup = next((e for e in cat["logs"] if e["sha256"] == sha), None)
     if dup:
         raise SystemExit(f"these exact bytes are already cataloged as "
-                         f"{dup['file']!r} — same session, different name")
+                         f"{dup['file']!r} - same session, different name")
 
     (car / "logs").mkdir(exist_ok=True)
     shutil.copy2(src, dest)
-    log = parse_log(dest)
-    if parsers.sniff(dest) is False or not log["channels"]:
+    try:
+        log, rows = read_channels(dest)
+        empty = parsers.sniff(dest) is False or not log["channels"]
+    except Exception as exc:
         dest.unlink()
-        raise SystemExit(f"{src.name} did not read as a MoTeC log (no channel "
+        raise SystemExit(f"{src.name} did not read as {label} ({exc}). "
+                         f"Nothing was changed.")
+    if empty:
+        dest.unlink()
+        raise SystemExit(f"{src.name} did not read as {label} (no channel "
                          f"list). Nothing was changed.")
 
     entry = {
-        "file": src.name, "sha256": sha, "size": log["size"],
+        "file": src.name, "format": fmt, "sha256": sha, "size": log["size"],
         "date": log["date"], "time": log["time"], "label": log["label"],
         "channels": len(log["channels"]),
-        "duration_s": round(max((c["n"] / c["freq"] for c in log["channels"]
-                                 if c["freq"]), default=0), 1),
+        "duration_s": round(max((len(v) / f for _, _, f, v in rows
+                                 if f and not isinstance(v, Exception)),
+                                default=0), 1),
     }
     cat["logs"].append(entry)
     _write_catalog(car, cat)
@@ -453,7 +480,7 @@ def compare_logs(car, log_names=None, min_n=25):
     cat = _catalog(car)
     if not cat["logs"]:
         raise SystemExit(f"no logs cataloged for {car.name} — "
-                         f"python garage.py add-log {car.name} <file.ld>")
+                         f"python garage.py add-log {car.name} <log>")
     if log_names:
         entries = []
         for n in log_names:
@@ -716,10 +743,10 @@ def build_parser():
     what.add_argument("--sibling", action="store_true",
                       help="file it beside the device's other exports")
 
-    al = sub.add_parser("add-log", help="catalog a .ld log into a car's local "
+    al = sub.add_parser("add-log", help="catalog a log into a car's local "
                         "library (data stays local; the catalog travels)")
     al.add_argument("car", help="car directory name, e.g. z4")
-    al.add_argument("file", help="the .ld, wherever it was downloaded")
+    al.add_argument("file", help="the log, wherever it was downloaded")
 
     cp = sub.add_parser("compare", help="a car's run data against the tune it "
                         "runs; writes a hash-stamped report into docs/")
