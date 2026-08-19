@@ -6,8 +6,11 @@ firmware-side .cff files RaceStudio compiles for the device. Both are read —
 XML for structure, .cff for the things only the compiled form records, such as
 CAN bitrate and the 120 ohm termination flag.
 
-The one part that needs decoding rather than reading is the trigger logic. AiM
-stores it as a postfix expression:
+The one part that needs decoding rather than reading is the trigger logic, and
+this format stores it two different ways. Which one a file uses is the device's
+choice, not the reader's, so both are read.
+
+**As a postfix expression** hung off the channel, which is what the PDM32 does:
 
     g15,0,9,0;c50;o40;zv5515,1091,4,0;zcON;o54;o31;
 
@@ -15,6 +18,26 @@ decode_formula resolves the channel references, substitutes the threshold the
 engineer typed in display units, and returns readable text. It recognises four
 shapes — simple, const, latch and partial — and anything it will not linearise
 comes back tagged `partial` with the raw expression, never guessed at.
+
+**As a condition tree**, which is what the MXG does: the channel's Formula is
+empty and each alarm points by `MCUid` at an `ElemEv` carrying `ElemCond`
+children — an operator code, a threshold, and the channel it watches. _events
+reads those and returns `condition_kind` "condition tree".
+
+Reading only the first route is a bug this file had until 19 Aug 2026, and the
+shape of it is worth remembering: nothing raised an error and no field was
+missing. Ten alarms came back with `condition` empty, which reads exactly like a
+device configured with alarms that can never fire — a serious finding, and a
+false one. The thresholds were in the file the whole time, on oil pressure, oil
+temperature, water temperature, fuel pressure and battery volts. A parser that
+returns a confident empty answer is worse than one that raises.
+
+One thing is deliberately NOT decoded: the condition tree's thresholds are
+stored in SI base units while the channel's UIV names the display unit, so Oil
+Temp reads 121.111 where the dash shows F. 121.111 C is 250 F exactly, 2.06842
+bar is 30.0 psi, 1.72369 bar is 25.0 psi and 12000 mV is 12 V — four exact round
+numbers, which is a strong reading and still only one file. The threshold is
+reported as stored, without a unit, until a second device's tree confirms it.
 
 Nothing here judges a configuration. Whether a threshold is sensible, whether a
 warning is on the right channel, whether an alarm is missing: that is an audit,
@@ -40,6 +63,29 @@ FORMULA_OPS = {
     "5": ("+", 2), "6": ("-", 2), "7": ("+", 2),
     "51": ("*", 2), "52": ("/", 2),
 }
+# The condition TREE numbers its operators differently from the postfix
+# language above, and the two must never be read against each other: o40 is ">"
+# in a formula, CondCodeOp 1 is ">" in a tree. Conflating two numberings that
+# share a head is the exact mistake the M800 aux encoding cost this repo once
+# (see parsers/README.md), so they are separate tables on purpose.
+#
+# Anchored on the MXG's five alarms, three instances of each code, and forced by
+# what an alarm is FOR rather than by position: code 1 carries Water Temp 110,
+# Oil Temp 121.1 and RPM 500/1500/2500 - the hot and the running cases, which
+# alarm above a threshold. Code 2 carries Fuel Pressure 2.07, Oil Pressure 1.72
+# and Battery 12000 - the starved and the flat cases, which alarm below one.
+# Read the other way round every one of the six inverts into nonsense: a
+# water-temperature warning that lights when the engine is cold.
+CONDITION_OPS = {"1": ">", "2": "<"}
+
+# How an event's conditions combine. Only relation 1 has been seen, on all six
+# events in the one file that has a condition tree, and every multi-condition
+# event there reads as AND: "oil pressure below 25 psi AND engine above 2500
+# rpm" is the standard low-pressure alarm and would be meaningless as OR.
+# Probable, not confirmed - one value observed is not a decoded field, and what
+# 2 means is unknown rather than assumed.
+CONDITION_RELATIONS = {"1": "AND"}
+
 # Tokens that mark logic this decoder deliberately does not linearise.
 LATCH_TOKENS = ("ton", "tof", "vp", "sts", "stl", "tsh", "tsl", "nop", "vin", "vout", "tv")
 
@@ -322,28 +368,111 @@ ALARM_KINDS = [
 ]
 
 
+def _events(root):
+    """{EvUIDEvento: event} for a feature that stores its triggers as a
+    condition tree rather than as a channel formula.
+
+    Two ways of saying the same thing exist in this format, and which one a
+    device uses is the device's choice, not the reader's. The PDM32 hangs the
+    trigger off the channel as a postfix `Formula`; the MXG leaves that empty
+    and builds an `ElemEv` per alarm with `ElemCond` children. Reading only the
+    first is why every MXG alarm came back with an empty condition - five
+    thresholds that are plainly in the file, on the channels an engine is
+    protected by, reported as no condition at all.
+    """
+    out = {}
+    for ev in _each(root, "ElemEv"):
+        d = _p(ev)
+        conds = []
+        for c in ev.iter("e"):
+            if c.get("c") != "ElemCond":
+                continue
+            cd = _p(c)
+            ch = next((_p(x) for x in c.iter("e")
+                       if x.get("c") == "CondCanale"), {})
+            name = (ch.get("LabelLongName") or ch.get("LongName")
+                    or ch.get("ShortName") or ch.get("CHID") or "?")
+            op = CONDITION_OPS.get(cd.get("CondCodeOp", ""))
+            if op is None:                     # an unknown code is reported,
+                conds = None                   # never rendered as some other
+                break                          # comparison
+            conds.append({
+                "channel": name,
+                "op": op,
+                # The threshold is shown as stored. It is NOT in the channel's
+                # display unit: Oil Temp reads 121.111 where the dash shows F,
+                # and 121.111 C is 250 F exactly, as 2.06842 bar is 30.0 psi,
+                # 1.72369 bar is 25.0 psi and 12000 mV is 12 V. Four exact
+                # round numbers is a strong reading of "stored in SI base
+                # units, displayed in UIV" - and it is still one file, which is
+                # how this repo has been wrong before. Converting on that would
+                # print a number nobody has checked, so the unit is omitted
+                # rather than guessed at, and this stays a stated open question.
+                "threshold": _num(cd.get("CondSoglia1", "")),
+                "unit_shown": ch.get("UIV", ""),
+            })
+        if conds is None or not conds:
+            continue
+        rel = CONDITION_RELATIONS.get(d.get("EvRelCond", ""), "AND?")
+        out[d.get("EvUIDEvento")] = {
+            "conditions": conds,
+            "relation": rel,
+            "text": f" {rel} ".join(f'{c["channel"]} {c["op"]} {c["threshold"]}'
+                                    for c in conds),
+            "sources": list(dict.fromkeys(c["channel"] for c in conds)),
+            "fid": d.get("EvMcFid"), "idf": d.get("EvMcIdf"),
+        }
+    return out
+
+
+def _each(root, cls):
+    if root is None:
+        return
+    for e in root.iter("e"):
+        if e.get("c") == cls:
+            yield e
+
+
 def _alarms(a, chans):
     out = []
     for feature, cls, kind, label in ALARM_KINDS:
         root = a.xml(feature)
+        events = _events(root)
         for e in a.each(root, cls):
             d = _p(e)
             fid, idf = d.get("MCFid"), d.get("MCIdf")
             ch = chans.get(fid, idf)
             formula = ch.get("Formula", "") if ch else ""
             text, tkind = decode_formula(formula, chans)
+            srcs = sources(formula, chans)
+            channel = chans.name(fid, idf)
+
+            # No formula on this channel: the trigger is in the event tree, and
+            # the alarm points at it by MCUid. The (fid, idf) pair is carried on
+            # both sides, so require it to agree - the uid alone is a small
+            # integer and repeats across features.
+            ev = events.get(d.get("MCUid")) if tkind == "none" else None
+            if ev and (ev["fid"], ev["idf"]) == (fid, idf):
+                text, tkind = ev["text"], "condition tree"
+                srcs = ev["sources"]
+                # chans.name() cannot resolve an alarm's own event id (fid 11 is
+                # the event feature, not a measure), and returned "ch:11/1013".
+                # The channel the alarm actually watches is its first condition's.
+                channel = ev["conditions"][0]["channel"]
+
             out.append({
                 "kind": kind,
                 "uid": d.get("UIDAlarm", ""),   # stable across a rename
                 "label": (d.get(label) or d.get("MCDescr") or "").strip(),
-                "sources": sources(formula, chans),
-                "units": [chans.uiv.get(s, "") for s in sources(formula, chans)],
+                "sources": srcs,
+                "units": [chans.uiv.get(s, "") for s in srcs],
                 "enabled": d.get("AlarmAbilitato") == "1",
                 "priority": int(d.get("AlarmPriority") or 0),
                 "latched": d.get("AlarmIsToMemorize") == "1",
-                "channel": chans.name(fid, idf),
+                "channel": channel,
                 "condition": text,
                 "condition_kind": tkind,
+                "conditions": ev["conditions"] if ev else [],
                 "formula": formula,
             })
     return out
