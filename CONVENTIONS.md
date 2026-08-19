@@ -80,11 +80,20 @@ at the car — no toolchain, no network:
 | `cars/z4/ecu/resources.html` | `cars/z4/ecu/resources.json`, `cars/z4/source/*.e35`, `formats/e35_map.json` | `python3 cars/z4/ecu/build.py` |
 | `cars/z4/docs/M800_CHECKLIST.md`, `C1212_CHECKLIST.md` | `formats/e35_map.json`, `formats/c1212_map.json` | the same build |
 | `cars/z4/docs/html/*.html` | every `cars/z4/docs/*.md` | `python3 render/docs.py cars/z4/docs` |
+| `cars/e46-canada/schematic/e46-canada_schematic.html` | `cars/e46-canada/car.json`, `cars/e46-canada/source/*`, `formats/*.json` | `python3 render/generic.py cars/e46-canada` — this car has no `build.py`, and that is what the default page means |
+| `cars/e46-canada/docs/log-report-watkins-glen-0265.html` | the `.xrk` in `logs/` (**local only, not in the repo**), `cars/e46-canada/tools/log_profile.json`, `parsers/aim_xrk.py`, `analysis/log_*.py` | `python3 analysis/log_report.py "cars/e46-canada/logs/e46-canada_watkins-glen_2026-08-18_0265.xrk" --out cars/e46-canada/docs/log-report-watkins-glen-0265.html` |
 | `index.html` (repo root) | `cars/*/car.json`, `cars/*/logs/index.json`, the pages on disk, `<car>-*` tags | any `python3 garage.py build`, or `python3 render/index.py` |
 
 Change an input, rebuild the output, and put both in the same commit, so the
 data and the drawing never disagree. Never hand-edit a generated file — the next
 rebuild silently discards it.
+
+The log report is the one row `build --all --check` cannot hold to that, and
+deliberately: its input is a log, and logs are gitignored. So it is committed
+output that a fresh clone cannot reproduce — rebuild it by hand, from the
+machine that holds the log, whenever a parser, a check or the car's
+`log_profile.json` moves under it. Everything else in the table rebuilds from
+the repo alone, which is what `build --all --check` proves.
 
 Every builder is deterministic: rebuilding without changing an input leaves the
 tree clean. If `git status` is dirty after a rebuild you didn't intend, an input
