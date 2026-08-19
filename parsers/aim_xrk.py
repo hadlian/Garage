@@ -160,18 +160,19 @@ SCALE = {
 #: with a different ECU stream is what would settle whether these positions are
 #: a property of the format or of this car's stream configuration.
 STREAM_CHANNELS = {
-    (100, 0): ("RPM", "rpm", "probable",
-               "6139 at the cursor where RaceStudio shows 6122, and 1427-8527 "
-               "over the session, which is an idle-to-limiter range and is not "
-               "a range anything else in the stream occupies. Which engine "
-               "this is does not enter into it and is not known from the file."),
-    (101, 3): ("Throttle1", "%", "probable",
-               "100.0 at the cursor where RaceStudio shows 100.00, range "
-               "0-100 exactly, and +0.48 correlated with RPM."),
-    (104, 1): ("Lambda1", "lambda", "probable",
-               "0.839 at the cursor where RaceStudio shows 0.84, range "
-               "0.676-1.277, which is a wideband's working range and nothing "
-               "else in the stream occupies it."),
+    (100, 0): ("RPM", "rpm", "confirmed",
+               "Two independent cursors. 6139 where RaceStudio shows 6122, and "
+               "3974 where it shows 3973. Range 1427-8527 over the session, an "
+               "idle-to-limiter range nothing else in the stream occupies. "
+               "Which engine this is does not enter into it and is not known."),
+    (101, 3): ("Throttle1", "%", "confirmed",
+               "Two independent cursors: 100.0 where RaceStudio shows 100.00, "
+               "and 19.60 where it shows 19.49 - a value no round-number "
+               "coincidence produces. Range 0-100 exactly, +0.48 with RPM."),
+    (104, 1): ("Lambda1", "lambda", "confirmed",
+               "Two independent cursors: 0.839 where RaceStudio shows 0.84, "
+               "and 0.881 where it shows 0.88. Range 0.676-1.277, a wideband's "
+               "working range, and nothing else in the stream occupies it."),
     (101, 2): ("ChargeT", "C", "probable",
                "constant -50.0, and RaceStudio's channel list shows ChargeT at "
                "-58.0 F, which is -50.0 C exactly. The only position in the "
@@ -201,9 +202,22 @@ STREAM_CHANNELS = {
 #: the withdrawn entry had too.
 WITHDRAWN = {
     (106, 1): "named Oil Pressure on one cursor match; refuted by the MXG's own "
-              "oil pressure sensor correlating +0.29 with it. Leading candidate "
-              "InjDuty, unanchored.",
+              "oil pressure sensor correlating +0.29 with it, and again by a "
+              "second cursor where the screenshot's Oil Pressure is 43.5 and NO "
+              "stream position reads it. Leading candidate InjDuty, unanchored.",
 }
+
+#: What the ECU stream demonstrably does NOT carry. Negative results, kept
+#: because they cost the same to establish and stop the next reader looking.
+#:
+#: At the second cursor RaceStudio shows Oil Pressure 43.5 psi and GPS Speed 46
+#: mph, and not one of the 40 stream positions is near either. Both channels are
+#: in the .xrk's table (OilPr, VehSpd) and both are flat zero throughout, so
+#: they are declared and never transmitted. The oil pressure the screenshot
+#: draws is the MXG's OWN analogue input, which settles a question left open
+#: when (106,1) was withdrawn: there was never an ECU oil pressure to confuse it
+#: with.
+NOT_IN_STREAM = ("OilPr", "VehSpd")
 
 #: The unit an .xrk STORES, given the unit the configuration displays it in.
 #:

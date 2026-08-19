@@ -287,7 +287,22 @@ class TestStream(unittest.TestCase):
         # position with an empty evidence string is a guess wearing a name.
         for pos, (name, unit, status, why) in aim_xrk.STREAM_CHANNELS.items():
             self.assertTrue(name and why, pos)
-            self.assertEqual(status, "probable", pos)
+            self.assertIn(status, ("confirmed", "probable"), pos)
+
+    def test_confirmed_names_cite_more_than_one_cursor(self):
+        # What separates confirmed from probable here is a second, independent
+        # instant. One cursor match is what got (106,1) named Oil Pressure and
+        # withdrawn again; the evidence string has to show the test that could
+        # have failed twice.
+        for pos, (name, _, status, why) in aim_xrk.STREAM_CHANNELS.items():
+            if status == "confirmed":
+                self.assertIn("Two independent cursors", why, pos)
+
+    def test_a_withdrawn_name_is_not_silently_reused(self):
+        # WITHDRAWN exists so a refuted position cannot quietly come back as a
+        # name. If one ever appears in both, that is the mistake repeating.
+        both = set(aim_xrk.STREAM_CHANNELS) & set(aim_xrk.WITHDRAWN)
+        self.assertEqual(both, set())
 
     def test_a_stream_record_does_not_disturb_the_sample_walk(self):
         # )(G payloads are float bytes and can contain anything. Interleaving
