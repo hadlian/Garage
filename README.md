@@ -9,13 +9,22 @@ builds a self-contained HTML schematic you can open at the car with no network
 and no toolchain.
 
 ```
-cars/m3/    BMW E46 M3 — MoTeC M150 ECU, AiM PDM32
-cars/z4/    BMW Z4     — MoTeC M800 ECU, MoTeC PDM, MoTeC C1212 dash + E888
+cars/m3/          BMW E46 M3          — MoTeC M150 ECU, AiM PDM32
+cars/z4/          BMW Z4              — MoTeC M800 ECU, MoTeC PDM, MoTeC C1212 dash + E888
+cars/e46-canada/  BMW E46 M3 (Canada) — EMTRON ECU logged over CAN, AiM MXG 1.2 dash
 ```
 
-Frank owns both. The names are the cars; a file named after the owner tells you
-nothing about which vehicle it came off, which has already nearly caused one
-mistake — see `cars/z4/source/README.md`.
+**`m3` and `e46-canada` are both E46 M3s and are different vehicles.** No fact
+travels between them: an S54 was attributed to the second from the first's ECU
+package label and had to be retracted. The one is a harness, a PDM32 and an
+M150; the other is two files, a dash configuration and one session log.
+
+Frank owns the first two. Who owns or drives `e46-canada` is **not established**
+— see its `car.json`, which says so rather than guessing. The names are the
+cars; a file named after the owner tells you nothing about which vehicle it came
+off, which has already nearly caused one mistake — see `cars/z4/source/README.md`
+— and on `e46-canada` it did: a person's name reached the published pages
+through a downloaded filename before that log was renamed.
 
 The pages are published, and readable on a phone at the car:
 
@@ -145,8 +154,10 @@ are ones already read — AiM `.zconf2`, MoTeC `.pdm`, `.c1212v64`, `.e35`,
 knowledge in `formats/` and travels to the new car, and
 `render/generic.py cars/<car>` draws the default page from them: every
 parseable device sectioned by `sections/`, every unreadable one named as such.
-A car earns a bespoke `build.py` when it needs layout of its own — both
-existing cars have one, and theirs are the pages to judge that trade by.
+A car earns a bespoke `build.py` when it needs layout of its own. The M3 and the
+Z4 have one each and theirs are the pages to judge that trade by; `e46-canada`
+does not, and is the other half of the argument — a car of two files, drawn by
+the default page, with no layout code written for it at all.
 
 That last point is the reason these are one repo rather than several. The offset
 maps describe **formats, not cars**: `e35_map.json` is the layout of ECU Manager
@@ -237,11 +248,13 @@ to change, the change was shown to be exactly the intended one rather than
 asserted — for the stylesheet that meant checking every selector's effective
 declarations were unchanged and only the rule order had moved.
 
-Still inside the cars, and honestly so: each still has its own `build.py` that
-lays out its own sections. The M3 has an ECU-assignment column and a
-reconciliation block; the Z4 has confidence markers, offset maps and generated
-checklists. Those are different pages, not one page rendered twice, and pretending
-otherwise would cost more than it saves. What they no longer duplicate is the
+Still inside the cars, and honestly so: the two older ones each have a
+`build.py` that lays out their own sections. The M3 has an ECU-assignment column
+and a reconciliation block; the Z4 has confidence markers, offset maps and
+generated checklists. Those are different pages, not one page rendered twice, and
+pretending otherwise would cost more than it saves. `e46-canada` has none and
+needs none — the generic page renders it, which is the check that the shared
+layer is genuinely shared and not the M3's layout with the names filed off. What they no longer duplicate is the
 style, the skeleton, the parsers or the model.
 
 The prose duplication that used to sit here is gone: the notes inside the Z4's
