@@ -171,6 +171,23 @@ SCALE = {
 #: permuted to Gear, VBatt, ChargeT, Throttle1. A CAN frame packs by byte
 #: position and nothing requires that to follow the id order.
 #:
+#: WHY it is permuted is still open, but one reading of it is now refuted. The
+#: tidy explanation would be an off-by-one frame start rather than a shuffle -
+#: if slot k held CC(4+k) instead of CC(5+k), that alone would put ChargeT at
+#: slot 2 and Throttle1 at slot 3, and both anchors would follow from one
+#: mechanism. It would also put CC4, ManAirPr, at (101,0). It does not: the four
+#: bytes at (101,0) are 0x004E0000 every sample, where ManAirPr at (100,3) is
+#: 0x00000000 every sample, and one channel sent twice in one stream does not
+#: send two different constants. The frame is permuted, not shifted.
+#:
+#: Slots 0 and 1 are also worth separating, because "constant zero" hid a
+#: difference. (101,1) carries 0x00000000, the exact word 14 unsent channels
+#: carry, which is what VBatt not being sent looks like. (101,0) carries
+#: 0x004E0000 - a DENORMAL, 7.16e-39, the only slot in the stream holding it and
+#: not a value a sensor pipeline produces. It displays as 0.00, so RaceStudio
+#: showing Gear 0 does not distinguish it from a true zero. Whatever puts a
+#: small integer in the high half of that word is the thread to pull next.
+#:
 #: Status: confirmed means two independent cursor matches on this file;
 #: probable means the ECU page places it and the observed range agrees with the
 #: measurement; candidate means the ECU page places it and the data cannot
@@ -185,19 +202,19 @@ STREAM_CHANNELS = {
     (100, 1): ("EngTmp", "C", "probable",
                  "87.9-100.6 C, a coolant range, and +0.78 correlated with the dash's own water temp sensor, which reads about 10 C lower from its own location."),
     (100, 2): ("EngInT", "C", "candidate",
-                 "Constant. Position from the ECU page; a constant cannot corroborate its own label."),
+                 "Constant 0x35480000 (7.45e-07), which is not a temperature but is the SAME word (102,0) OilTmp carries and no other slot does. Two channels the ECU page calls temperatures sharing one non-round default is weak corroboration that both positions are what it says; it is not a measurement, so both stay candidates."),
     (100, 3): ("ManAirPr", "bar", "candidate",
                  "Constant zero - not sensed. Position from the ECU page only."),
     (101, 0): ("Gear", "gear", "probable",
-                 "Constant zero, and RaceStudio's channel list shows Gear 0."),
+                 "Constant, and RaceStudio's channel list shows Gear 0. The word is 0x004E0000, not a true zero - it displays as 0.00, so the RaceStudio reading is consistent with the name without confirming it. See the group 101 note above: this is what refutes the off-by-one reading of the frame."),
     (101, 1): ("VBatt", "V", "candidate",
-                 "Constant zero: the ECU sends no battery voltage. This is the slot left once the two anchors fix slots 2 and 3 - see the group 101 note above."),
+                 "Constant 0x00000000, the exact word 14 other unsent channels carry: the ECU sends no battery voltage. This is the slot left once the two anchors fix slots 2 and 3 - see the group 101 note above."),
     (101, 2): ("ChargeT", "C", "probable",
                  "Constant -50.0, and RaceStudio shows ChargeT -58.0 F, which is -50.0 C exactly. The only position at that value, and -50 is the usual sensor-not-connected default."),
     (101, 3): ("Throttle1", "%", "confirmed",
                  "Two independent cursors: 100.0 where RaceStudio shows 100.00, and 19.60 where it shows 19.49 - not a value a coincidence produces. Range 0-100 exactly."),
     (102, 0): ("OilTmp", "C", "candidate",
-                 "Constant - the ECU does not sense oil temperature. The dash does, on its own analogue input."),
+                 "Constant 0x35480000 - the ECU does not sense oil temperature, and the dash does, on its own analogue input. Shares that non-round word with (100,2) EngInT and with nothing else; see there."),
     (102, 1): ("FuelTemp", "C", "probable",
                  "23.1-40.8 C, rising through the session, which is what a fuel temperature does."),
     (102, 2): ("OilPr", "bar", "candidate",
