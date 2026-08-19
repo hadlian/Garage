@@ -1,0 +1,20 @@
+{
+  "about": [
+    "One entry per log in this folder. The data itself is local-only",
+    "(.gitignore) - this index is what travels, so any clone knows what",
+    "run data exists and which bytes produced a committed report."
+  ],
+  "logs": [
+    {
+      "file": "Frank McCleneghen_E46 M3_Watkins Glen_Generic testing_a_0265.xrk",
+      "format": "aim_xrk",
+      "sha256": "c0522211749a5e5a94f350435f4b1ceca2a36e38f406087939d3646ae7b51777",
+      "size": 4145574,
+      "date": "",
+      "time": "",
+      "label": "Watkins Glen",
+      "channels": 72,
+      "duration_s": 636.6
+    }
+  ]
+}
