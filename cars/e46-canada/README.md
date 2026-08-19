@@ -79,10 +79,12 @@ rather than per page — the one surviving WARN, lean under load, names
 
 ## What is not known
 
-- The engine, the harness, the rest of the wiring, who owns or drives it. The
-  log's metadata names no driver and no owner; a person's name appeared only in
-  the downloaded filename, which is a label and not evidence, and the file was
-  renamed because that name reached the published pages.
+- The engine, the harness, the rest of the wiring, and who drives it. The log's
+  metadata names no driver and no owner; a person's name appeared only in the
+  downloaded filename, which is a label and not evidence, and the file was
+  renamed because that name reached the published pages. Who owns the car is
+  known — it is in the repo README, kept out of this car's files because they
+  publish — and it establishes nothing about the vehicle either way.
 - Whether the RPM and throttle traces come from the dash's own inputs or from
   the ECU stream. Both exist on this car.
 - One group of the ECU stream (`101`) is permuted against the ECU page's own

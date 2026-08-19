@@ -19,9 +19,13 @@ travels between them: an S54 was attributed to the second from the first's ECU
 package label and had to be retracted. The one is a harness, a PDM32 and an
 M150; the other is two files, a dash configuration and one session log.
 
-Frank owns the first two. Who owns or drives `e46-canada` is **not established**
-— see its `car.json`, which says so rather than guessing. The names are the
-cars; a file named after the owner tells you nothing about which vehicle it came
+Frank owns all three — stated 19 Aug 2026, and not something either of
+`e46-canada`'s two files says. It is recorded here and nowhere else in the repo,
+because a car's own files render onto the published site. It also licenses
+nothing: the same owner is exactly the reason someone reaches for the M3's ECU
+package label to fill a gap in the other E46 M3, and that is the mistake this
+page opens by warning about. Who drives `e46-canada` is still not established.
+The names are the cars; a file named after the owner tells you nothing about which vehicle it came
 off, which has already nearly caused one mistake — see `cars/z4/source/README.md`
 — and on `e46-canada` it did: a person's name reached the published pages
 through a downloaded filename before that log was renamed.
