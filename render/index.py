@@ -31,6 +31,7 @@ import sys
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 
+import model
 import parsers
 from render.page import document
 from render.style import stylesheet
@@ -101,7 +102,8 @@ def car_card(car):
         else:
             kind = f"{fmt} — no parser"
         rows.append(f"<tr><td>{esc(role)}</td><td>{esc(dev.get('device'))}</td>"
-                    f"<td>{esc(kind)}</td><td><code>{esc(dev['file'])}</code></td>"
+                    f"<td>{esc(kind)}</td><td><code>"
+                    f"{esc(model.display_name(m['devices'], dev['file']))}</code></td>"
                     f"<td>{esc(dev.get('reflects'))}</td></tr>")
 
     links = "".join(

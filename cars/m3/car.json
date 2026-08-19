@@ -35,14 +35,24 @@
       "reflects": "as-exported",
       "origin": "parsed",
       "siblings": "m1-exports",
-      "note": "The package gives firmware identity and the list of assignable parameters, not the calibration — those values are behind an encrypted section and have to be read off the ECU with M1 Tune. Confirmed twice over: formats/m1pkg_map.json records the labelled high-entropy region, and a direct decode attempt on 14 Aug 2026 got the TuneConfig's own addresses for 140 resource parameters and found nothing at them in any readable payload. M1 Tune can of course decrypt its own format, so it will show these bindings from the package alone — which is why a report from it is not by itself evidence about the ECU. See formats/m1pkg_map.json and m1-exports/."
+      "note": "The package gives firmware identity and the list of assignable parameters, not the calibration — those values are behind an encrypted section and have to be read off the ECU with M1 Tune. Confirmed twice over: formats/m1pkg_map.json records the labelled high-entropy region, and a direct decode attempt on 14 Aug 2026 got the TuneConfig's own addresses for 140 resource parameters and found nothing at them in any readable payload. M1 Tune can of course decrypt its own format, so it will show these bindings from the package alone — which is why a report from it is not by itself evidence about the ECU. See formats/m1pkg_map.json and m1-exports/.",
+      "display": "GPRP Pro (M150) [01.06.0552, July 2022] T1 - M3 S54.m1pkg-archive",
+      "display_why": "The export is named after a person and the pages are public. The file is NOT renamed: CONVENTIONS.md says source/ is the record of what was true before, and every hash, provenance string and diff points at the real name - which `file` above still carries. Only what a page prints changes. See model.display_name."
     }
   },
   "log_markers": {
     "about": "Channel names that identify a log as this car's. Read off the device's own configuration rather than guessed: these are all in the PDM32's logged-channel list in source/M3 PDM32.zconf2, which is what an .xrk off this car will contain. The output names are this car's wiring, not AiM's defaults, which is what makes them identifying.",
     "provenance": "parsed/confirmed",
-    "names": ["PCM12Vpwr2", "PCM_12VPWR", "AIR_SHIFT_COMP", "Caveman_Sw",
-              "EPSTrigger", "Can2_AccPo", "Bk_Tail", "Compressor_power"],
+    "names": [
+      "PCM12Vpwr2",
+      "PCM_12VPWR",
+      "AIR_SHIFT_COMP",
+      "Caveman_Sw",
+      "EPSTrigger",
+      "Can2_AccPo",
+      "Bk_Tail",
+      "Compressor_power"
+    ],
     "corrected": "The first version of this list guessed at ECU CY, ECU IGN TIME, ECU THROTTLE, RPM 01 and Water Temp 01. None of the five is in the logged list — they are names from the config's channel TABLE, which is what the device could log, not what it does. A log from this car would have matched none of them.",
     "note": "The PDM32 also logs AFR, Oil_Pressure, Water_Temperature and Battery_Voltage at 10 Hz. Those are engine channels worth having but they are not identifying — every car has something called AFR."
   },

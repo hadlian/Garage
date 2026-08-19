@@ -209,6 +209,15 @@ def css_vars(*legends):
     return "".join(light), "".join(dark)
 
 
+def shown(filename):
+    """What a page prints for a source file. The data keeps the real name and
+    only the rendering changes — see model.display_name for why the file is not
+    renamed instead. Resolves by filename, so a provenance string read out of
+    ecu/resources.json gets the same label as car.json's own field."""
+    devices = json.loads((CAR / "car.json").read_text(encoding="utf-8"))["devices"]
+    return model.display_name(devices, filename)
+
+
 def table(headers, rows, widths=None):
     th = "".join(f"<th>{esc(h)}</th>" for h in headers)
     tr = ""
@@ -324,7 +333,7 @@ def build(date_str=None, out=None):
                 f'vehicle {esc(fw["vehicle_id"])}' if fw.get("vehicle_id") else "") if x)
             fw_html = (f'<div class="note"><b>ECU firmware: {esc(fw.get("hardware"))} '
                        f'running {bits}.</b> Read from '
-                       f'<code>{esc(fw.get("source"))}</code> by '
+                       f'<code>{esc(shown(fw.get("source")))}</code> by '
                        f'<code>{esc(fw.get("read_by"))}</code>. An M1 package carries '
                        f'firmware only &mdash; the strategy and its table definitions &mdash; '
                        f'so it says what this ECU <i>can</i> do, not what it has been '

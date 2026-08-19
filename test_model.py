@@ -129,4 +129,29 @@ check("the three agreed bytes resolve and raise nothing",
              if resolved[p][0] and p not in {f.path for f in z4_found}),
       ["byte0", "byte2", "byte4"])
 
+# ---------------------------------------------------------- display_name
+# A source export may be named after a person, and the pages are public. The
+# file is not renamed — CONVENTIONS.md keeps source/ as the record of what was
+# true before — so the DATA goes on naming it exactly and only the page label
+# changes. The resolution is by filename, not by role, so a builder printing a
+# provenance string it read out of a derived data file lands on the same label
+# as one printing car.json's own field; anything else and the override would
+# hold on one page and not another.
+devices = {
+    "ecu": {"file": "Pkg T1 , A PERSON.m1pkg-archive",
+            "display": "Pkg T1 - M3.m1pkg-archive"},
+    "pdm": {"file": "PDM32.zconf2"},
+}
+check("a device with a display name renders as that name",
+      model.display_name(devices, "Pkg T1 , A PERSON.m1pkg-archive"),
+      "Pkg T1 - M3.m1pkg-archive")
+check("a device without one renders as itself",
+      model.display_name(devices, "PDM32.zconf2"), "PDM32.zconf2")
+check("an unknown file is returned unchanged, never blanked",
+      model.display_name(devices, "something-else.pdf"), "something-else.pdf")
+check("no manifest at all is not an error",
+      model.display_name(None, "x.ld"), "x.ld")
+check("the real filename stays in the data, which is what provenance needs",
+      devices["ecu"]["file"], "Pkg T1 , A PERSON.m1pkg-archive")
+
 print(f"{ok} checks passed")

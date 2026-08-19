@@ -6,8 +6,10 @@ from . import kv, note
 
 
 def sections(path, d, device):
+    # A device may declare a display name; see model.display_name.
+    shown = device.get("display") or d["file"]
     return [
-        kv("Package", [("File", d["file"]),
+        kv("Package", [("File", shown),
                        ("Uncompressed", f'{d["uncompressed"]:,} bytes'),
                        ("Description", d["description"]),
                        ("Embedded name", d["embedded"]),

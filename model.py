@@ -37,6 +37,34 @@ _CONF_RANK = {c: i for i, c in enumerate(CONFIDENCES)}
 _ORIGIN_RANK = {o: i for i, o in enumerate(ORIGINS)}
 
 
+def display_name(devices, filename):
+    """What a page should PRINT for a source file, which is not always its name.
+
+    Data keeps the real filename. Provenance has to be exact -- a page that
+    cannot be traced back to a byte-identical file on disk is worth nothing --
+    so car.json, the derived data files and every hash go on naming the file as
+    it is. This is a rendering concern only: a device may declare `display`,
+    and every renderer that prints a filename asks here instead of printing the
+    raw value.
+
+    What forced it: a vendor export named after a person, published on the
+    car's pages. CONVENTIONS.md forbids renaming anything under source/ -- the
+    old name is the record of what was true before, and a diff of the data has
+    nothing to point back to without it -- and a real re-export is a trip to
+    the car. So the file keeps its name, the manifest records both, and only
+    the page changes.
+
+    It resolves BY FILENAME rather than by role so that a builder printing a
+    provenance string it read out of a derived data file gets the same answer
+    as one printing car.json's own field. Anything else and the override would
+    hold on one page and not another, which is worse than not having it.
+    """
+    for dev in (devices or {}).values():
+        if dev.get("file") == filename and dev.get("display"):
+            return dev["display"]
+    return filename
+
+
 def parse_provenance(s, default=("entered", "candidate")):
     """'parsed/confirmed' -> ('parsed', 'confirmed'). Either half may be omitted."""
     origin, confidence = default
