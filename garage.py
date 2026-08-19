@@ -382,6 +382,45 @@ def _write_catalog(car, cat):
         json.dumps(cat, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def log_name_warning(car_id, filename):
+    """Does this log's name identify the vehicle, or whoever downloaded it?
+
+    Returns a warning, or None. It does not try to decide whether a name is a
+    person's - that cannot be done reliably, and a check that guessed at names
+    would cry wolf on half of them. The rule is the positive one this repo
+    already states: a log is named after the car it came off. A filename that
+    does not carry the car id fails it, whatever else it contains.
+
+    The reason to say so at the door, rather than leave it to judgement, is
+    that a log's filename is NOT private. The bytes stay local and only
+    logs/index.json travels - but the name inside that catalog is printed as
+    the log report's page title, in the report's own header, and on the root
+    index card, and all three are staged for the PUBLIC site. On 19 Aug 2026 a
+    file downloaded under its driver's full name was cataloged, rendered and
+    committed, and was three pages from being published before anyone looked.
+    Nothing in the private/public boundary was watching: it guards sources,
+    data and the log bytes, and then lets the file's NAME through in generated
+    HTML.
+
+    Renaming stays cheap, which is worth saying in the warning rather than
+    leaving someone to fear it: the catalog identifies a log by sha256, so a
+    rename moves one field and invalidates nothing.
+    """
+    fold = lambda t: re.sub(r"[^a-z0-9]+", "", t.lower())
+    if fold(car_id) in fold(filename):
+        return None
+    ext = pathlib.Path(filename).suffix
+    return chr(10).join([
+        "WARNING: %r is not named after the car." % filename,
+        "  A log's name is not private: it is printed as the report's page title,",
+        "  in the report header and on the root index card, and all three are",
+        "  staged for the PUBLIC site. An owner-named download publishes that",
+        "  person's name.",
+        "  Prefer %s_<track>_<date>_<session>%s. The catalog keys on sha256, so" % (car_id, ext),
+        "  renaming later moves one field - but do it before you publish.",
+    ])
+
+
 def add_log(car, src):
     """One log into the car's local library, cataloged. Same door policy as
     add-source: validated by parsing before anything records it, rolled back
@@ -543,6 +582,9 @@ def cmd_add_log(car, src):
     print(f"cataloged logs/{e['file']}  ({e['date']} {e['time']}, "
           f"{e['channels']} channels, {e['duration_s']} s, "
           f"{e['size']:,} bytes)")
+    warn = log_name_warning(car.name, e["file"])
+    if warn:
+        print(warn)
     print(f"the data stays local; logs/index.json travels — commit that")
 
 

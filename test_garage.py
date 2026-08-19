@@ -257,6 +257,26 @@ with tempfile.TemporaryDirectory() as td:
         raise AssertionError("the same bytes must be refused")
     except SystemExit as e2:
         check("same-bytes refusal names the original", "session1.ld" in str(e2))
+    # The filename check. Not a guess at whether a name is a person's - the rule
+    # is the positive one: a log is named after the car. What makes it worth a
+    # check at intake rather than a habit is that the name is NOT private; it
+    # reaches the public pages through the report title and the index card, which
+    # is how a driver's full name got within three pages of being published.
+    check("an owner-named log is warned about",
+          "not named after the car" in
+          (garage.log_name_warning("e46-canada", "Bob Smith_E46 M3_Watkins.xrk") or ""))
+    check("...and the warning says where the name would end up",
+          "PUBLIC" in garage.log_name_warning("z4", "Bob Smith.ld"))
+    check("...and names the convention to use instead",
+          "z4_<track>_<date>_<session>.ld" in garage.log_name_warning("z4", "Bob Smith.ld"))
+    check("a car-named log is not warned about",
+          garage.log_name_warning("e46-canada", "e46-canada_watkins-glen_2026-08-18.xrk"), None)
+    check("matching folds case and punctuation, so a vendor's spelling passes",
+          garage.log_name_warning("e46-canada", "E46 Canada session 3.xrk"), None)
+    check("the check is on the car id, not on looking like a person",
+          "not named after the car" in
+          (garage.log_name_warning("z4", "session1.ld") or ""))
+
     try:
         garage.add_log(car, PDM)
         raise AssertionError("a config is not a log")
