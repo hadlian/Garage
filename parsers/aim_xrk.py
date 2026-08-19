@@ -175,16 +175,23 @@ STREAM_CHANNELS = {
     (100, 0): ("RPM", "rpm", "confirmed",
                "Two independent cursors. 6139 where RaceStudio shows 6122, and "
                "3974 where it shows 3973. Range 1427-8527 over the session, an "
-               "idle-to-limiter range nothing else in the stream occupies. "
-               "Which engine this is does not enter into it and is not known."),
+               "idle-to-limiter range nothing else in the block occupies. And "
+               "the dash HAS an RPM input, stated by the owner - which is what "
+               "makes a live RPM here expected rather than surprising on a car "
+               "with no ECU. Which engine it is does not enter into it."),
     (101, 3): ("Throttle1", "%", "confirmed",
                "Two independent cursors: 100.0 where RaceStudio shows 100.00, "
                "and 19.60 where it shows 19.49 - a value no round-number "
-               "coincidence produces. Range 0-100 exactly, +0.48 with RPM."),
+               "coincidence produces. Range 0-100 exactly, +0.48 with RPM. The "
+               "dash has an analogue TPS, stated by the owner, so there is a "
+               "physical source for it and not only a value match."),
     (104, 1): ("Lambda1", "lambda", "confirmed",
                "Two independent cursors: 0.839 where RaceStudio shows 0.84, "
                "and 0.881 where it shows 0.88. Range 0.676-1.277, a wideband's "
-               "working range, and nothing else in the stream occupies it."),
+               "working range, and nothing else in the block occupies it. What "
+               "PHYSICALLY feeds it is not established: no ECU, no lambda "
+               "channel in the configuration, no declared expansion. The values "
+               "are confirmed; their source is not."),
     (101, 2): ("ChargeT", "C", "probable",
                "constant -50.0, and RaceStudio's channel list shows ChargeT at "
                "-58.0 F, which is -50.0 C exactly. The only position in the "
