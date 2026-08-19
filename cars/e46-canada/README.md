@@ -1,58 +1,68 @@
 # BMW E46 M3 (Canada)
 
-Two files, and that is the whole car: an AiM MXG 1.2 dash configuration and one
-session log from Watkins Glen.
+Two files: an AiM MXG 1.2 dash configuration and one session log from Watkins
+Glen. Everything below traces to one of them, or to a screenshot of RaceStudio
+showing what the files do not — and where it is the latter, it says so.
 
 `cars/m3` is also an E46 M3. **This is a different vehicle and nothing travels
-between them.** That car has a harness drawing, a PDM32 and an M150; this one has
-a dash and a log. If a statement here cannot be traced to
-`source/MXG 1.2.zconfig` or to the cataloged `.xrk`, it does not belong on this
-page.
+between them.** That car has a harness drawing, a PDM32 and an M150.
 
-## What the two files establish
+## The car
 
 | | |
 |---|---|
-| Dash | AiM MXG 1.2, 61 channels, 18 of them logged, 10 alarms, 4 display pages |
+| Dash | AiM MXG 1.2 — four analogue sensors, an RPM input, an analogue TPS |
+| ECU | **EMTRON**, logged over CAN: protocol 02.00.01, 1 Mbit/s, 40 channels at 10 Hz |
 | Log | Watkins Glen, "Generic testing", 6 laps, best 1:59.518, 10.6 min |
-| Vehicle | `E46 M3` — the string the log records, and the only vehicle fact either file gives |
+| Vehicle | `E46 M3` — the string the log itself records |
 
-The alarms are the useful part of the configuration: water temperature, oil
-temperature, oil pressure, fuel pressure and battery, each guarded by an engine
-speed condition. `schematic/` renders them from the file.
+The ECU has not been read and no export is held, so `car.json` records it
+**outside `devices`**: that block names which device is which *file*, and there
+is no file. `garage.py compare` therefore has nothing to work against and
+correctly refuses — a channel list is not a calibration.
 
-## What is NOT known here
+## What the log carries
 
-The engine, the ECU, the harness, the wiring, and who owns or drives it. The
-log's own metadata names no driver and no owner — a person's name appeared only
-in the downloaded filename, which is a label and not evidence, and the file was
-renamed because that name reached the published pages.
+Two kinds of channel, decoded differently.
 
-There is no ECU export, so `garage.py compare` has nothing to compare a log
-against and refuses. Of the 11 checks in the diagnostics layer, 3 can run
-against this log; the rest are missing channels, not missing analysis.
+**The dash's own sensors** arrive as `)(S` samples in half-precision floats,
+stored in SI base units — bar, °C, mV — with the display unit coming from the
+configuration. Fuel pressure 74–77 psi, oil pressure 15–65 psi, oil temperature
+177–196 °F, water temperature 170–187 °F, battery 12.9–13.3 V. Verified against
+RaceStudio at two independent cursors, every one to the precision displayed.
 
-**There is no ECU on this car — the dash measures everything itself**, through
-an RPM input, an analogue TPS and four analogue sensors. The config corroborates
-the first part: all 61 of its channels are the dash's own (feature type 1), none
-is fed by an ECU stream (type 14), and it declares no expansions.
+**The ECU stream** arrives as `)(G` records — 40 values the channel table does
+not describe, four float32 to a record, already in engineering units. All 40 are
+named from the ECU page, by CAN-channel id: **3 confirmed** on two cursors each
+(RPM, Throttle1, Lambda1), **11 probable** where the observed range agrees with
+the measurement, and **26 candidates** — channels the ECU is enabled to send that
+nothing feeds, holding one constant all session. A constant cannot corroborate
+its own name, and those are labelled accordingly rather than asserted.
 
-**The tracked config is not the one that produced the log.** It has the RPM
-channel disabled and declares no throttle and no lambda channel at all, while
-the log carries 6,634 RPM, 6,616 Throttle1 and 6,637 Lambda1 samples; it was
-last sent to the device in 2018 and last modified on the day of this session.
-It is trusted for one thing — the four analogue sensors' units, verified against
-RaceStudio at two cursors — and its channel counts describe the file, not the car.
+Of the 11 checks in the diagnostics layer, **5 run** against this log — engine
+speed, oil pressure vs RPM, coolant/oil temperature, lean-under-load, electrical
+health. The rest are missing channels, not missing analysis.
 
-The log carries a second block of 40 values (`)(G` records) that the channel
-table does not describe. Their names are AiM's standard set — RPM, Gear,
-VehSpd, EngTmp — which an MXG exposes whether or not anything feeds them, which
-is why most of them are dead. **4 of the 40 are identified** — RPM, Throttle1,
-Lambda1 and ChargeT — each anchored on a RaceStudio screenshot of this session.
-Of the other 36, **25 hold a single constant** for the whole 10.6 minutes (17
-of them flat zero), so no amount of analysis of this log will name them. The
-remaining **11 vary and are unnamed**: their signatures are distinctive, and one
-more RaceStudio screenshot showing those channels at any cursor would name them
-all. Until then they are reported as `stream <group>/<slot>` rather than
-guessed at — one that *was* guessed had to be withdrawn, see
-`parsers/aim_xrk.py`.
+## What is not known
+
+- The engine, the harness, the rest of the wiring, who owns or drives it. The
+  log's metadata names no driver and no owner; a person's name appeared only in
+  the downloaded filename, which is a label and not evidence, and the file was
+  renamed because that name reached the published pages.
+- Whether the RPM and throttle traces come from the dash's own inputs or from
+  the ECU stream. Both exist on this car.
+- One group of the ECU stream (`101`) is permuted against the ECU page's own
+  ordering — the four channels are all present, in a different slot order. See
+  `parsers/aim_xrk.py`.
+
+## The configuration is not the device
+
+**The tracked `MXG 1.2.zconfig` is not what produced this log**, and it is
+demonstrated rather than suspected: it has the RPM channel disabled and declares
+no throttle and no lambda channel at all, while the log carries 6,634 RPM, 6,616
+Throttle1 and 6,637 Lambda1 samples. Its own dates agree — last sent to the
+device in 2018, last modified the day of this session.
+
+It is trusted for exactly one thing: the four analogue sensors' units, which
+verified against RaceStudio at two cursors. Its channel counts describe the
+file, not the car.

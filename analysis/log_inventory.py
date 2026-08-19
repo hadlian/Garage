@@ -61,9 +61,14 @@ def config_units(log_path):
         cfg = parsers.parse(car / "source" / dev["file"], fmt="aim_zconf")
     except (OSError, ValueError, StopIteration, KeyError):
         return {}
-    return {name: aim_xrk.STORED_UNIT[u]
-            for name, u in cfg.get("units", {}).items()
-            if u in aim_xrk.STORED_UNIT}
+    # Device channels first, then the configuration's own, which wins where both
+    # know a channel. Neither source covers everything: the config does not list
+    # the dash's housekeeping channels, and the anchored table does not try to.
+    out = dict(aim_xrk.DEVICE_UNITS)
+    out.update({name: aim_xrk.STORED_UNIT[u]
+                for name, u in cfg.get("units", {}).items()
+                if u in aim_xrk.STORED_UNIT})
+    return out
 
 
 def read_channels(path):
@@ -99,8 +104,8 @@ def read_channels(path):
                  hz.get(c["index"], c["freq"]), got.get(c["index"], []))
                 for c in log["channels"]]
         # A second block of channels lives in )(G records, which the channel
-        # table does not describe. They are the DASH's own inputs, not an ECU
-        # feed - this car has no ECU. RPM, Lambda1 and Throttle1 are declared
+        # table does not describe: the ECU stream, named from the ECU's own
+        # configuration page. RPM, Lambda1 and Throttle1 are declared
         # channels and none of them ever appears in a )(S. Reading only the
         # table reported an engine log as having no engine in it. A named
         # stream series REPLACES the empty table row of the same name rather

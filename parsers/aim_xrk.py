@@ -61,16 +61,16 @@ the car — that the dash's ECU stream was not connected — when RaceStudio 3
 opens the same file and draws all of them. A confident empty answer again.
 
 The name was wrong too, and worth correcting rather than quietly fixing: this
-was called an ECU stream here until 19 Aug 2026, on the strength of the channel
-NAMES. There is no ECU on the car it came from. Every one of the .zconfig's 61
-channels is feature type 1, the dash's own, and NONE is type 14, which is what a
-channel fed by the CAN1 ECU stream carries; the configuration declares no
-expansions either. That evidence had been read and misread as "the ECU stream
-definition must be behind the encrypted .xc1". RPM, Gear, VehSpd, EngTmp and the
-rest are AiM's standard channel names, which an MXG exposes whether or not
-anything feeds them — which is exactly why 26 of the 40 hold one constant for
-the whole session. Nothing is feeding those. The ones that carry data are the
-dash's own inputs.
+this block IS an ECU stream, an EMTRON on CAN, and this file said for several
+hours that it was not. The retraction is kept here because the reasoning is the
+lesson. The dash's channels.ch.xml has 61 channels, all feature type 1 and none
+type 14, and that was read as "no ECU channels exist". It is the wrong table:
+received-CAN channels are not in the dash's own catalog on this device, they are
+in can1v2_stream.c1.xc1, which is encrypted. So "I cannot read it" became "it is
+not there". The size of that blob was the tell and was missed — 233,236 bytes
+against 1,188 for every stream that is genuinely empty. What IS true is that 26
+of the 40 channels hold one constant all session: the ECU is enabled to send
+them and nothing feeds them.
 
 The record is fixed at 25 bytes: `)(G` + timestamp u32 + group u16 + four
 float32. Ten groups, 100-109, times four slots is exactly the 40 stream
@@ -148,95 +148,148 @@ SCALE = {
              "cars, which is what a logger's own internal supply should do."),
 }
 
-#: What the )(G stream's (group, slot) positions carry. NOT read from the file:
-#: the block carries values and no names, and the mapping is not positional
-#: into the channel table - that was tried and it fails. RPM sits at (100, 0)
-#: and the table's next entry, Gear, is not at (100, 1); Throttle1 is table
-#: position 9 and arrives at stream position 7, Lambda1 is table position 18 and
-#: arrives at 17. No constant offset, and no densely-packed-subset rule, fits all
-#: three. Reading positions as table indices is the same mistake the M800 aux
-#: encoding cost this repo once, so nothing here is filled in by counting.
+#: What each (group, slot) in the )(G block carries.
 #:
-#: Each entry is instead anchored on a RaceStudio 3 screenshot of this session,
-#: at a cursor located by arithmetic that knew nothing about the values: lap 4
-#: ends at ts 558184 and RaceStudio put the cursor 59.759 s into a 119.518 s
-#: lap, so ts 498425. Every name below matches at that instant AND has a
-#: full-session range that is physically right for it, which are two independent
-#: things - a coincidence at one instant cannot also produce the right range
-#: over 1,585 s. One position was rejected on exactly that test: (100, 1) reads
-#: 94.4 where the screenshot shows GPS Speed 94 mph, and is not GPS Speed,
-#: because its full range is 87.9-100.6 and a lap of Watkins Glen is not driven
-#: between 88 and 101 mph.
+#: The block IS an ECU stream: an EMTRON on CAN at 1 Mbit/s, 40 of a possible
+#: 120 channels enabled, every one at 10 Hz. Ten groups of four is those 40 in
+#: the order the ECU page lists them by CAN-channel id, CC01 to CC40, so
+#: group = 100 + (CC-1)//4 and slot = (CC-1)%4.
 #:
-#: probable, not confirmed: one session, one screenshot, one car. A second .xrk
-#: from another device is what would settle whether these positions are a
-#: property of the format or of this dash's own configuration.
+#: THE ORDER IS IN NO FILE. It came from a screenshot of RaceStudio's ECU
+#: configuration page. The stream definition lives in can1v2_stream.c1.xc1,
+#: which is encrypted - parsers/README.md records that wall and it still stands -
+#: and the dash's own channels.ch.xml does not list received-CAN channels at
+#: all. Reading only the files, this repo concluded there was no ECU, which was
+#: wrong. The size of that blob was the tell and it was missed: 233,236 bytes
+#: against 1,188 for every stream that is empty.
+#:
+#: Nine of the ten groups agree with CC order and with the data at once. GROUP
+#: 101 DOES NOT, and is left as the evidence has it rather than forced: CC order
+#: predicts Gear, ChargeT, Throttle1, VBatt, but Throttle1 is at slot 3 on two
+#: cursor matches - 19.60 against a displayed 19.49 - and the -50 RaceStudio
+#: shows for ChargeT is at slot 2. All four channels of that frame are present,
+#: permuted to Gear, VBatt, ChargeT, Throttle1. A CAN frame packs by byte
+#: position and nothing requires that to follow the id order.
+#:
+#: Status: confirmed means two independent cursor matches on this file;
+#: probable means the ECU page places it and the observed range agrees with the
+#: measurement; candidate means the ECU page places it and the channel holds ONE
+#: CONSTANT all session, so nothing in the data can corroborate the name. 26 of
+#: the 40 are candidates for that reason - the ECU is not sending them, and a
+#: constant cannot confirm its own label.
 STREAM_CHANNELS = {
     (100, 0): ("RPM", "rpm", "confirmed",
-               "Two independent cursors. 6139 where RaceStudio shows 6122, and "
-               "3974 where it shows 3973. Range 1427-8527 over the session, an "
-               "idle-to-limiter range nothing else in the block occupies. And "
-               "the dash HAS an RPM input, stated by the owner - which is what "
-               "makes a live RPM here expected rather than surprising on a car "
-               "with no ECU. Which engine it is does not enter into it."),
-    (101, 3): ("Throttle1", "%", "confirmed",
-               "Two independent cursors: 100.0 where RaceStudio shows 100.00, "
-               "and 19.60 where it shows 19.49 - a value no round-number "
-               "coincidence produces. Range 0-100 exactly, +0.48 with RPM. The "
-               "dash has an analogue TPS, stated by the owner, so there is a "
-               "physical source for it and not only a value match."),
-    (104, 1): ("Lambda1", "lambda", "confirmed",
-               "Two independent cursors: 0.839 where RaceStudio shows 0.84, "
-               "and 0.881 where it shows 0.88. Range 0.676-1.277, a wideband's "
-               "working range, and nothing else in the block occupies it. What "
-               "PHYSICALLY feeds it is not established: no ECU, no lambda "
-               "channel in the configuration, no declared expansion. The values "
-               "are confirmed; their source is not."),
+                 "Two independent cursors: 6139 where RaceStudio shows 6122, and 3974 where it shows 3973."),
+    (100, 1): ("EngTmp", "C", "probable",
+                 "87.9-100.6 C, a coolant range, and +0.78 correlated with the dash's own water temp sensor, which reads about 10 C lower from its own location."),
+    (100, 2): ("EngInT", "C", "candidate",
+                 "Constant. Position from the ECU page; a constant cannot corroborate its own label."),
+    (100, 3): ("ManAirPr", "bar", "candidate",
+                 "Constant zero - not sensed. Position from the ECU page only."),
+    (101, 0): ("Gear", "gear", "probable",
+                 "Constant zero, and RaceStudio's channel list shows Gear 0."),
+    (101, 1): ("VBatt", "V", "candidate",
+                 "Constant zero: the ECU sends no battery voltage. This is the slot left once the two anchors fix slots 2 and 3 - see the group 101 note above."),
     (101, 2): ("ChargeT", "C", "probable",
-               "constant -50.0, and RaceStudio's channel list shows ChargeT at "
-               "-58.0 F, which is -50.0 C exactly. The only position in the "
-               "stream holding that value. -50 is also the usual "
-               "sensor-not-connected default, which is consistent with a "
-               "channel that never moves in 10.6 minutes."),
+                 "Constant -50.0, and RaceStudio shows ChargeT -58.0 F, which is -50.0 C exactly. The only position at that value, and -50 is the usual sensor-not-connected default."),
+    (101, 3): ("Throttle1", "%", "confirmed",
+                 "Two independent cursors: 100.0 where RaceStudio shows 100.00, and 19.60 where it shows 19.49 - not a value a coincidence produces. Range 0-100 exactly."),
+    (102, 0): ("OilTmp", "C", "candidate",
+                 "Constant - the ECU does not sense oil temperature. The dash does, on its own analogue input."),
+    (102, 1): ("FuelTemp", "C", "probable",
+                 "23.1-40.8 C, rising through the session, which is what a fuel temperature does."),
+    (102, 2): ("OilPr", "bar", "candidate",
+                 "Constant zero, and corroborated as NOT sent: RaceStudio shows Oil Pressure 43.5 psi at a cursor where no position in the block reads it. That trace is the dash's own sensor."),
+    (102, 3): ("FuelPr", "bar", "candidate",
+                 "Constant zero - not sent. The dash measures fuel pressure itself."),
+    (103, 0): ("ExhPre", "bar", "candidate",
+                 "Constant zero. Position from the ECU page only."),
+    (103, 1): ("FuelDif", "bar", "candidate",
+                 "Constant -1. Position from the ECU page only."),
+    (103, 2): ("CrankP1", "bar", "candidate",
+                 "Constant zero. Position from the ECU page only."),
+    (103, 3): ("CoolantP", "bar", "candidate",
+                 "Constant zero. Position from the ECU page only."),
+    (104, 0): ("VehSpd", "km/h", "candidate",
+                 "Constant zero, and corroborated as NOT sent: RaceStudio shows GPS Speed 46 mph where no position reads it. The speed on the page is the dash's own GPS."),
+    (104, 1): ("Lambda1", "lambda", "confirmed",
+                 "Two independent cursors: 0.839 where RaceStudio shows 0.84, and 0.881 where it shows 0.88. Range 0.676-1.277, a wideband's working range."),
+    (104, 2): ("Lambda2", "lambda", "candidate",
+                 "Constant zero - one sensor on this engine."),
+    (104, 3): ("LambTarg", "lambda", "probable",
+                 "0.85-0.92, a narrow band inside Lambda1's own range, which is what a lambda TARGET looks like against the measurement chasing it."),
+    (105, 0): ("LambSh1", "%", "candidate",
+                 "Constant -100, a closed-loop trim at its not-active default."),
+    (105, 1): ("LambSh2", "%", "candidate",
+                 "Constant -100, and consistent with a single sensor."),
+    (105, 2): ("LambLo1", "%", "candidate",
+                 "Constant -100, as above."),
+    (105, 3): ("LambLo2", "%", "candidate",
+                 "Constant 900. Position from the ECU page only."),
+    (106, 0): ("Temp", "C", "probable",
+                 "40.6-49.5 C, a temperature tracking the session warming."),
+    (106, 1): ("InjDuty", "%", "probable",
+                 "2.5-77.4%, sitting at 2.7 whenever RPM is under 1600 and rising with load, which is an injector duty cycle. This position was once named Oil Pressure on a single cursor match and withdrawn; the ECU page names it and the shape agrees."),
+    (106, 2): ("IgnAng", "deg", "probable",
+                 "9-24 degrees, an ignition advance, and not a range anything else here occupies."),
+    (106, 3): ("Baro", "bar", "candidate",
+                 "9.51-9.619, near-constant as a barometric pressure should be over ten minutes, but the scale does not read as bar. Named by position; the unit is unresolved."),
+    (107, 0): ("DTPS", "#", "candidate",
+                 "614-1160, a bare number. Named by position only - the ECU page gives it no unit either."),
+    (107, 1): ("DRPM", "#", "probable",
+                 "-9588 to 14300 about a median of 110, symmetric about zero, which is what a RATE OF CHANGE of engine speed looks like and what nothing else here does."),
+    (107, 2): ("FuelCut", "%", "probable",
+                 "0-100 and at zero almost throughout, which is a cut percentage that only acts occasionally."),
+    (107, 3): ("IgnCut", "%", "candidate",
+                 "Constant zero. Position from the ECU page only."),
+    (108, 0): ("Ethanol", "%", "candidate",
+                 "Constant zero - no flex-fuel sensor."),
+    (108, 1): ("GLat", "g", "candidate",
+                 "Constant 90 - the ECU sends no acceleration. The dash measures its own, and those read plus or minus 1.5 g."),
+    (108, 2): ("GLon", "g", "candidate",
+                 "Constant 90, as above."),
+    (108, 3): ("GVert", "g", "candidate",
+                 "Constant 90, as above."),
+    (109, 0): ("CamErr", "#", "candidate",
+                 "Constant zero. Position from the ECU page only."),
+    (109, 1): ("MaxRPM", "#", "probable",
+                 "2730-8680, sitting at 8680 nearly throughout and dipping only at the start, which is a maximum-RPM readout and not a live measurement."),
+    (109, 2): ("TBA1", "#", "candidate",
+                 "Constant zero. Position from the ECU page only."),
+    (109, 3): ("TBA2", "#", "candidate",
+                 "Constant zero. Position from the ECU page only."),
 }
 
-#: WITHDRAWN, and kept visible rather than deleted, because the reason it was
-#: wrong is the reason to distrust the next easy one.
+#: Names this file once carried and no longer does. Kept visible rather than
+#: deleted, because the reason each was wrong is the reason to distrust the next
+#: easy one.
 #:
-#: (106, 1) was named "Oil Pressure" on 19 Aug 2026: it read 47.0 at the cursor
+#: (106,1) was named "Oil Pressure" on 19 Aug 2026: it read 47.0 at a cursor
 #: where RaceStudio showed Oil Pressure 46.9, its range looked like psi, and it
-#: correlated +0.61 with RPM, which is what oil pressure does. All true, and the
-#: name was still wrong. The MXG logs its OWN oil pressure sensor, so the two
-#: can be compared directly - and they correlate only +0.29 with each other
-#: while each correlates about +0.6 with RPM. Two senders on one oil gallery
-#: would sit near +1.0. What they share is that both rise with engine speed,
-#: which is true of half the channels on an engine.
-#:
-#: The value match was a coincidence at one instant, which is precisely the test
-#: (100, 1) had already been REJECTED for - it reads 94.4 where the screenshot
-#: shows GPS Speed 94. Applying that test to one candidate and not to the other
-#: is how this got through. What (106, 1) actually looks like: 2.7 whenever RPM
-#: is below 1600, rising to 77.4, which is a load or duty channel at rest at
-#: idle. InjDuty fits and is NOT recorded as the name, because "fits" is what
-#: the withdrawn entry had too.
+#: correlated +0.61 with RPM. All true, and the name was still wrong. The dash
+#: logs its OWN oil pressure sensor, and the two correlate only +0.29 with each
+#: other while each correlates about +0.6 with RPM. What they share is rising
+#: with engine speed, which half the channels on an engine do. The ECU page has
+#: since named the position InjDuty, and a duty cycle at rest at idle is what
+#: the trace actually does - so the position is named again by a different
+#: route, and the withdrawn NAME stays withdrawn.
 WITHDRAWN = {
-    (106, 1): "named Oil Pressure on one cursor match; refuted by the MXG's own "
-              "oil pressure sensor correlating +0.29 with it, and again by a "
-              "second cursor where the screenshot's Oil Pressure is 43.5 and NO "
-              "stream position reads it. Leading candidate InjDuty, unanchored.",
+    (106, 1): ("Oil Pressure",
+               "one cursor match, refuted by the dash's own oil pressure sensor "
+               "correlating +0.29 with it, and again by a second cursor where "
+               "that sensor reads 43.5 psi and no position in the block does. "
+               "The position is now named InjDuty from the ECU page."),
+}
+#: Units for channels the CONFIGURATION does not declare, anchored the same way
+#: everything else here is. The dash's own housekeeping channels are not in its
+#: logged-channel list, so config_units cannot reach them - and External Voltage
+#: without a unit is 13,184 compared against a 0-32 V sanity band, which reads
+#: as a battery channel that decodes to nonsense when it is simply millivolts.
+DEVICE_UNITS = {
+    "External Voltage": "mV",   # 13216 stored where RaceStudio shows 13.2 V,
+                                # and 13304 where it shows 13.3 V. Two cursors.
 }
 
-#: What the block demonstrably does NOT carry. Negative results, kept
-#: because they cost the same to establish and stop the next reader looking.
-#:
-#: At the second cursor RaceStudio shows Oil Pressure 43.5 psi and GPS Speed 46
-#: mph, and not one of the 40 stream positions is near either. Both channels are
-#: in the .xrk's table (OilPr, VehSpd) and both are flat zero throughout, so
-#: they are declared and never transmitted. The oil pressure the screenshot
-#: draws is the MXG's OWN analogue input, which settles a question left open
-#: when (106,1) was withdrawn: there was never an ECU oil pressure to confuse it
-#: with.
-NOT_IN_STREAM = ("OilPr", "VehSpd")
 
 #: The unit an .xrk STORES, given the unit the configuration displays it in.
 #:

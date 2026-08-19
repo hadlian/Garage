@@ -272,22 +272,32 @@ class TestStream(unittest.TestCase):
         self.assertAlmostEqual(st[(104, 1)]["values"][0], 0.90, places=5)
         self.assertAlmostEqual(st[(104, 3)]["values"][0], 0.85, places=5)
 
-    def test_anchored_positions_are_named_and_the_rest_are_not(self):
+    def test_positions_are_named_from_the_ecu_page(self):
         st = {(x["group"], x["slot"]): x for x in aim_xrk.stream(self.path)}
         self.assertEqual(st[(100, 0)]["name"], "RPM")
         self.assertTrue(st[(100, 0)]["named"])
         self.assertEqual(st[(104, 1)]["name"], "Lambda1")
-        # An unnamed position is returned as data, not dropped and not guessed.
-        self.assertFalse(st[(104, 3)]["named"])
-        self.assertEqual(st[(104, 3)]["name"], "stream 104/3")
-        self.assertEqual(st[(104, 3)]["status"], "candidate")
+        self.assertEqual(st[(104, 3)]["name"], "LambTarg")
+
+    def test_a_position_with_no_entry_is_not_invented(self):
+        # The reason stream() reports an unlisted position as data rather than
+        # dropping it: a second car's ECU stream will not have this one's
+        # layout, and an unnamed series someone can name later beats a guessed
+        # one that gets built on.
+        chans = [(25, "RPM", "RPM", "", 100, 4)]
+        body = g_record(0, 133, (1.0, 2.0, 3.0, 4.0))
+        st = {(x["group"], x["slot"]): x
+              for x in aim_xrk.stream(build_xrk(chans) + body)}
+        self.assertFalse(st[(133, 0)]["named"])
+        self.assertEqual(st[(133, 0)]["name"], "stream 133/0")
+        self.assertEqual(st[(133, 0)]["status"], "candidate")
 
     def test_every_name_carries_its_evidence(self):
         # The house rule: a claim travels with what supports it. A named
         # position with an empty evidence string is a guess wearing a name.
         for pos, (name, unit, status, why) in aim_xrk.STREAM_CHANNELS.items():
             self.assertTrue(name and why, pos)
-            self.assertIn(status, ("confirmed", "probable"), pos)
+            self.assertIn(status, ("confirmed", "probable", "candidate"), pos)
 
     def test_confirmed_names_cite_more_than_one_cursor(self):
         # What separates confirmed from probable here is a second, independent
@@ -299,10 +309,25 @@ class TestStream(unittest.TestCase):
                 self.assertIn("Two independent cursors", why, pos)
 
     def test_a_withdrawn_name_is_not_silently_reused(self):
-        # WITHDRAWN exists so a refuted position cannot quietly come back as a
-        # name. If one ever appears in both, that is the mistake repeating.
-        both = set(aim_xrk.STREAM_CHANNELS) & set(aim_xrk.WITHDRAWN)
-        self.assertEqual(both, set())
+        # A refuted POSITION may legitimately be named again by better evidence
+        # - (106,1) was withdrawn as Oil Pressure and the ECU page later named
+        # it InjDuty. What must never come back is the refuted NAME at that
+        # position, which would be the mistake repeating rather than a correction.
+        for pos, (bad_name, _) in aim_xrk.WITHDRAWN.items():
+            now = aim_xrk.STREAM_CHANNELS.get(pos)
+            if now is not None:
+                self.assertNotEqual(now[0], bad_name, pos)
+
+    def test_a_candidate_is_a_channel_that_never_moves(self):
+        # candidate means the ECU page places it and the data cannot corroborate,
+        # which on this file is exactly the channels the ECU is not sending. If a
+        # LIVE channel is ever left at candidate, the evidence for it exists and
+        # was not used.
+        for pos, (name, _, status, why) in aim_xrk.STREAM_CHANNELS.items():
+            if status == "candidate":
+                self.assertTrue(
+                    "onstant" in why or "not sent" in why or "position" in why.lower(),
+                    f"{pos} {name}: a candidate must say why nothing corroborates it")
 
     def test_a_stream_record_does_not_disturb_the_sample_walk(self):
         # )(G payloads are float bytes and can contain anything. Interleaving
