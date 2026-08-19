@@ -384,14 +384,25 @@ class TestStream(unittest.TestCase):
             self.assertTrue(name and why, pos)
             self.assertIn(status, ("confirmed", "probable", "candidate"), pos)
 
-    def test_confirmed_names_cite_more_than_one_cursor(self):
-        # What separates confirmed from probable here is a second, independent
-        # instant. One cursor match is what got (106,1) named Oil Pressure and
-        # withdrawn again; the evidence string has to show the test that could
-        # have failed twice.
+    #: The two routes to "confirmed" that this file recognises. Both are a
+    #: second, independent thing that could have disagreed: another cursor, or
+    #: another SENSOR. One cursor match is what got (106,1) named Oil Pressure
+    #: and withdrawn again, so the evidence string has to name its route.
+    CONFIRMED_ROUTES = ("Two independent cursors", "against the file's own GPS")
+
+    def test_confirmed_names_cite_an_independent_check(self):
         for pos, (name, _, status, why) in aim_xrk.STREAM_CHANNELS.items():
             if status == "confirmed":
-                self.assertIn("Two independent cursors", why, pos)
+                self.assertTrue(any(r in why for r in self.CONFIRMED_ROUTES),
+                                f"{pos} {name} is confirmed without naming one of "
+                                f"{self.CONFIRMED_ROUTES}")
+
+    def test_the_routes_to_confirmed_are_not_a_free_pass(self):
+        # The list above is a whitelist of checks that were actually run, not a
+        # vocabulary for describing confidence. A plausible-sounding evidence
+        # string that names no route must still fail.
+        self.assertFalse(any(r in "range agrees and the shape is right"
+                             for r in self.CONFIRMED_ROUTES))
 
     def test_a_withdrawn_name_is_not_silently_reused(self):
         # A refuted POSITION may legitimately be named again by better evidence

@@ -194,7 +194,10 @@ SCALE = {
 #: showing Gear 0 does not distinguish it from a true zero. Whatever puts a
 #: small integer in the high half of that word is the thread to pull next.
 #:
-#: Status: confirmed means two independent cursor matches on this file;
+#: Status: confirmed means two independent cursor matches on this file, OR an
+#: independent measurement inside the same file that could have disagreed and
+#: did not - (106,3) is the second kind, settled against the GPS receiver's
+#: altitude rather than against RaceStudio's display;
 #: probable means the ECU page places it and the observed range agrees with the
 #: measurement; candidate means the ECU page places it and the data cannot
 #: corroborate the name. 25 of the 40 are candidates, and for 24 of them the
@@ -257,8 +260,8 @@ STREAM_CHANNELS = {
                  "2.5-77.4%, sitting at 2.7 whenever RPM is under 1600 and rising with load, which is an injector duty cycle. This position was once named Oil Pressure on a single cursor match and withdrawn; the ECU page names it and the shape agrees."),
     (106, 2): ("IgnAng", "deg", "probable",
                  "9-24 degrees, an ignition advance, and not a range anything else here occupies."),
-    (106, 3): ("Baro", "0.1 bar", "probable",
-                 "9.510-9.619, and the scale is a factor of ten: x0.1 gives 0.951-0.962 bar (95.1-96.2 kPa), the only reading that lands in an ambient range - as bar it would be 138 psi, as psi it would be 3,600 m of altitude, as kPa a vacuum. The data names it as well as the page does. Resampled onto lap fraction it repeats at r=+0.97 across laps 2, 3 and 4 - MORE repeatable than RPM (+0.71) on the same test, where a session-drifting channel (FuelTemp) gives +0.26. A signal that depends only on where the car is, and not on what the driver did, is altitude. The per-lap swing of ~0.1 (about 1 kPa) is also far too small for a manifold pressure, which is the other thing it could have been."),
+    (106, 3): ("Baro", "0.1 bar", "confirmed",
+                 "9.510-9.619, and the scale is a factor of ten: x0.1 gives 0.951-0.962 bar (95.1-96.2 kPa), the only reading that lands in an ambient range - as bar it would be 138 psi, as psi it would be 3,600 m of altitude, as kPa a vacuum. The data names it as well as the page does. Resampled onto lap fraction it repeats at r=+0.97 across laps 2, 3 and 4 - MORE repeatable than RPM (+0.71) on the same test, where a session-drifting channel (FuelTemp) gives +0.26. A signal that depends only on where the car is, and not on what the driver did, is altitude. The per-lap swing of ~0.1 (about 1 kPa) is also far too small for a manifold pressure, which is the other thing it could have been. CONFIRMED 19 Aug 2026 against the file's own GPS, which is what the lap-repeat result could only point at: altitude from the <hGPS records spans 46.8 m, and this channel falls as altitude rises at 12.19 Pa/m under the x0.1-bar reading where the standard atmosphere near 440 m gives 11.9. Two unrelated sensors in one file, 2.4% apart, nothing fitted. It settles the SCALE as well as the name, because any other factor scales the measured lapse rate by that same factor and none of them lands on the atmosphere."),
     (107, 0): ("DTPS", "#", "candidate",
                  "614-1160, a bare number. Named by position only - the ECU page gives it no unit either."),
     (107, 1): ("DRPM", "#", "probable",

@@ -33,17 +33,27 @@ RaceStudio at two independent cursors, every one to the precision displayed.
 
 **The ECU stream** arrives as `)(G` records — 40 values the channel table does
 not describe, four float32 to a record, already in engineering units. All 40 are
-named from the ECU page, by CAN-channel id: **3 confirmed** on two cursors each
-(RPM, Throttle1, Lambda1), **12 probable** where the observed range agrees with
-the measurement, and **25 candidates** — channels the ECU is enabled to send that
+named from the ECU page, by CAN-channel id: **4 confirmed**
+(RPM, Throttle1, Lambda1, Baro), **11 probable** where the observed range agrees
+with the measurement, and **25 candidates** — channels the ECU is enabled to send that
 nothing feeds. 24 of those hold one constant all session and a constant cannot
 corroborate its own name; the 25th, DTPS, varies but is a bare number with no
 unit to check it against. All are labelled accordingly rather than asserted.
 
-`Baro` moved from candidate to probable on 19 Aug 2026 without a cursor match,
-which is worth saying plainly: it earned it from shape. Its trace repeats with
-lap position more exactly than RPM does, which is what altitude does and driver
-inputs do not, and its scale is a factor of ten off bar — ×0.1 gives 95-96 kPa.
+`Baro` went candidate → probable → confirmed in one day, and by two different
+routes, which is worth keeping visible. It became probable on shape alone: its
+trace repeats with lap position more exactly than RPM does (r = +0.97 against
++0.71), which is what altitude does and driver inputs do not. It became
+confirmed when the log's own GPS was decoded and could be asked. Altitude spans
+46.8 m across the circuit, and Baro falls as altitude rises at 12.19 Pa/m under
+the ×0.1-bar reading, where the standard atmosphere near 440 m gives 11.9 — 2.4%
+apart, two unrelated sensors, nothing fitted. That settles the scale as well as
+the name: any other factor would scale the measured lapse rate by the same
+factor, and none of them lands on the atmosphere.
+
+The open question this closes was "check the implied elevation swing against
+Watkins Glen". It was answered from inside the file instead, by a receiver that
+was in the log the whole time.
 
 **Fuel_Pressure arrives at half rate** — 3,245 samples where each of the other
 three analogue inputs has 6,340 — so the fuel-pressure check reports itself too
