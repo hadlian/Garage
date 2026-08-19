@@ -57,7 +57,9 @@
 > `source/`, and a difference is proof of provenance in a way a report is not.
 >
 > Package identity, for whoever picks this up: firmware GPRP Pro (M150) 01.06.0552,
-> `VehicleId` T1, `Comment` "FRANK M3 S54", state *Matched ECU*, **ECU serial 25631**,
+> `VehicleId` T1, a `Comment` naming the owner and the engine (exact string in
+> `ecu/resources.json` — not reproduced on a public page), state *Matched ECU*,
+> **ECU serial 25631**,
 > imported into that M1 Tune installation 25 Jul 2026. Worth confirming the M150 in the
 > car is serial 25631.
 >
@@ -72,7 +74,7 @@
 **Sources**
 - M1 Tune Input/Output Resources — Engine tab and Vehicle tab (screenshots, partial: see §6)
 - `Ravin M3.pdf` — RMod Wiring & Fabrication engine harness pinout, REV 01, 1/18/26 (E46 / **S52** / M150 / AiM PDM32 / paddle shift / sequential)
-- `GPRP Pro M150 01.06.0552 July 2022 T1 FRANK M3 S54.m1pkgarchive` — internal strings include **"GPRP Pro - Generic 4 Cyl Start File - Non Turbo"**
+- `GPRP Pro (M150) [01.06.0552, July 2022] T1 - M3 S54.m1pkg-archive` — internal strings include **"GPRP Pro - Generic 4 Cyl Start File - Non Turbo"**
 
 ---
 

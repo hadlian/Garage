@@ -62,7 +62,32 @@ def display_name(devices, filename):
     for dev in (devices or {}).values():
         if dev.get("file") == filename and dev.get("display"):
             return dev["display"]
+        shown = (dev.get("display_files") or {}).get(filename)
+        if shown:
+            return shown
     return filename
+
+
+def relabel(text, devices):
+    """The same overrides applied to free text.
+
+    Evidence strings name the files they were won from -- "byte-identical to
+    Frank.e35", "99.2% identical to Z4 config 12_19_25test.e35" -- and that
+    naming is the evidence, so it cannot be dropped. But a filename in a
+    sentence is still a filename on a public page, and display_name only
+    reaches values a renderer prints on their own.
+
+    Longest name first, so a file whose name contains another's is not half
+    replaced.
+    """
+    pairs = []
+    for dev in (devices or {}).values():
+        if dev.get("file") and dev.get("display"):
+            pairs.append((dev["file"], dev["display"]))
+        pairs += list((dev.get("display_files") or {}).items())
+    for raw, shown in sorted(pairs, key=lambda kv: -len(kv[0])):
+        text = text.replace(raw, shown)
+    return text
 
 
 def parse_provenance(s, default=("entered", "candidate")):

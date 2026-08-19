@@ -18,9 +18,12 @@ The .md files stay the source of truth. Some are themselves generated from
 formats/*.json — this renders whatever is current, so run it after
 schematic/build.py when the maps changed.
 """
-import pathlib, sys
+import json
+import pathlib
+import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import model
 from render.md import CSS, body, title_of
 from render.page import document
 from render.style import stylesheet
@@ -52,13 +55,22 @@ def build(docs):
             links[p.name] = "index.html"
         else:
             links[p.name] = p.stem + ".html"
+    # A doc may name a source file that the car's manifest says should be
+    # PRINTED under a different label — an export named after a person, say.
+    # Applied here so an author writes the real filename, which is what makes
+    # the evidence checkable, and the published page shows the label. Any car
+    # without an override is unaffected: relabel with no pairs is identity.
+    car_json = docs.parent / "car.json"
+    devices = (json.loads(car_json.read_text(encoding="utf-8")).get("devices")
+               if car_json.exists() else None)
+
     css = stylesheet("", "", CSS)
     written = []
     for p in mds:
         if p.name in purpose_built:
             print(f"skipped {p.name} — {p.stem}.html is built by its own tool")
             continue
-        md = p.read_text(encoding="utf-8")
+        md = model.relabel(p.read_text(encoding="utf-8"), devices)
         out_name = links[p.name]
         nav = "" if out_name == "index.html" else \
             '<p class="meta"><a href="index.html">&larr; all docs</a></p>'

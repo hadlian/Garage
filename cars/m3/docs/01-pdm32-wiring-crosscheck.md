@@ -25,7 +25,7 @@
 - `M3 PDM32.zconf2` — AiM PDM32 config (RaceStudio, extracted XML/CFF)
 - `Ravin M3 PDM32 layout.xlsx` — pin layout spreadsheet (Google Drive)
 - `E46 M3 Ravin.pdf` — 4-sheet schematic (PDM32 pinout, channels, keypad, SmartyCam)
-- `GPRP Pro M150 ... FRANK M3 S54.m1pkgarchive` — MoTeC M1 package (metadata only; calibration is encrypted, per-pin ECU assignments not extractable)
+- `GPRP Pro (M150) [01.06.0552, July 2022] T1 - M3 S54.m1pkg-archive` — MoTeC M1 package (metadata only; calibration is encrypted, per-pin ECU assignments not extractable)
 
 The PDM32 config's internal hardware tags (HP/MP/LP/HBP short names) were decoded, so every enabled output below is matched to its physical pin using the official pinout on sheet 2 of the PDF. B = Black 35-pin, G = Grey 35-pin.
 
@@ -99,7 +99,7 @@ Keypad mapping in config: K1 IGNITION, K2 Start, K3 Power Steering, K4 Wiper (3-
 
 ## 3. M150 side
 
-The M1 package identifies as **GPRP Pro (M150) [01.06.0552, July 2022] T1, FRANK M3 S54** — its calibration (including ECU pin assignments) is encrypted and can't be read outside MoTeC Tune. *(Still true as of 14 Aug 2026, and now confirmed from the other side: the 15.7 MB TuneConfig gives 140 IO resource parameters a real address — `<Address Base="0" Offset="0x…"/>` — and a decode attempt found nothing at any of them in the readable payloads. The values are in the encrypted section `formats/m1pkg_map.json` documents. M1 Tune decrypts its own format, so it will display these bindings from the package alone; see `03` for why that matters.)* The "M150 M3" sheet currently has empty Function columns for all A/B/C/D connector pins, so there is no ECU-side wiring documentation to cross-check yet. Recommend filling in at least: injectors/coils (S54 = 6 cyl), CAN1 to PDM, sensor inputs in use, and the legacy "Power/Sensor Connector" sheets marked as superseded to avoid confusion.
+The M1 package identifies as **GPRP Pro (M150) [01.06.0552, July 2022]**, VehicleId **T1**, with a `Comment` naming the owner and the engine (the exact string is in `ecu/resources.json`; it is not reproduced here because these pages are public) — its calibration (including ECU pin assignments) is encrypted and can't be read outside MoTeC Tune. *(Still true as of 14 Aug 2026, and now confirmed from the other side: the 15.7 MB TuneConfig gives 140 IO resource parameters a real address — `<Address Base="0" Offset="0x…"/>` — and a decode attempt found nothing at any of them in the readable payloads. The values are in the encrypted section `formats/m1pkg_map.json` documents. M1 Tune decrypts its own format, so it will display these bindings from the package alone; see `03` for why that matters.)* The "M150 M3" sheet currently has empty Function columns for all A/B/C/D connector pins, so there is no ECU-side wiring documentation to cross-check yet. Recommend filling in at least: injectors/coils (S54 = 6 cyl), CAN1 to PDM, sensor inputs in use, and the legacy "Power/Sensor Connector" sheets marked as superseded to avoid confusion.
 
 ---
 

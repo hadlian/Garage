@@ -727,6 +727,63 @@ def site_name_leaks(root=None, cars=None):
     return out
 
 
+def display_override_leaks(root=None, cars=None):
+    """[(car, hidden, page)] where an override's own reason for existing leaks.
+
+    A `display` in car.json says: do not print this filename. It works by every
+    renderer asking model.display_name -- and a renderer that forgets, a doc
+    that writes the name out by hand, or an evidence string quoting it, all
+    walk straight past. Each of those actually happened here on 19 Aug 2026,
+    which is why the enforcement is separate from the mechanism.
+
+    What it looks for is derived, not configured: the word tokens that are in a
+    file's real name and NOT in its display name are precisely what the
+    override removes, so those are what must not appear. No list of people's
+    names is kept anywhere -- a check that had to be fed them would be
+    maintained by whoever is most likely to forget, and would store the very
+    thing it exists to keep off the site.
+
+    Case-insensitive, because a name is a name whatever its capitalisation. On
+    this repo that is the difference between catching "FRANK M3 S54" only and
+    also catching the tune called Frank.e35, which is 20 more occurrences
+    across three pages.
+    """
+    root = pathlib.Path(root) if root else ROOT
+    words = lambda t: set(re.findall(r"[A-Za-z0-9]+", t.lower()))
+
+    # token -> the cars whose override removes it. Collected across every car
+    # first so the pages are read once, and so one page carrying one word is
+    # one finding rather than one per car that happens to hide the same word.
+    hidden = {}
+    for car in (cars if cars is not None else discover_cars()):
+        for dev in (_manifest(car).get("devices") or {}).values():
+            pairs = []
+            if dev.get("file") and dev.get("display"):
+                pairs.append((dev["file"], dev["display"]))
+            pairs += list((dev.get("display_files") or {}).items())
+            for raw, shown in pairs:
+                for w in words(raw) - words(shown):
+                    # Tokens under three characters are not enforceable: "a"
+                    # and "of" appear on every page ever written, and a gate
+                    # that fires on all of them gets switched off. The cost is
+                    # honest -- an override that removes only a very short word
+                    # is not checked -- and it is not the case this exists for.
+                    if len(w) >= 3:
+                        hidden.setdefault(w, set()).add(car.name)
+    if not hidden:
+        return []
+
+    out = []
+    for pat in SITE_PATTERNS:
+        for f in sorted(root.glob(pat)):
+            low = f.read_text(encoding="utf-8", errors="replace").lower()
+            for w in sorted(hidden):
+                if re.search(rf"\b{re.escape(w)}\b", low):
+                    out.append((",".join(sorted(hidden[w])), w,
+                                f.relative_to(root)))
+    return out
+
+
 def cmd_publish(to=None):
     dirt = sorted(l for l in porcelain() if not l.startswith("??"))
     if dirt:
@@ -746,6 +803,19 @@ def cmd_publish(to=None):
             + "a person. To fix: rename the file in logs/, set the 'file' field in" + chr(10)
             + "logs/index.json to match (sha256 is unchanged, so nothing else" + chr(10)
             + "moves), rebuild, and commit.")
+
+    hidden = display_override_leaks()
+    if hidden:
+        lines = [f"  {car}: {word!r} in {page}" for car, word, page in hidden]
+        raise SystemExit(
+            "publish refuses: a display override is not holding." + chr(10)
+            + chr(10).join(lines) + chr(10) + chr(10)
+            + "car.json declares a display name for these files so that what is" + chr(10)
+            + "printed does not carry what the real filename carries - and the" + chr(10)
+            + "words above are exactly what the override removes, yet they are on" + chr(10)
+            + "a page staged for the PUBLIC site. Either a renderer is printing" + chr(10)
+            + "the raw filename instead of asking model.display_name, or a doc" + chr(10)
+            + "writes it out by hand. Fix the renderer, not the override.")
 
     print("-- proving the tree rebuilds clean", flush=True)
     cmd_build(discover_cars(), check=True)

@@ -23,7 +23,7 @@ on names and whole-file byte distance — stated where it matters.
 Two eras, joined in the middle, plus two files that are not this car's:
 
 ```
-2016-dyno ──> QRWTune (= Frank, same bytes renamed) ──> QRW23 ──> QRW23-after
+2016-dyno ──> QRWTune (= the owner-named tune, same bytes renamed) ──> QRW23 ──> QRW23-after
                                                                       │
                                                         ~424 bytes    ▼
               Stroker404 <── 2_1_25 ──> 2_1_25test ──> LambdaChange <──> 12_19_25test
@@ -31,7 +31,7 @@ Two eras, joined in the middle, plus two files that are not this car's:
 ```
 
 Foreign: `Mike Behrman...4.0` (different engine, different axes) and factory
-`Start.e35`. Frank is the owner, not a car — `Frank.e35` is `Z4QRWTune.e35`
+`Start.e35`. That tune is named after the owner, not after a car — `Frank.e35` is `Z4QRWTune.e35`
 with nine bytes of name changed.
 
 ## The one-line history

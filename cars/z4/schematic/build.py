@@ -42,6 +42,7 @@ sys.path.insert(0, str(GARAGE))
 # The parsers are keyed to formats, not to this car, and live at the root. This
 # file is now what remains once they are taken out: the house style, and the
 # things that are true of the Z4 in particular.
+import model
 from render import palette
 from render.page import document
 from render.style import stylesheet
@@ -55,11 +56,36 @@ DOCS = ROOT / "docs"
 # the root, so the next car with one of these devices inherits every controlled
 # edit already paid for.
 FORMATS = GARAGE / "formats"
+# Read before the narratives below, because they are relabelled as they load
+# and the labels are the CAR's fact. car.json is read again further down for
+# the device table; this is the same file and deliberately not cached, so
+# there is one source of truth and no order dependency to get wrong later.
+_DEVICES = json.loads((ROOT / "car.json").read_text(encoding="utf-8"))["devices"]
 # Prose about a FORMAT belongs with the evidence for it, not in a renderer.
 # A paragraph written when something was true does not re-check itself when the
 # facts move, and this repo has been bitten by that three times.
+def _relabel_all(o):
+    """Apply the car's display overrides through a loaded structure.
+
+    Offset maps describe formats and name the files their evidence was won
+    from, which is exactly what makes the evidence checkable — and also puts a
+    source filename into a public page. The file keeps its name; only what is
+    printed changes. Done at the load points so nothing downstream has to
+    remember, and applied to keys as well as values because a map keyed by
+    filename renders its keys.
+    """
+    if isinstance(o, str):
+        return model.relabel(o, _DEVICES)
+    if isinstance(o, list):
+        return [_relabel_all(x) for x in o]
+    if isinstance(o, dict):
+        return {_relabel_all(k): _relabel_all(v) for k, v in o.items()}
+    return o
+
+
 def _narrative(name):
-    return json.loads((FORMATS / name).read_text(encoding="utf-8"))["narrative"]
+    return _relabel_all(
+        json.loads((FORMATS / name).read_text(encoding="utf-8"))["narrative"])
 
 
 PDM_NARR = _narrative("pdm_operators.json")
@@ -172,7 +198,8 @@ def load_maps():
         p = FORMATS / fn
         if p.exists():
             try:
-                out.append((fn, label, json.loads(p.read_text(encoding="utf-8")), mdname))
+                out.append((fn, label, _relabel_all(
+                    json.loads(p.read_text(encoding="utf-8"))), mdname))
             except ValueError:
                 pass
     return out
@@ -639,7 +666,8 @@ def build(date_str=None, out=None):
         return "sets " + ", ".join(str(i) for i, s in enumerate(p["sets"]) if s)
 
     peer_rows = "".join(
-        f'<tr><td>{esc(p["file"])}</td><td class=n>{p["n"] or "—"}</td>'
+        f'<tr><td>{esc(model.display_name(_DEVICES, p["file"]))}</td>'
+        f'<td class=n>{p["n"] or "—"}</td>'
         f'<td class=m>{peer_note(p)}</td></tr>'
         for p in peers)
     # How this file's sets relate to a shorter sibling's. Set-aware on purpose:
@@ -662,7 +690,7 @@ def build(date_str=None, out=None):
                  for i, j in sorted(moved)]
         bits += [f'set {j} ({len(mine_sets[j])} entries) is new'
                  for j in sorted(added)]
-        rel = (f'Against <code>{esc(p["file"])}</code>: ' + "; ".join(bits) +
+        rel = (f'Against <code>{esc(model.display_name(_DEVICES, p["file"]))}</code>: ' + "; ".join(bits) +
                '. Read as one flat list that looks like a plain append, which is '
                'what the set boundaries correct.')
         break

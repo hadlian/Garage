@@ -11,7 +11,12 @@
   "log_markers": {
     "about": "Channel names that identify a log as this car's. Taken from a real MoTeC log rather than from a config: a .ld off this car carries PDM Output/Input channels because its PDM is a MoTeC one, which the M3's is not.",
     "provenance": "parsed/confirmed",
-    "names": ["PDM Output", "PDM Input", "PDM Total Current", "PDM Temp"],
+    "names": [
+      "PDM Output",
+      "PDM Input",
+      "PDM Total Current",
+      "PDM Temp"
+    ],
     "note": "These are device-family markers, not this car's own wiring, so they say 'a car with a MoTeC PDM' rather than 'this car'. Good enough to separate the two cars here; it would not separate two MoTeC-PDM cars from each other."
   },
   "devices": {
@@ -36,7 +41,11 @@
       "file": "Z4 config 12_19_25test.e35",
       "reflects": "as-exported",
       "siblings": "m800-tunes",
-      "note": "A test save. Its custom data sets are a datalogging session rather than how the car normally runs; nothing else depends on that. The IO reads the same in every Z4 tune from 2021 to 2025. If a different file is the one flashed to the car, change it here and say so in the commit message with the date."
+      "note": "A test save. Its custom data sets are a datalogging session rather than how the car normally runs; nothing else depends on that. The IO reads the same in every Z4 tune from 2021 to 2025. If a different file is the one flashed to the car, change it here and say so in the commit message with the date.",
+      "display_files": {
+        "Frank.e35": "owner-named.e35"
+      },
+      "display_why": "One tune under siblings is named after the owner. The file is NOT renamed - CONVENTIONS.md keeps source/ as the record of what was true before, and every diff and evidence string points at the real name - but these pages are public, so what they PRINT is the label. The evidence is unchanged: which file a byte was compared against is still stated, under a name that says what it is rather than whose it is. See model.display_name and model.relabel."
     }
   },
   "not_established": "No device here records whether its file matches what is on the hardware. reflects is 'as-exported' for all three because that is all the files support - see CONVENTIONS.md, which asks the commit message to carry the flashing date."

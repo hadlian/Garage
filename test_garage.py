@@ -308,6 +308,40 @@ with tempfile.TemporaryDirectory() as td:
     page.write_text("<p>latest e90_sebring_2026-09-01.ld</p>", encoding="utf-8")
     check("a car-named log printed on a page is not a leak", leaks(), [])
 
+    # ---- the display-override gate. A `display` in car.json says "do not print
+    # this filename"; it works only while every renderer asks. What must not
+    # appear is DERIVED, not configured: the word tokens in the real name that
+    # the display name drops. No list of people's names is kept anywhere.
+    dev = {"ecu": {"file": "Pkg T1 , A PERSON.m1pkg-archive",
+                   "display": "Pkg T1 - M3.m1pkg-archive"}}
+    manifest_before = (car / "car.json").read_text(encoding="utf-8")
+    (car / "car.json").write_text(json.dumps({"car": "E90", "devices": dev}, indent=2),
+                                  encoding="utf-8")
+
+    def hidden():
+        return garage.display_override_leaks(root=td, cars=[car])
+
+    page.write_text("<p>Read from Pkg T1 - M3.m1pkg-archive</p>", encoding="utf-8")
+    check("the display name itself is not a leak", hidden(), [])
+    page.write_text("<p>Read from Pkg T1 , A PERSON.m1pkg-archive</p>", encoding="utf-8")
+    found = hidden()
+    check("a renderer printing the raw filename is caught",
+          [(c, w) for c, w, _ in found], [("e90", "person")])
+    check("...and the page is named", found[0][2].as_posix(),
+          "cars/e90/schematic/e90_schematic.html")
+    page.write_text("<p>the owner is A PERSON, mentioned in prose</p>", encoding="utf-8")
+    check("prose naming the hidden word is caught too, not just the filename",
+          [w for _, w, _ in hidden()], ["person"])
+    # Matching is case-insensitive and on whole words: a name is a name however
+    # it is capitalised, and "personal" is not "person".
+    page.write_text("<p>a personal note about persons</p>", encoding="utf-8")
+    check("a longer word that merely contains it is not a leak", hidden(), [])
+    # A token under three characters is deliberately not enforced: "a" is on
+    # every page ever written, and a gate that fires constantly gets ignored.
+    check("very short tokens are not enforced, so 'a' raises nothing",
+          [w for _, w, _ in hidden() if len(w) < 3], [])
+    (car / "car.json").write_text(manifest_before, encoding="utf-8")
+
     cat["logs"][0]["file"] = "session1.ld"        # the checks below expect it back
     (car / "logs" / "index.json").write_text(json.dumps(cat, indent=2) + chr(10),
                                              encoding="utf-8")
