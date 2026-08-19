@@ -1,84 +1,101 @@
 {
-  "format": "AiM RaceStudio 3 logged data — .xrk",
-  "tool": "AiM Race Studio 3",
-  "about": [
-    "What has been located inside the .xrk, and the evidence for each entry.",
-    "The reader is parsers/aim_xrk.py. Structural work adapted from the",
-    "reverse-engineered reader in hadlian/DSSS-Driver-Coach; the corrections and",
-    "the evidence below are this repo's.",
-    "The container is the same <hXXXX size flags> record grammar aim_zconf.py",
-    "reads inside a .zconf2 — same vendor, same idea — so the header side needed",
-    "no guessing."
-  ],
-  "status_meaning": {
-    "confirmed": "demonstrated on a real file by something that could have failed",
-    "probable": "consistent with everything seen, not yet forced",
-    "candidate": "inferred from position or shape alone — do not build on it"
+ "format": "AiM RaceStudio 3 logged data — .xrk",
+ "tool": "AiM Race Studio 3",
+ "about": [
+  "What has been located inside the .xrk, and the evidence for each entry.",
+  "The reader is parsers/aim_xrk.py. Structural work adapted from the",
+  "reverse-engineered reader in hadlian/DSSS-Driver-Coach; the corrections and",
+  "the evidence below are this repo's.",
+  "The container is the same <hXXXX size flags> record grammar aim_zconf.py",
+  "reads inside a .zconf2 — same vendor, same idea — so the header side needed",
+  "no guessing."
+ ],
+ "status_meaning": {
+  "confirmed": "demonstrated on a real file by something that could have failed",
+  "probable": "consistent with everything seen, not yet forced",
+  "candidate": "inferred from position or shape alone — do not build on it"
+ },
+ "sample": {
+  "files": 21,
+  "note": "20 distinct .xrk read: one 33 MB dash log (Frank, 204 channels), seven from a 1996 BMW 328 at Watkins Glen, nine SCCA B Spec race files across eight different cars, two Charlie Campbell sessions and one Diane/Mazda at Lime Rock. None is the M3 or the Z4. A 21st arrived 19 Aug 2026 - the E46 Canada MXG log, the first with )(M batch records and the first with a )(G ECU stream. Held outside the repo; logs are never committed."
+ },
+ "record_layouts": {
+  "CHANNEL_BLOCK": {
+   "status": "confirmed",
+   "detail": "<hCHS + 12-byte record header, then 112 bytes. Fields located, all little-endian, offsets from the start of the 112: +0 channel index, +8 group, +16 declared sample count, +20 data type, +24 short name (8 bytes), +32 long name (32), +64 rate in mHz, +72 bytes per sample, +76 unit (12).",
+   "evidence": "Names and units read as text on all 204 channels; rate/1000 gives 1000, 100, 50 and 0 Hz, which match the sample counts over the session's 793 s; bytes-per-sample of 2 and 4 predicts the sample record length correctly (see SAMPLE_RECORD).",
+   "corrected": "Two fields in this block were read wrongly until 19 Aug 2026, and both produced plausible output rather than an error. (1) +64 is the sample PERIOD IN MICROSECONDS, not a rate: the old 'Hz, or mHz once it gets large' rule turned 100000 into 100 Hz for a channel the device logs at 10, and 20000 into 20 Hz for one it logs at 50. It matches the .zconfig's declared rate on every channel the config names, and the delivered rate counted over the session. (2) +76 is NOT a 12-byte unit string - it is four zero bytes and two small numeric codes on every channel, which is why every unit came out empty. The format stores no unit at all; the display unit is a fact about the configuration."
   },
-  "sample": {
-    "files": 20,
-    "note": "20 distinct .xrk read: one 33 MB dash log (Frank, 204 channels), seven from a 1996 BMW 328 at Watkins Glen, nine SCCA B Spec race files across eight different cars, two Charlie Campbell sessions and one Diane/Mazda at Lime Rock. None is the M3 or the Z4. Held outside the repo; logs are never committed."
+  "SAMPLE_RECORD": {
+   "status": "confirmed",
+   "detail": ")(S = tag 3 + timestamp u32 + channel u16 + value, where the VALUE IS AS WIDE AS THE CHANNEL DECLARES — 2 or 4 bytes — so the record is 11 or 13 bytes, not always 13.",
+   "evidence": "Reading u32 for every channel made every 2-byte channel decode to about 673,775,616 = 0x28290000, which is the ')(' of the following record. Using the declared width takes the record count on the sample file from 219,232 to 410,579 and turns 37 digital channels into clean 0/1. Nothing else about the parse changed.",
+   "corrected": "The reference reader advanced 13 bytes always and read u32 always."
   },
-  "record_layouts": {
-    "CHANNEL_BLOCK": {
-      "status": "confirmed",
-      "detail": "<hCHS + 12-byte record header, then 112 bytes. Fields located, all little-endian, offsets from the start of the 112: +0 channel index, +8 group, +16 declared sample count, +20 data type, +24 short name (8 bytes), +32 long name (32), +64 rate in mHz, +72 bytes per sample, +76 unit (12).",
-      "evidence": "Names and units read as text on all 204 channels; rate/1000 gives 1000, 100, 50 and 0 Hz, which match the sample counts over the session's 793 s; bytes-per-sample of 2 and 4 predicts the sample record length correctly (see SAMPLE_RECORD)."
-    },
-    "SAMPLE_RECORD": {
-      "status": "confirmed",
-      "detail": ")(S = tag 3 + timestamp u32 + channel u16 + value, where the VALUE IS AS WIDE AS THE CHANNEL DECLARES — 2 or 4 bytes — so the record is 11 or 13 bytes, not always 13.",
-      "evidence": "Reading u32 for every channel made every 2-byte channel decode to about 673,775,616 = 0x28290000, which is the ')(' of the following record. Using the declared width takes the record count on the sample file from 219,232 to 410,579 and turns 37 digital channels into clean 0/1. Nothing else about the parse changed.",
-      "corrected": "The reference reader advanced 13 bytes always and read u32 always."
-    },
-    "BATCH_RECORD": {
-      "status": "candidate",
-      "detail": ")(M = tag 3 + timestamp u32 + channel u16 + count u16 + count*int16.",
-      "evidence": "None. The sample file contains zero )(M records, so this path is written and never exercised."
-    },
-    "RANGE_PAIR": {
-      "status": "confirmed",
-      "detail": "Two float32 at +104 and +108 of the channel block: a low and a high display/valid limit.",
-      "evidence": "lo < hi on all 204 channels with no exceptions. Where the pair is finite it is legible: LoggerTemp reads -99.9 .. 999.9, a one-decimal temperature range, and External Voltage 0 .. 100000. 188 channels carry ±1e30 and 13 carry 0 .. 1e30, i.e. unbounded."
-    },
-    "IDENTITY_PAIR": {
-      "status": "confirmed",
-      "detail": "float32 at +96 of the channel block is a ZERO-OFFSET calibration, subtracted from the raw sample. float32 at +100 is 1.0 in every channel of every file and its meaning remains unproven.",
-      "evidence": "Across 20 files and 692 channels, +96 is 0.0 for 686 of them. The six exceptions are all in one file and are exactly the inertial set — InlineAcc, LateralAcc, VerticalAcc, RollRate, PitchRate, YawRate — carrying -0.326, -0.174, -0.067 (g) and -1.103, 7.091, 0.176 (deg/s). Those are the magnitudes and the channels a stationary zero calibration produces, and the magnetometer, which calibrates differently, is excluded. +100 is 1.0 on all 692, so nothing distinguishes a gain that happens to be unity from a constant that means something else.",
-      "corrected": "Previously recorded here as a candidate offset/scale pair inferred from position alone, on one file where both were identity. A second file settled the offset and left the gain exactly as unproven as it was."
-    }
+  "BATCH_RECORD": {
+   "status": "confirmed",
+   "detail": ")(M = tag 3 + timestamp u32 + channel u16 + count u16 + count*int16.",
+   "evidence": "Written from the reference and unexercised until 19 Aug 2026, when a log with 18,157 of them arrived. It reads clean: every record is count=10, the next record starts exactly 11 + 2*count bytes on for 14,987 of them, and the six channels that arrive only this way (InlineAcc, LateralAcc, VerticalAcc, RollRate, PitchRate, YawRate) are precisely the six the configuration declares at 50 Hz.",
+   "corrected": "The status was 'candidate' with evidence 'None' - honestly, and it was the honesty that made it cheap to promote when a file finally had them."
   },
-  "metadata_blocks": {
-    "status": "confirmed",
-    "finding": "A .xrk can carry more than one session-metadata block, and the first is not necessarily the session the file is named for.",
-    "evidence": "The sample file has two. At 0x0082xx: <hRCR 'Jim Keown', <hVEH '111', <hNDV 'Sabine M2 TBR S', <hVTY 'Race'. At 0x1fb46xx: <hRCR 'Frank McCleneghen', <hVEH '49', <hVTY 'Generic testing', <hCMP 'BMWCCA'. The filename is 'Frank McCleneghen_49_RA GP_Generic testing_a_1717.xrk' — the second.",
-    "consequence": "Taking the first hit per tag, which both earlier readers did, attributes the log to the wrong driver and the wrong car. parsers/aim_xrk.py returns every block in file order and uses the filename as the tie-breaker; it never silently picks. This is the same failure cars/z4/source/README.md already records from a different direction."
+  "RANGE_PAIR": {
+   "status": "confirmed",
+   "detail": "Two float32 at +104 and +108 of the channel block: a low and a high display/valid limit.",
+   "evidence": "lo < hi on all 204 channels with no exceptions. Where the pair is finite it is legible: LoggerTemp reads -99.9 .. 999.9, a one-decimal temperature range, and External Voltage 0 .. 100000. 188 channels carry ±1e30 and 13 carry 0 .. 1e30, i.e. unbounded."
   },
-  "does_not_contain": {
-    "status": "confirmed",
-    "finding": "No per-channel scale factor that turns a raw count into an engineering value. The file carries a zero-offset and a limit pair, and no divisor.",
-    "evidence": "Checked across 20 files from a dozen different cars and several logger generations: the only candidate gain (+100) is 1.0 on all 692 channels without exception.",
-    "consequence": "Scaling follows the channel TYPE and is fixed in AiM's firmware, not stored per file. It is therefore recoverable empirically from channels whose true value is known — and because the same short name means the same thing across cars, one divisor serves every file. parsers/aim_xrk.SCALE holds the confirmed ones and states the evidence per entry; everything else comes back as raw counts and says so."
+  "IDENTITY_PAIR": {
+   "status": "confirmed",
+   "detail": "float32 at +96 of the channel block is a ZERO-OFFSET calibration, subtracted from the raw sample. float32 at +100 is 1.0 in every channel of every file and its meaning remains unproven.",
+   "evidence": "Across 20 files and 692 channels, +96 is 0.0 for 686 of them. The six exceptions are all in one file and are exactly the inertial set — InlineAcc, LateralAcc, VerticalAcc, RollRate, PitchRate, YawRate — carrying -0.326, -0.174, -0.067 (g) and -1.103, 7.091, 0.176 (deg/s). Those are the magnitudes and the channels a stationary zero calibration produces, and the magnetometer, which calibrates differently, is excluded. +100 is 1.0 on all 692, so nothing distinguishes a gain that happens to be unity from a constant that means something else.",
+   "corrected": "Previously recorded here as a candidate offset/scale pair inferred from position alone, on one file where both were identity. A second file settled the offset and left the gain exactly as unproven as it was."
   },
-  "open_questions": [
-    "What the float32 at +100 is. It is 1.0 on all 692 channels across 20 files, so it is invisible until a file uses it. A gain left at unity is the obvious reading and is not evidence.",
-    "Divisors for every channel other than VBat and IBat. Tlog is the nearest: one file, median 20,334, which is 20.3 C at /1000 and 10.2 C at /2000 — plausible either way, so it stays out of SCALE until a second file or a known reading decides it.",
-    "The small integers at +68 and +88 of the channel block, which increase with channel index and differ between analogue and digital channels. If either is the measure-type id, it would key the divisor table properly instead of the short name.",
-    "GPS payload scaling is carried over from the reference reader unchanged and has never been checked against a known position.",
-    "Whether )(M batch records appear in files from other AiM loggers — none of the 20 contains one."
-  ],
-  "scaling_recovered": {
-    "status": "confirmed",
-    "VBat": {
-      "divisor": 2000,
-      "unit": "V",
-      "evidence": "20 files: /2000 gives 12.78-14.71 V and the spread is bimodal in exactly the way it should be — the nine B Spec race files sit at 12.78 (engine not charging) and the other eleven at 14.68-14.71 (alternator on). Two unrelated cars, Frank's and Diane's, land at 14.701 and 14.684. /1000 would give 25-29 V."
-    },
-    "IBat": {
-      "divisor": 2000,
-      "unit": "V",
-      "evidence": "19 files: /2000 gives 13.77-13.84 V with almost no variation between cars, which is what a logger's own internal supply should look like."
-    },
-    "method": "Pick a channel whose true value is known on physical grounds, take its median across every available file, and require the candidate divisor to produce a believable range in ALL of them. A divisor that only works on one file is the one-anchor mistake this repo has made before."
+  "STREAM_RECORD": {
+   "status": "confirmed",
+   "detail": ")(G = tag 3 + timestamp u32 + group u16 + FOUR float32, fixed 25 bytes. An ECU stream. Values are in ENGINEERING UNITS already, unlike )(S.",
+   "evidence": "66,246 records on the MXG log. A fixed 25-byte stride lands on another record 55,810 times. Ten group ids (100-109) x 4 slots = 40 series, which is exactly the 40 channels the table declares as 4-byte 100 Hz ECU channels and which never appear in a )(S or )(M - nothing is left over on either side. Timestamps are monotonic and give 10.5 Hz per group. Reading the four float32 gives 0.839 where RaceStudio 3 shows Lambda1 0.84 at the same cursor, with no scaling applied.",
+   "why_it_was_missed": "Skipping )(G does not look like a bug: the channels are all in the channel table, so they are reported as declared-but-empty rather than as missing. An engine log read as having no engine data, and that was written up as a fault on the car. The screenshot of RaceStudio drawing the same file is what corrected it.",
+   "open_question": "Which (group, slot) is which channel. NOT positional into the channel table: RPM is table position 0 and stream (100,0), but Throttle1 is table position 9 and arrives at stream position 7, and Lambda1 is table position 18 and arrives at 17. No constant offset and no densely-packed-subset rule fits all three. Four positions are named from a RaceStudio screenshot (see parsers/aim_xrk.py STREAM_CHANNELS) and marked probable; 36 are returned unnamed. A second .xrk from a different ECU stream is what would settle whether the positions belong to the format or to this car's stream configuration."
+  },
+  "VALUE_TYPE": {
+   "status": "confirmed",
+   "offset": "+20 of the 112-byte channel block",
+   "detail": "dtype. 20 = IEEE 754 binary16 (half-precision float), in SI BASE UNITS - mV, bar, degrees C, g. 1 = digital 0/1, and must stay an integer. Not a scaled integer in either case: there is no divisor and none is needed.",
+   "evidence": "Six anchors at one cursor on a RaceStudio 3 screenshot, decoded with no free parameters and standard unit conversions: Oil_Temp 89.94 C = 193.89 F against a displayed 193.9; Fuel_Pressure 5.2266 bar = 75.81 psi against 75.84; External Voltage 13216 mV against 13.2 V; Water_Temp 79.0 C = 174.2 F against 173.8; LoggerTemp 37.69 C = 99.8 F against 99; Oil_Pressure 3.17 bar = 46.0 psi against 46.9. Independently corroborated by the six inertial channels, which arrive only in )(M batches and read as -1.5 to +1.6 g lateral and -1.1 to +0.5 g inline - a race car - where as int16 they were tens of thousands of counts.",
+   "corrected": "The parser called every analogue channel a raw count and the module docstring listed the missing scale as its main open question. It was never a scale. SCALE's VBat and IBat divisors were fitted to these very bytes read as int16 - /2000 on 0x7275 gives 14.65 V, which is a believable battery voltage and is wrong. scaled() now refuses to apply a divisor to a binary16 channel.",
+   "cross_check": "The units agree with the .zconfig's alarm thresholds, reached independently from a different file by a different code path: the config stores 'Battery < 12000' (mV) and 'Oil Temp > 121.111' (C = 250 F). Two devices, one conclusion - which is what promoted the storage-unit finding in parsers/aim_zconf.py from probable to confirmed."
   }
+ },
+ "metadata_blocks": {
+  "status": "confirmed",
+  "finding": "A .xrk can carry more than one session-metadata block, and the first is not necessarily the session the file is named for.",
+  "evidence": "The sample file has two. At 0x0082xx: <hRCR 'Jim Keown', <hVEH '111', <hNDV 'Sabine M2 TBR S', <hVTY 'Race'. At 0x1fb46xx: <hRCR 'Frank McCleneghen', <hVEH '49', <hVTY 'Generic testing', <hCMP 'BMWCCA'. The filename is 'Frank McCleneghen_49_RA GP_Generic testing_a_1717.xrk' — the second.",
+  "consequence": "Taking the first hit per tag, which both earlier readers did, attributes the log to the wrong driver and the wrong car. parsers/aim_xrk.py returns every block in file order and uses the filename as the tie-breaker; it never silently picks. This is the same failure cars/z4/source/README.md already records from a different direction."
+ },
+ "does_not_contain": {
+  "status": "confirmed",
+  "finding": "No per-channel scale factor that turns a raw count into an engineering value. The file carries a zero-offset and a limit pair, and no divisor.",
+  "evidence": "Checked across 20 files from a dozen different cars and several logger generations: the only candidate gain (+100) is 1.0 on all 692 channels without exception.",
+  "consequence": "Scaling follows the channel TYPE and is fixed in AiM's firmware, not stored per file. It is therefore recoverable empirically from channels whose true value is known — and because the same short name means the same thing across cars, one divisor serves every file. parsers/aim_xrk.SCALE holds the confirmed ones and states the evidence per entry; everything else comes back as raw counts and says so."
+ },
+ "open_questions": [
+  "What the float32 at +100 is. It is 1.0 on all 692 channels across 20 files, so it is invisible until a file uses it. A gain left at unity is the obvious reading and is not evidence.",
+  "Divisors for every channel other than VBat and IBat. Tlog is the nearest: one file, median 20,334, which is 20.3 C at /1000 and 10.2 C at /2000 — plausible either way, so it stays out of SCALE until a second file or a known reading decides it.",
+  "The small integers at +68 and +88 of the channel block, which increase with channel index and differ between analogue and digital channels. If either is the measure-type id, it would key the divisor table properly instead of the short name.",
+  "GPS payload scaling is carried over from the reference reader unchanged and has never been checked against a known position.",
+  "Whether )(M batch records appear in files from other AiM loggers — none of the 20 contains one."
+ ],
+ "scaling_recovered": {
+  "status": "confirmed",
+  "VBat": {
+   "divisor": 2000,
+   "unit": "V",
+   "evidence": "20 files: /2000 gives 12.78-14.71 V and the spread is bimodal in exactly the way it should be — the nine B Spec race files sit at 12.78 (engine not charging) and the other eleven at 14.68-14.71 (alternator on). Two unrelated cars, Frank's and Diane's, land at 14.701 and 14.684. /1000 would give 25-29 V."
+  },
+  "IBat": {
+   "divisor": 2000,
+   "unit": "V",
+   "evidence": "19 files: /2000 gives 13.77-13.84 V with almost no variation between cars, which is what a logger's own internal supply should look like."
+  },
+  "method": "Pick a channel whose true value is known on physical grounds, take its median across every available file, and require the candidate divisor to produce a believable range in ALL of them. A divisor that only works on one file is the one-anchor mistake this repo has made before."
+ }
 }

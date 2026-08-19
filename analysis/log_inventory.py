@@ -59,8 +59,37 @@ def read_channels(path):
     if fmt == "aim_xrk":
         log = aim_xrk.parse_log(path)
         got = aim_xrk.samples(data, log)
-        return log, [(c["name"] or c["short"], c["unit"], c["freq"],
-                      got.get(c["index"], [])) for c in log["channels"]]
+        # Measured, not declared — see aim_xrk.measured_rates. The declared
+        # period is right about what the device was configured to do and wrong
+        # about what this file holds, and every rate gate below is a question
+        # about the file.
+        hz = aim_xrk.measured_rates(data, log)
+        rows = [(c["name"] or c["short"], c["unit"],
+                 hz.get(c["index"], c["freq"]), got.get(c["index"], []))
+                for c in log["channels"]]
+        # The ECU stream lives in )(G records, which the channel table does not
+        # describe: RPM, Lambda1 and Throttle1 are all declared as ordinary
+        # channels and none of them ever appears in a )(S. Reading only the
+        # table reported an engine log as having no engine in it. A named
+        # stream series REPLACES the empty table row of the same name rather
+        # than sitting beside it, so a check cannot see two RPMs and pick one.
+        for st in aim_xrk.stream(data):
+            row = (st["name"], st["unit"], st["freq"], st["values"])
+            # Replace a table row that carries nothing usable, not only an
+            # empty one: this device also declares a flat "Oil Pressure" (the
+            # alarm channel, 302 identical samples), and leaving both under one
+            # name made the useless copy mask the real series - the check
+            # reported "present but never changes" while 6,611 varying samples
+            # sat in the same log.
+            def dead(vals):
+                return not vals or len(set(vals)) <= 1
+            at = next((i for i, r in enumerate(rows)
+                       if r[0] == st["name"] and dead(r[3])), None)
+            if at is not None and st["named"]:
+                rows[at] = row
+            elif st["named"] or any(v != st["values"][0] for v in st["values"]):
+                rows.append(row)
+        return log, rows
     raise SystemExit(
         f"no log reader for {path.name} — the inventory reads "
         f"{', '.join(sorted(e for f in ('motec_ld', 'aim_xrk') for e in parsers.REGISTRY[f]['ext']))}")
@@ -73,7 +102,7 @@ CAPABILITIES = [
     ("engine speed reference", 10, [["Engine RPM", "RPM", "Engine Speed"]],
      "anchors nearly every other check"),
     ("oil pressure vs RPM", 10,
-     [["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres"],
+     [["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres", "Oil Pressure"],
       ["Engine RPM", "RPM", "Engine Speed"]],
      "the check that saves engines; wants 20 Hz+ to catch a transient dip"),
     ("coolant / oil temperature limits", 1,
@@ -82,8 +111,8 @@ CAPABILITIES = [
     ("fuel pressure", 10, [["Fuel Pres", "Fuel Pressure", "Fuel Rail Pres Prim"]],
      "absolute floor, and collapse under demand"),
     ("lean-under-load excursions", 10,
-     [["Lambda 1", "Lambda", "Lambda 2"],
-      ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos"]],
+     [["Lambda 1", "Lambda", "Lambda 2", "Lambda1"],
+      ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos", "Throttle1"]],
      "sustained lean at high throttle is what melts pistons"),
     ("closed-loop trim health", 5,
      [["La 1 Short Trim", "La1 Short Term Trim", "La 2 Short Trim"]],
@@ -93,10 +122,15 @@ CAPABILITIES = [
       ["Manifold Pres", "Inlet Manifold Pressure", "MAP", "Efficiency"],
       ["Engine RPM", "RPM", "Engine Speed"]],
      "needs a real load axis AND a readable fuel table from the tune"),
-    ("electrical health", 5, [["Battery Volts", "Battery Voltage", "ECU V BATT"]],
+    ("electrical health", 5,
+     [["Battery Volts", "Battery Voltage", "ECU V BATT",
+       # What an AiM logger calls the battery it is wired to. The channel was
+       # there the whole time under a name no alias matched, so the check
+       # reported the log as having no battery data at all.
+       "External Voltage", "VBatt", "Battery"]],
      "sag under load, overcharge"),
     ("redundant sensor divergence", 10,
-     [["Throttle Pos A", "TPS1"], ["Throttle Pos B", "TPS2"]],
+     [["Throttle Pos A", "TPS1", "Throttle1"], ["Throttle Pos B", "TPS2"]],
      "catches a failing sensor with no tune at all"),
     ("wheel speed cross-check", 10,
      [["Wheel Speed FL"], ["Wheel Speed FR"]],
@@ -138,6 +172,7 @@ def fingerprints():
 #: Deliberately generous: this is for catching nonsense, not for judging tune.
 PLAUSIBLE = {
     "LA":     (0.4, 2.0,  "lambda"),
+    "lambda": (0.4, 2.0,  "lambda"),   # what RaceStudio calls the same unit
     "rpm":    (0, 20000,  "engine speed"),
     "psi":    (-2, 500,   "pressure"),
     "kPa":    (-10, 10000, "pressure"),

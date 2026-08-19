@@ -18,6 +18,7 @@ header side needed no guessing:
     <hLAP ...>      lap boundary and duration
     )(S             one sample: tag3 + timestamp4 + channel2 + value
     )(M             a batch of int16 samples for one channel
+    )(G             four float32 of an ECU stream: tag3 + ts4 + group2 + 4f
 
 CONFIRMED, and how
 
@@ -42,19 +43,79 @@ NOT CONFIRMED — do not build on these
   channel's measure type and RaceStudio resolves it from its own tables. See
   `formats/aim_xrk_map.json`, which records what was tested and what would
   settle it.
-- **`)(M` batch records.** The sample file contains none, so that path has been
-  read but never exercised.
+- **`)(M` batch records are now exercised.** The first sample file contained
+  none. The MXG log has 18,157 of them and they read exactly as written: the six
+  inertial channels arrive only this way, ten int16 to a record.
 - **GPS scaling** is carried over from the reference unchanged and unverified.
 - **The float pair at +104/+108 IS confirmed** — a low/high limit, lo < hi on all
   204 channels, and legible where finite (`LoggerTemp` −99.9 … 999.9).
 
-So: channel names, units, rates, sample counts, laps, session metadata and
-digital channels are usable now. Analogue *values* are not.
+THE ECU STREAM, and why the channel table is not the whole log
+
+`)(G` records were skipped entirely until 19 Aug 2026, and skipping them does
+not look like a bug. The channel table declares RPM, Lambda1, Throttle1 and 37
+more as ordinary 4-byte 100 Hz channels; none of them ever appears in a `)(S`
+or a `)(M`; so every one came back with zero samples and the log read as a
+track session with no engine data in it. That was reported as a finding about
+the car — that the dash's ECU stream was not connected — when RaceStudio 3
+opens the same file and draws all of them. A confident empty answer again.
+
+The record is fixed at 25 bytes: `)(G` + timestamp u32 + group u16 + four
+float32. Ten groups, 100-109, times four slots is exactly the 40 stream
+channels the table declares, and nothing is left over. Roughly 10.5 Hz each.
+Unlike everything in `)(S`, these are **already in engineering units** — no
+divisor, no zero offset. That is also the strongest reason to believe the
+decode: 0.839 read straight out of the bytes is what RaceStudio displays.
+
+What is NOT known is which stream position is which channel. It is not
+positional into the channel table — see STREAM_CHANNELS, which records the
+three measurements that refute the obvious rule. Four positions are named from
+a RaceStudio screenshot of this session and left at `probable`; the other 36
+are returned as real data under `stream <group>/<slot>` with no name, because
+an unnamed series someone can still name later is worth more than a guessed one
+that gets built on.
+
+So: channel names, units, rates, sample counts, laps, session metadata, digital
+channels and the ECU stream's *values* are usable now. What is not: analogue
+`)(S` values, which are still raw counts, and the identity of 36 of the 40
+stream series.
 """
 import pathlib
 import struct
 
 CHS_BLOCK = 112
+
+#: What a 2-byte sample MEANS, from the channel block's dtype at +20. This is
+#: the field that says a value is not an integer, and not reading it is why
+#: every analogue channel in this format was called a raw count for so long.
+#:
+#: dtype 20 is IEEE 754 binary16 - a half-precision float, not a scaled integer.
+#: External Voltage stores the bytes 75 72; as int16 that is 29301 and looks
+#: like a count wanting a divisor, and /2000 gives 14.65 V, which is believable
+#: enough that it went into SCALE as a confirmed anchor off 20 files. As
+#: binary16 the same bytes are 13216, the dash reads 13.2 V, and there is no
+#: divisor at all. A wrong reading that produces a plausible number is the
+#: expensive kind.
+#:
+#: Six anchors on one RaceStudio 3 screenshot, all at one cursor, decoded with
+#: no free parameters: Oil_Temp 89.94 C = 193.89 F against a displayed 193.9,
+#: Fuel_Pressure 5.2266 bar = 75.81 psi against 75.84, External Voltage 13216
+#: mV against 13.2 V, Water_Temp 79.0 C = 174.2 F against 173.8, LoggerTemp
+#: 37.69 C = 99.8 F against 99, Oil_Pressure 3.17 bar = 46.0 psi against 46.9
+#: (the two that miss by a little are the two that move fastest between
+#: samples). Nothing was fitted; the conversions are the standard ones.
+#:
+#: The storage units are SI base - mV, bar, C - and the display unit lives in
+#: the CONFIGURATION, not the log. That is the same conclusion the .zconfig's
+#: alarm thresholds reached independently (parsers/aim_zconf.py), from a
+#: different file by a different code path, which is what promoted it there
+#: from probable to confirmed.
+#:
+#: dtype 1 is a digital 0/1 and must stay an integer: as binary16 a stored 1
+#: would decode to 5.96e-08. The two live side by side in this file - StrtRec
+#: is dtype 1, External Voltage is dtype 20 - so decoding by width alone cannot
+#: be right for both, which is the argument for reading the field at all.
+DTYPE_FLOAT16 = 20
 GPS_PAYLOAD = 56
 
 #: Divisor and unit per channel, keyed by the short name AiM uses. NOT read from
@@ -73,6 +134,46 @@ SCALE = {
     "IBat": (2000.0, "V",
              "19 files: /2000 gives 13.77-13.84 V and barely moves between "
              "cars, which is what a logger's own internal supply should do."),
+}
+
+#: What the )(G stream's (group, slot) positions carry. NOT read from the file:
+#: the stream carries values and no names, and the mapping is not positional
+#: into the channel table - that was tried and it fails. RPM sits at (100, 0)
+#: and the table's next entry, Gear, is not at (100, 1); Throttle1 is table
+#: position 9 and arrives at stream position 7, Lambda1 is table position 18 and
+#: arrives at 17. No constant offset, and no densely-packed-subset rule, fits all
+#: three. Reading positions as table indices is the same mistake the M800 aux
+#: encoding cost this repo once, so nothing here is filled in by counting.
+#:
+#: Each entry is instead anchored on a RaceStudio 3 screenshot of this session,
+#: at a cursor located by arithmetic that knew nothing about the values: lap 4
+#: ends at ts 558184 and RaceStudio put the cursor 59.759 s into a 119.518 s
+#: lap, so ts 498425. Every name below matches at that instant AND has a
+#: full-session range that is physically right for it, which are two independent
+#: things - a coincidence at one instant cannot also produce the right range
+#: over 1,585 s. One position was rejected on exactly that test: (100, 1) reads
+#: 94.4 where the screenshot shows GPS Speed 94 mph, and is not GPS Speed,
+#: because its full range is 87.9-100.6 and a lap of Watkins Glen is not driven
+#: between 88 and 101 mph.
+#:
+#: probable, not confirmed: one session, one screenshot, one car. A second .xrk
+#: with a different ECU stream is what would settle whether these positions are
+#: a property of the format or of this car's stream configuration.
+STREAM_CHANNELS = {
+    (100, 0): ("RPM", "rpm", "probable",
+               "6139 at the cursor where RaceStudio shows 6122, and 1427-8527 "
+               "over the session, which is an S54's idle-to-limiter range."),
+    (101, 3): ("Throttle1", "%", "probable",
+               "100.0 at the cursor where RaceStudio shows 100.00, range "
+               "0-100 exactly, and +0.48 correlated with RPM."),
+    (104, 1): ("Lambda1", "lambda", "probable",
+               "0.839 at the cursor where RaceStudio shows 0.84, range "
+               "0.676-1.277, which is a wideband's working range and nothing "
+               "else in the stream occupies it."),
+    (106, 1): ("Oil Pressure", "psi", "probable",
+               "47.0 at the cursor where RaceStudio shows 46.9, range "
+               "2.5-77.4 psi, and +0.61 correlated with RPM - which is what "
+               "oil pressure does and what fixed the value match in place."),
 }
 
 #: The zero-offset at +96 applies to these; see OFFSET_FIELD in the format map.
@@ -103,11 +204,32 @@ def _unit(s):
                    if c.isprintable()).strip()
 
 
-def _rate_hz(raw):
-    """The stored rate is Hz, or mHz once it gets large. Reference behaviour."""
-    if not raw:
+def _rate_hz(period_us):
+    """Hz from the sample PERIOD in microseconds at +76.
+
+    The reference reader took the rate from +64 and applied a "Hz, or mHz once
+    it gets large" rule. That is wrong on every channel of the MXG log, and
+    wrong in the dangerous direction: it reported Oil_Pressure at 100 Hz where
+    the device logs it at 10, and the oil-pressure check states it wants 20 Hz+
+    precisely because a 200 ms dip over a kerb is the event worth catching. A
+    rate that is too high does not make a check fail, it makes a check lie.
+
+    The offset did not move — this is the same +64 the reference read. What
+    changed is what the number means. It is a period in microseconds, and it is
+    confirmed twice over. It matches
+    the device's own configuration on every channel the config declares a rate
+    for - 100000 for the four 10 Hz analogue inputs, 20000 for the six 50 Hz
+    inertial channels, 1000000 for the 1 Hz housekeeping ones - and it matches
+    the rate actually delivered in the file, 10.0 and 50.0 Hz counted over the
+    session. The old field agreed with neither.
+
+    +76, meanwhile, was read as a 12-byte unit string and is not one: on every
+    channel it is four zero bytes followed by two small numeric codes, which is
+    why the "unit" it produced was empty every time. The format stores no unit.
+    """
+    if not period_us:
         return 0.0
-    return raw / 1000.0 if raw >= 10000 else float(raw)
+    return round(1_000_000 / period_us, 3)
 
 
 def _channels(data, end):
@@ -122,7 +244,13 @@ def _channels(data, end):
                 "index": _u32(data, b),
                 "short": _str(data, b + 24, 8),
                 "name": _str(data, b + 32, 32),
-                "unit": _unit(_str(data, b + 76, 12)),
+                # No unit is stored in the channel block: +76 is numeric, not
+                # text (see _rate_hz). The display unit is a fact about the
+                # CONFIGURATION (the .zconfig's UIV), not about the log, which
+                # stores SI base units. Reporting "" is the honest answer and
+                # is what stops a caller applying a volts threshold to
+                # millivolts.
+                "unit": "",
                 "declared_samples": _u32(data, b + 16),
                 "freq": _rate_hz(_u32(data, b + 64)),
                 "width": _u32(data, b + 72),
@@ -245,6 +373,7 @@ def samples(path_or_data, log):
     data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
             else pathlib.Path(path_or_data).read_bytes())
     width = {c["index"]: c["width"] for c in log["channels"]}
+    dtype = {c["index"]: c["dtype"] for c in log["channels"]}
     out = {c["index"]: [] for c in log["channels"]}
 
     pos = data.find(b"<CNF")
@@ -262,23 +391,138 @@ def samples(path_or_data, log):
             if pos + 9 + w > end:
                 break
             if w == 2:
-                out.setdefault(cid, []).append(struct.unpack_from("<h", data, pos + 9)[0])
+                fmt = "<e" if dtype.get(cid) == DTYPE_FLOAT16 else "<h"
+                out.setdefault(cid, []).append(struct.unpack_from(fmt, data, pos + 9)[0])
                 pos += 11
             else:
                 out.setdefault(cid, []).append(struct.unpack_from("<f", data, pos + 9)[0])
                 pos += 13
+        elif tag == b")(G":
+            # A fixed 25-byte stream record, consumed here so the walk is
+            # structurally honest rather than stepping through a float payload
+            # a byte at a time. Verified to change no )(S or )(M sample count
+            # on the one file that has these records; stream() is what reads
+            # their contents.
+            pos += 25
         elif tag == b")(M":
             if pos + 11 > end:
                 break
             cid, cnt = _u16(data, pos + 7), _u16(data, pos + 9)
             if 0 < cnt <= 200 and pos + 11 + cnt * 2 <= end:
+                # A batch is the same 2-byte values as )(S, so it reads by the
+                # same dtype: the six inertial channels that arrive only this
+                # way are dtype 20, and as int16 they were tens of thousands of
+                # counts where the car pulls about a G.
+                code = "e" if dtype.get(cid) == DTYPE_FLOAT16 else "h"
                 out.setdefault(cid, []).extend(
-                    struct.unpack_from(f"<{cnt}h", data, pos + 11))
+                    struct.unpack_from(f"<{cnt}{code}", data, pos + 11))
                 pos += 11 + cnt * 2
             else:
                 pos += 1
         else:
             pos += 1
+    return out
+
+
+def measured_rates(path_or_data, log):
+    """{channel index: Hz} counted from the samples actually in the file.
+
+    The channel block's declared period is what the device was TOLD to log, and
+    it is not always what the file contains: on the MXG log External Voltage,
+    LoggerTemp and Luminosity are declared at 1 Hz and delivered at about 8,
+    while Fuel_Pressure is declared at 10 and delivered at 5.
+
+    A capability gate asks whether the data can resolve an event — "oil
+    pressure wants 20 Hz+ to catch a transient dip" is a question about the
+    samples, not about the configuration. Answering it from the declared field
+    reports a check as too slow to run when eight times the rate is sitting in
+    the file, which is the same kind of wrong answer as claiming a check ran.
+    """
+    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
+            else pathlib.Path(path_or_data).read_bytes())
+    width = {c["index"]: c["width"] for c in log["channels"]}
+    first, last, n = {}, {}, {}
+    pos = data.find(b"<CNF")
+    pos = pos + 10 if pos >= 0 else log["header_end"]
+    end = len(data)
+    while pos < end - 2:
+        tag = data[pos:pos + 3]
+        if tag in (b")(S", b")(M"):
+            if pos + 11 > end:
+                break
+            cid, ts = _u16(data, pos + 7), _u32(data, pos + 3)
+            cnt = _u16(data, pos + 9) if tag == b")(M" else 1
+            if tag == b")(M" and not 0 < cnt <= 200:
+                pos += 1
+                continue
+            first.setdefault(cid, ts)
+            last[cid] = ts
+            n[cid] = n.get(cid, 0) + cnt
+            pos += (11 + cnt * 2 if tag == b")(M"
+                    else 11 if width.get(cid, 4) == 2 else 13)
+        elif tag == b")(G":
+            pos += 25
+        else:
+            pos += 1
+    out = {}
+    for cid, count in n.items():
+        span = (last[cid] - first[cid]) / 1000.0
+        out[cid] = round(count / span, 2) if span > 0 else 0.0
+    return out
+
+
+def stream(path_or_data, log=None):
+    """The )(G records — an ECU stream the channel table does not describe.
+
+    This is where the engine is. The channel table lists RPM, Lambda1,
+    Throttle1 and 37 more as ordinary 4-byte 100 Hz channels, and not one of
+    them ever appears in a )(S or a )(M record, so a reader that knows only
+    those two tags reports them as logged-but-empty — which is what this one
+    did until 19 Aug 2026, on a file whose RPM trace RaceStudio draws without
+    complaint.
+
+    A )(G record is 25 bytes and fixed: tag 3 + timestamp u32 + group u16 +
+    FOUR float32. Already in engineering units, unlike everything in )(S — no
+    divisor, no zero offset, 0.839 means lambda 0.839. Ten groups (100-109)
+    times four slots is exactly the 40 stream channels the table declares,
+    which is why the count is worth stating: nothing here is left over.
+
+    Returns one dict per (group, slot) that carries data, named where
+    STREAM_CHANNELS has an anchor for it and left honestly unnamed where it
+    does not. An unnamed series is real data with no established identity; it
+    is returned rather than dropped so the next person with a second .xrk or a
+    second screenshot can name it without re-doing the decode.
+    """
+    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
+            else pathlib.Path(path_or_data).read_bytes())
+    got = {}
+    i = data.find(b")(G")
+    while i >= 0:
+        if i + 25 <= len(data):
+            ts = _u32(data, i + 3)
+            gid = _u16(data, i + 7)
+            for slot, v in enumerate(struct.unpack_from("<4f", data, i + 9)):
+                got.setdefault((gid, slot), ([], []))
+                got[(gid, slot)][0].append(ts)
+                got[(gid, slot)][1].append(v)
+        i = data.find(b")(G", i + 1)
+
+    out = []
+    for (gid, slot), (times, values) in sorted(got.items()):
+        name, unit, status, why = STREAM_CHANNELS.get(
+            (gid, slot), ("", "", "candidate", ""))
+        span = (times[-1] - times[0]) / 1000.0 if len(times) > 1 else 0.0
+        out.append({
+            "group": gid, "slot": slot,
+            "name": name or f"stream {gid}/{slot}",
+            "named": bool(name),
+            "unit": unit,
+            "status": status,
+            "evidence": why,
+            "freq": round(len(times) / span, 1) if span else 0.0,
+            "times": times,
+            "values": values,
+        })
     return out
 
 
@@ -292,7 +536,10 @@ def scaled(ch, raw):
     plausible-looking numbers of unknown provenance.
     """
     off = ch.get("zero_offset") or 0.0
-    ent = SCALE.get(ch.get("short"))
+    # A binary16 channel is already a physical quantity; a divisor on top of it
+    # would be the old mistake applied twice. SCALE's entries were fitted to
+    # these very bytes read as integers, so they must not reach a float16.
+    ent = None if ch.get("dtype") == DTYPE_FLOAT16 else SCALE.get(ch.get("short"))
     if not ent:
         return ([v - off for v in raw] if off else list(raw)), ch.get("unit", "")
     div, unit, _ = ent

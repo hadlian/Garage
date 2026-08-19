@@ -35,11 +35,14 @@ def chs_block(index, short, name, unit, rate, width):
     struct.pack_into("<I", b, base, index)
     struct.pack_into("<I", b, base + 16, 0)
     struct.pack_into("<I", b, base + 20, 3)
-    struct.pack_into("<I", b, base + 64, rate)
     struct.pack_into("<I", b, base + 72, width)
     b[base + 24:base + 24 + len(short)] = short.encode()
     b[base + 32:base + 32 + len(name)] = name.encode()
-    b[base + 76:base + 76 + len(unit)] = unit.encode()
+    # +64 is the sample PERIOD in microseconds — same offset the reference
+    # read, different meaning; see aim_xrk._rate_hz. `unit` is accepted and
+    # ignored so the callers below still read naturally: +76 is numeric on
+    # every real channel and the format stores no unit anywhere.
+    struct.pack_into("<I", b, base + 64, int(1_000_000 / rate) if rate else 0)
     return bytes(b)
 
 
@@ -97,9 +100,14 @@ class TestXrk(unittest.TestCase):
         log = aim_xrk.parse_log(p)
         self.assertEqual([c["index"] for c in log["channels"]], [1, 2])
         self.assertEqual(log["channels"][0]["name"], "Engine Speed")
-        self.assertEqual(log["channels"][0]["unit"], "rpm")
         self.assertEqual(log["channels"][1]["freq"], 10.0)
         self.assertEqual(log["channels"][1]["width"], 2)
+        # The channel block carries NO unit. +76 was read as a 12-byte unit
+        # string until 19 Aug 2026 and is the sample period in microseconds;
+        # the "units" it yielded were empty on every real channel, which is a
+        # numeric field seen through a text reader. Reporting "" is what stops
+        # a caller putting a volts threshold on a value stored in millivolts.
+        self.assertEqual(log["channels"][0]["unit"], "")
 
     def test_two_byte_samples_do_not_swallow_the_next_record(self):
         """The finding: a 2-byte channel read as u32 picks up 0x2829 — ')('."""
@@ -153,6 +161,129 @@ class TestXrk(unittest.TestCase):
             data += blk
         log = aim_xrk.parse_log(write(bytes(data)))
         self.assertEqual([l["duration_ms"] for l in log["laps"]], [91000, 88500])
+
+
+class TestTypedValues(unittest.TestCase):
+    """dtype 20 is a half-precision float, not a scaled integer.
+
+    The reason this is worth a suite of its own: read as an integer these
+    channels produce numbers that look like counts wanting a divisor, and a
+    divisor was duly fitted to them and recorded as confirmed off twenty files.
+    External Voltage stores 0x7275 — 29301 as int16, /2000 gives 14.65 V, which
+    is a believable battery voltage. As binary16 the same bytes are 13216 and
+    the dash shows 13.2 V. Both readings are plausible; only one is right.
+    """
+
+    def _file(self, dtype, raw16):
+        chans = [(1, "VBat", "External Voltage", "", 10, 2)]
+        data = bytearray(build_xrk(chans))
+        struct.pack_into("<I", data, chans_off(data) + 20, dtype)
+        return bytes(data) + (b")(S" + struct.pack("<I", 0)
+                              + struct.pack("<H", 1) + struct.pack("<H", raw16))
+
+    def test_dtype_20_reads_as_binary16(self):
+        d = self._file(aim_xrk.DTYPE_FLOAT16, 0x7275)
+        log = aim_xrk.parse_log(write(d, "f.xrk"))
+        got = aim_xrk.samples(d, log)[1]
+        self.assertAlmostEqual(got[0], 13224.0, places=1)   # millivolts -> 13.2 V
+
+    def test_other_dtypes_stay_integers(self):
+        # A digital channel must not be floated: stored 1 would become 6e-08.
+        d = self._file(1, 1)
+        log = aim_xrk.parse_log(write(d, "i.xrk"))
+        self.assertEqual(aim_xrk.samples(d, log)[1], [1])
+
+    def test_a_scale_divisor_never_reaches_a_float_channel(self):
+        # SCALE's entries were fitted to these bytes read as integers. Applying
+        # one on top of a correct binary16 would be the same error twice.
+        ch = {"short": "VBat", "dtype": aim_xrk.DTYPE_FLOAT16, "zero_offset": 0.0,
+              "unit": ""}
+        got, unit = aim_xrk.scaled(ch, [13216.0])
+        self.assertEqual(got, [13216.0])
+        ch_int = dict(ch, dtype=1)
+        got_int, _ = aim_xrk.scaled(ch_int, [29301])
+        self.assertNotEqual(got_int, [29301])       # the divisor does apply here
+
+    def test_rate_comes_from_the_period_at_76(self):
+        # 100000 us = 10 Hz. The old field at +64 is kept but not trusted.
+        p = write(build_xrk([(1, "A", "A", "", 10, 2)]))
+        c = aim_xrk.parse_log(p)["channels"][0]
+        self.assertEqual(c["freq"], 10.0)
+
+
+def chans_off(data):
+    """Where the first <hCHS record's 112-byte body starts."""
+    return data.find(b"<hCHS") + 12
+
+
+def g_record(ts, group, four):
+    """One )(G stream record: tag + ts + group + four float32, 25 bytes."""
+    return (b")(G" + struct.pack("<I", ts) + struct.pack("<H", group)
+            + struct.pack("<4f", *four))
+
+
+class TestStream(unittest.TestCase):
+    """The )(G ECU stream.
+
+    Skipped entirely until 19 Aug 2026, and the reason it went unnoticed is the
+    thing worth testing: these channels ARE in the channel table, so ignoring
+    the records reports them as declared-but-empty rather than as missing.
+    A log with a full RPM trace read as a log with no engine in it.
+    """
+
+    def setUp(self):
+        chans = [(25, "RPM", "RPM", "", 100, 4), (43, "LAM1", "Lambda1", "", 100, 4)]
+        # Two channels declared in the table and never sampled by )(S — the
+        # exact shape of the real file.
+        body = b"".join(
+            g_record(t, 100, (2000.0 + t, 0.0, 0.0, 0.0))
+            + g_record(t, 104, (0.0, 0.90 - t / 1000.0, 0.0, 0.85))
+            for t in range(10))
+        self.path = write(build_xrk(chans) + body)
+
+    def test_stream_is_found_where_the_channel_table_is_empty(self):
+        log = aim_xrk.parse_log(self.path)
+        got = aim_xrk.samples(self.path.read_bytes(), log)
+        self.assertEqual(got.get(25, []), [], "no )(S sample for RPM, by construction")
+        st = {(x["group"], x["slot"]): x for x in aim_xrk.stream(self.path)}
+        self.assertEqual(len(st[(100, 0)]["values"]), 10)
+
+    def test_four_floats_per_record_land_in_four_slots(self):
+        st = {(x["group"], x["slot"]): x for x in aim_xrk.stream(self.path)}
+        self.assertEqual(st[(100, 0)]["values"][0], 2000.0)
+        self.assertAlmostEqual(st[(104, 1)]["values"][0], 0.90, places=5)
+        self.assertAlmostEqual(st[(104, 3)]["values"][0], 0.85, places=5)
+
+    def test_anchored_positions_are_named_and_the_rest_are_not(self):
+        st = {(x["group"], x["slot"]): x for x in aim_xrk.stream(self.path)}
+        self.assertEqual(st[(100, 0)]["name"], "RPM")
+        self.assertTrue(st[(100, 0)]["named"])
+        self.assertEqual(st[(104, 1)]["name"], "Lambda1")
+        # An unnamed position is returned as data, not dropped and not guessed.
+        self.assertFalse(st[(104, 3)]["named"])
+        self.assertEqual(st[(104, 3)]["name"], "stream 104/3")
+        self.assertEqual(st[(104, 3)]["status"], "candidate")
+
+    def test_every_name_carries_its_evidence(self):
+        # The house rule: a claim travels with what supports it. A named
+        # position with an empty evidence string is a guess wearing a name.
+        for pos, (name, unit, status, why) in aim_xrk.STREAM_CHANNELS.items():
+            self.assertTrue(name and why, pos)
+            self.assertEqual(status, "probable", pos)
+
+    def test_a_stream_record_does_not_disturb_the_sample_walk(self):
+        # )(G payloads are float bytes and can contain anything. Interleaving
+        # them must not cost or invent a )(S sample.
+        chans = [(1, "A", "A", "", 100, 2)]
+        plain = build_xrk(chans, samples=[(1, 7), (1, 9)])
+        mixed = (build_xrk(chans, samples=[(1, 7)])
+                 + g_record(5, 100, (1.0, 2.0, 3.0, 4.0))
+                 + b")(S" + struct.pack("<I", 0) + struct.pack("<H", 1)
+                 + struct.pack("<h", 9))
+        a = aim_xrk.samples(plain, aim_xrk.parse_log(write(plain, "a.xrk")))
+        b = aim_xrk.samples(mixed, aim_xrk.parse_log(write(mixed, "b.xrk")))
+        self.assertEqual(a[1], [7, 9])
+        self.assertEqual(b[1], [7, 9])
 
 
 class TestScaling(unittest.TestCase):
