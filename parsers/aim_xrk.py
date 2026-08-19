@@ -31,18 +31,18 @@ CONFIRMED, and how
   turns roughly thirty digital channels (`DSC Off`, `Headlights`, every `BUTT
   …`) into clean 0/1. Nothing else about the file changed.
 
-NOT CONFIRMED — do not build on these
+- **A dtype-20 channel is a half-precision float in SI base units, and needs no
+  divisor at all.** This is where the "raw counts" reading this file carried
+  until 19 Aug 2026 went, and it is worth stating as a correction rather than
+  quietly replacing, because the wrong answer was the plausible one. `External Voltage` stores the bytes 75 72; as
+  int16 that is 29,301, which looks exactly like a count wanting a divisor, and
+  /2000 gives 14.65 V — believable enough that it went into `SCALE` as a
+  confirmed anchor off 20 files. As binary16 the same bytes are 13,216, the dash
+  reads 13.2 V, and there is no divisor. Six anchors on one screenshot, decoded
+  with no free parameters, and corroborated from a different file by a different
+  code path: the `.zconfig`'s own alarm thresholds are "Battery < 12000" against
+  a channel displayed in V. See `DTYPE_FLOAT16` and `STORED_UNIT`.
 
-- **Analogue channels come out as raw counts, not engineering units, and the
-  scale is not in this file.** It was looked for: the one float pair in the
-  channel block that could be an offset and a scale (+96, +100) reads 0.0 and
-  1.0 on all 204 channels, which is identity and therefore explains nothing,
-  and no other field tracks the divisors the anchors imply — about 2000 for
-  `External Voltage` to reach a believable 14.7 V, about 1000 for `LoggerTemp`
-  to reach 20.3 °C. The likeliest reading is that the divisor follows the
-  channel's measure type and RaceStudio resolves it from its own tables. See
-  `formats/aim_xrk_map.json`, which records what was tested and what would
-  settle it.
 - **`)(M` batch records are now exercised.** The first sample file contained
   none. The MXG log has 18,157 of them and they read exactly as written: the six
   inertial channels arrive only this way, ten int16 to a record.
@@ -52,8 +52,26 @@ NOT CONFIRMED — do not build on these
   lands on Watkins Glen, and the lap the car drove measures 3.360, 3.361 and
   3.362 miles on three successive laps against a circuit whose published
   length is 3.4.
-- **The float pair at +104/+108 IS confirmed** — a low/high limit, lo < hi on all
-  204 channels, and legible where finite (`LoggerTemp` −99.9 … 999.9).
+- **The float pair at +104/+108 is a low/high limit.** lo < hi on all 204
+  channels, and legible where finite (`LoggerTemp` −99.9 … 999.9).
+
+NOT CONFIRMED — do not build on these
+
+Three entries left this list on 19 Aug 2026 rather than being edited where
+they stood — the batch records, GPS, and the +104/+108 limits are above now.
+A result that gets upgraded in place and keeps its old heading is the same
+stale claim as any other, and harder to spot for looking deliberate.
+
+- **The divisor for a channel that is NOT dtype 20 is still not in this file.**
+  Narrower than it was, because dtype 20 covers every analogue input on the MXG
+  and needs no divisor — but `SCALE` still carries `VBat` and `IBat` as integer
+  channels with fitted divisors, and where those came from is unresolved. It was
+  looked for: the one float pair in the channel block that could be an offset and
+  a scale (+96, +100) reads 0.0 and 1.0 on all 204 channels, which is identity
+  and therefore explains nothing. The likeliest reading is that the divisor
+  follows the channel's measure type and RaceStudio resolves it from its own
+  tables. See `formats/aim_xrk_map.json`, which records what was tested and what
+  would settle it.
 
 THE SECOND CHANNEL BLOCK, and why the channel table is not the whole log
 
@@ -80,22 +98,26 @@ them and nothing feeds them.
 The record is fixed at 25 bytes: `)(G` + timestamp u32 + group u16 + four
 float32. Ten groups, 100-109, times four slots is exactly the 40 stream
 channels the table declares, and nothing is left over. Roughly 10.5 Hz each.
-Unlike everything in `)(S`, these are **already in engineering units** — no
-divisor, no zero offset. That is also the strongest reason to believe the
-decode: 0.839 read straight out of the bytes is what RaceStudio displays.
+These are **already in engineering units** — no divisor, no zero offset — which
+is also the strongest reason to believe the decode: 0.839 read straight out of
+the bytes is what RaceStudio displays. The units are the ECU's own, which is not
+the same thing as the SI base units a dtype-20 `)(S` channel stores: RPM in rpm
+and lambda in lambda, but `Baro` in units of 0.1 bar.
 
-What is NOT known is which stream position is which channel. It is not
-positional into the channel table — see STREAM_CHANNELS, which records the
-three measurements that refute the obvious rule. Four positions are named from
-a RaceStudio screenshot of this session and left at `probable`; the other 36
-are returned as real data under `stream <group>/<slot>` with no name, because
-an unnamed series someone can still name later is worth more than a guessed one
-that gets built on.
+Which stream position is which channel is NOT positional into the channel table
+— see STREAM_CHANNELS, which records the three measurements that refute the
+obvious rule. All 40 are now named, by CAN-channel id off the ECU's own
+configuration page: 4 confirmed, 11 probable, 25 candidates. A candidate is
+named by position alone and 24 of the 25 hold one constant all session, so
+nothing in the data can corroborate them; they are labelled that way rather than
+asserted, and returned as real data either way.
 
-So: channel names, units, rates, sample counts, laps, session metadata, digital
-channels and the second block's *values* are usable now. What is not: analogue
-`)(S` values, which are still raw counts, and the identity of 36 of the 40
-stream series.
+So: channel names, rates, sample counts, laps, session metadata, digital
+channels, the analogue `)(S` values of dtype-20 channels, both other blocks'
+values, and GPS position, speed and altitude are usable now. What is not: the
+divisor for any analogue channel that is not dtype 20, the display unit of
+anything (it is a fact about the CONFIGURATION, not the log), and the 25 stream
+positions named by the ECU page alone.
 """
 import math
 import pathlib
@@ -549,9 +571,16 @@ def parse_log(path):
 def samples(path_or_data, log):
     """Every channel's samples, keyed by channel index.
 
-    RAW COUNTS for analogue channels — see the module docstring. Digital
-    channels come out as 0/1 and are trustworthy; anything with a unit is not,
-    until the scale field in <hCHS is found.
+    Decoded by the channel's own dtype, which is the field that says what a
+    value MEANS: dtype 20 is binary16 and comes out as a physical quantity in SI
+    base units, dtype 1 is a digital 0/1 and stays an integer, and anything else
+    is read as an integer count that may still want a divisor `SCALE` does not
+    have. This docstring said RAW COUNTS FOR ANALOGUE CHANNELS until 19 Aug 2026
+    and that was the pre-dtype reading of the same bytes.
+
+    What this does NOT give you is a unit. The log stores none; the display unit
+    is a fact about the configuration - see STORED_UNIT and
+    analysis/log_inventory.config_units.
     """
     data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
             else pathlib.Path(path_or_data).read_bytes())
@@ -881,7 +910,7 @@ def scaled(ch, raw):
 
 
 def values(path_or_data, log, ch):
-    """One channel's samples, by its channel dict. Raw counts — see samples()."""
+    """One channel's samples, by its channel dict. Decoded by dtype — see samples()."""
     return samples(path_or_data, log).get(ch["index"], [])
 
 
