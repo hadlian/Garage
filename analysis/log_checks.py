@@ -44,10 +44,14 @@ DEFAULTS = {
 #: name candidates per role, first match wins
 ROLES = {
     "rpm": ["Engine RPM", "RPM", "Engine Speed"],
-    "oil_p": ["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres"],
-    "oil_t": ["Eng Oil Temp", "Engine Oil Temperature", "Oil Temp"],
-    "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01", "ECT"],
-    "fuel_p": ["Fuel Pres", "Fuel Pressure"],
+    # The underscored spellings are what an AiM dash logs its own analogue
+    # inputs as; they are the car's real sensors and were unreachable until the
+    # units came in from the configuration.
+    "oil_p": ["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres", "Oil_Pressure"],
+    "oil_t": ["Eng Oil Temp", "Engine Oil Temperature", "Oil Temp", "Oil_Temp"],
+    "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01", "ECT",
+                "Water_Temp"],
+    "fuel_p": ["Fuel Pres", "Fuel Pressure", "Fuel_Pressure"],
     "lambda": ["Lambda 1", "Lambda"],
     "lambda2": ["Lambda 2"],
     "throttle": ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos"],
@@ -77,12 +81,34 @@ def _f_to_c(v):
     return (v - 32.0) * 5.0 / 9.0
 
 
+#: unit a row may arrive in -> how to reach the role's natural unit. The roles
+#: work in psi, C and V; an AiM log stores bar, C and mV (parsers/aim_xrk
+#: STORED_UNIT), and a MoTeC one can carry F. Converting here means every
+#: threshold below stays written in one unit, and a channel that arrives in
+#: another is not silently compared against it — which is what happened while
+#: an AiM oil pressure in bar was being read against a psi floor of 15: 4.4 bar
+#: is 64 psi and would have read as a catastrophic loss of pressure.
+TO_NATURAL = {
+    "F": _f_to_c,
+    "bar": lambda v: v * 14.5037738,
+    "kPa": lambda v: v * 0.1450377,
+    "mbar": lambda v: v * 0.01450377,
+    "mV": lambda v: v / 1000.0,
+}
+
+
+def to_natural(row, v):
+    """One value in the role's natural unit, by the row's own unit."""
+    f = TO_NATURAL.get((row.get("unit") or "").strip())
+    if f is None and (row.get("unit") or "").upper() == "F":
+        f = _f_to_c
+    return f(v) if f else v
+
+
 def role_median(row):
-    """A row's median in the role's natural unit — temperatures converted."""
+    """A row's median in the role's natural unit."""
     v = row.get("p50")
-    if v is None:
-        return None
-    return _f_to_c(v) if (row.get("unit") or "").upper() == "F" else v
+    return None if v is None else to_natural(row, v)
 
 
 def usable(rows):
@@ -109,7 +135,9 @@ def usable(rows):
             lo, hi = ROLE_SANITY.get(role, (float("-inf"), float("inf")))
             med = role_median(row)
             if med is not None and not (lo <= med <= hi):
-                unit = "°C" if (row.get("unit") or "").upper() == "F" else (row.get("unit") or "")
+                unit = {"F": "°C", "bar": "psi", "kPa": "psi", "mbar": "psi",
+                        "mV": "V"}.get((row.get("unit") or "").strip(),
+                                       row.get("unit") or "")
                 refused[role] = (n, f"its median is {med:,.1f} {unit}, outside "
                                     f"{lo:g}..{hi:g} for {role}")
                 continue
@@ -118,11 +146,20 @@ def usable(rows):
     return out, refused
 
 
-def _series(path, name):
+def _series(path, row):
+    """One channel's samples, IN THE ROLE'S NATURAL UNIT.
+
+    Converting here rather than at each call site is the whole point. Only the
+    temperature checks used to convert, so when AiM logs arrived — storing
+    pressure in bar and voltage in mV — the oil-pressure check compared 1.0 bar
+    against a 15 psi floor and reported every sample of a healthy engine as a
+    CRITICAL loss of oil pressure. A conversion that has to be remembered at
+    ten call sites is a conversion that will be forgotten at one.
+    """
     _, chans = inv.read_channels(path)
     for n, unit, freq, vals in chans:
-        if n == name and not isinstance(vals, Exception):
-            return [v for v in vals if v != -1], unit
+        if n == row["name"] and not isinstance(vals, Exception):
+            return [to_natural(row, v) for v in vals if v != -1], unit
     return [], ""
 
 
@@ -139,9 +176,11 @@ def run(path, rows, profile=None):
                        "log_checks.DEFAULTS.")
         out.append({"severity": sev, "title": title, "detail": detail, "fix": fix})
 
+    # _series already returns the role's natural unit, so nothing here converts
+    # a second time. Kept as a name because the temperature checks read better
+    # for it, and as a marker that the conversion has one home now.
     def temp_c(row, vals):
-        u = (row.get("unit") or "").upper()
-        return [_f_to_c(v) for v in vals] if u == "F" else vals
+        return vals
 
     # -- channels the report must not be read as having checked
     blocked = [r for r in rows
@@ -164,8 +203,8 @@ def run(path, rows, profile=None):
 
     # -- oil pressure against engine speed
     if "oil_p" in have and "rpm" in have:
-        oil, _ = _series(path, have["oil_p"]["name"])
-        rpm, _ = _series(path, have["rpm"]["name"])
+        oil, _ = _series(path, have["oil_p"])
+        rpm, _ = _series(path, have["rpm"])
         n = min(len(oil), len(rpm))
         if n:
             step_o, step_r = len(oil) / n, len(rpm) / n
@@ -195,7 +234,7 @@ def run(path, rows, profile=None):
                              ("oil_t", "oil_max_c", "Oil")):
         if role not in have:
             continue
-        vals, _ = _series(path, have[role]["name"])
+        vals, _ = _series(path, have[role])
         vals = temp_c(have[role], vals)
         if not vals:
             continue
@@ -209,7 +248,7 @@ def run(path, rows, profile=None):
 
     # -- fuel pressure
     if "fuel_p" in have and "rpm" in have:
-        fp, _ = _series(path, have["fuel_p"]["name"])
+        fp, _ = _series(path, have["fuel_p"])
         run_frac = [v for v in fp if v < p["fuel_psi_floor"]]
         if len(run_frac) > 0.02 * max(1, len(fp)):
             add("WARN", "Fuel pressure below floor",
@@ -219,8 +258,8 @@ def run(path, rows, profile=None):
 
     # -- lean under load
     if "lambda" in have and "throttle" in have:
-        la, _ = _series(path, have["lambda"]["name"])
-        th, _ = _series(path, have["throttle"]["name"])
+        la, _ = _series(path, have["lambda"])
+        th, _ = _series(path, have["throttle"])
         n = min(len(la), len(th))
         if n:
             so, st = len(la) / n, len(th) / n
@@ -240,7 +279,7 @@ def run(path, rows, profile=None):
     for role in ("trim1", "trim2"):
         if role not in have:
             continue
-        vals, _ = _series(path, have[role]["name"])
+        vals, _ = _series(path, have[role])
         railed = [v for v in vals if abs(v) >= p["trim_rail_pct"]]
         if len(railed) > 0.10 * max(1, len(vals)):
             add("WARN", f'"{have[role]["name"]}" spends its time at the stop',
@@ -252,7 +291,7 @@ def run(path, rows, profile=None):
     # -- electrical. Percentiles, not min/max: one junk sample is not a sag,
     # and this check reported a -0.01 V "sag" from exactly that before.
     if "battery" in have:
-        v, _ = _series(path, have["battery"]["name"])
+        v, _ = _series(path, have["battery"])
         if v:
             v = sorted(v)
             lo, hi = v[int(0.01 * (len(v) - 1))], v[int(0.99 * (len(v) - 1))]
@@ -267,8 +306,8 @@ def run(path, rows, profile=None):
 
     # -- redundant pair divergence
     if "throttle" in have and "throttle_b" in have:
-        a, _ = _series(path, have["throttle"]["name"])
-        b, _ = _series(path, have["throttle_b"]["name"])
+        a, _ = _series(path, have["throttle"])
+        b, _ = _series(path, have["throttle_b"])
         n = min(len(a), len(b))
         if n:
             sa, sb = len(a) / n, len(b) / n

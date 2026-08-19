@@ -205,6 +205,38 @@ WITHDRAWN = {
               "InjDuty, unanchored.",
 }
 
+#: The unit an .xrk STORES, given the unit the configuration displays it in.
+#:
+#: The log carries no unit anywhere — +76 was read as one for a long time and is
+#: numeric (see _rate_hz). So a caller that wants to label these numbers has to
+#: bring the measure from the CONFIGURATION, and the configuration's UIV is a
+#: display choice, not the storage unit: LoggerTemp is displayed in C and stored
+#: in C, while Oil Pressure is displayed in psi and stored in bar. What UIV
+#: reliably says is which MEASURE a channel is, and the measure fixes storage.
+#:
+#: Anchored on the RaceStudio screenshot of this session, decoded with no free
+#: parameters: Oil_Temp stored 89.94 shown 193.9 F (89.94 C = 193.89 F),
+#: Fuel_Pressure stored 5.2266 shown 75.84 psi (5.2266 bar = 75.81 psi),
+#: External Voltage stored 13216 shown 13.2 V. Corroborated from a second file
+#: by a different path: the .zconfig's own alarm thresholds are "Battery <
+#: 12000" against a channel displayed in V, and "Oil Temp > 121.111" against one
+#: displayed in F — millivolts and degrees C, the same two conclusions.
+#:
+#: The identities are evidence too, not assumptions: InlineAcc is displayed in g
+#: and reads -1.09..0.47, RollRate is deg/s and reads -5.98..3.99, Luminosity is
+#: % and reads 3..64, RPM is rpm. Each is already right without conversion.
+#:
+#: A display unit that is NOT here gets no storage unit rather than a guess —
+#: mph, ft, l and s have no anchor in this file, and a wrong unit label is worse
+#: than none because log_checks normalises by it.
+STORED_UNIT = {
+    "C": "C", "F": "C",
+    "psi": "bar", "bar": "bar", "kPa": "bar", "mbar": "bar",
+    "V": "mV", "mV": "mV",
+    "g": "g", "deg/s": "deg/s", "%": "%", "rpm": "rpm",
+}
+
+
 #: The zero-offset at +96 applies to these; see OFFSET_FIELD in the format map.
 #: session metadata tags -> the key they land on
 META_TAGS = {

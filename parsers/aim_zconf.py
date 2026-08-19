@@ -145,6 +145,7 @@ class Channels:
         roots = [r for r in roots if r is not None]
         elems = [e for r in roots for e in r.iter("e")]
         self.by_key, self.all, self.uiv, self.thr = {}, [], {}, {}
+        self.uiv_short = {}
         for e in elems:
             if e.get("c") != "Canale":
                 continue
@@ -152,6 +153,12 @@ class Channels:
             d["_name"] = d.get("LabelLongName") or d.get("LongName") or d.get("ShortName") or "?"
             self.by_key[(d.get("FID"), d.get("IDFis"))] = d
             self.uiv[d["_name"]] = d.get("UIV", "")
+            # Also by short name, which is the only key that joins the XML
+            # catalog to the firmware-side logged table: the catalog calls a
+            # channel "Fuel Pressure" and the .cff calls the same one
+            # "Fuel_Pressure", and both call it Ch01.
+            if d.get("ShortName"):
+                self.uiv_short[d["ShortName"]] = d.get("UIV", "")
             self.all.append(d)
 
         # Formulas store thresholds raw; the condition tree stores the same
@@ -322,6 +329,13 @@ def parse(path):
     cfg["smartycam"] = _smartycam(a)
     cfg["keypad"] = _keypad(chans)
     cfg["logged"] = _logged(a)
+    # The unit the CONFIGURATION displays a channel in. It is not necessarily
+    # the unit the .xrk stores — see parsers/aim_xrk.STORED_UNIT — but it does
+    # say which MEASURE a channel is, which is what a log reader needs and
+    # cannot get from the log: an .xrk carries no unit anywhere.
+    for c in cfg["logged"]:
+        c["unit"] = chans.uiv_short.get(c["short"]) or chans.uiv.get(c["name"], "")
+    cfg["units"] = {c["name"]: c["unit"] for c in cfg["logged"] if c["unit"]}
     return cfg
 
 

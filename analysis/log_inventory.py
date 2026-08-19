@@ -37,6 +37,35 @@ import parsers  # noqa: E402
 from parsers import aim_xrk, motec_ld  # noqa: E402
 
 
+def config_units(log_path):
+    """{channel name: the unit the log STORES it in} for a log inside a car.
+
+    An .xrk carries no unit. The car's configuration knows which measure each
+    channel is, and parsers/aim_xrk.STORED_UNIT turns a measure into the unit
+    the log stores. Without this an oil pressure reads "1.58 .. 4.38" with
+    nothing to say it is bar, and log_checks compares it against a psi floor.
+
+    Resolved HERE and not in the parser, because which config belongs to a log
+    is a fact about a car and parsers take no car-specific paths. A log outside
+    a car folder simply gets no units, which is the honest answer rather than a
+    reason to fail: the report is still readable without them.
+    """
+    log_path = pathlib.Path(log_path).resolve()
+    car = next((d for d in log_path.parents if (d / "car.json").is_file()), None)
+    if car is None:
+        return {}
+    try:
+        m = json.loads((car / "car.json").read_text(encoding="utf-8"))
+        dev = next(d for d in (m.get("devices") or {}).values()
+                   if d.get("format") == "aim_zconf")
+        cfg = parsers.parse(car / "source" / dev["file"], fmt="aim_zconf")
+    except (OSError, ValueError, StopIteration, KeyError):
+        return {}
+    return {name: aim_xrk.STORED_UNIT[u]
+            for name, u in cfg.get("units", {}).items()
+            if u in aim_xrk.STORED_UNIT}
+
+
 def read_channels(path):
     """(log, [(name, unit, freq, values), ...]) for any log format we read.
 
@@ -64,7 +93,9 @@ def read_channels(path):
         # about what this file holds, and every rate gate below is a question
         # about the file.
         hz = aim_xrk.measured_rates(data, log)
-        rows = [(c["name"] or c["short"], c["unit"],
+        units = config_units(path)
+        rows = [(c["name"] or c["short"],
+                 units.get(c["name"] or c["short"], c["unit"]),
                  hz.get(c["index"], c["freq"]), got.get(c["index"], []))
                 for c in log["channels"]]
         # The ECU stream lives in )(G records, which the channel table does not
@@ -102,13 +133,15 @@ CAPABILITIES = [
     ("engine speed reference", 10, [["Engine RPM", "RPM", "Engine Speed"]],
      "anchors nearly every other check"),
     ("oil pressure vs RPM", 10,
-     [["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres", "Oil Pressure"],
+     [["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres", "Oil Pressure",
+       "Oil_Pressure"],
       ["Engine RPM", "RPM", "Engine Speed"]],
      "the check that saves engines; wants 20 Hz+ to catch a transient dip"),
     ("coolant / oil temperature limits", 1,
-     [["Engine Temp", "Coolant Temperature", "Eng Oil Temp"]],
+     [["Engine Temp", "Coolant Temperature", "Eng Oil Temp", "Water_Temp",
+       "Oil_Temp"]],
      "time-above-limit and peak"),
-    ("fuel pressure", 10, [["Fuel Pres", "Fuel Pressure", "Fuel Rail Pres Prim"]],
+    ("fuel pressure", 10, [["Fuel Pres", "Fuel Pressure", "Fuel Rail Pres Prim", "Fuel_Pressure"]],
      "absolute floor, and collapse under demand"),
     ("lean-under-load excursions", 10,
      [["Lambda 1", "Lambda", "Lambda 2", "Lambda1"],
@@ -175,6 +208,13 @@ PLAUSIBLE = {
     "lambda": (0.4, 2.0,  "lambda"),   # what RaceStudio calls the same unit
     "rpm":    (0, 20000,  "engine speed"),
     "psi":    (-2, 500,   "pressure"),
+    # An .xrk stores pressure in bar, voltage in mV and the inertial channels
+    # in g and deg/s — see parsers/aim_xrk.STORED_UNIT. Without these the gate
+    # simply did not apply to any AiM channel, because the unit was "".
+    "bar":    (-0.2, 35,  "pressure"),
+    "mV":     (-1000, 32000, "voltage"),
+    "g":      (-10, 10,   "an acceleration"),
+    "deg/s":  (-2000, 2000, "a rotation rate"),
     "kPa":    (-10, 10000, "pressure"),
     "mbar":   (0, 5000,   "pressure"),
     "V":      (-1, 32,    "voltage"),

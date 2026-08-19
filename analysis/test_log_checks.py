@@ -66,6 +66,46 @@ class TestRefusals(unittest.TestCase):
         self.assertNotIn("Oil pressure", titles(lc.run(p, rows)))
 
 
+class TestUnitNormalisation(unittest.TestCase):
+    """A role's thresholds are written in one unit; channels arrive in others.
+
+    The case that forced this: an AiM dash stores oil pressure in BAR, and the
+    oil-pressure floor is 15 psi. Before the conversion reached the value path,
+    a healthy engine holding 4.3 bar — 62 psi — was compared as "4.3" against
+    "15" and every sample of the log came back as a CRITICAL loss of oil
+    pressure. The check was right, the units were not, and a false CRIT on the
+    check that exists to save engines is the worst output this module has.
+    """
+
+    def test_bar_reaches_psi(self):
+        row = {"name": "Oil_Pressure", "unit": "bar", "p50": 4.3}
+        self.assertAlmostEqual(lc.to_natural(row, 4.3), 62.37, places=1)
+        self.assertAlmostEqual(lc.role_median(row), 62.37, places=1)
+
+    def test_millivolts_reach_volts(self):
+        row = {"name": "External Voltage", "unit": "mV", "p50": 13216.0}
+        self.assertAlmostEqual(lc.to_natural(row, 13216.0), 13.216, places=3)
+
+    def test_fahrenheit_still_reaches_celsius(self):
+        row = {"name": "Oil Temp", "unit": "F", "p50": 193.9}
+        self.assertAlmostEqual(lc.role_median(row), 89.94, places=1)
+
+    def test_a_unit_already_natural_is_untouched(self):
+        for unit, v in (("psi", 62.0), ("C", 90.0), ("V", 13.2), ("", 1.0),
+                        ("rpm", 6000.0), ("%", 100.0)):
+            self.assertEqual(lc.to_natural({"unit": unit}, v), v, unit)
+
+    def test_role_sanity_judges_after_conversion(self):
+        # ROLE_SANITY for oil_p is -5..250, written in psi. A bar value judged
+        # before conversion would sit at 4.3 and pass for the wrong reason;
+        # the point is that it passes as 62 psi.
+        rows = [{"name": "Oil_Pressure", "unit": "bar", "p50": 4.3, "count": 10,
+                 "freq": 10}]
+        have, refused = lc.usable(rows)
+        self.assertIn("oil_p", have)
+        self.assertNotIn("oil_p", refused)
+
+
 class TestFindings(unittest.TestCase):
     def test_oil_pressure_below_the_floor_at_speed(self):
         n = 120
