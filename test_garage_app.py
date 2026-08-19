@@ -152,6 +152,11 @@ else:
         a = app.App(root)
         check("the car list is populated", bool(a.car.get()))
         check("the pages listbox is filled", a.pages_box.size() > 0)
+        # Name the car these two are about. They used to run against whichever
+        # car sorted first, which was m3 until a third car was added whose
+        # manifest has no ecu — and then a passing check started failing on a
+        # change to no part of what it tests.
+        a.car.set("z4")
         check("a known role disables 'first export'", (
             a.role.set("ecu"), a._on_role_change(),
             str(a.rb_new["state"]))[-1], "disabled")
