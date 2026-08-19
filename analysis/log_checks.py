@@ -17,6 +17,7 @@ a quiet report here means "nothing obvious", never "nothing wrong".
 Findings come back in the same shape `aim_audit.py` produces — severity, title,
 detail, fix — so both render the same way and neither needs its own vocabulary.
 """
+import json
 import pathlib
 import sys
 
@@ -29,6 +30,15 @@ from analysis import log_inventory as inv  # noqa: E402
 DEFAULTS = {
     "oil_psi_per_1000rpm": 10.0,   # the old rule of thumb, as a floor not a target
     "oil_psi_floor": 15.0,         # below this while running is a finding at any rpm
+    # An engine with an oil pressure relief valve does not keep making more
+    # pressure as it revs - it plateaus, and a floor that keeps rising past that
+    # plateau demands what the engine cannot deliver. Both None generically,
+    # because where the plateau sits is a fact about one engine: set them in a
+    # car profile and the check compares the MEDIAN above plateau_rpm, not each
+    # sample, since cornering surge puts single samples well below a healthy
+    # plateau. See cars/e46-canada/tools/log_profile.json.
+    "oil_psi_plateau_rpm": None,
+    "oil_psi_plateau_min": None,
     "running_rpm": 1200,           # above this the engine is turning under its own power
     "coolant_max_c": 110.0,
     "oil_max_c": 130.0,
@@ -164,17 +174,66 @@ def _series(path, row):
     return [], ""
 
 
+def load_profile(car):
+    """(profile, why) for a car id, or (None, why not).
+
+    A profile is a set of limits for ONE engine, so applying one to the wrong
+    car is worse than having none: it would state a threshold with a car's name
+    on it that came from a different car. This repo has two E46 M3s in it, and
+    they share no fact.
+
+    So the caller passes the fingerprint result and the rule is deliberately
+    dull: a profile loads only for a car that matched MOST of its own markers
+    and strictly more than any other car did. One marker in common is not an
+    identification - `Oil_Temp` is a name any AiM install could carry.
+    """
+    if not car:
+        return None, "no car matched the log's channel names"
+    f = ROOT / "cars" / car / "tools" / "log_profile.json"
+    if not f.exists():
+        return None, f"{car} has no tools/log_profile.json"
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except Exception as e:
+        return None, f"{f.name} did not parse: {e}"
+    limits = {k: v for k, v in (d.get("limits") or {}).items()}
+    if not limits:
+        return None, f"{car}'s profile declares no limits"
+    return limits, f"cars/{car}/tools/log_profile.json"
+
+
+def car_for_profile(prints):
+    """The car id a profile may be loaded for, or None. See load_profile."""
+    if not prints:
+        return None
+    top = prints[0]
+    if not top["hits"] or len(top["hits"]) * 2 <= top["of"]:
+        return None
+    if any(len(o["hits"]) >= len(top["hits"]) for o in prints[1:]):
+        return None
+    return top["car"]
+
+
 def run(path, rows, profile=None):
     """Findings, most severe first. `rows` is analysis.log_inventory.summarise()."""
     p = {**DEFAULTS, **(profile or {})}
-    generic = not profile
+    stated = set(profile or {})
     have, refused = usable(rows)
     out = []
 
-    def add(sev, title, detail, fix=""):
-        if generic:
-            detail += (" Threshold is a generic default, not this car's — see "
-                       "log_checks.DEFAULTS.")
+    def add(sev, title, detail, fix="", keys=()):
+        """`keys` are the thresholds this finding actually used.
+
+        Per finding and not per report, because a profile is allowed to state
+        some limits and not others - this car's states four oil numbers and
+        nothing else. Marking every finding as the car's own the moment ANY
+        profile loaded is how a generic lean threshold comes to be printed under
+        a car's name, which is the failure this module is arranged against.
+        """
+        loose = sorted(k for k in keys if k not in stated)
+        if loose:
+            detail += (" Threshold is a generic default, not this car's: "
+                       + ", ".join(loose) + " — see log_checks.DEFAULTS.")
         out.append({"severity": sev, "title": title, "detail": detail, "fix": fix})
 
     # _series already returns the role's natural unit, so nothing here converts
@@ -234,7 +293,28 @@ def run(path, rows, profile=None):
                     f"{bad:,} samples ({pct:.1f}% of the log) are under the floor. "
                     f"Worst: {worst[0]:.1f} psi at {worst[1]:,.0f} rpm, where the "
                     f"floor is {worst[2]:.1f}.",
-                    "Confirm the sender and the actual pressure before running again.")
+                    "Confirm the sender and the actual pressure before running again.",
+                    keys=("oil_psi_floor", "oil_psi_per_1000rpm", "running_rpm"))
+
+            # -- and the other half: an engine that never REACHES its plateau.
+            # On the median, because a per-sample floor up here reports surge in
+            # every long corner as a pressure loss.
+            lo_rpm, want = p["oil_psi_plateau_rpm"], p["oil_psi_plateau_min"]
+            if lo_rpm is not None and want is not None:
+                up = sorted(oil[int(i * step_o)] for i in range(n)
+                            if rpm[int(i * step_r)] >= lo_rpm)
+                if len(up) >= 100:
+                    med = up[len(up) // 2]
+                    if med < want:
+                        add("WARN",
+                            "Oil pressure does not reach its plateau at speed",
+                            f"Above {lo_rpm:,} rpm the median is {med:.1f} psi, under the "
+                            f"{want:.0f} psi this engine's relief valve should be holding "
+                            f"({len(up):,} samples). The median rather than the minimum, so "
+                            f"a corner's worth of surge does not read as a loss.",
+                            "A plateau below the relief setting is a pump, a pickup or a "
+                            "viscosity question, not a transient.",
+                            keys=("oil_psi_plateau_rpm", "oil_psi_plateau_min"))
 
     # -- temperatures
     for role, key, label in (("coolant", "coolant_max_c", "Coolant"),
@@ -251,7 +331,8 @@ def run(path, rows, profile=None):
             secs = len(over) / max(1e-9, have[role]["freq"] or 1)
             add("WARN", f"{label} temperature over limit",
                 f"Peak {peak:.1f} °C, {secs:.0f} s above {p[key]:.0f} °C.",
-                "Check the limit is right for this engine before acting on it.")
+                "Check the limit is right for this engine before acting on it.",
+                keys=(key,))
 
     # -- fuel pressure
     if "fuel_p" in have and "rpm" in have:
@@ -261,7 +342,8 @@ def run(path, rows, profile=None):
             add("WARN", "Fuel pressure below floor",
                 f"{len(run_frac):,} samples ({100.0*len(run_frac)/len(fp):.1f}%) "
                 f"under {p['fuel_psi_floor']:.0f} psi; minimum {min(fp):.1f}.",
-                "Rule out a failing pump or a blocked filter.")
+                "Rule out a failing pump or a blocked filter.",
+                keys=("fuel_psi_floor",))
 
     # -- lean under load
     if "lambda" in have and "throttle" in have:
@@ -280,7 +362,8 @@ def run(path, rows, profile=None):
                     f"{p['lean_lambda']:.2f} with throttle over "
                     f"{p['load_throttle_pct']:.0f}%. Leanest {max(l for l, _ in lean):.3f}.",
                     "Sustained lean at load is what damages pistons — investigate "
-                    "before the next session.")
+                    "before the next session.",
+                    keys=("lean_lambda", "load_throttle_pct"))
 
     # -- closed-loop trims out of authority
     for role in ("trim1", "trim2"):
@@ -293,7 +376,8 @@ def run(path, rows, profile=None):
                 f"{100.0*len(railed)/len(vals):.0f}% of samples at or beyond "
                 f"±{p['trim_rail_pct']:.0f}%. The loop is out of authority, so the "
                 f"table underneath it is wrong by more than the trim can absorb.",
-                "Correct the fuel table rather than the trim.")
+                "Correct the fuel table rather than the trim.",
+                keys=("trim_rail_pct",))
 
     # -- electrical. Percentiles, not min/max: one junk sample is not a sag,
     # and this check reported a -0.01 V "sag" from exactly that before.
@@ -305,11 +389,13 @@ def run(path, rows, profile=None):
             if lo < p["battery_min_v"]:
                 add("WARN", "Battery voltage sags",
                     f"Minimum {lo:.2f} V, below {p['battery_min_v']:.1f}.",
-                    "Check charging and earths under load.")
+                    "Check charging and earths under load.",
+                    keys=("battery_min_v",))
             if hi > p["battery_max_v"]:
                 add("WARN", "Charging voltage high",
                     f"Peak {hi:.2f} V, above {p['battery_max_v']:.1f}.",
-                    "An over-charging alternator cooks batteries and electronics.")
+                    "An over-charging alternator cooks batteries and electronics.",
+                    keys=("battery_max_v",))
 
     # -- redundant pair divergence
     if "throttle" in have and "throttle_b" in have:
@@ -326,7 +412,8 @@ def run(path, rows, profile=None):
                     f"{have['throttle']['name']} and {have['throttle_b']['name']} "
                     f"differ by up to {worst:.1f}% ({bad:,} samples over "
                     f"{p['divergence_pct']:.0f}%).",
-                    "A drifting tracking sensor is a limp-mode waiting to happen.")
+                    "A drifting tracking sensor is a limp-mode waiting to happen.",
+                    keys=("divergence_pct",))
 
     order = {"CRIT": 0, "WARN": 1, "INFO": 2}
     return sorted(out, key=lambda f: order.get(f["severity"], 3))

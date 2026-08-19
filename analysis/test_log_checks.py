@@ -149,8 +149,85 @@ class TestFindings(unittest.TestCase):
         n = 120
         p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(5, n), 1, 1, 0),
                           ("Engine RPM", "rpm", 10, wob(4000, n), 1, 1, 0)])
-        for f in lc.run(p, rows, profile={"oil_psi_floor": 15.0}):
+        full = {"oil_psi_floor": 15.0, "oil_psi_per_1000rpm": 10.0,
+                "running_rpm": 1200}
+        for f in lc.run(p, rows, profile=full):
             self.assertNotIn("generic default", f["detail"])
+
+    def test_a_partial_profile_still_names_what_stayed_generic(self):
+        # The oil check reads three thresholds. A profile stating one of them
+        # does not make the other two this car's, and marking the whole report
+        # as the car's is how a generic number acquires a car's name.
+        n = 120
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(5, n), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(4000, n), 1, 1, 0)])
+        f = lc.run(p, rows, profile={"oil_psi_floor": 15.0})[0]
+        self.assertIn("generic default", f["detail"])
+        self.assertIn("oil_psi_per_1000rpm", f["detail"])
+
+    def test_the_plateau_check_reads_the_median_not_the_dips(self):
+        # A healthy plateau with cornering surge in it: single samples far under
+        # the relief setting, median well over it. Must stay quiet.
+        oil = wob(60, 200)
+        for i in range(0, 200, 20):
+            oil[i] = 35
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, oil, 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(7500, 200), 1, 1, 0)])
+        self.assertNotIn("plateau", titles(lc.run(p, rows, profile=PLATEAU)))
+
+    def test_an_engine_that_never_reaches_its_plateau_is_found(self):
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(40, 200), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(7500, 200), 1, 1, 0)])
+        self.assertIn("plateau", titles(lc.run(p, rows, profile=PLATEAU)))
+
+    def test_a_flat_floor_does_not_rise_into_the_relief_valve(self):
+        # The generic 10 psi/1000 demands 75 psi at 7,500 rpm. An engine whose
+        # relief valve holds 60 is not faulty for reading 60 there.
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(60, 200), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(7500, 200), 1, 1, 0)])
+        self.assertIn("below the floor", titles(lc.run(p, rows)))
+        self.assertNotIn("below the floor", titles(lc.run(p, rows, profile=PLATEAU)))
+
+
+class TestProfileLoading(unittest.TestCase):
+    """Which car a profile may be loaded for. The guard, not the load.
+
+    Two cars in this repo are both E46 M3s and share no fact, so a profile
+    reaching the wrong one would state a threshold under a car's name that came
+    off a different car.
+    """
+
+    def test_a_profile_loads_only_for_a_car_the_markers_identify(self):
+        strong = [{"car": "e46-canada", "hits": ["a", "b", "c"], "of": 4},
+                  {"car": "m3", "hits": [], "of": 8}]
+        self.assertEqual(lc.car_for_profile(strong), "e46-canada")
+
+    def test_one_marker_in_common_is_not_an_identification(self):
+        weak = [{"car": "e46-canada", "hits": ["a"], "of": 5},
+                {"car": "m3", "hits": [], "of": 8}]
+        self.assertIsNone(lc.car_for_profile(weak))
+
+    def test_two_cars_matching_equally_well_identify_neither(self):
+        tie = [{"car": "e46-canada", "hits": ["a", "b", "c"], "of": 4},
+               {"car": "m3", "hits": ["x", "y", "z"], "of": 4}]
+        self.assertIsNone(lc.car_for_profile(tie))
+
+    def test_no_match_loads_nothing(self):
+        self.assertIsNone(lc.car_for_profile([]))
+        self.assertIsNone(lc.load_profile(None)[0])
+        self.assertIsNone(lc.load_profile("no-such-car")[0])
+
+    def test_the_e46_canada_profile_on_disk_loads_and_states_its_oil_limits(self):
+        prof, why = lc.load_profile("e46-canada")
+        self.assertIsNotNone(prof, why)
+        for k in ("oil_psi_floor", "oil_psi_per_1000rpm",
+                  "oil_psi_plateau_rpm", "oil_psi_plateau_min"):
+            self.assertIn(k, prof)
+        self.assertIn("log_profile.json", why)
+
+
+PLATEAU = {"oil_psi_floor": 7.0, "oil_psi_per_1000rpm": 0.0,
+           "oil_psi_plateau_rpm": 7000, "oil_psi_plateau_min": 50.0}
 
 
 def wob(value, n, spread=3):

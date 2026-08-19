@@ -1,0 +1,26 @@
+{
+  "car": "BMW E46 M3 (Canada)",
+  "about": [
+    "Limits for THIS engine, used by analysis/log_checks.py in place of the",
+    "generic values in its DEFAULTS. A threshold is a fact about an engine, so",
+    "it lives beside the car with its source, exactly as tools/audit_profile.json",
+    "holds the M3's PDM rules.",
+    "cars/m3 is also an E46 M3 and is a DIFFERENT VEHICLE. Nothing here applies",
+    "to it and nothing of its may be copied in."
+  ],
+  "provenance": "entered/confirmed",
+  "source": "Stated by Harry, 19 Aug 2026, when the report's one CRIT was shown to be an artefact of the generic threshold. Not derivable from the log: one session shows what this engine DID, never what it must do, and reading a limit off it would make the check agree with whatever it was handed.",
+  "limits": {
+    "oil_psi_floor": 7.0,
+    "oil_psi_per_1000rpm": 0.0,
+    "oil_psi_plateau_rpm": 7000,
+    "oil_psi_plateau_min": 50.0
+  },
+  "why": {
+    "oil_psi_floor": "7 psi (0.5 bar) is the factory absolute minimum at hot idle. Below it while running is a finding at any engine speed. A healthy warm idle sits nearer 10-15 psi, which is an expectation and not a limit, so it is recorded here and not enforced - this session's lowest sub-2000 rpm reading was 14.7 psi.",
+    "oil_psi_per_1000rpm": "Zero on purpose: this engine has an oil pressure relief valve and plateaus, so a floor that keeps climbing with rpm asks for pressure it cannot make. The generic 10 psi per 1000 rpm demanded 75 psi at 7,500 and 85 at 8,500 against a measured ceiling of 64.6, which is the whole of the CRIT this profile replaces. The rising rule is not wrong in general, it is wrong above the relief valve.",
+    "oil_psi_plateau_rpm": "7,000 rpm. The plateau is established by then in the data - the median is 60.5 psi over 7000-7999 and 61.7 over 8000+, against 56.0 over 6000-6999 - and 'higher revs and redline' is how the expectation was stated.",
+    "oil_psi_plateau_min": "50 psi, the low end of the stated 50-60+ relief valve limit. Taking the low end keeps the check under-reporting rather than crying wolf, which is the rule the generic defaults are set by. Checked on the MEDIAN above 7,000 rpm, never per sample: cornering surge puts single samples far below the plateau on a healthy engine, and this session's 1st percentile up there is 47.4 psi against a 60.5 median."
+  },
+  "not_established": "Oil temperature and coolant ceilings, the rev limit, fuel pressure, and every electrical threshold. They stay on log_checks.DEFAULTS and every finding built from them says so. What is here is what was stated; nothing has been inferred from the one session to fill the rest in."
+}

@@ -60,8 +60,8 @@ color:var(--ts);font-size:13px}
 <p class="sub">  · Watkins Glen</p>
 <p class="meta">72 channels · 10.6 min · 4,145,574 bytes</p>
 <h2>Findings</h2>
-<div class="f CRIT"><span class="sev CRIT">CRIT</span><h3>Oil pressure below the floor while running</h3><p>4,717 samples (74.4% of the log) are under the floor. Worst: 14.7 psi at 1,516 rpm, where the floor is 15.2. Threshold is a generic default, not this car&#x27;s — see log_checks.DEFAULTS.</p><p class="fix">Confirm the sender and the actual pressure before running again.</p></div>
-<div class="f WARN"><span class="sev WARN">WARN</span><h3>Lean under load</h3><p>4 samples (0.4 s) above lambda 1.05 with throttle over 60%. Leanest 1.210. Threshold is a generic default, not this car&#x27;s — see log_checks.DEFAULTS.</p><p class="fix">Sustained lean at load is what damages pistons — investigate before the next session.</p></div>
+<p class="meta">Thresholds from <code>cars/e46-canada/tools/log_profile.json</code>.</p>
+<div class="f WARN"><span class="sev WARN">WARN</span><h3>Lean under load</h3><p>4 samples (0.4 s) above lambda 1.05 with throttle over 60%. Leanest 1.210. Threshold is a generic default, not this car&#x27;s: lean_lambda, load_throttle_pct — see log_checks.DEFAULTS.</p><p class="fix">Sustained lean at load is what damages pistons — investigate before the next session.</p></div>
 <h2>Where the power is</h2>
 <div class="ok">No wide-open-throttle pull long enough to measure. A power curve needs the engine accelerating against its own load at full throttle for a sustained run; without one, nothing here can say where the power is — and inventing a curve from a few samples would be worse than saying so.</div>
 <h2>How lean or rich</h2>

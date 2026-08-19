@@ -60,7 +60,8 @@ def build(path, out=None):
     log, rows, seconds = inv.summarise(path)
     caps = inv.capabilities(rows)
     prints = inv.fingerprint(rows)
-    findings = log_checks.run(path, rows)
+    profile, profile_src = log_checks.load_profile(log_checks.car_for_profile(prints))
+    findings = log_checks.run(path, rows, profile)
 
     body = []
     label = log.get("label") or ""
@@ -71,6 +72,11 @@ def build(path, out=None):
                 f'{log["size"]:,} bytes</p>')
 
     body.append("<h2>Findings</h2>")
+    body.append('<p class="meta">Thresholds from <code>' + esc(profile_src) + '</code>.</p>'
+                if profile else
+                '<p class="meta">Generic thresholds — ' + esc(profile_src) + '. A limit is '
+                'a fact about one engine; until a car states its own, every finding below '
+                'says which value it used.</p>')
     if findings:
         for f in findings:
             sev = f["severity"]

@@ -57,6 +57,26 @@ Of the 11 checks in the diagnostics layer, **5 run** against this log — engine
 speed, oil pressure vs RPM, coolant/oil temperature, lean-under-load, electrical
 health. The rest are missing channels, not missing analysis.
 
+## The oil pressure limits are this engine's, and nothing else is
+
+`tools/log_profile.json` holds four numbers, stated by the owner on 19 Aug 2026
+and not read off the log: 7 psi (0.5 bar) absolute minimum at hot idle, no
+rising floor, and a relief-valve plateau of 50 psi expected above 7,000 rpm. A
+healthy warm idle sits nearer 10-15 psi, which is an expectation rather than a
+limit, so it is written down and not enforced.
+
+That retired the report's only CRIT, which was an artefact rather than a finding.
+The generic rule of 10 psi per 1,000 rpm demanded 75 psi at 7,500 and 85 at
+8,500 from an engine whose relief valve holds it to 64.6 — so every fast lap
+read as a loss of oil pressure. The plateau is checked on the **median** above
+7,000 rpm and never per sample, because cornering surge puts single samples far
+below it on a healthy engine: this session's 1st percentile up there is 47.4 psi
+against a median of 60.5.
+
+Every other threshold is still generic, and the report says so per finding
+rather than per page — the one surviving WARN, lean under load, names
+`lean_lambda` and `load_throttle_pct` as values that did not come from this car.
+
 ## What is not known
 
 - The engine, the harness, the rest of the wiring, who owns or drives it. The
