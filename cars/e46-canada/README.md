@@ -39,6 +39,14 @@ the measurement, and **26 candidates** — channels the ECU is enabled to send t
 nothing feeds, holding one constant all session. A constant cannot corroborate
 its own name, and those are labelled accordingly rather than asserted.
 
+**Fuel_Pressure arrives at half rate** — 3,245 samples where each of the other
+three analogue inputs has 6,340 — so the fuel-pressure check reports itself too
+slow to run, correctly. The samples that are there are good; the missing ones
+are missing from the file. It is not the fuel sensor and not the reader: the
+lowest-numbered channel of each adjacent same-rate group is short the same way,
+including the first accelerometer. See `parsers/aim_xrk.py measured_rates` for
+what that rules out and what stays open.
+
 Of the 11 checks in the diagnostics layer, **5 run** against this log — engine
 speed, oil pressure vs RPM, coolant/oil temperature, lean-under-load, electrical
 health. The rest are missing channels, not missing analysis.

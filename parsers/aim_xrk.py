@@ -585,7 +585,34 @@ def measured_rates(path_or_data, log):
     The channel block's declared period is what the device was TOLD to log, and
     it is not always what the file contains: on the MXG log External Voltage,
     LoggerTemp and Luminosity are declared at 1 Hz and delivered at about 8,
-    while Fuel_Pressure is declared at 10 and delivered at 5.
+    while Fuel_Pressure is declared at 10 and delivered at 5.12.
+
+    That shortfall reads as a fuel-channel fault and is not one. In this log the
+    short channel is the LOWEST-NUMBERED one of each adjacent same-rate group,
+    and only that one: Fuel_Pressure 3,245 where Water_Temp, Oil_Pressure and
+    Oil_Temp beside it have 6,340 each; InlineAcc 2,307 batch records where the
+    five inertial channels it shares them with have 3,170 each; LoggerTemp 4,319
+    where External Voltage and Luminosity have 5,283. Master Clk, channel 0 and
+    the lowest in the file, is short the same way at 2,705. Nothing about the
+    fuel sensor explains a pattern that also takes the first accelerometer.
+
+    What it is NOT, each ruled out on this file rather than argued:
+
+    - not this reader missing them. An exhaustive scan of every byte offset for
+      every record tag finds 41,450 )(S records, attributes all of them to the
+      16 channel ids the table declares, and turns up no phantom id and no
+      fourth tag. The strided walk and the exhaustive scan agree exactly.
+    - not a lower logging rate. All 3,245 land on the channel's own 10 Hz grid
+      and none between, so the slots are being skipped, not re-timed.
+    - not on-change suppression. Whether a slot is written is independent of
+      whether the value moved - about 31% of consecutive recorded pairs are
+      identical, at every gap length.
+    - not an event that cost samples. Occupancy is 0.50-0.54 of the grid in
+      every 60 s window of the session.
+
+    WHY the device drops them is open, and one file cannot settle it: rates
+    differ between .xrk files, so a second file is evidence here only if it came
+    off the same logger.
 
     A capability gate asks whether the data can resolve an event — "oil
     pressure wants 20 Hz+ to catch a transient dip" is a question about the
