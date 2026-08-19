@@ -173,10 +173,12 @@ SCALE = {
 #:
 #: Status: confirmed means two independent cursor matches on this file;
 #: probable means the ECU page places it and the observed range agrees with the
-#: measurement; candidate means the ECU page places it and the channel holds ONE
-#: CONSTANT all session, so nothing in the data can corroborate the name. 26 of
-#: the 40 are candidates for that reason - the ECU is not sending them, and a
-#: constant cannot confirm its own label.
+#: measurement; candidate means the ECU page places it and the data cannot
+#: corroborate the name. 25 of the 40 are candidates, and for 24 of them the
+#: reason is that the channel holds ONE CONSTANT all session - the ECU is not
+#: sending them, and a constant cannot confirm its own label. The exception is
+#: DTPS at (107,0), which varies over 614-1160 and is a bare number the ECU page
+#: gives no unit for, so there is nothing to check its shape against.
 STREAM_CHANNELS = {
     (100, 0): ("RPM", "rpm", "confirmed",
                  "Two independent cursors: 6139 where RaceStudio shows 6122, and 3974 where it shows 3973."),
@@ -232,8 +234,8 @@ STREAM_CHANNELS = {
                  "2.5-77.4%, sitting at 2.7 whenever RPM is under 1600 and rising with load, which is an injector duty cycle. This position was once named Oil Pressure on a single cursor match and withdrawn; the ECU page names it and the shape agrees."),
     (106, 2): ("IgnAng", "deg", "probable",
                  "9-24 degrees, an ignition advance, and not a range anything else here occupies."),
-    (106, 3): ("Baro", "bar", "candidate",
-                 "9.51-9.619, near-constant as a barometric pressure should be over ten minutes, but the scale does not read as bar. Named by position; the unit is unresolved."),
+    (106, 3): ("Baro", "0.1 bar", "probable",
+                 "9.510-9.619, and the scale is a factor of ten: x0.1 gives 0.951-0.962 bar (95.1-96.2 kPa), the only reading that lands in an ambient range - as bar it would be 138 psi, as psi it would be 3,600 m of altitude, as kPa a vacuum. The data names it as well as the page does. Resampled onto lap fraction it repeats at r=+0.97 across laps 2, 3 and 4 - MORE repeatable than RPM (+0.71) on the same test, where a session-drifting channel (FuelTemp) gives +0.26. A signal that depends only on where the car is, and not on what the driver did, is altitude. The per-lap swing of ~0.1 (about 1 kPa) is also far too small for a manifold pressure, which is the other thing it could have been."),
     (107, 0): ("DTPS", "#", "candidate",
                  "614-1160, a bare number. Named by position only - the ECU page gives it no unit either."),
     (107, 1): ("DRPM", "#", "probable",

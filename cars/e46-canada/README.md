@@ -34,10 +34,16 @@ RaceStudio at two independent cursors, every one to the precision displayed.
 **The ECU stream** arrives as `)(G` records — 40 values the channel table does
 not describe, four float32 to a record, already in engineering units. All 40 are
 named from the ECU page, by CAN-channel id: **3 confirmed** on two cursors each
-(RPM, Throttle1, Lambda1), **11 probable** where the observed range agrees with
-the measurement, and **26 candidates** — channels the ECU is enabled to send that
-nothing feeds, holding one constant all session. A constant cannot corroborate
-its own name, and those are labelled accordingly rather than asserted.
+(RPM, Throttle1, Lambda1), **12 probable** where the observed range agrees with
+the measurement, and **25 candidates** — channels the ECU is enabled to send that
+nothing feeds. 24 of those hold one constant all session and a constant cannot
+corroborate its own name; the 25th, DTPS, varies but is a bare number with no
+unit to check it against. All are labelled accordingly rather than asserted.
+
+`Baro` moved from candidate to probable on 19 Aug 2026 without a cursor match,
+which is worth saying plainly: it earned it from shape. Its trace repeats with
+lap position more exactly than RPM does, which is what altitude does and driver
+inputs do not, and its scale is a factor of ten off bar — ×0.1 gives 95-96 kPa.
 
 **Fuel_Pressure arrives at half rate** — 3,245 samples where each of the other
 three analogue inputs has 6,340 — so the fuel-pressure check reports itself too

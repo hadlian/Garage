@@ -218,6 +218,10 @@ PLAUSIBLE = {
     # in g and deg/s — see parsers/aim_xrk.STORED_UNIT. Without these the gate
     # simply did not apply to any AiM channel, because the unit was "".
     "bar":    (-0.2, 35,  "pressure"),
+    # An EMTRON stream channel that arrives scaled by ten - see
+    # aim_xrk.STREAM_CHANNELS (106,3). Labelling it "bar" would have been a
+    # wrong unit on a right number, which is what STORED_UNIT warns against.
+    "0.1 bar": (-2, 350, "pressure"),
     "mV":     (-1000, 32000, "voltage"),
     "g":      (-10, 10,   "an acceleration"),
     "deg/s":  (-2000, 2000, "a rotation rate"),
