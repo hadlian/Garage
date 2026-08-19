@@ -126,6 +126,29 @@ def read_channels(path):
                 rows[at] = row
             elif st["named"] or any(v != st["values"][0] for v in st["values"]):
                 rows.append(row)
+        # And a third block, for the third time the same way: <hGPS records are
+        # not )(S samples either, so the sample walker never lands on one and
+        # the channel table's own GPS entry looks like a channel with nothing
+        # in it. This report printed "GPS - 0 samples - never changes" over a
+        # log holding 15,850 fixes. The five series below are derived from
+        # them; the fixes themselves are in aim_xrk.gps().
+        fixes = aim_xrk.gps(data)
+        if fixes:
+            span = (fixes[-1]["t_ms"] - fixes[0]["t_ms"]) / 1000.0
+            ghz = round(len(fixes) / span, 2) if span > 0 else 0.0
+            derived = [
+                ("GPS Speed", "m/s", [f["speed_ms"] for f in fixes]),
+                ("GPS Altitude", "m", [f["alt_m"] for f in fixes]),
+                ("GPS Latitude", "deg", [f["lat"] for f in fixes]),
+                ("GPS Longitude", "deg", [f["lon"] for f in fixes]),
+                ("GPS Satellites", "", [float(f["satellites"]) for f in fixes]),
+            ]
+            at = next((i for i, r in enumerate(rows) if r[0] == "GPS"), None)
+            new_rows = [(n, u, ghz, v) for n, u, v in derived]
+            if at is not None:
+                rows[at:at + 1] = new_rows
+            else:
+                rows.extend(new_rows)
         return log, rows
     raise SystemExit(
         f"no log reader for {path.name} — the inventory reads "
