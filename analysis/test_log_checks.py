@@ -215,6 +215,68 @@ class TestFindings(unittest.TestCase):
         self.assertNotIn("oil_psi_ceiling", lc.run(p, rows)[0]["detail"])
 
 
+class TestFuelPressure(unittest.TestCase):
+    """A rail collapses for a second under load; it does not sag for a session.
+
+    This check asked whether more than 2% of the WHOLE session sat under one
+    floor, and on the log that exposed it the rail fell to 23.6 psi from a 76 psi
+    median, seven times, and the engine went lean each time — while this said
+    nothing at any floor, because the whole event was 0.8% of the samples.
+    """
+
+    PROF = {"fuel_psi_floor": 55, "fuel_psi_load_floor": 65.0}
+
+    def _log(self, fuel, rpm=4000, throttle=80, n=200):
+        vals = wob(76, n)
+        for i, v in fuel.items():
+            vals[i] = v
+        return _mk([("Fuel Pres", "psi", 10, vals, 1, 1, 0),
+                    ("Engine RPM", "rpm", 10, wob(rpm, n), 1, 1, 0),
+                    ("Throttle Pos A", "angle%", 10, wob(throttle, n), 1, 1, 0)])
+
+    def test_a_brief_deep_collapse_is_found(self):
+        # Three samples of two hundred is 1.5% — under the 2% the old rule
+        # needed, which is exactly the case it was blind to.
+        p, rows, _ = self._log({100: 30, 101: 28, 102: 31})
+        f = lc.run(p, rows, profile=self.PROF)
+        self.assertIn("Fuel pressure below floor", titles(f))
+        self.assertIn("28.0 psi", " ".join(x["detail"] for x in f))
+
+    def test_a_healthy_rail_is_quiet(self):
+        p, rows, _ = self._log({})
+        self.assertNotIn("Fuel pressure", titles(lc.run(p, rows, profile=self.PROF)))
+
+    def test_the_load_floor_applies_only_under_load(self):
+        # 60 psi sits between the two floors: fine off-throttle, a finding at
+        # load. A single floor would have to be wrong in one of the two places.
+        off, rows_off, _ = self._log({100: 60, 101: 60}, throttle=5)
+        self.assertNotIn("Fuel pressure",
+                         titles(lc.run(off, rows_off, profile=self.PROF)))
+        on, rows_on, _ = self._log({100: 60, 101: 60}, throttle=80)
+        self.assertIn("Fuel pressure below floor",
+                      titles(lc.run(on, rows_on, profile=self.PROF)))
+
+    def test_pressure_with_the_engine_stopped_is_not_a_fault(self):
+        # A pump primed before a session reads low and is not a collapse.
+        p, rows, _ = self._log({100: 20, 101: 20}, rpm=0)
+        self.assertNotIn("Fuel pressure", titles(lc.run(p, rows, profile=self.PROF)))
+
+    def test_without_a_load_floor_one_floor_applies_throughout(self):
+        p, rows, _ = self._log({100: 60, 101: 60}, throttle=80)
+        only = {"fuel_psi_floor": 55}
+        self.assertNotIn("Fuel pressure", titles(lc.run(p, rows, profile=only)))
+
+    def test_a_long_collapse_is_critical_and_a_brief_one_is_not(self):
+        brief = self._log({100: 30})
+        self.assertEqual([x["severity"] for x in lc.run(brief[0], brief[1],
+                                                        profile=self.PROF)
+                          if "Fuel pressure" in x["title"]], ["WARN"])
+        long = self._log({i: 30 for i in range(100, 115)})   # 15 at 10 Hz
+        self.assertEqual([x["severity"] for x in lc.run(long[0], long[1],
+                                                        profile=self.PROF)
+                          if "Fuel pressure" in x["title"]], ["CRIT"])
+
+
 class TestProfileLoading(unittest.TestCase):
     """Which car a profile may be loaded for. The guard, not the load.
 

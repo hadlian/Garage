@@ -53,6 +53,10 @@ DEFAULTS = {
     "coolant_max_c": 110.0,
     "oil_max_c": 130.0,
     "fuel_psi_floor": 30.0,
+    # A second floor for when the engine is pulling. None generically: where a
+    # rail sits and how far a regulator lets it fall off-throttle is a fact
+    # about one fuel system, and the generic layer has no business asserting it.
+    "fuel_psi_load_floor": None,
     "lean_lambda": 1.05,           # above this at load is lean for a petrol engine
     "load_throttle_pct": 60.0,
     "battery_min_v": 11.5,
@@ -223,8 +227,13 @@ def _series_t(path, row):
     return [], None
 
 
-def _paired(path, row_a, row_b):
-    """([(a, b)], how) — samples of two channels describing the same MOMENT.
+def _paired(path, row_a, *others):
+    """([(a, b, ...)], how) — samples of N channels describing the same MOMENT.
+
+    Two is the common case; the fuel check wants three, because its floor
+    depends on whether the engine is under load and that takes rpm AND throttle
+    beside the pressure. Every series is matched against the FIRST one, so the
+    result is a subsequence of row_a's samples and the tuples line up.
 
     Two channels are almost never sampled the same number of times. This paired
     them by index stride until 20 Aug 2026 — the i-th of one against the
@@ -243,27 +252,36 @@ def _paired(path, row_a, row_b):
     exact because its channels are flat arrays at a declared constant rate.
     """
     a, ta = _series_t(path, row_a)
-    b, tb = _series_t(path, row_b)
-    if not a or not b:
+    rest = [_series_t(path, r) for r in others]
+    if not a or any(not v for v, _ in rest):
         return [], "none"
-    if ta and tb:
-        slower = min(row_a.get("freq") or 0, row_b.get("freq") or 0)
+    if ta and all(ts for _, ts in rest):
+        slower = min([row_a.get("freq") or 0]
+                     + [r.get("freq") or 0 for r in others])
         tol = 1000.0 / slower if slower > 0 else 1000.0
         out = []
-        for va, when in zip(a, ta):
-            j = bisect.bisect_left(tb, when)
-            best = None
-            for k in (j - 1, j):
-                if 0 <= k < len(tb):
-                    gap = abs(tb[k] - when)
-                    if best is None or gap < best[0]:
-                        best = (gap, k)
-            if best and best[0] <= tol:
-                out.append((va, b[best[1]]))
+        for i, when in enumerate(ta):
+            row = [a[i]]
+            for vals, ts in rest:
+                j = bisect.bisect_left(ts, when)
+                best = None
+                for k in (j - 1, j):
+                    if 0 <= k < len(ts):
+                        gap = abs(ts[k] - when)
+                        if best is None or gap < best[0]:
+                            best = (gap, k)
+                if best is None or best[0] > tol:
+                    row = None
+                    break
+                row.append(vals[best[1]])
+            if row:
+                out.append(tuple(row))
         return out, "timestamp"
-    n = min(len(a), len(b))
-    sa, sb = len(a) / n, len(b) / n
-    return [(a[int(i * sa)], b[int(i * sb)]) for i in range(n)], "index"
+    series = [a] + [v for v, _ in rest]
+    n = min(len(s) for s in series)
+    steps = [len(s) / n for s in series]
+    return [tuple(s[int(i * st)] for s, st in zip(series, steps))
+            for i in range(n)], "index"
 
 
 def load_profile(car):
@@ -426,15 +444,63 @@ def run(path, rows, profile=None):
                 keys=(key,))
 
     # -- fuel pressure
+    #
+    # This asked whether more than 2% of the WHOLE SESSION sat under the floor,
+    # and that is the wrong shape for the thing it exists to catch. A rail does
+    # not sag for a fifth of a session; it collapses for a second under load and
+    # recovers. On the log that made this obvious the rail fell to 23.6 psi from
+    # a 76 psi median, seven times, and the engine went lean at wide-open
+    # throttle each time -- and this check said nothing, at ANY floor, because
+    # the whole event was 0.76% of the samples. The lean check caught it, which
+    # is luck: the two are meant to catch it from opposite ends.
+    #
+    # So: any sample under the floor while the engine is running is worth
+    # reporting, and how long the longest unbroken run lasts decides how loudly.
+    # One second is the same bar the lean check uses, for the same reason.
+    # A rail has two floors, because a regulator referenced to the manifold
+    # deliberately lets pressure fall at idle and must not at load. Where a car
+    # states only one, the load floor is None and the base floor applies
+    # throughout.
     if "fuel_p" in have and "rpm" in have:
-        fp, _ = _series(path, have["fuel_p"])
-        run_frac = [v for v in fp if v < p["fuel_psi_floor"]]
-        if len(run_frac) > 0.02 * max(1, len(fp)):
-            add("WARN", "Fuel pressure below floor",
-                f"{len(run_frac):,} samples ({100.0*len(run_frac)/len(fp):.1f}%) "
-                f"under {p['fuel_psi_floor']:.0f} psi; minimum {min(fp):.1f}.",
-                "Rule out a failing pump or a blocked filter.",
-                keys=("fuel_psi_floor",))
+        load_floor = p["fuel_psi_load_floor"]
+        gate = "throttle" if (load_floor and "throttle" in have) else None
+        rows_ = ([have["fuel_p"], have["rpm"], have["throttle"]] if gate
+                 else [have["fuel_p"], have["rpm"]])
+        pairs, _how = _paired(path, *rows_)
+        running = [q for q in pairs if q[1] >= p["running_rpm"]]
+        if running:
+            def floor_for(q):
+                if gate and q[2] > p["load_throttle_pct"]:
+                    return load_floor
+                return p["fuel_psi_floor"]
+            breach = [q for q in running if q[0] < floor_for(q)]
+            if breach:
+                hz = have["fuel_p"]["freq"] or 1
+                runs, cur = [], 0
+                for q in running:
+                    if q[0] < floor_for(q):
+                        cur += 1
+                    elif cur:
+                        runs.append(cur)
+                        cur = 0
+                if cur:
+                    runs.append(cur)
+                longest = max(runs) / max(1e-9, hz)
+                worst = min(breach, key=lambda q: q[0])
+                used = ("%.0f psi at load and %.0f otherwise"
+                        % (load_floor, p["fuel_psi_floor"]) if gate
+                        else "%.0f psi" % p["fuel_psi_floor"])
+                add("CRIT" if longest >= 1.0 else "WARN",
+                    "Fuel pressure below floor",
+                    f"{len(breach):,} samples ({100.0*len(breach)/len(running):.2f}% "
+                    f"of the running log) under {used}, in {len(runs)} "
+                    f"excursion(s); longest {longest:.1f} s, minimum "
+                    f"{worst[0]:.1f} psi at {worst[1]:,.0f} rpm.",
+                    "A rail that leaves its floor under load is a pump, a filter or "
+                    "a regulator before it is a tune.",
+                    keys=(("fuel_psi_floor", "running_rpm")
+                          + (("fuel_psi_load_floor", "load_throttle_pct")
+                             if gate else ())))
 
     # -- lean under load
     if "lambda" in have and "throttle" in have:
