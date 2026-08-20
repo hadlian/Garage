@@ -68,6 +68,16 @@ Of the 11 checks in the diagnostics layer, **5 run** against this log — engine
 speed, oil pressure vs RPM, coolant/oil temperature, lean-under-load, electrical
 health. The rest are missing channels, not missing analysis.
 
+## What the logs say about the car
+
+One thing, and it is in [`docs/01-fuel-delivery-watkins-glen.md`](docs/01-fuel-delivery-watkins-glen.md):
+the 09:21 session lost fuel rail pressure seven times in its last 200 seconds —
+to 23.6 psi against a 76 psi median — and the engine went lean at wide-open
+throttle each time. The 09:41 session does neither. Injector duty, lambda target,
+fuel cut and supply voltage all rule themselves out, and two independent sensors
+agree, so it is fuel delivery rather than mixture. What the two logs cannot
+settle — low tank level against pump against filter — the page says so.
+
 ## The oil pressure limits are this engine's, and nothing else is
 
 `tools/log_profile.json` holds four numbers, stated by the owner on 19 Aug 2026
