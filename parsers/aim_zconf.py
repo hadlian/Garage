@@ -318,6 +318,30 @@ def parse(path):
         for d in (_p(e) for e in a.each(dev, "Feature"))
     ]
 
+    # Every stream definition in the archive, with the one field that
+    # discriminates them: SIZE.
+    #
+    # `features` above says IsSelected for all of them, empty ones included, so
+    # it cannot tell a configured stream from an absent one. The .xc1 blobs are
+    # encrypted and their contents are unreadable - parsers/README.md records
+    # that wall and it stands - but a loaded one is 233 KB where an empty one is
+    # about 1.2 KB, and that difference is readable without decrypting anything.
+    # This repo missed it and published "there is no ECU on this car", which had
+    # to be retracted the next day. What was needed was never in the ciphertext.
+    cfg["streams"] = sorted(
+        ({"name": re.sub(r"_\d{8}_\d{6}$", "",
+                         n.rsplit("/", 2)[-2] if "/" in n else n),
+          "file": n.rsplit("/", 1)[-1],
+          "bytes": i.file_size,
+          # .xml is plaintext; .xc1 is the encrypted form. An .xc1 near the
+          # floor is an empty stream INFERRED from its size, which is weaker
+          # than reading it and is why the two get different statuses.
+          "readable": n.endswith(".xml"),
+          "loaded": i.file_size > 2048}
+         for n, i in ((x.filename, x) for x in a.zip.infolist())
+         if "stream" in n.lower() and (n.endswith(".xc1") or n.endswith(".xml"))),
+        key=lambda s: -s["bytes"])
+
     exp = a.xml("expansions")
     cfg["expansions"] = [_p(e) for e in a.each(exp, "ElExpHWRel") if _p(e)]
 

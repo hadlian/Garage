@@ -132,11 +132,15 @@ with tempfile.TemporaryDirectory() as td:
     # three cars here nothing under it was ever coloured — three colour words
     # defining a code that never appears, which is worse than no legend, because
     # a reader looks for the colours and concludes they missed something.
-    z4_page = (td / "z4.html").read_text(encoding="utf-8")
-    m3_page = (td / "m3.html").read_text(encoding="utf-8")
-    check("the Z4 page colours statuses", 'class="st-' in z4_page)
-    check("...so it carries the legend", 'class="legend"' in z4_page)
-    check("the M3 page colours none", m3_page.count('class="st-'), 0)
-    check("...so it carries no legend", 'class="legend"' in m3_page, False)
+    # The invariant, rather than a count that moves whenever a section grows a
+    # status column: the legend is on the page exactly when the page colours
+    # something. It printed unconditionally until 20 Aug 2026, and the Canada
+    # car's page carried three colour words over a body that used none of them.
+    for name in ("z4", "m3", "fake"):
+        page = (td / f"{name}.html").read_text(encoding="utf-8")
+        has_legend = 'class="legend"' in page
+        in_body = page.count('class="st-') - (3 if has_legend else 0)
+        check(f"{name}: the legend is there exactly when something is coloured",
+              has_legend, in_body > 0)
 
 print(f"{ok} checks passed")

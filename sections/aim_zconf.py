@@ -15,6 +15,40 @@ def sections(path, d, device):
                ("Expansions", ", ".join(e.get("Name", e.get("Type", "?"))
                                         for e in d["expansions"]))])]
 
+    # The stream definitions, and how far each can be trusted. This is the one
+    # place an AiM archive earns all three confidence words, and it earns them
+    # honestly: a SmartyCam stream is plaintext XML and is simply read; a loaded
+    # .xc1 is encrypted, so its existence is certain and its contents are not;
+    # an .xc1 at the empty floor is inferred to be empty FROM ITS SIZE, which is
+    # weaker than reading it.
+    #
+    # It is here because leaving it out is what cost this repo a retraction. The
+    # features list marks every stream selected, empty ones included, so a page
+    # built from that alone says nothing — and this dash's CAN1V2 stream is
+    # 233,236 bytes where its empty neighbours are 1,188. That difference was
+    # readable all along, and "there is no ECU on this car" was published anyway.
+    if d.get("streams"):
+        def _row(s):
+            if s["readable"]:
+                return [s["name"], f'{s["bytes"]:,}', "plain XML, read",
+                        "confirmed"]
+            if s["loaded"]:
+                return [s["name"], f'{s["bytes"]:,}',
+                        "encrypted — configured, contents unreadable", "candidate"]
+            return [s["name"], f'{s["bytes"]:,}',
+                    "encrypted — at the empty floor, so read as unconfigured",
+                    "probable"]
+        out.append(table(
+            "Stream definitions",
+            ["Stream", "Bytes", "What can be read", "Status"],
+            [_row(s) for s in d["streams"]]))
+        out.append(note(
+            "A stream's size is the only field here that separates a configured "
+            "stream from an absent one: the archive marks every stream selected, "
+            "and the .xc1 blobs are encrypted under a fixed vendor key. Nothing "
+            "in this repo can read one, and nothing needs to in order to tell "
+            "that one of them is full."))
+
     if d["outputs"]:
         out.append(table(
             "Power outputs",
