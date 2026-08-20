@@ -12,6 +12,7 @@ and lists, and what to draw with them is somebody else's problem.
 | `motec_ld.py` | MoTeC logged data (`.ld`) | binary, self-describing channel list |
 | `motec_m1pkg.py` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | zlib + tagged tree + XZ payloads |
 | `aim_zconf.py` | AiM RaceStudio 3 archive (`.zconf2`, `.zconfig`) | zip of XML + compiled `.cff` |
+| `aim_xrk.py` | AiM RaceStudio 3 logged data (`.xrk`) | undocumented binary, three record blocks |
 | `binary.py` | helpers the binary formats share | — |
 
 What each has located, and the evidence for it, is in `formats/`. Confidence
@@ -128,6 +129,81 @@ protocol name has to come from RaceStudio or off the device.
 
 This is a negative result recorded on purpose. Without it the next session
 re-runs the same three hours to reach the same wall.
+
+## How far to trust `aim_xrk.py` (the logged data)
+
+The newest parser and the one that has been wrong most often, which is worth
+saying first: every correction below was to an answer that already looked
+right. Structural work adapted from the reader in `hadlian/DSSS-Driver-Coach`;
+the corrections and the evidence are this repo's.
+
+**A log is three blocks, not one, and the channel table describes only the
+first.** That is the whole shape of the format and the reason this parser kept
+under-reading it:
+
+| Block | What it carries | How it was found |
+|---|---|---|
+| `)(S` / `)(M` | the channels the table declares — dash inputs, digital, inertial | the table declares them |
+| `)(G` | an ECU stream, 40 channels of CAN at 10 Hz | nothing declares it; 66,246 records |
+| `<hGPS` | position, velocity, satellites, GPS time at 25 Hz | nothing declares it; 15,850 records |
+
+Only the first arrives under a `)(` tag, so a walker that scans for sample tags
+steps over the other two one byte at a time and reports the log as containing
+neither. On the one MXG log in the garage that was 35% of the data region.
+
+**Confirmed, with what settled each**
+
+- **A `)(S` value is as wide as its channel declares** — 11 or 13 bytes to
+  match. Reading u32 for everything makes 2-byte channels decode to `0x28290000`,
+  the `)(` of the next record. Fixing it turned about thirty digital channels
+  into clean 0/1 and nothing else changed.
+- **dtype 20 is a half-precision float in SI base units** — bar, °C, mV — and
+  wants no divisor. Six anchors on one screenshot with no free parameters, then
+  corroborated from a different file by a different code path: the `.zconfig`'s
+  alarm thresholds read "Battery < 12000" on a channel displayed in volts.
+- **+64 is a sample period in microseconds, not a rate.** The old "Hz, or mHz
+  once it gets large" rule reported a 10 Hz channel at 100 Hz. It now matches
+  the configuration's declared rate on every channel the config names.
+- **`)(G` is an EMTRON CAN stream**, and its 40 positions are the ECU page's own
+  CAN-channel ids: `group = 100 + (CC-1)//4`, `slot = (CC-1)%4`. 4 confirmed,
+  11 probable, 25 candidates.
+- **`<hGPS` carries ECEF position in centimetres and ECEF velocity in cm/s.**
+  Found by magnitude rather than by trying units, then checked against the
+  world: the trace lands on Watkins Glen and the lap measures 3.360, 3.361 and
+  3.362 miles on three successive laps against a circuit published at 3.4.
+
+**Not confirmed — do not build on these**
+
+- The divisor for a channel that is **not** dtype 20. `SCALE` carries `VBat` and
+  `IBat` with divisors fitted across 20 files and no field in the log explains
+  them.
+- **The log stores no unit anywhere.** The display unit is a fact about the
+  CONFIGURATION, and a caller that wants to label these numbers has to bring it
+  from there — `analysis/log_inventory.config_units` is how.
+- 25 of the 40 stream channels are named by the ECU page and by nothing in the
+  data, because the ECU is enabled to send them and nothing feeds them. Group
+  101 is also permuted against the page's own order, and why is open.
+- Four fields of the GPS payload are unnamed, and **9.1% of the data region is
+  still unattributed** after all three blocks are read. Returned, not dropped.
+- **Rates must be measured, not read.** The declared period is what the device
+  was told to do; this file does something else on four channels, and the
+  lowest-numbered channel of each rate group is short — `Fuel_Pressure` delivers
+  3,245 samples where its three neighbours deliver 6,340. `measured_rates()`
+  counts what is there.
+
+**The standing lesson, three times on one car**
+
+The ECU stream was declared absent because the dash's channel catalog has no
+received-CAN entries. The ECU itself was declared absent because its CAN stream
+definition is encrypted — see the `.zconf2` wall above, which still stands. The
+GPS channels were declared "not in the .xrk at all" because they are not `)(S`
+samples. Every one of those was a reader's limit written down as a fact about
+the car, and each was caught by something outside the reader: a screenshot, a
+file size, a byte count that did not add up.
+
+Where a negative result is real, say what was tested. Where it is only "I could
+not find it", say that instead — they are different claims and this parser has
+published the wrong one three times.
 
 ## Two things worth knowing before adding one
 
