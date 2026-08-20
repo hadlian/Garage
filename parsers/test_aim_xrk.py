@@ -10,6 +10,7 @@ reader gets wrong and neither announces itself:
   necessarily the session. Picking the first attributes the log to the wrong
   driver and the wrong car.
 """
+import datetime
 import math
 import pathlib
 import struct
@@ -232,12 +233,12 @@ class TestTypedValues(unittest.TestCase):
 
 
 def gps_record(t_ms=0, tow_ms=0, ecef_cm=(0, 0, 0), vel_cms=(0, 0, 0), sats=0,
-               size=None, terminator=b">"):
+               size=None, terminator=b">", week=2432, week_hi=3075):
     """One <hGPS record: the container header, then 56 bytes of payload."""
     payload = bytearray(56)
     struct.pack_into("<I", payload, 0, t_ms)
     struct.pack_into("<I", payload, 4, tow_ms)
-    struct.pack_into("<i", payload, 12, 201525632)
+    struct.pack_into("<I", payload, 12, ((week_hi & 0xFFFF) << 16) | (week & 0xFFFF))
     for k, off in enumerate((16, 20, 24)):
         struct.pack_into("<i", payload, off, int(round(ecef_cm[k])))
     struct.pack_into("<i", payload, 28, sats)
@@ -297,8 +298,46 @@ class TestGps(unittest.TestCase):
                                        ecef_cm=ecef_cm(*self.PLACES[0])))
         self.assertEqual(fixes[0]["satellites"], 24)
         self.assertEqual(fixes[0]["tow_ms"], 222117040)
-        self.assertEqual(fixes[0]["raw"]["const_1"], 201525632)
         self.assertIn("unknown_44", fixes[0]["raw"])
+        self.assertIn("unknown_48", fixes[0]["raw"])
+
+    def test_the_week_number_and_the_time_of_week_are_an_instant(self):
+        # This is the pair that lets a log date itself. Week 2432 with this time
+        # of week is 2026-08-18 13:41:57 UTC, and the session it came from is
+        # titled 9:41 AM at a circuit on UTC-4.
+        fixes = aim_xrk.gps(gps_record(week=2432, tow_ms=222117040,
+                                       ecef_cm=ecef_cm(*self.PLACES[0])))
+        self.assertEqual(fixes[0]["week"], 2432)
+        self.assertEqual(fixes[0]["utc"].strftime("%Y-%m-%d %H:%M:%S"),
+                         "2026-08-18 13:41:57")
+        self.assertEqual(fixes[0]["utc"].tzinfo, datetime.timezone.utc)
+
+    def test_the_week_is_the_low_half_and_the_high_half_does_not_reach_it(self):
+        # +12 is one word: a week number and something else. Reading all 32 bits
+        # as the week put the log in 2038.
+        a = aim_xrk.gps(gps_record(week=2432, week_hi=3075, tow_ms=222117040,
+                                   ecef_cm=ecef_cm(*self.PLACES[0])))
+        b = aim_xrk.gps(gps_record(week=2432, week_hi=0, tow_ms=222117040,
+                                   ecef_cm=ecef_cm(*self.PLACES[0])))
+        self.assertEqual(a[0]["utc"], b[0]["utc"])
+
+    def test_a_later_week_is_a_later_date(self):
+        # A constant in one session is not a constant in the format: the week
+        # rolls over every Sunday, so this field only looked fixed because the
+        # session was ten minutes long.
+        one = aim_xrk.gps(gps_record(week=2432, tow_ms=0,
+                                     ecef_cm=ecef_cm(*self.PLACES[0])))[0]
+        two = aim_xrk.gps(gps_record(week=2433, tow_ms=0,
+                                     ecef_cm=ecef_cm(*self.PLACES[0])))[0]
+        self.assertEqual((two["utc"] - one["utc"]).days, 7)
+
+    def test_session_utc_is_the_first_fix_or_nothing(self):
+        data = (gps_record(t_ms=0, week=2432, tow_ms=222117040,
+                           ecef_cm=ecef_cm(*self.PLACES[0]))
+                + gps_record(t_ms=40, week=2432, tow_ms=222117080,
+                             ecef_cm=ecef_cm(*self.PLACES[0])))
+        self.assertEqual(aim_xrk.session_utc(data).strftime("%H:%M:%S"), "13:41:57")
+        self.assertIsNone(aim_xrk.session_utc(build_xrk([(1, "A", "A", "", 10, 2)])))
 
     def test_a_payload_of_another_size_is_skipped_not_read_at_56(self):
         good = gps_record(t_ms=7, ecef_cm=ecef_cm(*self.PLACES[0]))

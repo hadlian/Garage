@@ -182,6 +182,13 @@ neither. On the one MXG log in the garage that was 35% of the data region.
   Found by magnitude rather than by trying units, then checked against the
   world: the trace lands on Watkins Glen and the lap measures 3.360, 3.361 and
   3.362 miles on three successive laps against a circuit published at 3.4.
+- **A GPS week number and a time of week make the log date itself**, which
+  matters because the `.xrk`'s own date and time fields are empty on every AiM
+  log here and one car's session date had to be read off a screenshot. They
+  agree with that screenshot to the minute. `session_utc()` returns it, and
+  `garage.py add-log` records it — in UTC, because the file does not carry the
+  circuit's offset and deriving one from the longitude would be inventing
+  evidence.
 
 **Not confirmed — do not build on these**
 
@@ -194,8 +201,10 @@ neither. On the one MXG log in the garage that was 35% of the data region.
 - 25 of the 40 stream channels are named by the ECU page and by nothing in the
   data, because the ECU is enabled to send them and nothing feeds them. Group
   101 is also permuted against the page's own order, and why is open.
-- Four fields of the GPS payload are unnamed, and **9.1% of the data region is
-  still unattributed** after all three blocks are read. Returned, not dropped.
+- Four things in the GPS payload are unnamed — the high half of the week word,
+  the small mover at +44, the two u16 at +48, and two words that are always zero
+  — and **9.1% of the data region is still unattributed** after all three blocks
+  are read. Returned, not dropped.
 - **Rates must be measured, not read.** The declared period is what the device
   was told to do; this file does something else on four channels, and the
   lowest-numbered channel of each rate group is short — `Fuel_Pressure` delivers

@@ -244,6 +244,9 @@ with tempfile.TemporaryDirectory() as td:
     check("duration comes from samples over rate", e["duration_s"], 0.4)
     cat = json.loads((car / "logs" / "index.json").read_text(encoding="utf-8"))
     check("the catalog is written", [x["file"] for x in cat["logs"]], ["session1.ld"])
+    check("a file that states its own date says so", e["date_from"],
+          "the file's own date and time fields")
+    check("a format with no GPS records leaves the field empty", e["gps_utc"], "")
 
     try:
         garage.add_log(car, ld)
@@ -505,5 +508,41 @@ with tempfile.TemporaryDirectory() as td:
           (dest / "README.md").read_text(encoding="utf-8"), "# the site\n")
     check("CNAME survives with its content intact",
           (dest / "CNAME").read_text(encoding="utf-8"), "garage.example.com")
+
+# ---------------------------------------------------------------- self-dating
+# An .xrk states no date anywhere: the field is empty on every AiM log in this
+# garage, and one car's session date had to be read off a screenshot of
+# RaceStudio's window. It did not have to be. The GPS records carry a week
+# number and a time of week, and together those are an absolute instant.
+#
+# Its own car and its own temp dir on purpose - this adds a log, and a test
+# that deletes the newest cataloged one to check a refusal is entitled to
+# assume nothing newer arrived behind it.
+with tempfile.TemporaryDirectory() as td:
+    td = pathlib.Path(td)
+    car = garage.scaffold(td / "cars", "e91", "BMW E91")
+    from parsers.test_aim_xrk import build_xrk, gps_record, ecef_cm
+
+    xrk = td / "watkins.xrk"
+    xrk.write_bytes(build_xrk([(1, "A", "A", "", 10, 2)], samples=[(1, 5), (1, 6)])
+                    + gps_record(t_ms=0, week=2432, tow_ms=222117040,
+                                 ecef_cm=ecef_cm(42.33978, -76.92819, 450.0))
+                    + gps_record(t_ms=40, week=2432, tow_ms=222117080,
+                                 ecef_cm=ecef_cm(42.33979, -76.92818, 450.0)))
+    x = garage.add_log(car, xrk)
+    check("an .xrk dates itself from its GPS records", x["date"], "2026-08-18")
+    check("...with the time, marked UTC because that is what it is",
+          x["time"], "13:41:57 UTC")
+    check("...and says where the date came from", "GPS records" in x["date_from"])
+    check("...and keeps the instant it derived", x["gps_utc"], "2026-08-18T13:41:57Z")
+    check("...and does not claim a local time it cannot know",
+          "NOT local" in x["date_from"])
+
+    # No GPS, no date, and no invention.
+    bare = td / "bare.xrk"
+    bare.write_bytes(build_xrk([(1, "A", "A", "", 10, 2)], samples=[(1, 5), (1, 6)]))
+    b = garage.add_log(car, bare)
+    check("a log with neither a date nor GPS gets no date", b["date"], "")
+    check("...and says that is why", "no GPS fixes" in b["date_from"])
 
 print(f"{ok} checks passed")

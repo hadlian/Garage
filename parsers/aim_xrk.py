@@ -119,6 +119,7 @@ divisor for any analogue channel that is not dtype 20, the display unit of
 anything (it is a fact about the CONFIGURATION, not the log), and the 25 stream
 positions named by the ECU page alone.
 """
+import datetime
 import math
 import pathlib
 import struct
@@ -799,14 +800,25 @@ def stream(path_or_data, log=None):
 #:     itself, which matters because its own date field is empty and the
 #:     catalog's date had to be read off a screenshot.
 #:
-#: What is NOT named is left unnamed: +12 is one constant across every record,
-#: +44 moves in a small band, +48 reads as two u16 with a near-constant high
-#: half, and +8 and +52 are always zero.
+#: +12 was "one constant across every record; unknown" until the week number was
+#: read out of it - the low u16, 2432, which with the time of week at +4 gives
+#: 2026-08-18 13:41:57 UTC. A whole field can hide inside a constant when the
+#: session is shorter than the thing it counts: a GPS week rolls over on Sunday,
+#: so any log under seven days long carries it as a constant and looks like a
+#: magic number. The other constants in this file deserve the same suspicion.
+#:
+#: What is NOT named is left unnamed: the high u16 of +12, +44 moving in a small
+#: band, +48 as two u16 with a near-constant high half, and +8 and +52 always
+#: zero.
 GPS_FIELDS = {
     0:  ("t_ms", "logger clock, ms - same range and origin as the )(S timestamps"),
     4:  ("tow_ms", "GPS time of week, ms - decodes to the session's own date and time"),
     8:  ("zero_1", "always 0 in 15,850 records"),
-    12: ("const_1", "201525632 in every record; unknown"),
+    12: ("week_word", "low u16 is the GPS WEEK NUMBER, which is what completes the "
+                       "timestamp: week 2432 plus the time of week at +4 is "
+                       "2026-08-18 13:41:57 UTC, and RaceStudio's session title for "
+                       "this log reads 9:41 AM with the circuit on UTC-4. The high "
+                       "u16 (3075 here) is unknown and constant through the session."),
     16: ("ecef_x_cm", "ECEF X, centimetres"),
     20: ("ecef_y_cm", "ECEF Y, centimetres"),
     24: ("ecef_z_cm", "ECEF Z, centimetres"),
@@ -821,6 +833,12 @@ GPS_FIELDS = {
     48: ("unknown_48", "two u16, the high half almost always 4096 or 3328"),
     52: ("zero_2", "always 0 in 15,850 records"),
 }
+
+#: GPS time counts from this instant. No leap-second correction is applied and
+#: none is claimed: at 18 seconds it cannot move a session date, and inventing a
+#: table of leap seconds to be 18 s more right about a lap day would be a worse
+#: kind of wrong than being 18 s out.
+GPS_EPOCH = datetime.datetime(1980, 1, 6, tzinfo=datetime.timezone.utc)
 
 _WGS84_A = 6378137.0
 _WGS84_F = 1.0 / 298.257223563
@@ -877,9 +895,13 @@ def gps(path_or_data):
         lat, lon, alt = _geodetic(raw["ecef_x_cm"] / 100.0,
                                   raw["ecef_y_cm"] / 100.0,
                                   raw["ecef_z_cm"] / 100.0)
+        week = raw["week_word"] & 0xFFFF
+        tow = raw["tow_ms"] & 0xFFFFFFFF
         out.append({
             "t_ms": raw["t_ms"] & 0xFFFFFFFF,
-            "tow_ms": raw["tow_ms"] & 0xFFFFFFFF,
+            "tow_ms": tow,
+            "week": week,
+            "utc": GPS_EPOCH + datetime.timedelta(weeks=week, milliseconds=tow),
             "lat": lat, "lon": lon, "alt_m": alt,
             "speed_ms": math.sqrt(raw["ecef_vx_cms"] ** 2 + raw["ecef_vy_cms"] ** 2
                                   + raw["ecef_vz_cms"] ** 2) / 100.0,
@@ -887,6 +909,23 @@ def gps(path_or_data):
             "raw": raw,
         })
     return out
+
+
+def session_utc(path_or_data):
+    """When the log was recorded, in UTC, from the log itself — or None.
+
+    The .xrk's own date and time metadata fields are empty on the MXG log, and
+    the catalog's date for it had to be read off a screenshot of RaceStudio's
+    window. It did not have to: the GPS records carry a week number and a time
+    of week, which together are an absolute instant, and they agree with that
+    screenshot to the minute.
+
+    UTC and not local. A circuit's offset is a fact about where the circuit is,
+    which this file does not carry, and guessing one from the longitude would be
+    inventing evidence to make a nicer-looking string.
+    """
+    fixes = gps(path_or_data)
+    return fixes[0]["utc"] if fixes else None
 
 
 def scaled(ch, raw):

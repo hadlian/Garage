@@ -482,9 +482,34 @@ def add_log(car, src):
         raise SystemExit(f"{src.name} did not read as {label} (no channel "
                          f"list). Nothing was changed.")
 
+    # A log that can say when it ran should not be dated from a screenshot.
+    # The .xrk's own date and time fields are empty on every AiM log here, and
+    # this car's session date was read off RaceStudio's window - but the GPS
+    # records carry a week number and a time of week, and together those are an
+    # absolute instant. Recorded either way, so it is a cross-check when the
+    # file does state a date and the answer when it does not.
+    gps_utc = ""
+    if fmt == "aim_xrk":
+        from parsers import aim_xrk
+        when = aim_xrk.session_utc(dest)
+        if when:
+            gps_utc = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+    date, time_s = log["date"], log["time"]
+    if date or time_s:
+        date_from = "the file's own date and time fields"
+    elif gps_utc:
+        date, time_s = gps_utc[:10], gps_utc[11:19] + " UTC"
+        date_from = ("the log's own GPS records - a week number and a time of week "
+                     "are an absolute instant. UTC and NOT local: the file does not "
+                     "carry the circuit's offset, and deriving one from the "
+                     "longitude would be inventing evidence to get a nicer string.")
+    else:
+        date_from = "nothing - the file states no date and carries no GPS fixes"
+
     entry = {
         "file": src.name, "format": fmt, "sha256": sha, "size": log["size"],
-        "date": log["date"], "time": log["time"], "label": log["label"],
+        "date": date, "time": time_s, "date_from": date_from,
+        "gps_utc": gps_utc, "label": log["label"],
         "channels": len(log["channels"]),
         "duration_s": round(max((len(v) / f for _, _, f, v in rows
                                  if f and not isinstance(v, Exception)),
