@@ -77,19 +77,42 @@ def read_channels(path):
     The inventory works on decoded channels, so a new log format costs an entry
     here and nothing else in the file.
     """
+    log, rows, _ = read_series(path)
+    return log, rows
+
+
+def read_series(path):
+    """(log, rows, {name: [t_ms]}) - read_channels, plus a time per sample.
+
+    One assembly for both, because the times have to describe the SAME rows the
+    caller gets. A separate function mirroring this one would be a second place
+    to decide which stream series replaces which table row, and the two would
+    disagree the first time either changed.
+
+    Times are what let a check pair two channels by WHEN rather than by how many
+    samples each happens to carry. An .xrk records one per sample and they are
+    read; a .ld is a flat array at a constant declared rate, so the times are
+    synthesised from that rate and are exact rather than approximate - which is
+    why index pairing was never wrong on a .ld and was wrong on an .xrk.
+
+    A row whose values failed to decode carries no times.
+    """
     path = pathlib.Path(path)
     fmt = parsers.detect(path)
     data = path.read_bytes()
     if fmt == "motec_ld":
         log = motec_ld.parse_log(path)
-        out = []
+        out, times = [], {}
         for ch in log["channels"]:
             try:
-                out.append((ch["name"], ch["unit"], ch["freq"],
-                            motec_ld.values(data, ch)))
+                vals = motec_ld.values(data, ch)
+                out.append((ch["name"], ch["unit"], ch["freq"], vals))
+                if ch["freq"]:
+                    step = 1000.0 / ch["freq"]
+                    times[ch["name"]] = [i * step for i in range(len(vals))]
             except Exception as exc:
                 out.append((ch["name"], ch["unit"], ch["freq"], exc))
-        return log, out
+        return log, out, times
     if fmt == "aim_xrk":
         log = aim_xrk.parse_log(path)
         got = aim_xrk.samples(data, log)
@@ -99,10 +122,13 @@ def read_channels(path):
         # about the file.
         hz = aim_xrk.measured_rates(data, log)
         units = config_units(path)
+        stamps = aim_xrk.sample_times(data, log)
         rows = [(c["name"] or c["short"],
                  units.get(c["name"] or c["short"], c["unit"]),
                  hz.get(c["index"], c["freq"]), got.get(c["index"], []))
                 for c in log["channels"]]
+        times = {(c["name"] or c["short"]): stamps.get(c["index"], [])
+                 for c in log["channels"]}
         # A second block of channels lives in )(G records, which the channel
         # table does not describe: the ECU stream, named from the ECU's own
         # configuration page. RPM, Lambda1 and Throttle1 are declared
@@ -124,8 +150,10 @@ def read_channels(path):
                        if r[0] == st["name"] and dead(r[3])), None)
             if at is not None and st["named"]:
                 rows[at] = row
+                times[st["name"]] = list(st["times"])
             elif st["named"] or any(v != st["values"][0] for v in st["values"]):
                 rows.append(row)
+                times[st["name"]] = list(st["times"])
         # And a third block, for the third time the same way: <hGPS records are
         # not )(S samples either, so the sample walker never lands on one and
         # the channel table's own GPS entry looks like a channel with nothing
@@ -145,11 +173,15 @@ def read_channels(path):
             ]
             at = next((i for i, r in enumerate(rows) if r[0] == "GPS"), None)
             new_rows = [(n, u, ghz, v) for n, u, v in derived]
+            gt = [f["t_ms"] for f in fixes]
+            times.pop("GPS", None)
+            for n, _u, _v in derived:
+                times[n] = list(gt)
             if at is not None:
                 rows[at:at + 1] = new_rows
             else:
                 rows.extend(new_rows)
-        return log, rows
+        return log, rows, times
     raise SystemExit(
         f"no log reader for {path.name} — the inventory reads "
         f"{', '.join(sorted(e for f in ('motec_ld', 'aim_xrk') for e in parsers.REGISTRY[f]['ext']))}")

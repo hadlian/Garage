@@ -17,6 +17,7 @@ a quiet report here means "nothing obvious", never "nothing wrong".
 Findings come back in the same shape `aim_audit.py` produces — severity, title,
 detail, fix — so both render the same way and neither needs its own vocabulary.
 """
+import bisect
 import json
 import pathlib
 import sys
@@ -176,11 +177,93 @@ def _series(path, row):
     CRITICAL loss of oil pressure. A conversion that has to be remembered at
     ten call sites is a conversion that will be forgotten at one.
     """
-    _, chans = inv.read_channels(path)
-    for n, unit, freq, vals in chans:
+    rows, _ = _read(path)
+    for n, unit, freq, vals in rows:
         if n == row["name"] and not isinstance(vals, Exception):
             return [to_natural(row, v) for v in vals if v != -1], unit
     return [], ""
+
+
+_CACHE = {}
+
+
+def _read(path):
+    """(rows, {name: times}) for a log, remembered so a report parses it once.
+
+    Keyed by path, size and mtime, so a rebuilt fixture is a different key
+    rather than a stale hit. One entry: a report reads one log.
+    """
+    f = pathlib.Path(path)
+    s = f.stat()
+    key = (str(f.resolve()), s.st_size, s.st_mtime_ns)
+    if key not in _CACHE:
+        _CACHE.clear()
+        _log, rows, times = inv.read_series(f)
+        _CACHE[key] = (rows, times)
+    return _CACHE[key]
+
+
+def _series_t(path, row):
+    """(values, times) in the role's natural unit, invalid dropped from BOTH.
+
+    Dropping from both is the point: `_series` filters -1 out of the values, and
+    a times list that still carried them would be off by one from that sample
+    onward — which is a worse pairing error than the one this exists to fix.
+    """
+    rows, times = _read(path)
+    for n, unit, freq, vals in rows:
+        if n == row["name"] and not isinstance(vals, Exception):
+            ts = times.get(n) or []
+            if len(ts) != len(vals):
+                ts = []
+            keep = [(v, ts[i] if ts else None)
+                    for i, v in enumerate(vals) if v != -1]
+            return ([to_natural(row, v) for v, _ in keep],
+                    [x for _, x in keep] if ts else None)
+    return [], None
+
+
+def _paired(path, row_a, row_b):
+    """([(a, b)], how) — samples of two channels describing the same MOMENT.
+
+    Two channels are almost never sampled the same number of times. This paired
+    them by index stride until 20 Aug 2026 — the i-th of one against the
+    proportionally i-th of the other — which is exact only when both run at a
+    constant rate for the same span. On the .xrk it is not: Lambda1 carried
+    5,465 samples against Throttle1's 5,476 in one log, so the pairing drifted
+    about a second apart by the end and matched a lambda reading against a
+    throttle position from a second later. On a channel that swings 0-100%
+    through a corner that manufactures lean-at-load samples, and it inflated
+    that finding by about a third.
+
+    So: nearest sample by TIME, kept only if the two are within one period of
+    the slower channel — "the same moment" meaning closer together than the
+    slower one can distinguish. Where a format records no times the old stride
+    is used and said so, but both formats read here have them now, a .ld's being
+    exact because its channels are flat arrays at a declared constant rate.
+    """
+    a, ta = _series_t(path, row_a)
+    b, tb = _series_t(path, row_b)
+    if not a or not b:
+        return [], "none"
+    if ta and tb:
+        slower = min(row_a.get("freq") or 0, row_b.get("freq") or 0)
+        tol = 1000.0 / slower if slower > 0 else 1000.0
+        out = []
+        for va, when in zip(a, ta):
+            j = bisect.bisect_left(tb, when)
+            best = None
+            for k in (j - 1, j):
+                if 0 <= k < len(tb):
+                    gap = abs(tb[k] - when)
+                    if best is None or gap < best[0]:
+                        best = (gap, k)
+            if best and best[0] <= tol:
+                out.append((va, b[best[1]]))
+        return out, "timestamp"
+    n = min(len(a), len(b))
+    sa, sb = len(a) / n, len(b) / n
+    return [(a[int(i * sa)], b[int(i * sb)]) for i in range(n)], "index"
 
 
 def load_profile(car):
@@ -278,15 +361,11 @@ def run(path, rows, profile=None):
 
     # -- oil pressure against engine speed
     if "oil_p" in have and "rpm" in have:
-        oil, _ = _series(path, have["oil_p"])
-        rpm, _ = _series(path, have["rpm"])
-        n = min(len(oil), len(rpm))
+        pairs, _how = _paired(path, have["oil_p"], have["rpm"])
+        n = len(pairs)
         if n:
-            step_o, step_r = len(oil) / n, len(rpm) / n
             worst, bad, capped = None, 0, False
-            for i in range(n):
-                r = rpm[int(i * step_r)]
-                o = oil[int(i * step_o)]
+            for o, r in pairs:
                 if r < p["running_rpm"]:
                     continue
                 floor = max(p["oil_psi_floor"],
@@ -314,8 +393,7 @@ def run(path, rows, profile=None):
             # every long corner as a pressure loss.
             lo_rpm, want = p["oil_psi_plateau_rpm"], p["oil_psi_plateau_min"]
             if lo_rpm is not None and want is not None:
-                up = sorted(oil[int(i * step_o)] for i in range(n)
-                            if rpm[int(i * step_r)] >= lo_rpm)
+                up = sorted(o for o, r in pairs if r >= lo_rpm)
                 if len(up) >= 100:
                     med = up[len(up) // 2]
                     if med < want:
@@ -360,14 +438,10 @@ def run(path, rows, profile=None):
 
     # -- lean under load
     if "lambda" in have and "throttle" in have:
-        la, _ = _series(path, have["lambda"])
-        th, _ = _series(path, have["throttle"])
-        n = min(len(la), len(th))
-        if n:
-            so, st = len(la) / n, len(th) / n
-            lean = [(la[int(i*so)], th[int(i*st)]) for i in range(n)
-                    if th[int(i*st)] > p["load_throttle_pct"]
-                    and la[int(i*so)] > p["lean_lambda"]]
+        pairs, _how = _paired(path, have["lambda"], have["throttle"])
+        if pairs:
+            lean = [(l, t) for l, t in pairs
+                    if t > p["load_throttle_pct"] and l > p["lean_lambda"]]
             if lean:
                 secs = len(lean) / max(1e-9, have["lambda"]["freq"] or 1)
                 add("CRIT" if secs > 1.0 else "WARN", "Lean under load",
@@ -412,12 +486,9 @@ def run(path, rows, profile=None):
 
     # -- redundant pair divergence
     if "throttle" in have and "throttle_b" in have:
-        a, _ = _series(path, have["throttle"])
-        b, _ = _series(path, have["throttle_b"])
-        n = min(len(a), len(b))
-        if n:
-            sa, sb = len(a) / n, len(b) / n
-            d = [abs(a[int(i*sa)] - b[int(i*sb)]) for i in range(n)]
+        pairs, _how = _paired(path, have["throttle"], have["throttle_b"])
+        if pairs:
+            d = [abs(x - y) for x, y in pairs]
             worst = max(d)
             if worst > p["divergence_pct"]:
                 bad = sum(1 for x in d if x > p["divergence_pct"])

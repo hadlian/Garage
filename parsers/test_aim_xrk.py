@@ -69,8 +69,12 @@ def build_xrk(channels, samples=(), meta_blocks=()):
 
     width = {c[0]: c[5] for c in channels}
     body = bytearray()
-    for cid, val in samples:
-        body += b")(S" + struct.pack("<I", 0) + struct.pack("<H", cid)
+    for s in samples:
+        # (channel, value) or (channel, value, timestamp ms). The timestamp
+        # matters to anything that pairs two channels by WHEN rather than by
+        # position — see analysis/log_checks._paired.
+        cid, val, when = (s if len(s) == 3 else (s[0], s[1], 0))
+        body += b")(S" + struct.pack("<I", when) + struct.pack("<H", cid)
         if width[cid] == 2:
             body += struct.pack("<h", int(val))
         else:

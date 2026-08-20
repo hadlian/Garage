@@ -252,6 +252,58 @@ class TestProfileLoading(unittest.TestCase):
         self.assertIn("log_profile.json", why)
 
 
+class TestPairing(unittest.TestCase):
+    """Two channels are almost never sampled the same number of times.
+
+    These paired by index stride until 20 Aug 2026 — the i-th of one against
+    the proportionally i-th of the other — which drifts whenever the two do not
+    run at one constant rate over the same span. On a real .xrk it drifted about
+    a second by the end of the log and invented a lean-under-load finding.
+    """
+
+    def _two(self, a_times, b_times):
+        """An .xrk with two channels sampled at the times given."""
+        from parsers.test_aim_xrk import build_xrk, write
+        chans = [(1, "A", "A", "", 1, 4), (2, "B", "B", "", 2, 4)]
+        samples = ([(1, v, t) for v, t in zip([1.0, 2.0, 3.0], a_times)]
+                   + [(2, v, t) for v, t in zip([10.0, 20.0, 30.0, 40.0], b_times)])
+        return write(build_xrk(chans, samples=sorted(samples, key=lambda s: s[2])))
+
+    def test_two_channels_pair_by_time_not_by_position(self):
+        # By position: 1-10, 2-20, 3-30. By time: 2 belongs with 30, because
+        # both were sampled at 1000 ms, and 20 was sampled at 500.
+        p = self._two([0, 1000, 2000], [0, 500, 1000, 1500])
+        pairs, how = lc._paired(p, {"name": "A", "freq": 1, "unit": ""},
+                                {"name": "B", "freq": 2, "unit": ""})
+        self.assertEqual(how, "timestamp")
+        self.assertEqual(pairs[:2], [(1.0, 10.0), (2.0, 30.0)])
+
+    def test_a_sample_with_no_counterpart_in_time_is_dropped(self):
+        # A's last sample sits 4 s after anything of B's, and the slower channel
+        # runs at 1 Hz, so nothing within a second of it exists to pair with.
+        p = self._two([0, 1000, 6000], [0, 500, 1000, 1500])
+        pairs, _ = lc._paired(p, {"name": "A", "freq": 1, "unit": ""},
+                              {"name": "B", "freq": 2, "unit": ""})
+        self.assertEqual(len(pairs), 2)
+
+    def test_a_ld_pairs_by_time_too_because_its_times_are_exact(self):
+        # A .ld is a flat array at a declared constant rate, so its times are
+        # synthesised and exact — which is why index pairing was never wrong on
+        # one, and why the fallback below is now unreachable for both formats
+        # this repo reads.
+        p, rows, _ = _mk([("Eng Oil Pres", "psi", 10, wob(80, 60), 1, 1, 0),
+                          ("Engine RPM", "rpm", 10, wob(4000, 60), 1, 1, 0)])
+        have, _ = lc.usable(rows)
+        _pairs, how = lc._paired(p, have["oil_p"], have["rpm"])
+        self.assertEqual(how, "timestamp")
+
+    def test_a_channel_with_no_samples_pairs_with_nothing(self):
+        p = self._two([0, 1000, 2000], [0, 500, 1000, 1500])
+        pairs, how = lc._paired(p, {"name": "A", "freq": 1, "unit": ""},
+                                {"name": "nope", "freq": 1, "unit": ""})
+        self.assertEqual((pairs, how), ([], "none"))
+
+
 PLATEAU = {"oil_psi_floor": 7.0, "oil_psi_per_1000rpm": 0.0,
            "oil_psi_plateau_rpm": 7000, "oil_psi_plateau_min": 50.0}
 

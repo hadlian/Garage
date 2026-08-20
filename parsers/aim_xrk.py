@@ -669,11 +669,52 @@ def samples(path_or_data, log):
     is a fact about the configuration - see STORED_UNIT and
     analysis/log_inventory.config_units.
     """
+    out = {c["index"]: [] for c in log["channels"]}
+    for cid, _ts, vals in _walk_samples(path_or_data, log):
+        out.setdefault(cid, []).extend(vals)
+    return out
+
+
+def sample_times(path_or_data, log):
+    """{channel index: [timestamp ms]}, one per value `samples()` returns.
+
+    Same walk, so the two cannot drift apart - which matters, because the whole
+    point of having times is to pair two channels by WHEN rather than by how
+    many samples each happens to have. analysis/log_checks paired by index
+    stride until 20 Aug 2026, and on a log where Lambda1 carries 5,465 samples
+    and Throttle1 carries 5,476 that drifts about a second apart by the end and
+    manufactures pairs across a throttle transition.
+
+    A )(M batch carries ONE timestamp for its whole run of samples, so the
+    samples inside it are spaced by the channel's declared period. That is the
+    device's own number rather than a fitted one, and it is exact for the six
+    inertial channels that arrive only this way: ten samples per record, 20 ms
+    apart, on a channel the configuration declares at 50 Hz.
+    """
+    step = {c["index"]: (1000.0 / c["freq"] if c["freq"] else 0.0)
+            for c in log["channels"]}
+    out = {c["index"]: [] for c in log["channels"]}
+    for cid, ts, vals in _walk_samples(path_or_data, log):
+        if len(vals) == 1:
+            out.setdefault(cid, []).append(ts)
+        else:
+            d = step.get(cid, 0.0)
+            out.setdefault(cid, []).extend(ts + k * d for k in range(len(vals)))
+    return out
+
+
+def _walk_samples(path_or_data, log):
+    """(channel index, record timestamp ms, [values]) per record, in file order.
+
+    One walker for samples() and sample_times(). Kept private because what a
+    caller wants is one or the other, and kept single because two walkers over a
+    format with three record shapes is two chances to disagree about which
+    records exist.
+    """
     data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
             else pathlib.Path(path_or_data).read_bytes())
     width = {c["index"]: c["width"] for c in log["channels"]}
     dtype = {c["index"]: c["dtype"] for c in log["channels"]}
-    out = {c["index"]: [] for c in log["channels"]}
 
     pos = data.find(b"<CNF")
     pos = pos + 10 if pos >= 0 else log["header_end"]
@@ -689,12 +730,13 @@ def samples(path_or_data, log):
             w = width.get(cid, 4)
             if pos + 9 + w > end:
                 break
+            ts = _u32(data, pos + 3)
             if w == 2:
                 fmt = "<e" if dtype.get(cid) == DTYPE_FLOAT16 else "<h"
-                out.setdefault(cid, []).append(struct.unpack_from(fmt, data, pos + 9)[0])
+                yield cid, ts, [struct.unpack_from(fmt, data, pos + 9)[0]]
                 pos += 11
             else:
-                out.setdefault(cid, []).append(struct.unpack_from("<f", data, pos + 9)[0])
+                yield cid, ts, [struct.unpack_from("<f", data, pos + 9)[0]]
                 pos += 13
         elif tag == b")(G":
             # A fixed 25-byte stream record, consumed here so the walk is
@@ -713,14 +755,13 @@ def samples(path_or_data, log):
                 # way are dtype 20, and as int16 they were tens of thousands of
                 # counts where the car pulls about a G.
                 code = "e" if dtype.get(cid) == DTYPE_FLOAT16 else "h"
-                out.setdefault(cid, []).extend(
+                yield cid, _u32(data, pos + 3), list(
                     struct.unpack_from(f"<{cnt}{code}", data, pos + 11))
                 pos += 11 + cnt * 2
             else:
                 pos += 1
         else:
             pos += 1
-    return out
 
 
 def measured_rates(path_or_data, log):
