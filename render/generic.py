@@ -163,7 +163,52 @@ def device_block(role, dev, car_dir):
     parsed = parsers.parse(f, fmt=fmt, car_dir=car_dir, device=dev)
     secs = sections_pkg.device_sections(fmt, f, parsed, dev)
     parts.extend(_render(s) for s in secs)
+    parts.extend(pinout_block(dev, car_dir))
     return parts
+
+
+def pinout_block(dev, car_dir):
+    """A device's connector pinout, where car.json names a file holding one.
+
+    A config export says which CHANNEL a sensor is on and never which PIN that
+    channel lands on — the pin is a fact about the hardware, and it comes from
+    the manufacturer's own sheet. So this renders a hand-transcribed file rather
+    than anything parsed, and says so, in the same shape the M3 uses: its PDM
+    pin numbers are in cars/m3/data/pdm32.json for exactly this reason, because
+    its .zconf2 carries output ids and not pins.
+
+    Which document is the right one is decided by the FILE, not by resemblance.
+    The MXG 1.2's sheet, the MXS's, and the previous-generation MXG's all
+    disagree in detail, and the configuration names its own device.
+    """
+    name = dev.get("pinout")
+    if not name:
+        return []
+    f = car_dir / name
+    if not f.exists():
+        raise SystemExit(f"car.json names a pinout that does not exist: {name}")
+    d = json.loads(f.read_text(encoding="utf-8"))
+    out = [f'<h3>Connector pinout — {esc(d["device"])}</h3>',
+           f'<p class="meta">{esc(d["source"])}</p>']
+    for con in d["connectors"]:
+        rows = []
+        for pin in con["pins"]:
+            # An assignment is this CAR's; the function is the device's. Only
+            # the first is a fact about the vehicle in front of you.
+            rows.append([pin["pin"], pin["function"],
+                         pin.get("assigned", ""), pin.get("note", "")])
+        out.append(_render({"kind": "table", "title": con["title"],
+                            "note": con.get("sub", ""),
+                            "headers": ["Pin", "Function", "This car", "Note"],
+                            "rows": rows}))
+    cm = d.get("channel_mapping") or {}
+    if cm:
+        out.append(f'<div class="note"><b>{esc(cm["rule"])}</b> '
+                   f'<span class="st-{esc(cm["status"])}">{esc(cm["status"])}</span> — '
+                   f'{esc(cm["why"])}</div>')
+    for line in d.get("not_wired_here", []):
+        out.append(f'<div class="note">{esc(line)}</div>')
+    return out
 
 
 def build_default(car_dir, date_str=None, out=None):

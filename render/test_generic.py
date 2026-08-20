@@ -18,6 +18,7 @@ import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 import parsers
+from render import generic
 from render.generic import build_default
 
 ROOT = pathlib.Path(__file__).parents[1]
@@ -142,5 +143,34 @@ with tempfile.TemporaryDirectory() as td:
         in_body = page.count('class="st-') - (3 if has_legend else 0)
         check(f"{name}: the legend is there exactly when something is coloured",
               has_legend, in_body > 0)
+
+    # A connector pinout is hand-transcribed from the manufacturer's sheet,
+    # because a config export names the CHANNEL a sensor is on and never the pin
+    # it lands on. car.json names the file; this renders it.
+    (fake / "data").mkdir(exist_ok=True)
+    (fake / "data" / "pins.json").write_text(json.dumps({
+        "device": "Test Dash 1.2",
+        "source": "Test sheet Ver. 9.9",
+        "connectors": [{"id": "D3", "title": "3-pin", "sub": "test",
+                        "pins": [{"pin": 1, "function": "Power"},
+                                 {"pin": 2, "function": "Analog Input 1",
+                                  "assigned": "Ch01 — Oil_Pressure"},
+                                 {"pin": 3, "function": "GND",
+                                  "note": "return for Analog Input 1"}]}],
+        "channel_mapping": {"rule": "Ch0N is Analog Input N", "status": "probable",
+                            "why": "by number"},
+        "not_wired_here": ["Everything else."]}), encoding="utf-8")
+    html = "".join(generic.pinout_block({"pinout": "data/pins.json"}, fake))
+    check("the pinout names the device", "Test Dash 1.2" in html)
+    check("...cites the sheet it came from", "Test sheet Ver. 9.9" in html)
+    check("...renders the pin function", "Analog Input 1" in html)
+    check("...and what this car has on it", "Ch01 — Oil_Pressure" in html)
+    check("...colouring the mapping's confidence", 'class="st-probable"' in html)
+    check("a device with no pinout renders none", generic.pinout_block({}, fake), [])
+    try:
+        generic.pinout_block({"pinout": "data/nope.json"}, fake)
+        raise AssertionError("a named pinout that does not exist must fail loudly")
+    except SystemExit as e:
+        check("a missing pinout fails loudly, naming it", "nope.json" in str(e))
 
 print(f"{ok} checks passed")
