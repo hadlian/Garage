@@ -482,12 +482,49 @@ def add_log(car, src):
         raise SystemExit(f"{src.name} did not read as {label} (no channel "
                          f"list). Nothing was changed.")
 
+    # A name in the file must not become a name in the catalog.
+    #
+    # The .xrk's <hRCR carries a person's name. Two routes take one onto a
+    # published page: the LABEL, which goes into logs/index.json and from there
+    # into the log report, and the FILENAME, which the report and the root index
+    # both print. This car has already had a name reach the public pages by the
+    # second route, and it had to be renamed out afterwards.
+    #
+    # Checked here and not at publish because this is where the log exists. A
+    # fresh clone has no logs -- they are gitignored -- so publish cannot derive
+    # this needle from anything it can see, which is also why site_leaks stores
+    # no list of names and must not start.
+    #
+    # Word-wise and case-insensitively, so "Frank_McCleneghen" and
+    # "frank-mccleneghen" are caught as readily as the plain string. That can
+    # false-positive: a driver named Glen would make every Watkins Glen log
+    # unfilable. The message names the word that matched so a person can decide,
+    # and refusing a nameable log is the cheaper error of the two.
+    who = ""
+    for b in (log.get("meta_blocks") or []):
+        who = b.get("recorded_by") or who
+    if who:
+        import re as _re
+        parts = {w for w in _re.findall(r"[A-Za-z0-9]+", who.lower()) if len(w) > 2}
+        for where, text in (("the label it would carry", log["label"]),
+                            ("its filename", src.name)):
+            hit = parts & set(_re.findall(r"[A-Za-z0-9]+", (text or "").lower()))
+            if hit:
+                dest.unlink()
+                raise SystemExit(
+                    f"{src.name} carries a person's name in its metadata "
+                    f"(<hRCR), and {where} repeats it: {', '.join(sorted(hit))}. "
+                    f"The catalog travels and the log report is published, so "
+                    f"this would put a name on a public page. Rename the file "
+                    f"after the CAR - see cars/{car.name}/logs/index.json for "
+                    f"how the last one was handled. Nothing was changed.")
+
     # A log that can say when it ran should not be dated from a screenshot.
-    # The .xrk's own date and time fields are empty on every AiM log here, and
-    # this car's session date was read off RaceStudio's window - but the GPS
-    # records carry a week number and a time of week, and together those are an
-    # absolute instant. Recorded either way, so it is a cross-check when the
-    # file does state a date and the answer when it does not.
+    # An .xrk states its date twice: <hTMD and <hTMT carry it as LOCAL time with
+    # no zone, and the GPS records carry a week number and a time of week, which
+    # together are an absolute instant. Recorded either way, so gps_utc is a
+    # cross-check when the file states a date and the answer when it does not -
+    # and the two agree to the second on both logs this garage holds.
     gps_utc = ""
     if fmt == "aim_xrk":
         from parsers import aim_xrk

@@ -510,10 +510,10 @@ with tempfile.TemporaryDirectory() as td:
           (dest / "CNAME").read_text(encoding="utf-8"), "garage.example.com")
 
 # ---------------------------------------------------------------- self-dating
-# An .xrk states no date anywhere: the field is empty on every AiM log in this
-# garage, and one car's session date had to be read off a screenshot of
-# RaceStudio's window. It did not have to be. The GPS records carry a week
-# number and a time of week, and together those are an absolute instant.
+# An .xrk states its date twice - <hTMD and <hTMT as local time, and the GPS
+# records as an absolute instant - and these fixtures carry only the second, so
+# they exercise the fallback: a log that states no date of its own still gets
+# one, and a log with neither states that it has neither.
 #
 # Its own car and its own temp dir on purpose - this adds a log, and a test
 # that deletes the newest cataloged one to check a refusal is entitled to
@@ -537,6 +537,28 @@ with tempfile.TemporaryDirectory() as td:
     check("...and keeps the instant it derived", x["gps_utc"], "2026-08-18T13:41:57Z")
     check("...and does not claim a local time it cannot know",
           "NOT local" in x["date_from"])
+
+    # A name in the file must not become a name in the catalog. The catalog
+    # travels and the log report is published; this car has had a name reach
+    # the public pages once already, through a filename.
+    named = td / "A Person_E46 M3_Some Track_0261.xrk"
+    named.write_bytes(build_xrk([(1, "A", "A", "", 10, 2)], samples=[(1, 5), (1, 6)],
+                                meta_blocks=[{"RCR": "A Person", "TRK": "Some Track"}]))
+    try:
+        garage.add_log(car, named)
+        raise AssertionError("a filename repeating the recorded name must be refused")
+    except SystemExit as e3:
+        check("the door names the word that matched", "person" in str(e3).lower())
+        check("...and says where it came from", "<hRCR" in str(e3))
+    check("...and rolls back whole",
+          not (car / "logs" / named.name).exists())
+
+    # Renamed after the car, the same bytes are filable.
+    ok_name = td / "e91_some-track_2026-08-18_0261.xrk"
+    ok_name.write_bytes(named.read_bytes())
+    r = garage.add_log(car, ok_name)
+    check("a log named after the car goes in", r["file"], ok_name.name)
+    check("...and the catalog carries no name", "person" not in json.dumps(r).lower())
 
     # No GPS, no date, and no invention.
     bare = td / "bare.xrk"
