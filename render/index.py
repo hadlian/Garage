@@ -113,8 +113,20 @@ def car_card(car):
     idx = car / "logs" / "index.json"
     if idx.exists():
         logs = json.loads(idx.read_text(encoding="utf-8"))["logs"]
-        last = logs[-1] if logs else None
-        logline = (f"{len(logs)} log(s) cataloged, latest {esc(last['file'])} "
+        # "latest" has to mean the latest SESSION, not the latest entry. The
+        # catalog is in the order logs were ADDED, and e46-canada's two arrived
+        # out of order — the 09:21 session was cataloged after the 09:41 one —
+        # so reading the end of the list put the earlier run on this page under
+        # the word "latest". gps_utc is the only instant comparable across
+        # entries and formats; where every entry carries one, sort by it, and
+        # where they do not, say what the order actually is rather than implying
+        # one the catalog does not have.
+        stamped = [e for e in logs if e.get("gps_utc")]
+        if logs and len(stamped) == len(logs):
+            last, word = max(logs, key=lambda e: e["gps_utc"]), "latest"
+        else:
+            last, word = (logs[-1] if logs else None), "most recently cataloged"
+        logline = (f"{len(logs)} log(s) cataloged, {word} {esc(last['file'])} "
                    f"({esc(last['date'])})" if last else "catalog empty")
     else:
         logline = "no run data cataloged"

@@ -10,14 +10,28 @@
       "format": "aim_xrk",
       "sha256": "c0522211749a5e5a94f350435f4b1ceca2a36e38f406087939d3646ae7b51777",
       "size": 4145574,
-      "date": "2026-08-18",
-      "time": "13:41:57 UTC",
-      "date_from": "the log's own GPS records - a week number and a time of week are an absolute instant. UTC and NOT local: the file does not carry the circuit's offset, and deriving one from the longitude would be inventing evidence to get a nicer string.",
+      "date": "08/18/2026",
+      "time": "09:41:58",
+      "date_from": "the file's own date and time fields",
       "gps_utc": "2026-08-18T13:41:57Z",
       "label": "Watkins Glen",
       "channels": 72,
       "duration_s": 636.6,
-      "renamed": "Downloaded under a filename carrying a person's name. Renamed 19 Aug 2026 because the catalog's filename reaches the PUBLIC pages through the log report and the root index. Who that person is, is NOT established: the log's own metadata records no driver and no owner - only vehicle 'E46 M3', track 'Watkins Glen', session 'Generic testing' - and RaceStudio 3's window shows a different name again. A name in a filename is a label, not evidence. Bytes untouched, sha256 unchanged, which is why the catalog identifies a log by hash. The date and time here now come from the LOG, not from a screenshot: its GPS records carry week 2432 and a time of week, which together are 2026-08-18 13:41:57 UTC. RaceStudio's session title reads 2026, Aug 18 9:41 AM and the circuit is on UTC-4, so the two agree to the minute - which is what makes this a check on the screenshot rather than a replacement for it. The file's own date FIELD is still empty, and that emptiness is what sent the date to a screenshot in the first place."
+      "renamed": "Downloaded under a filename carrying a person's name. Renamed 19 Aug 2026 because the catalog's filename reaches the PUBLIC pages through the log report and the root index. Who that person is, is NOT established, though the file does name one: <hRCR carries the same name the filename did, which this note denied until 20 Aug 2026 because nothing read that tag. What is still missing is what the name means - recorder, driver or owner, the file does not say - and RaceStudio 3's window shows a different name again. A name in a filename is a label, not evidence. Bytes untouched, sha256 unchanged, which is why the catalog identifies a log by hash. The date and time come from the log's own <hTMD and <hTMT fields. Those were never empty: the reader was looking for <hDAT and <hTIM, tags this device does not write, so 'the file states no date' was a reader's limit written down as a fact about the file - the same mistake this car has now produced four times. Corrected 19 Aug 2026. The GPS records agree to the second, giving 2026-08-18 13:41:57 UTC against the file's 09:41:58 local with the circuit on UTC-4, and gps_utc keeps that instant because it is the one carrying a zone."
+    },
+    {
+      "file": "e46-canada_watkins-glen_2026-08-18_0261.xrk",
+      "format": "aim_xrk",
+      "sha256": "3364107ade64c0da01bbde05e45203073f8740ff4aee74d6937647b44d0eae69",
+      "size": 3430994,
+      "date": "08/18/2026",
+      "time": "09:21:08",
+      "date_from": "the file's own date and time fields",
+      "gps_utc": "2026-08-18T13:21:07Z",
+      "label": "Watkins Glen",
+      "channels": 72,
+      "duration_s": 526.8,
+      "renamed": "Downloaded under a filename carrying a person's name, as 0265 was, and renamed 19 Aug 2026 BEFORE cataloging - a catalog filename reaches the public pages through the log report and the root index. Bytes untouched, sha256 unchanged, which is why the catalog identifies a log by hash and not by name. The name is also in the file's own <hRCR metadata, which parsers/aim_xrk.py reads into recorded_by and deliberately keeps out of the label; garage.py add-log now refuses a log whose label or filename repeats it, so this is a rule now and not a habit. This is the EARLIER session of the two - 09:21:08 against 0265's 09:41:58 - and the same logger recorded both: the 128-byte <hSRC identity block is byte-identical across the two files and <hODO increases from one to the next."
     }
   ]
 }

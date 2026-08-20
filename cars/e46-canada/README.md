@@ -89,10 +89,14 @@ rather than per page — the one surviving WARN, lean under load, names
 
 ## What is not known
 
-- The engine, the harness, the rest of the wiring, and who drives it. The log's
-  metadata names no driver and no owner; a person's name appeared only in the
-  downloaded filename, which is a label and not evidence, and the file was
-  renamed because that name reached the published pages. Who owns the car is
+- The engine, the harness, the rest of the wiring, and who drives it. Both
+  logs' metadata **does** name a person, in `<hRCR` — this page said it named
+  nobody until 20 Aug 2026, which was true only of the tags the reader was
+  looking at. What that name is *of* is still unestablished: the downloaded
+  filenames carried it too, RaceStudio's window shows a different name again,
+  and nothing says whether the person recorded the session, drove it or owns the
+  car. It is read into `recorded_by` and kept out of the label, and `add-log`
+  now refuses a log whose label or filename repeats it. Who owns the car is
   known — it is in the repo README, kept out of this car's files because they
   publish — and it establishes nothing about the vehicle either way.
 - Whether the RPM and throttle traces come from the dash's own inputs or from
