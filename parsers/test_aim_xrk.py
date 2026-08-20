@@ -443,6 +443,19 @@ class TestStream(unittest.TestCase):
         self.assertFalse(any(r in "range agrees and the shape is right"
                              for r in self.CONFIRMED_ROUTES))
 
+    def test_a_denormal_slot_is_not_flattened_to_zero(self):
+        # The whole (101,0) result rests on 0x004E0000 being distinguishable
+        # from 0x00000000. Both print as 0.00; only the bits tell them apart, so
+        # a reader that normalised or rounded here would erase the finding
+        # rather than report it.
+        odd = struct.unpack("<f", struct.pack("<I", 0x004E0000))[0]
+        data = build_xrk([(1, "A", "A", "", 10, 4)]) + g_record(0, 101, (odd, 0.0, 0.0, 0.0))
+        by = {(s["group"], s["slot"]): s for s in aim_xrk.stream(data)}
+        got = by[(101, 0)]["values"][0]
+        self.assertNotEqual(got, 0.0)
+        self.assertEqual(struct.unpack("<I", struct.pack("<f", got))[0], 0x004E0000)
+        self.assertEqual(by[(101, 1)]["values"][0], 0.0)
+
     def test_a_withdrawn_name_is_not_silently_reused(self):
         # A refuted POSITION may legitimately be named again by better evidence
         # - (106,1) was withdrawn as Oil Pressure and the ECU page later named

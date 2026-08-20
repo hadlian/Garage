@@ -210,12 +210,35 @@ SCALE = {
 #: send two different constants. The frame is permuted, not shifted.
 #:
 #: Slots 0 and 1 are also worth separating, because "constant zero" hid a
-#: difference. (101,1) carries 0x00000000, the exact word 14 unsent channels
-#: carry, which is what VBatt not being sent looks like. (101,0) carries
-#: 0x004E0000 - a DENORMAL, 7.16e-39, the only slot in the stream holding it and
-#: not a value a sensor pipeline produces. It displays as 0.00, so RaceStudio
-#: showing Gear 0 does not distinguish it from a true zero. Whatever puts a
-#: small integer in the high half of that word is the thread to pull next.
+#: difference, and separating them is what turned the Gear/VBatt assignment from
+#: an elimination into a positive result. Read as 32-bit WORDS rather than as
+#: numbers, every constant in this stream falls into one of three classes:
+#:
+#:   0x00000000            14 slots. Nothing is feeding the channel.
+#:   a legible round float -50 (ChargeT), -100 (three trims), 900, 90 (three G
+#:                         axes), -1 (FuelDif). ECU defaults that MEAN something:
+#:                         -50 is sensor-not-connected, -100 is trim-not-active.
+#:   not a float at all    exactly three slots, and only these three in 264,984
+#:                         values: 0x35480000 on (100,2) and (102,0), and
+#:                         0x004E0000 on (101,0). Each is bit-identical across
+#:                         every sample and appears nowhere else in the stream.
+#:
+#: (101,1) carries the first kind, which is exactly what VBatt not being sent
+#: should look like. (101,0) carries the third. A channel the ECU never
+#: populates and a channel it computes but cannot resolve are different things,
+#: and they are writing different words - so Gear at slot 0 and VBatt at slot 1
+#: is now supported by the data rather than being the pairing left over once the
+#: two anchors fixed slots 2 and 3.
+#:
+#: What 0x004E0000 MEANS is still open. It is the 16-bit value 78 sitting in the
+#: high half of the word with a zero low half, which is the shape of a 16-bit
+#: CAN signal copied into a 32-bit float slot without conversion - the same shape
+#: as 13,640 on the two temperature channels. It is not an arithmetic underflow
+#: residue: those wobble, and this is bit-identical across 6,616 samples of a
+#: ten-minute session. RaceStudio displays it as 0.00, which tells us only that
+#: the vendor's own tool reads these bits as a float32 too. Settling it needs the
+#: EMTRON stream definition, which is encrypted, or a log from a car whose gear
+#: sensor is connected.
 #:
 #: Status: confirmed means two independent cursor matches on this file, OR an
 #: independent measurement inside the same file that could have disagreed and
@@ -234,19 +257,19 @@ STREAM_CHANNELS = {
     (100, 1): ("EngTmp", "C", "probable",
                  "87.9-100.6 C, a coolant range, and +0.78 correlated with the dash's own water temp sensor, which reads about 10 C lower from its own location."),
     (100, 2): ("EngInT", "C", "candidate",
-                 "Constant 0x35480000 (7.45e-07), which is not a temperature but is the SAME word (102,0) OilTmp carries and no other slot does. Two channels the ECU page calls temperatures sharing one non-round default is weak corroboration that both positions are what it says; it is not a measurement, so both stay candidates."),
+                 "Constant 0x35480000 (7.45e-07), which is not a temperature but is the SAME word (102,0) OilTmp carries and no other slot does. Two channels the ECU page calls temperatures sharing one non-round default is weak corroboration that both positions are what it says; it is not a measurement, so both stay candidates. Like (101,0) it is not legible as a float32 at all - 13,640 in the high half with a zero low half - so it reads as a sentinel the ECU sends for a temperature it has no sensor for, not as a value."),
     (100, 3): ("ManAirPr", "bar", "candidate",
                  "Constant zero - not sensed. Position from the ECU page only."),
     (101, 0): ("Gear", "gear", "probable",
-                 "Constant, and RaceStudio's channel list shows Gear 0. The word is 0x004E0000, not a true zero - it displays as 0.00, so the RaceStudio reading is consistent with the name without confirming it. See the group 101 note above: this is what refutes the off-by-one reading of the frame."),
+                 "Constant 0x004E0000 on all 6,616 samples - the ONLY denormal in 264,984 stream values, so the only position in the file whose bits are not legible as a float32. Not a true zero: it displays as 0.00, so RaceStudio showing Gear 0 is consistent with the name without confirming it. Two things follow. It refutes the off-by-one reading of this frame (see the note above), and it separates this slot from (101,1), which carries the ordinary not-sent word - a channel the ECU computes but cannot resolve is writing something different from one nothing feeds, which is why Gear sits here and VBatt there rather than the other way round. What the value means is open; 78 in the high half is the shape of a 16-bit CAN signal in a 32-bit slot."),
     (101, 1): ("VBatt", "V", "candidate",
-                 "Constant 0x00000000, the exact word 14 other unsent channels carry: the ECU sends no battery voltage. This is the slot left once the two anchors fix slots 2 and 3 - see the group 101 note above."),
+                 "Constant 0x00000000, the exact word 14 other unsent channels carry and the ordinary shape of a channel nothing feeds: the ECU sends no battery voltage. It reached this slot by elimination once the two anchors fixed slots 2 and 3, and it now has positive support as well - the other candidate for the slot, Gear, writes a word no unsent channel writes. See the group 101 note above."),
     (101, 2): ("ChargeT", "C", "probable",
                  "Constant -50.0, and RaceStudio shows ChargeT -58.0 F, which is -50.0 C exactly. The only position at that value, and -50 is the usual sensor-not-connected default."),
     (101, 3): ("Throttle1", "%", "confirmed",
                  "Two independent cursors: 100.0 where RaceStudio shows 100.00, and 19.60 where it shows 19.49 - not a value a coincidence produces. Range 0-100 exactly."),
     (102, 0): ("OilTmp", "C", "candidate",
-                 "Constant 0x35480000 - the ECU does not sense oil temperature, and the dash does, on its own analogue input. Shares that non-round word with (100,2) EngInT and with nothing else; see there."),
+                 "Constant 0x35480000 - the ECU does not sense oil temperature, and the dash does, on its own analogue input. Shares that non-legible word with (100,2) EngInT and with nothing else in the stream; see there for what the shape of it means."),
     (102, 1): ("FuelTemp", "C", "probable",
                  "23.1-40.8 C, rising through the session, which is what a fuel temperature does."),
     (102, 2): ("OilPr", "bar", "candidate",
