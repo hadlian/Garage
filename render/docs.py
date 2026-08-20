@@ -64,6 +64,23 @@ def build(docs):
     devices = (json.loads(car_json.read_text(encoding="utf-8")).get("devices")
                if car_json.exists() else None)
 
+    def resolve(href):
+        """Where a link in the .md should point once the page is in html/.
+
+        The map above covers the docs' own files. This covers the rest: a
+        rendered page sits ONE LEVEL BELOW the folder its source lives in, so a
+        target that already climbs out of docs/ needs one more level to land
+        where it does when the .md is read in place. Without this a doc could
+        cite a data file it sits beside — which is exactly what a doc about a
+        data file wants to do — and the link would be dead only in the rendered
+        copy, which is the copy that gets published.
+        """
+        if href in links:
+            return links[href]
+        if href.startswith("../"):
+            return "../" + href
+        return href
+
     css = stylesheet("", "", CSS)
     written = []
     for p in mds:
@@ -77,7 +94,7 @@ def build(docs):
         foot = (f"<footer>rendered from <code>{p.name}</code> — edit that, "
                 "not this — <code>render/docs.py</code></footer>")
         page = document(title_of(md, p.stem), css,
-                        nav + body(md, links) + foot)
+                        nav + body(md, resolve) + foot)
         out = out_dir / out_name
         out.write_text(page, encoding="utf-8", newline="\n")
         written.append(out)

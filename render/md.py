@@ -36,7 +36,9 @@ def _inline(s, links=None):
 
     def link(m):
         text, href = m.group(1), m.group(2)
-        if links and href in links:
+        if callable(links):
+            href = links(href)
+        elif links and href in links:
             href = links[href]
         return f'<a href="{href}">{text}</a>'
     s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, s)
@@ -48,7 +50,9 @@ def body(md, links=None):
 
     `links` maps link targets to replacements — how a doc set's `*.md`
     cross-links become `*.html` without the docs having to know they get
-    rendered.
+    rendered. A dict is looked up exactly; a CALLABLE is asked about every
+    target, which is what lets a caller answer for links it could not enumerate
+    in advance — a path out of the docs folder, say.
     """
     out, lines, i = [], md.splitlines(), 0
     while i < len(lines):

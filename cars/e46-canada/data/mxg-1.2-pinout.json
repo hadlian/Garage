@@ -26,7 +26,8 @@
   "channel_mapping": {
     "rule": "Ch0N in the configuration is Analog Input N on the connector.",
     "status": "probable",
-    "why": "By number, and by count: the device has exactly 8 analogue inputs and the configuration names its channels Ch01-Ch04. Nothing in either file states the correspondence outright, so it is the obvious reading rather than a proven one. A controlled edit would settle it - move a sensor to another input in RaceStudio, export, and see which Ch number follows it."
+    "why": "By number, and by count: the device has exactly 8 analogue inputs and the configuration names its channels Ch01-Ch04. Nothing in either file states the correspondence outright, so it is the obvious reading rather than a proven one. A controlled edit would settle it - move a sensor to another input in RaceStudio, export, and see which Ch number follows it.",
+    "settles": "docs/02-mxg-channel-mapping-checklist.md lists what would settle it, cheapest first: reading the channels tab in RaceStudio 3 (free, no car, and the same class of evidence that named the EMTRON stream), the user manual (free), and unplugging one sensor at a time with the dash live (decisive, needs the car, and the only one that ties a PIN to a channel rather than one number to another). Renaming a channel and diffing the export settles a different question and is listed there as not worth a session."
   },
   "connectors": [
     {
