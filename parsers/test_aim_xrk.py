@@ -27,7 +27,8 @@ from parsers import aim_xrk  # noqa: E402
 CHS = aim_xrk.CHS_BLOCK
 
 
-def chs_block(index, short, name, unit, rate, width):
+def chs_block(index, short, name, unit, rate, width,
+              value_offset=0, acq=(0, 0)):
     """One <hCHS record, laid out where the reader looks for each field."""
     b = bytearray(12 + CHS)
     b[0:5] = b"<hCHS"
@@ -45,6 +46,8 @@ def chs_block(index, short, name, unit, rate, width):
     # ignored so the callers below still read naturally: +76 is numeric on
     # every real channel and the format stores no unit anywhere.
     struct.pack_into("<I", b, base + 64, int(1_000_000 / rate) if rate else 0)
+    struct.pack_into("<I", b, base + 68, value_offset)
+    struct.pack_into("<II", b, base + 80, *acq)
     return bytes(b)
 
 
@@ -176,6 +179,39 @@ def grp_record(group, ids, size=None, terminator=b">"):
     head += struct.pack("<I", len(body) if size is None else size)
     head += b"" + terminator
     return bytes(head + body)
+
+
+class TestChannelLayoutFields(unittest.TestCase):
+    """+68 and +80/+84, which were an open question and are not what it guessed.
+
+    The question asked whether either was a measure-type id, because one would
+    key the divisor table properly instead of by short name. Neither is, and
+    nothing else in the block is either: on a real log, LoggerTemp in C,
+    External Voltage in mV, Fuel_Pressure in bar and Luminosity in % all carry
+    identical codes, so channels sharing a code do not share a measure.
+    """
+
+    def test_the_value_offset_is_read(self):
+        # Where the channel's value sits in a frame of one sample of everything.
+        p = write(build_xrk([(1, "A", "A", "", 10, 2)]))
+        self.assertIn("value_offset", aim_xrk.parse_log(p)["channels"][0])
+
+    def test_the_offset_accumulates_the_widths_before_it(self):
+        # The property that identifies the field: each offset is the previous
+        # one plus the previous channel's width. Read back, not recomputed.
+        chans = [(1, "A", "A", "", 10, 2), (2, "B", "B", "", 10, 4),
+                 (3, "C", "C", "", 10, 2)]
+        data = build_xrk([c + (off,) for c, off in zip(chans, (0, 2, 6))])
+        got = [c["value_offset"] for c in aim_xrk.parse_log(write(data))["channels"]]
+        self.assertEqual(got, [0, 2, 6])
+
+    def test_the_acquisition_class_is_read(self):
+        # +84 == 4 marks a received-CAN stream channel on both logs held here,
+        # in both directions. The reader reports the pair and judges nothing.
+        data = build_xrk([(1, "A", "A", "", 10, 4, 0, (2, 4)),
+                          (2, "B", "B", "", 50, 2, 4, (6, 6))])
+        got = [c["acq"] for c in aim_xrk.parse_log(write(data))["channels"]]
+        self.assertEqual(got, [(2, 4), (6, 6)])
 
 
 class TestGroupTable(unittest.TestCase):

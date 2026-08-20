@@ -551,6 +551,25 @@ def _channels(data, end):
                 # +96 is a zero-offset calibration; +100 is 1.0 in every channel
                 # of every file seen, so its meaning stays unproven. +104/+108
                 # are a low/high limit.
+                # +68 is where this channel's value sits in a frame holding one
+                # sample of every channel: it starts at 0 and each channel's
+                # offset is the previous one plus the previous channel's WIDTH,
+                # exactly, on all 72 channels of both logs here (426 bytes in
+                # total). Which also makes it an independent check on the width
+                # field at +72 - the accumulation only lands if the widths are
+                # right, and reading widths wrongly was this parser's first big
+                # correction.
+                "value_offset": _u32(data, b + 68),
+                # +80 and +84 say HOW a channel is acquired, not what it
+                # measures. Three readings hold as biconditionals across both
+                # logs: +84 == 4 for exactly the 40 received-CAN stream
+                # channels, +80 == 6 for exactly the six that arrive in )(M
+                # batches, +84 == 255 for the GPS composite and nothing else.
+                # So the log DECLARES which channels come off the ECU stream -
+                # which the .zconf2 archive does not, and which this repo went
+                # to a screenshot for. stream() still discovers them by
+                # inference; that the two agree exactly is the evidence.
+                "acq": (_u32(data, b + 80), _u32(data, b + 84)),
                 "zero_offset": struct.unpack_from("<f", data, b + 96)[0],
                 "unproven_gain": struct.unpack_from("<f", data, b + 100)[0],
                 "limits": struct.unpack_from("<2f", data, b + 104),
