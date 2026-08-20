@@ -127,6 +127,17 @@ channel carrying `ChTipoFeatCont=14` comes off the CAN1 ECU stream. That is
 enough to prove a dependency and not enough to bench-check it by CAN ID. The
 protocol name has to come from RaceStudio or off the device.
 
+**What it does not license is the converse.** A device with no `ChTipoFeatCont=14`
+channel is not a device with no ECU stream: on the MXG the received-CAN channels
+are not in `channels.ch.xml` at all, and reading that absence as proof put "there
+is no ECU on this car" into this repo and onto the published pages before it was
+retracted. The tell was in the archive listing the whole time, and it is the file
+size — a loaded stream is 233,236 bytes on the MXG and 504,180 on the PDM32,
+where every genuinely empty stream in the same two archives is about 1.2 KB
+(1,188, 1,172), and the `.kff` beside a loaded stream runs 18,389 and 37,899
+against 246–255 beside an empty one. A stream announces itself by size even when
+nothing can read its contents.
+
 This is a negative result recorded on purpose. Without it the next session
 re-runs the same three hours to reach the same wall.
 
