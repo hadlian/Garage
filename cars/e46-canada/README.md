@@ -33,9 +33,10 @@ RaceStudio at two independent cursors, every one to the precision displayed.
 
 **The ECU stream** arrives as `)(G` records — 40 values the channel table does
 not describe, four float32 to a record, already in engineering units. All 40 are
-named from the ECU page, by CAN-channel id: **4 confirmed**
-(RPM, Throttle1, Lambda1, Baro), **11 probable** where the observed range agrees
-with the measurement, and **25 candidates** — channels the ECU is enabled to send that
+named by the log's own `<hGRP` records, which map each stream group to four
+channel-table entries: **4 confirmed** (RPM, Throttle1, Lambda1, Baro),
+**10 probable** where the observed range agrees with the measurement, and
+**26 candidates** — channels the ECU is enabled to send that
 nothing feeds. 24 of those hold one constant all session and a constant cannot
 corroborate its own name; the 25th, DTPS, varies but is a bare number with no
 unit to check it against. All are labelled accordingly rather than asserted.

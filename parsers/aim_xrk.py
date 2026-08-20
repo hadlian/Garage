@@ -106,8 +106,10 @@ and lambda in lambda, but `Baro` in units of 0.1 bar.
 
 Which stream position is which channel is NOT positional into the channel table
 — see STREAM_CHANNELS, which records the three measurements that refute the
-obvious rule. All 40 are now named, by CAN-channel id off the ECU's own
-configuration page: 4 confirmed, 11 probable, 25 candidates. A candidate is
+obvious rule. All 40 are named by the file's own <hGRP records, which map each
+group to four channel-table indices — see group_table(); the ECU page screenshot
+agrees with them and was never needed. 4 confirmed, 10 probable, 26 candidates.
+A candidate is
 named by position alone and 24 of the 25 hold one constant all session, so
 nothing in the data can corroborate them; they are labelled that way rather than
 asserted, and returned as real data either way.
@@ -180,25 +182,66 @@ SCALE = {
 #: What each (group, slot) in the )(G block carries.
 #:
 #: The block IS an ECU stream: an EMTRON on CAN at 1 Mbit/s, 40 of a possible
-#: 120 channels enabled, every one at 10 Hz. Ten groups of four is those 40 in
-#: the order the ECU page lists them by CAN-channel id, CC01 to CC40, so
-#: group = 100 + (CC-1)//4 and slot = (CC-1)%4.
+#: 120 channels enabled, every one at 10 Hz. Ten groups of four is those 40, and
+#: which channel sits in which slot is declared by the file - see group_table().
 #:
-#: THE ORDER IS IN NO FILE. It came from a screenshot of RaceStudio's ECU
-#: configuration page. The stream definition lives in can1v2_stream.c1.xc1,
-#: which is encrypted - parsers/README.md records that wall and it still stands -
-#: and the dash's own channels.ch.xml does not list received-CAN channels at
-#: all. Reading only the files, this repo concluded there was no ECU, which was
-#: wrong. The size of that blob was the tell and it was missed: 233,236 bytes
-#: against 1,188 for every stream that is empty.
+#: THE ORDER IS IN THE FILE, and this comment said the opposite until 20 Aug
+#: 2026. It read: "THE ORDER IS IN NO FILE. It came from a screenshot of
+#: RaceStudio's ECU configuration page." Ten <hGRP records carry it - a group
+#: id, a count, and four u16 indices into the channel table, which already held
+#: the names. See group_table(). The screenshot agreed with them and was never
+#: needed.
 #:
-#: Nine of the ten groups agree with CC order and with the data at once. GROUP
-#: 101 DOES NOT, and is left as the evidence has it rather than forced: CC order
-#: predicts Gear, ChargeT, Throttle1, VBatt, but Throttle1 is at slot 3 on two
-#: cursor matches - 19.60 against a displayed 19.49 - and the -50 RaceStudio
-#: shows for ChargeT is at slot 2. All four channels of that frame are present,
-#: permuted to Gear, VBatt, ChargeT, Throttle1. A CAN frame packs by byte
-#: position and nothing requires that to follow the id order.
+#: It is a partition, which is what makes it evidence rather than a hint: ten
+#: groups, four indices each, forty in total and forty DISTINCT, running 25 to 64
+#: with no gaps or repeats - exactly the forty channels the table declares and
+#: that never appear in a )(S or )(M. Both logs held here carry byte-identical
+#: tables.
+#:
+#: So the CC-id arithmetic below is retired as the SOURCE and kept only as a
+#: description: group = 100 + (CC-1)//4 happened to agree with <hGRP everywhere,
+#: which is exactly why it looked like it had been derived from something.
+#:
+#: What is still true is the wall behind all of this: the EMTRON stream
+#: DEFINITION - which CAN id and byte each channel is read from - lives in
+#: can1v2_stream.c1.xc1 and is encrypted, and parsers/README.md records that. It
+#: was never the thing standing between this repo and the channel order. Missing
+#: <hGRP is the fourth time on this car that something present and readable was
+#: written down as absent, after the ECU stream, the ECU itself and the GPS
+#: block, and it is the one with the least excuse: the records sit in the header
+#: next to the channel table that names them.
+#:
+#: Nine of the ten groups agree with <hGRP and with the data at once. GROUP 101
+#: DOES NOT, and the disagreement is now between two things in the SAME FILE
+#: rather than between a file and a photograph, which is a better problem to
+#: have. <hGRP declares Gear, ChargeT, Throttle1, VBatt. The data puts a
+#: throttle at slot 3 on two cursor matches - 19.60 against a displayed 19.49 -
+#: and ChargeT's -50 at slot 2. Both anchors sit ONE SLOT LATER than declared.
+#:
+#: Two readings fit, and they disagree about the two slots nothing can check:
+#:
+#:   a rotation by one   declared slot k lands at slot k+1, wrapping. One
+#:                       mechanism explains both anchors, and it is what an
+#:                       off-by-one into a four-slot frame does. It puts Gear at
+#:                       slot 1 (a clean zero, which is what a gear of neutral
+#:                       would be) and VBatt at slot 0 (the denormal).
+#:   an arbitrary swap   the pairing this table currently carries: Gear at slot
+#:                       0, VBatt at slot 1. Its argument is semantic - VBatt is
+#:                       not sent, and slot 1 holds the same 0x00000000 that 14
+#:                       other unsent channels hold.
+#:
+#: The names below keep the second reading because changing them would trade one
+#: unprovable assignment for another, but (101,0) drops to candidate: what the
+#: rotation reading calls VBatt cannot also be called probably Gear. An earlier
+#: version of this comment refuted "an off-by-one shift" by noting that (101,0)
+#: does not carry ManAirPr's word - that refuted a NON-circular shift pulling a
+#: channel in from group 100, and it does not touch the rotation, which stays
+#: inside the frame.
+#:
+#: It is not a per-session artefact: both logs carry it, bit-identical, and the
+#: <hGRP tables are identical too. What would settle it is a session where the
+#: gear sensor or the ECU's battery feed is live, so that one of the two constant
+#: slots starts moving.
 #:
 #: WHY it is permuted is still open, but one reading of it is now refuted. The
 #: tidy explanation would be an off-by-one frame start rather than a shuffle -
@@ -246,7 +289,7 @@ SCALE = {
 #: altitude rather than against RaceStudio's display;
 #: probable means the ECU page places it and the observed range agrees with the
 #: measurement; candidate means the ECU page places it and the data cannot
-#: corroborate the name. 25 of the 40 are candidates, and for 24 of them the
+#: corroborate the name. 26 of the 40 are candidates, and for 24 of them the
 #: reason is that the channel holds ONE CONSTANT all session - the ECU is not
 #: sending them, and a constant cannot confirm its own label. The exception is
 #: DTPS at (107,0), which varies over 614-1160 and is a bare number the ECU page
@@ -259,9 +302,9 @@ STREAM_CHANNELS = {
     (100, 2): ("EngInT", "C", "candidate",
                  "Constant 0x35480000 (7.45e-07), which is not a temperature but is the SAME word (102,0) OilTmp carries and no other slot does. Two channels the ECU page calls temperatures sharing one non-round default is weak corroboration that both positions are what it says; it is not a measurement, so both stay candidates. Like (101,0) it is not legible as a float32 at all - 13,640 in the high half with a zero low half - so it reads as a sentinel the ECU sends for a temperature it has no sensor for, not as a value."),
     (100, 3): ("ManAirPr", "bar", "candidate",
-                 "Constant zero - not sensed. Position from the ECU page only."),
-    (101, 0): ("Gear", "gear", "probable",
-                 "Constant 0x004E0000 on all 6,616 samples - the ONLY denormal in 264,984 stream values, so the only position in the file whose bits are not legible as a float32. Not a true zero: it displays as 0.00, so RaceStudio showing Gear 0 is consistent with the name without confirming it. Two things follow. It refutes the off-by-one reading of this frame (see the note above), and it separates this slot from (101,1), which carries the ordinary not-sent word - a channel the ECU computes but cannot resolve is writing something different from one nothing feeds, which is why Gear sits here and VBatt there rather than the other way round. What the value means is open; 78 in the high half is the shape of a 16-bit CAN signal in a 32-bit slot."),
+                 "Constant zero - not sensed. Position from the file's own <hGRP table."),
+    (101, 0): ("Gear", "gear", "candidate",
+                 "CANDIDATE, not probable, and it was downgraded on 20 Aug 2026 when the file's own <hGRP table was found: under a rotation-by-one reading of this frame - the one that explains both of the group's anchors with a single mechanism - this slot is VBatt and Gear is at slot 1. Nothing in the data decides between the two, so neither name here is better than a candidate. The rest stands. Constant 0x004E0000 on all 6,616 samples of one log and every sample of the other - the ONLY denormal in 264,984 stream values, so the only position in the file whose bits are not legible as a float32. Not a true zero: it displays as 0.00, so RaceStudio showing Gear 0 is consistent with the name without confirming it. Two things follow. It refutes the off-by-one reading of this frame (see the note above), and it separates this slot from (101,1), which carries the ordinary not-sent word - a channel the ECU computes but cannot resolve is writing something different from one nothing feeds, which is why Gear sits here and VBatt there rather than the other way round. What the value means is open; 78 in the high half is the shape of a 16-bit CAN signal in a 32-bit slot."),
     (101, 1): ("VBatt", "V", "candidate",
                  "Constant 0x00000000, the exact word 14 other unsent channels carry and the ordinary shape of a channel nothing feeds: the ECU sends no battery voltage. It reached this slot by elimination once the two anchors fixed slots 2 and 3, and it now has positive support as well - the other candidate for the slot, Gear, writes a word no unsent channel writes. See the group 101 note above."),
     (101, 2): ("ChargeT", "C", "probable",
@@ -277,13 +320,13 @@ STREAM_CHANNELS = {
     (102, 3): ("FuelPr", "bar", "candidate",
                  "Constant zero - not sent. The dash measures fuel pressure itself."),
     (103, 0): ("ExhPre", "bar", "candidate",
-                 "Constant zero. Position from the ECU page only."),
+                 "Constant zero. Position from the file's own <hGRP table."),
     (103, 1): ("FuelDif", "bar", "candidate",
-                 "Constant -1. Position from the ECU page only."),
+                 "Constant -1. Position from the file's own <hGRP table."),
     (103, 2): ("CrankP1", "bar", "candidate",
-                 "Constant zero. Position from the ECU page only."),
+                 "Constant zero. Position from the file's own <hGRP table."),
     (103, 3): ("CoolantP", "bar", "candidate",
-                 "Constant zero. Position from the ECU page only."),
+                 "Constant zero. Position from the file's own <hGRP table."),
     (104, 0): ("VehSpd", "km/h", "candidate",
                  "Constant zero, and corroborated as NOT sent: RaceStudio shows GPS Speed 46 mph where no position reads it. The speed on the page is the dash's own GPS."),
     (104, 1): ("Lambda1", "lambda", "confirmed",
@@ -299,7 +342,7 @@ STREAM_CHANNELS = {
     (105, 2): ("LambLo1", "%", "candidate",
                  "Constant -100, as above."),
     (105, 3): ("LambLo2", "%", "candidate",
-                 "Constant 900. Position from the ECU page only."),
+                 "Constant 900. Position from the file's own <hGRP table."),
     (106, 0): ("Temp", "C", "probable",
                  "40.6-49.5 C, a temperature tracking the session warming."),
     (106, 1): ("InjDuty", "%", "probable",
@@ -315,7 +358,7 @@ STREAM_CHANNELS = {
     (107, 2): ("FuelCut", "%", "probable",
                  "0-100 and at zero almost throughout, which is a cut percentage that only acts occasionally."),
     (107, 3): ("IgnCut", "%", "candidate",
-                 "Constant zero. Position from the ECU page only."),
+                 "Constant zero. Position from the file's own <hGRP table."),
     (108, 0): ("Ethanol", "%", "candidate",
                  "Constant zero - no flex-fuel sensor."),
     (108, 1): ("GLat", "g", "candidate",
@@ -325,13 +368,13 @@ STREAM_CHANNELS = {
     (108, 3): ("GVert", "g", "candidate",
                  "Constant 90, as above."),
     (109, 0): ("CamErr", "#", "candidate",
-                 "Constant zero. Position from the ECU page only."),
+                 "Constant zero. Position from the file's own <hGRP table."),
     (109, 1): ("MaxRPM", "#", "probable",
                  "2730-8680, sitting at 8680 nearly throughout and dipping only at the start, which is a maximum-RPM readout and not a live measurement."),
     (109, 2): ("TBA1", "#", "candidate",
-                 "Constant zero. Position from the ECU page only."),
+                 "Constant zero. Position from the file's own <hGRP table."),
     (109, 3): ("TBA2", "#", "candidate",
-                 "Constant zero. Position from the ECU page only."),
+                 "Constant zero. Position from the file's own <hGRP table."),
 }
 
 #: Names this file once carried and no longer does. Kept visible rather than
@@ -751,6 +794,45 @@ def measured_rates(path_or_data, log):
     for cid, count in n.items():
         span = (last[cid] - first[cid]) / 1000.0
         out[cid] = round(count / span, 2) if span > 0 else 0.0
+    return out
+
+
+def group_table(path_or_data):
+    """{stream group: (channel index, x4)} from the file's own <hGRP records.
+
+    THE STREAM MAPPING IS IN THE FILE. This repo spent a day deciding which )(G
+    slot carried which channel from a screenshot of RaceStudio's ECU page, and
+    wrote down that "THE ORDER IS IN NO FILE". Ten 12-byte records say it: a u16
+    group id, a u16 count, and four u16 indices into the channel table, which
+    already carried the names. Nothing had to be inferred and no screenshot was
+    needed.
+
+    It is a partition, which is what makes it more than suggestive: ten groups
+    numbered 100-109, four indices each, forty in total, forty DISTINCT, running
+    25 to 64 with no gaps and no repeats - and those are exactly the forty
+    channels the table declares and that never appear in a )(S or )(M record.
+    Both logs held here carry byte-identical tables.
+
+    What this does NOT resolve is group 101, and the disagreement is now sharper
+    for being between two things in the same file rather than between a file and
+    a photograph. See STREAM_CHANNELS.
+    """
+    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
+            else pathlib.Path(path_or_data).read_bytes())
+    out, pos = {}, 0
+    while True:
+        i = data.find(b"<hGRP\x00", pos)
+        if i < 0:
+            break
+        pos = i + 1
+        size = _u32(data, i + 6)
+        if data[i + 11:i + 12] != b">" or size < 4 or i + 12 + size > len(data):
+            continue
+        body = data[i + 12:i + 12 + size]
+        group, count = struct.unpack_from("<HH", body, 0)
+        if count * 2 + 4 > size:
+            continue
+        out[group] = struct.unpack_from(f"<{count}H", body, 4)
     return out
 
 

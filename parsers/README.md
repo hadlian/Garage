@@ -176,8 +176,9 @@ neither. On the one MXG log in the garage that was 35% of the data region.
   once it gets large" rule reported a 10 Hz channel at 100 Hz. It now matches
   the configuration's declared rate on every channel the config names.
 - **`)(G` is an EMTRON CAN stream**, and its 40 positions are the ECU page's own
-  CAN-channel ids: `group = 100 + (CC-1)//4`, `slot = (CC-1)%4`. 4 confirmed,
-  11 probable, 25 candidates.
+  own `<hGRP` records, ten of them, each mapping a group to four channel-table
+  indices — the names were in the table all along and the order was in these.
+  4 confirmed, 10 probable, 26 candidates.
 - **`<hGPS` carries ECEF position in centimetres and ECEF velocity in cm/s.**
   Found by magnitude rather than by trying units, then checked against the
   world: the trace lands on Watkins Glen and the lap measures 3.360, 3.361 and
@@ -199,9 +200,11 @@ neither. On the one MXG log in the garage that was 35% of the data region.
 - **The log stores no unit anywhere.** The display unit is a fact about the
   CONFIGURATION, and a caller that wants to label these numbers has to bring it
   from there — `analysis/log_inventory.config_units` is how.
-- 25 of the 40 stream channels are named by the ECU page and by nothing in the
-  data, because the ECU is enabled to send them and nothing feeds them. Group
-  101 is also permuted against the page's own order, and why is open.
+- 26 of the 40 stream channels are placed by `<hGRP` and corroborated by
+  nothing in the data, because the ECU is enabled to send them and nothing feeds
+  them. Group 101 also disagrees with `<hGRP` — both its anchors sit one slot
+  later than declared — and which two of its four channels occupy the two
+  unreadable slots is open.
 - Four things in the GPS payload are unnamed — the high half of the week word,
   the small mover at +44, the two u16 at +48, and two words that are always zero
   — and **9.1% of the data region is still unattributed** after all three blocks

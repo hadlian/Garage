@@ -165,6 +165,45 @@ class TestXrk(unittest.TestCase):
         self.assertEqual([l["duration_ms"] for l in log["laps"]], [91000, 88500])
 
 
+def grp_record(group, ids, size=None, terminator=b">"):
+    """One <hGRP record: group id, count, then that many channel indices."""
+    body = struct.pack("<HH", group, len(ids)) + struct.pack(f"<{len(ids)}H", *ids)
+    head = bytearray(b"<hGRP\x00")
+    head += struct.pack("<I", len(body) if size is None else size)
+    head += b"" + terminator
+    return bytes(head + body)
+
+
+class TestGroupTable(unittest.TestCase):
+    """The <hGRP records: which channel each )(G slot carries.
+
+    This repo decided that mapping from a screenshot and wrote down that the
+    order was in no file. It was in ten 12-byte records in the header, beside
+    the channel table that names them.
+    """
+
+    def test_the_group_table_maps_slots_to_channel_indices(self):
+        data = grp_record(100, (25, 31, 33, 37)) + grp_record(101, (26, 29, 34, 35))
+        self.assertEqual(aim_xrk.group_table(data),
+                         {100: (25, 31, 33, 37), 101: (26, 29, 34, 35)})
+
+    def test_the_count_is_read_and_not_assumed_to_be_four(self):
+        # Every record in both logs here says four. Reading four regardless is
+        # how a reader keeps working right up until it silently does not.
+        self.assertEqual(aim_xrk.group_table(grp_record(105, (7, 8))), {105: (7, 8)})
+
+    def test_a_record_without_its_terminator_is_skipped(self):
+        bad = grp_record(100, (1, 2, 3, 4), terminator=b"\x00")
+        good = grp_record(101, (5, 6, 7, 8))
+        self.assertEqual(aim_xrk.group_table(bad + good), {101: (5, 6, 7, 8)})
+
+    def test_a_size_that_cannot_hold_the_count_is_skipped(self):
+        self.assertEqual(aim_xrk.group_table(grp_record(100, (1, 2, 3, 4), size=5)), {})
+
+    def test_a_file_with_no_group_records_is_empty_not_an_error(self):
+        self.assertEqual(aim_xrk.group_table(build_xrk([(1, "A", "A", "", 10, 2)])), {})
+
+
 class TestSessionMetadata(unittest.TestCase):
     """The tags a session names itself with.
 
