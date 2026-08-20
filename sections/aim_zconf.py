@@ -1,6 +1,8 @@
 """AiM RaceStudio archive -> sections. Everything here parses from the XML
 side of the zip; judgement (a constant-zero trigger meaning an output can
 never turn on) stays in the M3's audit, which is a car tool, not a default."""
+import re
+
 from . import kv, table, note
 
 
@@ -14,6 +16,54 @@ def sections(path, d, device):
                ("Display pages", len(d["pages"])),
                ("Expansions", ", ".join(e.get("Name", e.get("Type", "?"))
                                         for e in d["expansions"]))])]
+
+    # What is WIRED to the device, which is the input-side counterpart of the
+    # PDM page's output table and the nearest thing an AiM archive supports to a
+    # pinout. Ch01..Ch0n are the physical analogue inputs; everything else in the
+    # logged table is the device's own - its accelerometers, its GPS, its
+    # luminosity and internal temperature - and lists among them as though it
+    # were wired is what makes a channel list unreadable as a device.
+    #
+    # NOT a pin diagram. The archive says which CHANNEL a sensor is on and not
+    # which pin that channel lands on: that mapping is in the device's own
+    # documentation, which this repo does not hold. The M3's pin numbers come
+    # from a harness drawing transcribed by hand into cars/m3/data/pdm32.json,
+    # not from its .zconf2, and the same page here would need the same document.
+    ins = [c for c in d["logged"] if re.fullmatch(r"Ch\d+", c["short"] or "")]
+    if ins:
+        # An alarm names its channel by the catalog's spelling and the channel
+        # table uses the firmware's - "Fuel Pressure" against "Fuel_Pressure" -
+        # so they are matched on a normalised form rather than exactly.
+        def key(s):
+            return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+        watched = {}
+        for al in d["alarms"]:
+            seen = watched.setdefault(key(al["channel"]), [])
+            # A channel commonly carries several alarms with ONE condition — a
+            # message and an LED on the same trigger — and printing it twice
+            # reads as two different thresholds.
+            if al["condition"] not in seen:
+                seen.append(al["condition"])
+        out.append(table(
+            "Analogue inputs — what is wired to this device",
+            ["Input", "Sensor", "Unit", "Rate", "Alarm on it"],
+            [[c["short"], c["name"], c["unit"] or "—",
+              f'{c["hz"]:g} Hz' if c["hz"] else "—",
+              " · ".join(watched.get(key(c["name"]), [])) or "none"]
+             for c in ins]))
+        internal = [c for c in d["logged"] if c not in ins]
+        if internal:
+            out.append(note(
+                f"{len(ins)} wired input(s). The other {len(internal)} logged "
+                f"channels are the device's own — inertial, GPS, luminosity, "
+                f"logger temperature — and are not wired to anything. Which PIN "
+                f"each input lands on is not in the archive: it says the channel, "
+                f"and the pin is a fact about the hardware. "
+                f"An alarm's threshold is in the unit the device STORES, not the "
+                f"one it displays: 2.06842 against a channel shown in psi is "
+                f"2.06842 bar, which is 30.0 psi. That mismatch is not a fault "
+                f"here — it is the evidence that settled what an .xrk stores, "
+                f"from a second file by a different code path."))
 
     # The stream definitions, and how far each can be trusted. This is the one
     # place an AiM archive earns all three confidence words, and it earns them
