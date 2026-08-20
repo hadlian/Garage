@@ -129,6 +129,7 @@ What they cover:
 | `render/test_index.py` | the library page — every link must resolve |
 | `test_garage.py` | the CLI: discovery, dates, intake, run data, staging |
 | `test_garage_app.py` | the window's command lines, against `garage.py`'s own parser |
+| `analysis/test_log_app.py` | the log-report window's one command line, against `log_report.py`'s own parser |
 
 And the determinism convention above is its own command:
 

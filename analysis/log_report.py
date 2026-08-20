@@ -229,11 +229,22 @@ def build(path, out=None):
     return out, findings, caps
 
 
-def main(argv=None):
+def parser():
+    """The command line this module accepts.
+
+    Lifted out of main() so the window over it can be tested the way the window
+    over garage.py is: analysis/test_log_app.py runs the argv log_app builds
+    through this parser, so renaming a flag on one side and not the other fails
+    a suite instead of failing in front of someone with a log to read.
+    """
     ap = argparse.ArgumentParser(description="one HTML page for a log")
     ap.add_argument("log")
     ap.add_argument("--out")
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    a = parser().parse_args(argv)
     out, findings, caps = build(a.log, a.out)
     crit = sum(1 for f in findings if f["severity"] == "CRIT")
     ran = sum(1 for c in caps if c["state"] == "yes")

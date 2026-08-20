@@ -34,6 +34,23 @@ REPORT = ROOT / "analysis" / "log_report.py"
 PY = sys.executable or "python"
 
 
+def out_for(path):
+    """Where the report for a log goes: beside it, same name, .report.html."""
+    return pathlib.Path(path).with_suffix(".report.html")
+
+
+def argv_report(path, out=None):
+    """The command line this window runs, as a list.
+
+    Pure, and separate from the widget that calls it, for the reason the window
+    over garage.py keeps its argv builders separate: what a window RUNS is the
+    part worth testing, and it cannot be tested through a button. A list and not
+    a string, so a path with spaces in it needs no quoting and cannot acquire
+    any - the quoting in the log line above is for the reader, not the shell.
+    """
+    return [PY, str(REPORT), str(path), "--out", str(out or out_for(path))]
+
+
 class App:
     def __init__(self, root):
         root.title("Log report")
@@ -83,8 +100,8 @@ class App:
     def run(self, path):
         self.open_btn.config(state="disabled")
         self.status.config(text="working…")
-        self.out_path = path.with_suffix(".report.html")
-        argv = [PY, str(REPORT), str(path), "--out", str(self.out_path)]
+        self.out_path = out_for(path)
+        argv = argv_report(path, self.out_path)
         self.log("> " + " ".join(f'"{a}"' if " " in a else a for a in argv))
 
         def work():
