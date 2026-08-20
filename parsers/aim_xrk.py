@@ -399,10 +399,30 @@ STORED_UNIT = {
 
 #: The zero-offset at +96 applies to these; see OFFSET_FIELD in the format map.
 #: session metadata tags -> the key they land on
+#:
+#: <hDAT and <hTIM were here from the reference reader and appear in NEITHER
+#: file this garage holds - zero occurrences of each. The date and time are in
+#: <hTMD and <hTMT, and because nothing looked for those, `date` and `time` came
+#: back empty and this repo wrote down that the .xrk "states no date anywhere".
+#: It states it plainly: 08/18/2026 and 09:41:58. Local, with no zone, which is
+#: why session_utc() off the GPS records is still the better answer and is now
+#: corroborated by this one to the second. The old tags stay: they cost nothing,
+#: and another AiM device may well use them.
+#:
+#: <hRCR carries a PERSON'S NAME and lands on `recorded_by`, which is
+#: deliberately not one of the three keys `label` is built from. That is the
+#: whole precaution: label reaches the catalog, the catalog reaches the log
+#: report, and the report is published. This car has already had a name reach
+#: the public pages once, through a filename. Reading the field is right - a
+#: parser reports what the bytes say, and the manifest claiming "the log's
+#: metadata names no driver" was false for as long as nothing read it - but
+#: routing it into the label would be how the same mistake happens twice.
+#: garage.add_log refuses a log whose label or filename contains it.
 META_TAGS = {
     b"<hVEH": "vehicle", b"<hNDV": "driver", b"<hTRK": "track",
     b"<hVTY": "session", b"<hCMP": "competition", b"<hCMT": "comment",
     b"<hDAT": "date", b"<hTIM": "time",
+    b"<hTMD": "date", b"<hTMT": "time", b"<hRCR": "recorded_by",
 }
 
 
@@ -819,9 +839,11 @@ def stream(path_or_data, log=None):
 #:     unrelated sensors in one file, agreeing to 2.4% with nothing fitted. That
 #:     is what promoted (106,3) to confirmed.
 #:   - time of week at +4 reads day 2 at 13:41:57 UTC. 18 Aug 2026 was a Tuesday
-#:     and RaceStudio's session title says 9:41 AM; EDT is UTC-4. The file dates
-#:     itself, which matters because its own date field is empty and the
-#:     catalog's date had to be read off a screenshot.
+#:     and RaceStudio's session title says 9:41 AM; EDT is UTC-4. The file
+#:     dates itself twice over, in fact: <hTMD and <hTMT carry 08/18/2026 and
+#:     09:41:58 local, which nothing read until 20 Aug because the reader looked
+#:     for <hDAT and <hTIM. The GPS instant is still the better one - it carries
+#:     a zone, where the local fields do not - and the two agree to the second.
 #:
 #: +12 was "one constant across every record; unknown" until the week number was
 #: read out of it - the low u16, 2432, which with the time of week at +4 gives
@@ -937,11 +959,16 @@ def gps(path_or_data):
 def session_utc(path_or_data):
     """When the log was recorded, in UTC, from the log itself — or None.
 
-    The .xrk's own date and time metadata fields are empty on the MXG log, and
-    the catalog's date for it had to be read off a screenshot of RaceStudio's
-    window. It did not have to: the GPS records carry a week number and a time
-    of week, which together are an absolute instant, and they agree with that
-    screenshot to the minute.
+    Preferred over the file's own <hTMD and <hTMT for one reason: those carry a
+    LOCAL date and time with no zone attached, and this is an absolute instant.
+    They agree to the second on both logs held here - 09:41:58 local against
+    13:41:57 UTC, with the circuit on UTC-4 - so this is a cross-check on them
+    rather than a replacement for them.
+
+    Written when <hTMD and <hTMT were thought to be absent, because the reader
+    looked for <hDAT and <hTIM and this device writes neither. That was a
+    reader's limit recorded as a fact about the file, and it is the reason this
+    docstring now says what it is preferred OVER rather than what is missing.
 
     UTC and not local. A circuit's offset is a fact about where the circuit is,
     which this file does not carry, and guessing one from the longitude would be

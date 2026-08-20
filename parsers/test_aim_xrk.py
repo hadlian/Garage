@@ -165,6 +165,36 @@ class TestXrk(unittest.TestCase):
         self.assertEqual([l["duration_ms"] for l in log["laps"]], [91000, 88500])
 
 
+class TestSessionMetadata(unittest.TestCase):
+    """The tags a session names itself with.
+
+    Both findings here are the same shape as the rest of this format: the file
+    said something all along and nothing was looking at the right offset.
+    """
+
+    def test_the_date_and_time_come_from_TMD_and_TMT(self):
+        # <hDAT and <hTIM are in neither file this garage holds. The reader
+        # looked for them anyway and reported "no date" for years.
+        p = write(build_xrk([(1, "A", "A", "", 10, 2)],
+                            meta_blocks=[{"VEH": "E46 M3", "TMD": "08/18/2026",
+                                          "TMT": "09:41:58"}]))
+        log = aim_xrk.parse_log(p)
+        self.assertEqual(log["date"], "08/18/2026")
+        self.assertEqual(log["time"], "09:41:58")
+
+    def test_a_recorded_name_is_read_but_kept_out_of_the_label(self):
+        # The label reaches the catalog and the catalog reaches a published
+        # page. Reading the field is right; routing it into the label is how a
+        # name gets published, which has happened on this car once already.
+        p = write(build_xrk([(1, "A", "A", "", 10, 2)],
+                            meta_blocks=[{"RCR": "A Person", "TRK": "Some Track",
+                                          "VTY": "Testing"}]))
+        log = aim_xrk.parse_log(p)
+        self.assertEqual(log["meta"].get("recorded_by"), "A Person")
+        self.assertNotIn("Person", log["label"])
+        self.assertIn("Some Track", log["label"])
+
+
 class TestTypedValues(unittest.TestCase):
     """dtype 20 is a half-precision float, not a scaled integer.
 

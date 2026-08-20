@@ -182,10 +182,11 @@ neither. On the one MXG log in the garage that was 35% of the data region.
   Found by magnitude rather than by trying units, then checked against the
   world: the trace lands on Watkins Glen and the lap measures 3.360, 3.361 and
   3.362 miles on three successive laps against a circuit published at 3.4.
-- **A GPS week number and a time of week make the log date itself**, which
-  matters because the `.xrk`'s own date and time fields are empty on every AiM
-  log here and one car's session date had to be read off a screenshot. They
-  agree with that screenshot to the minute. `session_utc()` returns it, and
+- **A GPS week number and a time of week make the log date itself.** So do
+  `<hTMD` and `<hTMT`, which carry a local date and time with no zone — and
+  which nothing read until 20 Aug 2026 because the reader looked for `<hDAT`
+  and `<hTIM`, tags this device does not write. The two agree to the second on
+  both logs held here. `session_utc()` returns the GPS instant, and
   `garage.py add-log` records it — in UTC, because the file does not carry the
   circuit's offset and deriving one from the longitude would be inventing
   evidence.
