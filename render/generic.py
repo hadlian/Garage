@@ -182,17 +182,29 @@ def build_default(car_dir, date_str=None, out=None):
                 esc(v.get("device") or k) for k, v in devices.items()) + "</p>",
             f'<p class="meta">The garage\'s default page — every parseable device, '
             f'rendered from its export with no car-specific layout · '
-            f'Generated {esc(date_str)}</p>',
-            status_legend()]
-    if car.get("not_established"):
-        body.append(f'<div class="note w"><b>Not established:</b> '
-                    f'{esc(car["not_established"])}</div>')
+            f'Generated {esc(date_str)}</p>']
 
     n_secs = 0
+    blocks = []
     for role, dev in devices.items():
         parts = device_block(role, dev, car_dir)
         n_secs += len(parts) - 1
-        body.extend(parts)
+        blocks.extend(parts)
+
+    # The legend explains a colour code, so it belongs on a page that USES one.
+    # It was printed unconditionally, and on two of the three cars here the page
+    # under it has no status cell at all: three colour words defining a code that
+    # never appears, which is worse than no legend because a reader looks for the
+    # colours and concludes they missed something. The Z4's default page carries
+    # 63 status cells and keeps it; the M3's and the Canada car's carry none,
+    # because what their devices declare is wiring and configuration rather than
+    # anything this repo had to place at an offset and rate its confidence in.
+    if any('class="st-' in b for b in blocks):
+        body.append(status_legend())
+    if car.get("not_established"):
+        body.append(f'<div class="note w"><b>Not established:</b> '
+                    f'{esc(car["not_established"])}</div>')
+    body.extend(blocks)
 
     body.append('<footer>Built by <code>render/generic.py</code> from '
                 '<code>car.json</code> and the files it names, through '

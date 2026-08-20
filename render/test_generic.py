@@ -127,4 +127,16 @@ with tempfile.TemporaryDirectory() as td:
     except SystemExit as e:
         check("missing file fails loudly, naming it", "gone.e35" in str(e))
 
+    # The confidence legend explains a colour code, so it belongs on a page that
+    # uses one. It printed unconditionally until 20 Aug 2026, and on two of the
+    # three cars here nothing under it was ever coloured — three colour words
+    # defining a code that never appears, which is worse than no legend, because
+    # a reader looks for the colours and concludes they missed something.
+    z4_page = (td / "z4.html").read_text(encoding="utf-8")
+    m3_page = (td / "m3.html").read_text(encoding="utf-8")
+    check("the Z4 page colours statuses", 'class="st-' in z4_page)
+    check("...so it carries the legend", 'class="legend"' in z4_page)
+    check("the M3 page colours none", m3_page.count('class="st-'), 0)
+    check("...so it carries no legend", 'class="legend"' in m3_page, False)
+
 print(f"{ok} checks passed")
