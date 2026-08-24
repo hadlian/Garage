@@ -601,6 +601,72 @@ class TestStream(unittest.TestCase):
         self.assertEqual(b[1], [7, 9])
 
 
+class TestDeclaredEcuPage(unittest.TestCase):
+    """The ECU page's own table, and the disagreements it must keep visible.
+
+    STREAM_DECLARED is a transcription of a vendor screenshot; STREAM_CHANNELS
+    is what the log says. These tests exist so neither side can be edited into
+    quiet agreement with the other — the disagreement IS the finding.
+    """
+
+    def test_the_page_covers_all_forty_channels(self):
+        self.assertEqual(len(aim_xrk.STREAM_DECLARED), 40)
+        self.assertEqual(aim_xrk.STREAM_BUS["enabled"], 40)
+        # 40 of a possible 120 — the headroom matters when a channel is added.
+        self.assertLess(aim_xrk.STREAM_BUS["enabled"],
+                        aim_xrk.STREAM_BUS["max_channels"])
+
+    def test_the_cc_rule_maps_onto_ten_groups_of_four(self):
+        got = {aim_xrk.declared_slot(cc) for cc in aim_xrk.STREAM_DECLARED}
+        self.assertEqual(len(got), 40)
+        self.assertEqual({g for g, _ in got}, set(range(100, 110)))
+        self.assertEqual(aim_xrk.declared_slot("CC01"), (100, 0))
+        self.assertEqual(aim_xrk.declared_slot("CC40"), (109, 3))
+
+    def test_the_page_and_the_log_disagree_on_exactly_group_101(self):
+        # The whole point of keeping both tables. If this ever comes back
+        # empty, someone has "fixed" one side to match the other and the
+        # permutation — which two independent sources declare and the data
+        # contradicts — has been erased rather than explained.
+        agree, differ = aim_xrk.declared_vs_log()
+        self.assertEqual(len(agree), 37)
+        self.assertEqual([(d["group"], d["slot"]) for d in differ],
+                         [(101, 1), (101, 2), (101, 3)])
+        self.assertEqual([d["page"] for d in differ],
+                         ["ChargeT", "Throttle1", "VBatt"])
+        self.assertEqual([d["log"] for d in differ],
+                         ["VBatt", "ChargeT", "Throttle1"])
+
+    def test_the_page_does_not_settle_gear_against_vbatt(self):
+        # CC05 is Gear and the CC rule puts it at (101,0), which looks like it
+        # decides the question. It does not: the rule is broken on three of
+        # this group's four slots. Both stay candidates, and if either is ever
+        # promoted it must be by evidence that is not this page.
+        self.assertEqual(aim_xrk.declared_slot("CC05"), (101, 0))
+        for pos in ((101, 0), (101, 1)):
+            self.assertEqual(aim_xrk.STREAM_CHANNELS[pos][2], "candidate", pos)
+
+    def test_the_declared_unit_is_not_applied_to_baro(self):
+        # The page declares Baro in bar; the log's values are ten times that,
+        # and the GPS settled it. STREAM_CHANNELS must keep the corrected unit
+        # rather than the declared one — applying "bar" here would publish a
+        # near-vacuum as this car's ambient pressure.
+        self.assertEqual(aim_xrk.STREAM_DECLARED["CC28"][2], "bar")
+        name, unit, status, why = aim_xrk.STREAM_CHANNELS[(106, 3)]
+        self.assertEqual((name, unit, status), ("Baro", "0.1 bar", "confirmed"))
+        self.assertIn("ECU page DISAGREES", why)
+
+    def test_every_declared_row_is_shaped_like_the_page(self):
+        for cc, (name, fn, unit, res) in aim_xrk.STREAM_DECLARED.items():
+            with self.subTest(cc=cc):
+                self.assertRegex(cc, r"^CC\d\d$")
+                self.assertTrue(name and fn and unit)
+                # A bare number channel declares no resolution; anything with
+                # a real unit declares one. "#" with a resolution would be the
+                # transcription inventing precision the page does not show.
+                self.assertEqual(res is None, unit in ("#", "rpm", "gear"))
+
+
 class TestScaling(unittest.TestCase):
     def test_zero_offset_is_subtracted(self):
         p = write(build_xrk([(1, "LatA", "LateralAcc", "", 20, 2)],

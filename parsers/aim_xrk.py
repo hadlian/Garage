@@ -218,6 +218,12 @@ SCALE = {
 #: throttle at slot 3 on two cursor matches - 19.60 against a displayed 19.49 -
 #: and ChargeT's -50 at slot 2. Both anchors sit ONE SLOT LATER than declared.
 #:
+#: The ECU page corroborates <hGRP here, which is worth stating because it
+#: removes one explanation: its CC06/CC07/CC08 are ChargeT, Throttle1, VBatt,
+#: the same order <hGRP gives. Two independent declarations agree with each
+#: other and both disagree with the measurement, so nobody misread <hGRP. See
+#: STREAM_DECLARED and declared_vs_log().
+#:
 #: Two readings fit, and they disagree about the two slots nothing can check:
 #:
 #:   a rotation by one   declared slot k lands at slot k+1, wrapping. One
@@ -350,7 +356,7 @@ STREAM_CHANNELS = {
     (106, 2): ("IgnAng", "deg", "probable",
                  "9-24 degrees, an ignition advance, and not a range anything else here occupies."),
     (106, 3): ("Baro", "0.1 bar", "confirmed",
-                 "9.510-9.619, and the scale is a factor of ten: x0.1 gives 0.951-0.962 bar (95.1-96.2 kPa), the only reading that lands in an ambient range - as bar it would be 138 psi, as psi it would be 3,600 m of altitude, as kPa a vacuum. The data names it as well as the page does. Resampled onto lap fraction it repeats at r=+0.97 across laps 2, 3 and 4 - MORE repeatable than RPM (+0.71) on the same test, where a session-drifting channel (FuelTemp) gives +0.26. A signal that depends only on where the car is, and not on what the driver did, is altitude. The per-lap swing of ~0.1 (about 1 kPa) is also far too small for a manifold pressure, which is the other thing it could have been. CONFIRMED 19 Aug 2026 against the file's own GPS, which is what the lap-repeat result could only point at: altitude from the <hGPS records spans 46.8 m, and this channel falls as altitude rises at 12.19 Pa/m under the x0.1-bar reading where the standard atmosphere near 440 m gives 11.9. Two unrelated sensors in one file, 2.4% apart, nothing fitted. It settles the SCALE as well as the name, because any other factor scales the measured lapse rate by that same factor and none of them lands on the atmosphere."),
+                 "9.510-9.619, and the scale is a factor of ten: x0.1 gives 0.951-0.962 bar (95.1-96.2 kPa), the only reading that lands in an ambient range - as bar it would be 138 psi, as psi it would be 3,600 m of altitude, as kPa a vacuum. The data names it as well as the page does. Resampled onto lap fraction it repeats at r=+0.97 across laps 2, 3 and 4 - MORE repeatable than RPM (+0.71) on the same test, where a session-drifting channel (FuelTemp) gives +0.26. A signal that depends only on where the car is, and not on what the driver did, is altitude. The per-lap swing of ~0.1 (about 1 kPa) is also far too small for a manifold pressure, which is the other thing it could have been. CONFIRMED 19 Aug 2026 against the file's own GPS, which is what the lap-repeat result could only point at: altitude from the <hGPS records spans 46.8 m, and this channel falls as altitude rises at 12.19 Pa/m under the x0.1-bar reading where the standard atmosphere near 440 m gives 11.9. Two unrelated sensors in one file, 2.4% apart, nothing fitted. It settles the SCALE as well as the name, because any other factor scales the measured lapse rate by that same factor and none of them lands on the atmosphere. The ECU page DISAGREES and loses: it declares CC28 Baro as bar at 0.01, which applied to these values gives 0.0951-0.0962 bar, a near-vacuum. This is the one channel of the nine that can be checked where the page's declared unit does not reproduce the logged value, and it is the reason STREAM_DECLARED is kept as a separate table rather than merged in here - see the note above it."),
     (107, 0): ("DTPS", "#", "candidate",
                  "614-1160, a bare number. Named by position only - the ECU page gives it no unit either."),
     (107, 1): ("DRPM", "#", "probable",
@@ -397,6 +403,157 @@ WITHDRAWN = {
                "that sensor reads 43.5 psi and no position in the block does. "
                "The position is now named InjDuty from the ECU page."),
 }
+
+#: The ECU page's OWN table, transcribed from a screenshot of RaceStudio's ECU
+#: Stream tab, 23 Aug 2026. Provenance is documented/entered: it is a
+#: photograph of a vendor tool, not a file this repo can parse, and it is kept
+#: separate from STREAM_CHANNELS above for that reason. STREAM_CHANNELS records
+#: what the LOG says a slot carries; this records what the CONFIGURATION says
+#: the ECU sends. Where they disagree, the log wins - it is the measurement -
+#: and the disagreement is the finding.
+#:
+#: CC id -> (name, function label, unit, wire resolution). The resolution is the
+#: page's own figure and describes the CAN WIRE, not the logged value: Lambda1
+#: is declared at 0.01 and the log's distinct values step by 0.001, with the
+#: VALUE correct at both. So this column may not be applied to a logged number
+#: to convert it, and one channel proves why - see BARO below.
+#:
+#: THREE THINGS IT SETTLES, and one it does not.
+#:
+#: 1. The bus, fuller than before: EMTRON CAN protocol 02.00.01 at 1 Mbit/s,
+#:    40 of a possible 120 channels enabled, all at 10 Hz, the 120 ohm
+#:    terminator ENABLED and "Silent on CAN Bus" off. The dash is terminating
+#:    the bus and is not silent on it, which no file here states.
+#:
+#: 2. The group-101 permutation is now declared by TWO independent sources and
+#:    contradicted by the data in both. The CC rule - group 100 + (CC-1)//4,
+#:    slot (CC-1)%4 - reproduces the log's <hGRP order for 37 of 40 channels.
+#:    The three it misses are exactly group 101's slots 1-3: the page numbers
+#:    them CC06 ChargeT, CC07 Throttle1, CC08 VBatt, which is what <hGRP
+#:    declares too, while the data puts VBatt, ChargeT, Throttle1 there.
+#:    Before this the permutation was one file's table against the data; now it
+#:    is a file AND a photograph against the data, agreeing with each other.
+#:    That does not explain the permutation - it rules out having misread <hGRP.
+#:
+#: 3. Units and function labels for all 40, which no readable file here carries.
+#:    (100,1) EngTmp is labelled "Water Temperature" and (102,0) OilTmp "Oil
+#:    Temperature" - more specific than the names alone.
+#:
+#: WHAT IT DOES NOT SETTLE: Gear against VBatt at (101,0)/(101,1). CC05 is Gear
+#: and the CC rule puts it at slot 0, which LOOKS like it decides the question,
+#: and it does not: the rule is known to be broken in this very group, and the
+#: rotation reading is the one that explains both anchors with a single
+#: mechanism. A rule that fails on three of this group's four slots cannot be
+#: the authority on the fourth. This file said the screenshot settled it for
+#: part of one session on 23 Aug 2026, which was the CC rule being trusted
+#: exactly where it is known to break. Both slots stay candidates.
+#:
+#: BARO IS THE ONE PLACE THE PAGE IS WRONG AGAINST A MEASUREMENT, and it is
+#: worth the space because it is the channel that had to be settled by physics.
+#: The page declares (106,3) Baro as "bar" at 0.01. The log holds 9.510-9.619.
+#: Applying the declared unit gives 0.0951-0.0962 bar, which is a near-vacuum;
+#: the repo's x0.1, confirmed against the log's own GPS altitude at 12.19 Pa/m
+#: against the standard atmosphere's 11.9, gives 0.951-0.962 bar. The log's
+#: granularity is 0.001 where the page declares 0.01, so the two cannot be
+#: reconciled without the encrypted stream definition, and they do not need to
+#: be: an independent sensor in the same file already answered it. Every other
+#: live channel - RPM, EngTmp, FuelTemp, Temp, IgnAng, InjDuty, Lambda1,
+#: Throttle1 - carries its value in the declared unit, so the page is right 8
+#: times out of the 9 that can be checked and this is the exception, not the
+#: rule. It is also the reason no status below moved because of this table.
+#:
+#: NOTHING HERE UPGRADES A STATUS. "probable" and "candidate" are both defined
+#: above as "the ECU page places it" plus what the data can or cannot add, so a
+#: better photograph of the same page is the evidence those words already
+#: assume. It adds units, ids and bus facts; it does not turn a constant into a
+#: measurement.
+STREAM_DECLARED = {
+    "CC01": ("RPM", "Engine RPM", "rpm", None),
+    "CC02": ("EngTmp", "Water Temperature", "C", 0.1),
+    "CC03": ("EngInT", "Temperature", "C", 0.1),
+    "CC04": ("ManAirPr", "Pressure", "bar", 0.01),
+    "CC05": ("Gear", "Gear", "gear", None),
+    "CC06": ("ChargeT", "Temperature", "C", 0.1),
+    "CC07": ("Throttle1", "Percent Throttle Load", "%", 0.01),
+    "CC08": ("VBatt", "Battery Voltage", "V", 0.1),
+    "CC09": ("OilTmp", "Oil Temperature", "C", 0.1),
+    "CC10": ("FuelTemp", "Temperature", "C", 0.1),
+    "CC11": ("OilPr", "Oil Pressure", "bar", 0.01),
+    "CC12": ("FuelPr", "Fuel Press", "bar", 0.01),
+    "CC13": ("ExhPre", "Pressure", "bar", 0.01),
+    "CC14": ("FuelDif", "Fuel Press", "bar", 0.01),
+    "CC15": ("CrankP1", "Pressure", "bar", 0.01),
+    "CC16": ("CoolantP", "Pressure", "bar", 0.01),
+    "CC17": ("VehSpd", "Vehicle Speed", "km/h", 0.1),
+    "CC18": ("Lambda1", "Lambda", "lambda", 0.01),
+    "CC19": ("Lambda2", "Lambda", "lambda", 0.01),
+    "CC20": ("LambTarg", "Lambda", "lambda", 0.01),
+    "CC21": ("LambSh1", "Percent", "%", 0.01),
+    "CC22": ("LambSh2", "Percent", "%", 0.01),
+    "CC23": ("LambLo1", "Percent", "%", 0.01),
+    "CC24": ("LambLo2", "Percent", "%", 0.01),
+    "CC25": ("Temp", "Temperature", "C", 0.1),
+    "CC26": ("InjDuty", "Percent", "%", 0.01),
+    "CC27": ("IgnAng", "Angle", "deg", 0.1),
+    "CC28": ("Baro", "Pressure", "bar", 0.01),
+    "CC29": ("DTPS", "Number", "#", None),
+    "CC30": ("DRPM", "Number", "#", None),
+    "CC31": ("FuelCut", "Percent", "%", 0.01),
+    "CC32": ("IgnCut", "Percent", "%", 0.01),
+    "CC33": ("Ethanol", "Percent", "%", 0.01),
+    "CC34": ("GLat", "Lateral Acceleration", "g", 0.01),
+    "CC35": ("GLon", "Inline Acceleration", "g", 0.01),
+    "CC36": ("GVert", "Vertical Acceleration", "g", 0.01),
+    "CC37": ("CamErr", "Number", "#", None),
+    "CC38": ("MaxRPM", "Number", "#", None),
+    "CC39": ("TBA1", "Number", "#", None),
+    "CC40": ("TBA2", "Number", "#", None),
+}
+
+#: The bus settings from the same screenshot. In no readable file: the stream
+#: definition that would carry them is encrypted, and the dash's own channel
+#: catalog does not describe received-CAN channels at all.
+STREAM_BUS = {
+    "ecu": "EMTRON",
+    "protocol": "CAN ver. 02.00.01",
+    "bitrate": 1000000,
+    "enabled": 40,
+    "max_channels": 120,
+    "rate_hz": 10,
+    "terminator_120r": True,
+    "silent": False,
+    "source": "RaceStudio ECU Stream tab, screenshot, 23 Aug 2026",
+}
+
+
+def declared_slot(cc):
+    """(group, slot) the CC id would occupy if the page's order were the wire
+    order. Describes the numbering; it is NOT the authority on position — the
+    log's own <hGRP table is, and the two disagree on group 101."""
+    n = int(str(cc).upper().lstrip("C") or 0)
+    if not 1 <= n <= 40:
+        raise ValueError(f"CC id out of range: {cc!r}")
+    return (100 + (n - 1) // 4, (n - 1) % 4)
+
+
+def declared_vs_log():
+    """Where the ECU page's channel order agrees with the log's, and where it
+    does not. Returns (agree, differ) — differ holding one row per position the
+    two name differently, which on both logs here is group 101's slots 1-3.
+
+    A check rather than a paragraph, so that a future table edit on either side
+    has to face the disagreement instead of quietly resolving it.
+    """
+    agree, differ = [], []
+    for cc, (name, _fn, _unit, _res) in sorted(STREAM_DECLARED.items()):
+        pos = declared_slot(cc)
+        logged = STREAM_CHANNELS.get(pos)
+        if logged is None:
+            continue
+        (agree if logged[0] == name else differ).append(
+            {"cc": cc, "group": pos[0], "slot": pos[1],
+             "page": name, "log": logged[0]})
+    return agree, differ
 #: Units for channels the CONFIGURATION does not declare, anchored the same way
 #: everything else here is. The dash's own housekeeping channels are not in its
 #: logged-channel list, so config_units cannot reach them - and External Voltage
