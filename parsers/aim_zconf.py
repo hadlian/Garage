@@ -352,6 +352,8 @@ def parse(path):
     cfg["can"] = _can(a)
     cfg["smartycam"] = _smartycam(a)
     cfg["keypad"] = _keypad(chans)
+    cfg["parameters"] = _parameters(a)
+    cfg["math"] = _math(a, chans)
     cfg["logged"] = _logged(a)
     # The unit the CONFIGURATION displays a channel in. It is not necessarily
     # the unit the .xrk stores — see parsers/aim_xrk.STORED_UNIT — but it does
@@ -453,6 +455,7 @@ def _events(root):
             continue
         rel = CONDITION_RELATIONS.get(d.get("EvRelCond", ""), "AND?")
         out[d.get("EvUIDEvento")] = {
+            "name": d.get("EvNome", ""),
             "conditions": conds,
             "relation": rel,
             "text": f" {rel} ".join(f'{c["channel"]} {c["op"]} {c["threshold"]}'
@@ -617,28 +620,71 @@ def _can(a):
             "terminated": (m_term.group(1) == "1") if m_term else None,
             "frames": len(frames),
         })
-    ids = []
+    # Transmitted streams. Selected by what the file IS — a root tag of
+    # can_output_cli — and not by what it is called: matching the filename on
+    # "CAN Output" missed the MXG's CanO_S3S_Build, a SmartyCam 3 CAN output
+    # added the day of the Watkins Glen session, which is the one CAN output on
+    # that car that matters.
+    ids, outputs = [], []
     for n in a.names:
-        if "CAN Output" not in n or not n.endswith(".xml"):
+        if not n.endswith(".ss.xml"):
             continue
-        root = ET.fromstring(a.zip.read(n))
-        for e in root.iter("e"):
-            if e.get("c") == "CANP":
-                d = _p(e)
-                ids.append({"feature": n.split("/")[-2], "id": d.get("CID"),
-                            "dlc": d.get("DLC"), "start_bit": d.get("sBit"),
-                            "length": d.get("bLen")})
-    return {"buses": buses, "transmitted": ids}
+        try:
+            root = ET.fromstring(a.zip.read(n))
+        except ET.ParseError:
+            continue
+        if root.tag != "can_output_cli":
+            continue
+        g = _p(next(_each(root, "GConfParam"), ET.Element("e")))
+        bus = _p(next(_each(root, "BusConfiguration"), ET.Element("e")))
+        frames = [e for e in root.iter("e") if e.get("c") == "CANP"]
+        outputs.append({
+            "feature": n.split("/")[-2],
+            "name": g.get("UserNameAll", ""),
+            "date": g.get("DATE_TIME", ""),
+            "bitrate": int(bus.get("bitrate") or 0),
+            "r120": g.get("R120abil") == "1",
+            "heading_package": g.get("USA_HEADING_PACKAGE") == "1",
+            "frames": len(frames),
+        })
+        for e in frames:
+            d = _p(e)
+            ids.append({"feature": n.split("/")[-2], "id": d.get("CID"),
+                        "dlc": d.get("DLC"), "start_bit": d.get("sBit"),
+                        "length": d.get("bLen")})
+    return {"buses": buses, "transmitted": ids, "outputs": outputs}
 
 
 def _smartycam(a):
+    """Which channel feeds each SmartyCam overlay function.
+
+    A slot's channel is the ChStSm's embedded SmFunzCanale element. The old
+    read counted a slot as mapped when it carried an SmChFid property, and
+    that was wrong on both committed devices at once: the MXG's mapped slots
+    have no such property (0 of 12 counted), while the PDM32 carries
+    SmChFid=0 exactly on its UNMAPPED slots, and "0" is a truthy string
+    (unmapped counted as mapped). An empty slot is either that property or an
+    embedded channel named "--- Not set ---"; both read as unmapped here.
+    """
     root = a.xml("SmartyCam Stream")
-    total = mapped = 0
+    slots = []
     for e in a.each(root, "ChStSm"):
-        total += 1
-        if _p(e).get("SmChFid"):
-            mapped += 1
-    return {"slots": total, "mapped": mapped}
+        d = _p(e)
+        ch = next((_p(x) for x in e.iter("e")
+                   if x.get("c") == "SmFunzCanale"), {})
+        name = (ch.get("LabelLongName") or ch.get("LongName")
+                or ch.get("ShortName") or "").strip()
+        if re.fullmatch(r"-*\s*Not set\s*-*", name):
+            name = ""
+        slots.append({
+            "slot": int(d.get("SmFunzIdx") or 0),
+            "function": d.get("SmFunzOldId", ""),
+            "channel": name,
+        })
+    slots.sort(key=lambda s: s["slot"])
+    return {"slots": len(slots),
+            "mapped": sum(1 for s in slots if s["channel"]),
+            "functions": slots}
 
 
 def _keypad(chans):
@@ -666,6 +712,78 @@ def _keypad(chans):
         if named:
             out.append({"name": d["_name"], "refs": n, "used": n > baseline})
     return {"baseline_refs": baseline, "functions": out}
+
+
+def _parameters(a):
+    """The Parameters feature: lap/beacon detection, start-record, reference
+    speed. Settings are reported under the file's own property names and as
+    stored — what BeaconDetGpsTh's unit is, nothing here states, so nothing
+    here converts it. The one decoded part is the start-record trigger, which
+    is an ElemEv condition tree exactly like an alarm's: the MXG's reads
+    "RPM > 1500", and StrtRec is a logged channel on that device, so the
+    trigger names a marker the car's own logs carry.
+    """
+    root = a.xml("Parameters", suffix=".cgp.xml")
+    if root is None:
+        return {}
+    g = _p(next(_each(root, "GConfParam"), ET.Element("e")))
+    skip = {"CONF_NAME", "DATE_TIME", "lkn", "lku", "nlc"}
+    return {
+        "date": g.get("DATE_TIME", ""),
+        "settings": {k: v for k, v in sorted(g.items()) if k not in skip},
+        "events": [{"name": ev["name"], "condition": ev["text"]}
+                   for ev in _events(root).values()],
+    }
+
+
+def _math(a, chans):
+    """Math channels and status variables, from the MathChannels feature.
+
+    The feature's XML allocates SLOTS — MetaCanale elements, each naming the
+    IDFis its first channel starts at — while the channels themselves live in
+    the ordinary catalog and carry the trigger as a postfix Formula. The join
+    is IDFisicoStart -> IDFis, and on both committed archives it resolves
+    uniquely: 138 of 138 slots on the PDM32, and the MXG's single slot to
+    nothing at all, because its list is an empty scaffold. A slot with no
+    catalog channel is counted, not invented.
+
+    What a slot IS comes from its own SceltaDUsoMetaCanale string —
+    MCMVarMultiStatoDefault, MCMCalcGearDefault, MCMLinCorrDefault… — read
+    with the MCM prefix and Default suffix stripped rather than through a
+    hand-kept code table. VarMultiStato slots are RaceStudio's status
+    variables; the rest (gear calculation, linearisation, total output
+    current) are its math channels.
+    """
+    root = a.xml("MathChannels")
+    if root is None:
+        return {}
+    by_idf = {}
+    for d in chans.all:
+        by_idf.setdefault(d.get("IDFis"), []).append(d)
+    out, unconfigured = [], 0
+    for e in root.iter("e"):
+        if not (e.get("c") or "").startswith("MetaCanale"):
+            continue
+        d = _p(e)
+        use = d.get("SceltaDUsoMetaCanale", "")
+        kind = re.sub(r"^MCM|Default$", "", use)
+        cands = by_idf.get(d.get("IDFisicoStart"), [])
+        if len(cands) != 1:
+            unconfigured += 1
+            continue
+        ch = cands[0]
+        text, tkind = decode_formula(ch.get("Formula", ""), chans)
+        out.append({
+            "name": ch["_name"],
+            "kind": kind,
+            "status_var": "VarMultiStato" in use or "DiStato" in use,
+            "keypad": ch.get("IsFromCAN2KeyPad") == "1",
+            "trigger": text,
+            "trigger_kind": tkind,
+            "sources": sources(ch.get("Formula", ""), chans),
+            "formula": ch.get("Formula", ""),
+        })
+    return {"channels": out, "unconfigured": unconfigured}
 
 
 def _logged(a):

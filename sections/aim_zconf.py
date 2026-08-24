@@ -112,6 +112,62 @@ def sections(path, d, device):
             [[a["kind"], a["label"], a["channel"], a["condition"],
               "yes" if a["enabled"] else "NO"] for a in d["alarms"]]))
 
+    # Status variables and math channels, from the MathChannels feature's slot
+    # list joined back to the channel catalog. The keypad's own slots (K01…,
+    # and the renamed ones) are left to the keypad section below rather than
+    # printed twice.
+    math = d.get("math") or {}
+    if math:
+        sv = [c for c in math["channels"] if c["status_var"] and not c["keypad"]]
+        mc = [c for c in math["channels"] if not c["status_var"]]
+        kp_n = sum(1 for c in math["channels"] if c["keypad"])
+
+        # A partial decode's raw postfix can run to hundreds of characters
+        # (the keypad colour bitfields read eight channels each). The fact a
+        # reader needs from such a row is WHAT it reads, which sources()
+        # extracts without linearising anything, so that is what is shown —
+        # the full expression stays in the parsed data.
+        def trig(c):
+            if c["trigger_kind"] != "partial":
+                return c["trigger"]
+            src = ", ".join(c["sources"]) or "no channels"
+            return f"not linearised — reads {src}"
+
+        if sv:
+            out.append(table(
+                "Status variables",
+                ["Name", "Trigger", "Decode"],
+                [[c["name"], trig(c), c["trigger_kind"]] for c in sv],
+                note="A trigger marked partial contains latch or state "
+                     "machinery the decoder deliberately does not linearise; "
+                     "it is shown as the channels it reads, never guessed at."
+                     + (f" {kp_n} keypad slot(s) are in the keypad section, "
+                        f"not repeated here." if kp_n else "")))
+        if mc:
+            out.append(table(
+                "Math channels",
+                ["Name", "Kind", "Definition", "Decode"],
+                [[c["name"], c["kind"], trig(c), c["trigger_kind"]]
+                 for c in mc]))
+        if not math["channels"]:
+            out.append(note(
+                f"No math channels and no status variables are configured: "
+                f"the MathChannels feature is an empty scaffold "
+                f"({math['unconfigured']} slot(s) with no channel behind "
+                f"them)."))
+
+    sh = d.get("shift") or {}
+    if sh.get("lists"):
+        out.append(table(
+            "Shift lights",
+            ["List", "LED", "On at", "Colour"],
+            [[lst["kind"], led["led"], f'{led["on"]:g}', led["colour"]]
+             for lst in sh["lists"] for led in lst["leds"]],
+            note=f'Driven by {sh["rpm_channel"] or "?"}; '
+                 f'{sh["lists_used"]} of {sh["lists_available"]} lists in '
+                 f'use. Thresholds are as stored; the LED colour is the '
+                 f'configured RGB.'))
+
     can = d["can"]
     if can["buses"]:
         out.append(table(
@@ -125,6 +181,28 @@ def sections(path, d, device):
             "CAN transmitted", ["Feature", "ID", "DLC", "Start bit", "Length"],
             [[t["feature"], t["id"], t["dlc"], t["start_bit"], t["length"]]
              for t in can["transmitted"]]))
+    if can.get("outputs"):
+        out.append(table(
+            "CAN output streams",
+            ["Feature", "Name", "Saved", "Bitrate", "120R", "Frames"],
+            [[o["feature"], o["name"] or "—", o["date"], o["bitrate"],
+              "yes" if o["r120"] else "no", o["frames"]]
+             for o in can["outputs"]],
+            note="Every stream whose file is a can_output_cli document, "
+                 "found by its root tag rather than its filename — matching "
+                 "on the name is how the CanO_S3S_Build (SmartyCam 3) output "
+                 "went missing from this table. A stream with 0 frames "
+                 "declares a bus and no custom frames of its own."))
+
+    sc = d.get("smartycam") or {}
+    if sc.get("functions"):
+        out.append(table(
+            "SmartyCam stream",
+            ["Slot", "Function", "Channel"],
+            [[s["slot"], s["function"], s["channel"] or "— not set —"]
+             for s in sc["functions"]],
+            note=f'{sc["mapped"]} of {sc["slots"]} overlay functions have a '
+                 f'channel behind them.'))
 
     kp = d["keypad"]
     if kp["functions"]:
@@ -134,6 +212,18 @@ def sections(path, d, device):
              for k in kp["functions"]],
             note=f"A renamed button at the {kp['baseline_refs']}-reference "
                  "baseline has a label on the keypad and no consumer behind it."))
+
+    par = d.get("parameters") or {}
+    if par.get("settings") or par.get("events"):
+        items = [(f"Trigger: {e['name'] or 'event'}", e["condition"])
+                 for e in par.get("events", [])]
+        items += sorted(par.get("settings", {}).items())
+        out.append(kv(
+            "Parameters", items,
+            note="Settings are reported under the file's own property names "
+                 "and as stored — nothing here states their units, so "
+                 "nothing converts them. A trigger row is a decoded "
+                 "condition tree, the same machinery as an alarm's."))
 
     if d["pages"]:
         out.append(table(
