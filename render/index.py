@@ -40,7 +40,10 @@ DATE_RE = re.compile(r"[Gg]enerated (\d{1,2} \w{3} \d{4})")
 
 
 def esc(s):
-    return html.escape(str(s or ""))
+    # 0 is a value, not an absence. This collapsed every falsy value to ""
+    # until 24 Aug 2026, which rendered a CAN start bit of 0 — the first
+    # field of every frame — as an empty cell. None and False still blank.
+    return "" if s is None or s is False else html.escape(str(s))
 
 
 EXTRA_CSS = """

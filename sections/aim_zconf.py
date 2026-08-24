@@ -65,39 +65,77 @@ def sections(path, d, device):
                 f"here — it is the evidence that settled what an .xrk stores, "
                 f"from a second file by a different code path."))
 
-    # The stream definitions, and how far each can be trusted. This is the one
-    # place an AiM archive earns all three confidence words, and it earns them
-    # honestly: a SmartyCam stream is plaintext XML and is simply read; a loaded
-    # .xc1 is encrypted, so its existence is certain and its contents are not;
-    # an .xc1 at the empty floor is inferred to be empty FROM ITS SIZE, which is
-    # weaker than reading it.
+    # The stream definitions. Every one of these is now READ rather than
+    # weighed: a SmartyCam stream is plaintext XML, and an .xc1 decrypts (see
+    # parsers/aim_xc1.py), so both come back confirmed and the three-way
+    # confidence vocabulary this table used to need is gone with the guesswork.
     #
     # It is here because leaving it out is what cost this repo a retraction. The
     # features list marks every stream selected, empty ones included, so a page
     # built from that alone says nothing — and this dash's CAN1V2 stream is
     # 233,236 bytes where its empty neighbours are 1,188. That difference was
     # readable all along, and "there is no ECU on this car" was published anyway.
+    # The size test that replaced it was right on every stream in both archives
+    # and is kept below as a cross-check, which is the honest way to retire a
+    # heuristic: check it against the thing that replaced it, and say so.
     if d.get("streams"):
         def _row(s):
-            if s["readable"]:
-                return [s["name"], f'{s["bytes"]:,}', "plain XML, read",
-                        "confirmed"]
-            if s["loaded"]:
+            dec = s.get("decoded")
+            if dec is not None:
+                what = (f'{dec["ecu"]} — {dec["enabled"]} of '
+                        f'{len(dec["channels"])} channels enabled'
+                        if dec["configured"] else "decrypted — nothing configured")
+                return [s["name"], f'{s["bytes"]:,}', what, "confirmed"]
+            if s.get("error"):
                 return [s["name"], f'{s["bytes"]:,}',
-                        "encrypted — configured, contents unreadable", "candidate"]
-            return [s["name"], f'{s["bytes"]:,}',
-                    "encrypted — at the empty floor, so read as unconfigured",
-                    "probable"]
+                        f'could not decode — {s["error"]}', "unread"]
+            if s["readable"]:
+                return [s["name"], f'{s["bytes"]:,}', "plain XML, read", "confirmed"]
+            return [s["name"], f'{s["bytes"]:,}', "not read", "unread"]
+
         out.append(table(
             "Stream definitions",
-            ["Stream", "Bytes", "What can be read", "Status"],
+            ["Stream", "Bytes", "What it holds", "Status"],
             [_row(s) for s in d["streams"]]))
-        out.append(note(
-            "A stream's size is the only field here that separates a configured "
-            "stream from an absent one: the archive marks every stream selected, "
-            "and the .xc1 blobs are encrypted under a fixed vendor key. Nothing "
-            "in this repo can read one, and nothing needs to in order to tell "
-            "that one of them is full."))
+        # The size heuristic this table used to rely on is now a cross-check
+        # rather than the answer, and saying so is the point: it agreed with
+        # the decode on every stream in both archives here, which is the only
+        # reason it was safe to publish before.
+        sized = [s for s in d["streams"] if s.get("decoded") is not None]
+        if sized:
+            agree = sum(1 for s in sized
+                        if s["looks_loaded"] == s["decoded"]["configured"])
+            out.append(note(
+                f'The .xc1 streams are decrypted and read — see '
+                f'parsers/aim_xc1.py. Until 24 Aug 2026 this table could only '
+                f'compare their SIZE against an empty-file floor and call a '
+                f'loaded stream a candidate, because the format was recorded '
+                f'here as unreadable. It is not: the container is a plaintext '
+                f'length followed by AES-128-ECB under a fixed vendor key. '
+                f'The old heuristic agreed with the decode on {agree} of '
+                f'{len(sized)} streams, which is why what it published was '
+                f'right and still worth replacing — a stream now says what it '
+                f'carries rather than how big it is.'))
+
+    # What each received stream actually carries: the CAN frame and bit
+    # position per channel, which is the thing the encrypted file was holding.
+    for s in d.get("streams", []):
+        dec = s.get("decoded")
+        if not dec or not dec["configured"]:
+            continue
+        live = [c for c in dec["channels"] if c["enabled"]]
+        out.append(table(
+            f'Received CAN — {s["name"]} ({dec["ecu"]})',
+            ["ID", "Channel", "Unit", "Frame", "Start bit", "Bits", "Scale"],
+            [[c["id"], c["long_name"] or c["name"], c["unit"] or "—",
+              c["frame"], c["start_bit"], c["bit_length"],
+              _scale(c)] for c in live],
+            note=f'{dec["enabled"]} of {len(dec["channels"])} channels '
+                 f'enabled at {dec["bitrate"]:,} bit/s'
+                 f'{", 120R terminated" if dec["terminated"] else ""}'
+                 f'{", silent" if dec["silent"] else ""}. Scale is applied to '
+                 f'the RAW CAN value and gives the unit in this table, which '
+                 f'is not necessarily the unit the device stores or displays.'))
 
     if d["outputs"]:
         out.append(table(
@@ -231,3 +269,13 @@ def sections(path, d, device):
             [[p["name"] or p["source"], p["size"],
               ", ".join(f["channel"] for f in p["fields"])] for p in d["pages"]]))
     return out
+
+
+def _scale(c):
+    """gain/offset as a readable expression, or the raw points where the pair
+    is not the two AiM normally stores."""
+    if c["gain"] is None:
+        return " · ".join(f'{p["input"]}→{p["output"]}' for p in c["points"]) or "—"
+    g = f'raw × {c["gain"]:g}'
+    off = c["offset"] or 0
+    return g if not off else f'{g} {"+" if off > 0 else "−"} {abs(off):g}'

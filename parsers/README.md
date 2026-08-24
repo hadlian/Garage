@@ -13,6 +13,7 @@ and lists, and what to draw with them is somebody else's problem.
 | `motec_m1pkg.py` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | zlib + tagged tree + XZ payloads |
 | `aim_zconf.py` | AiM RaceStudio 3 archive (`.zconf2`, `.zconfig`) | zip of XML + compiled `.cff` |
 | `aim_xrk.py` | AiM RaceStudio 3 logged data (`.xrk`) | undocumented binary, three record blocks |
+| `aim_xc1.py` | AiM encrypted stream definition (`.xc1`) | AES-128-ECB under a fixed key, then XML |
 | `binary.py` | helpers the binary formats share | — |
 
 What each has located, and the evidence for it, is in `formats/`. Confidence
@@ -108,24 +109,45 @@ Most of an AiM `.zconf2` is plain XML plus firmware-side `.cff` files in a
 their trigger formulas, alarms, display pages, shift lights and the keypad all
 come out readable, and every channel a trigger reads resolves by `(FID, IDFis)`.
 
-**One part does not, and it is the part the M3's open question 3 needs.** The
-received-CAN definitions — which ECU protocol a stream is set to, and which CAN
-ID and byte each channel is read from — live in the file the device manifest
-calls `can1_stream.c1.xml`. The archive contains only `can1_stream.c1.xc1`:
+**One part used to be unreadable, and it was the part the M3's open question 3
+needed.** The received-CAN definitions — which ECU protocol a stream is set to,
+and which CAN ID and byte each channel is read from — live in the `.xc1` files.
+**They are readable as of 24 Aug 2026: see `aim_xc1.py`.** The container is a
+4-byte little-endian plaintext length followed by **AES-128 in ECB with no
+padding**, under the fixed key `b"CrIP/xml/xC1"` zero-padded to 16 bytes, and
+it decrypts to plain XML rooted at `canali_ecu`.
+
+This section previously ended "that is ECB with a 64-bit block cipher under a
+fixed vendor key, and no amount of reading the archive will change it," and the
+way it was wrong is worth more than the way it was right. Every observation in
+it was true:
 
 - 4-byte little-endian plaintext length, then a body padded to a multiple of 8
 - no standard container decompresses it at any offset
-- CAN1 and CAN1V2 share **exactly 304 identical leading bytes** — 38 whole
-  8-byte blocks, block-aligned — because both begin with the same plaintext
+- CAN1 and CAN1V2 share **exactly 304 identical leading bytes**, block-aligned,
+  because both begin with the same plaintext
 - the CAN1 body is 63 022 blocks with only 11 640 distinct, one repeating 730×
 
-That is ECB with a 64-bit block cipher under a fixed vendor key, and no amount
-of reading the archive will change it. The `.kff` companions are obfuscated too
-(byte range 1–159, not plaintext). **What is still recoverable without it:** the
-channel *identities* an automation depends on, and their feature type — a
-channel carrying `ChTipoFeatCont=14` comes off the CAN1 ECU stream. That is
-enough to prove a dependency and not enough to bench-check it by CAN ID. The
-protocol name has to come from RaceStudio or off the device.
+ECB was right. A fixed vendor key was right. **The block size was not**, and
+nothing in the evidence ever fixed it: a body that is a multiple of 8 is also a
+multiple of 16 whenever it is a multiple of 16, and 304 bytes is 19 whole AES
+blocks exactly as neatly as it is 38 eight-byte ones. Two observations
+*consistent with* a 64-bit block were written down as *establishing* one. The
+conclusion then inherited that error and hardened it into "no amount of reading
+will change it" — but the key was never a cryptanalysis problem at all. It is an
+ASCII string in the vendor's own tooling, which Harry had and this repo did not
+ask for.
+
+The lesson is not "try harder at ciphers". It is that **a negative result must
+record what would overturn it**, and this one did not. It stated a wall instead
+of stating the question the wall was hiding.
+
+The repeated-block observation did earn its keep: ECB means identical plaintext
+blocks decrypt identically, so `aes128_ecb_decrypt` memoises on the block and
+the measurement above *is* the speedup — 63 022 blocks, 11 640 distinct.
+
+The `.kff` companions are still obfuscated (byte range 1–159, not plaintext) and
+nothing here reads them. Nothing needs to.
 
 **What it does not license is the converse.** A device with no `ChTipoFeatCont=14`
 channel is not a device with no ECU stream: on the MXG the received-CAN channels
@@ -138,8 +160,11 @@ where every genuinely empty stream in the same two archives is about 1.2 KB
 against 246–255 beside an empty one. A stream announces itself by size even when
 nothing can read its contents.
 
-This is a negative result recorded on purpose. Without it the next session
-re-runs the same three hours to reach the same wall.
+That size test has now been checked against the thing that replaced it, which is
+the honest way to retire a heuristic: on all 14 stream files across both
+archives, "bigger than the empty floor" and "decrypts to a configured stream"
+agree every time. `test_aim_xc1.py` asserts it, so a future archive that breaks
+the rule fails a test instead of quietly contradicting this paragraph.
 
 ## How far to trust `aim_xrk.py` (the logged data)
 

@@ -50,6 +50,8 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 
+from . import aim_xc1
+
 
 # ---------------------------------------------------------------- AiM decoding
 
@@ -318,27 +320,22 @@ def parse(path):
         for d in (_p(e) for e in a.each(dev, "Feature"))
     ]
 
-    # Every stream definition in the archive, with the one field that
-    # discriminates them: SIZE.
+    # Every stream definition in the archive, now READ rather than sized.
     #
     # `features` above says IsSelected for all of them, empty ones included, so
-    # it cannot tell a configured stream from an absent one. The .xc1 blobs are
-    # encrypted and their contents are unreadable - parsers/README.md records
-    # that wall and it stands - but a loaded one is 233 KB where an empty one is
-    # about 1.2 KB, and that difference is readable without decrypting anything.
-    # This repo missed it and published "there is no ECU on this car", which had
-    # to be retracted the next day. What was needed was never in the ciphertext.
+    # it cannot tell a configured stream from an absent one. Until 24 Aug 2026
+    # the only discriminator here was SIZE - a loaded .xc1 is 233 KB where an
+    # empty one is about 1.2 KB - because the .xc1 was believed unreadable.
+    # It is not: see parsers/aim_xc1.py, which decrypts it. The size heuristic
+    # is kept as a cross-check and no longer as the answer, and every stream in
+    # both archives agrees with it, which is the reason to keep both.
+    #
+    # The retraction that made this matter is still worth the comment: this
+    # repo once published "there is no ECU on this car" from an absence in a
+    # different file, and what was needed was never in the ciphertext then
+    # either.
     cfg["streams"] = sorted(
-        ({"name": re.sub(r"_\d{8}_\d{6}$", "",
-                         n.rsplit("/", 2)[-2] if "/" in n else n),
-          "file": n.rsplit("/", 1)[-1],
-          "bytes": i.file_size,
-          # .xml is plaintext; .xc1 is the encrypted form. An .xc1 near the
-          # floor is an empty stream INFERRED from its size, which is weaker
-          # than reading it and is why the two get different statuses.
-          "readable": n.endswith(".xml"),
-          "loaded": i.file_size > 2048}
-         for n, i in ((x.filename, x) for x in a.zip.infolist())
+        (_stream(a, n, i) for n, i in ((x.filename, x) for x in a.zip.infolist())
          if "stream" in n.lower() and (n.endswith(".xc1") or n.endswith(".xml"))),
         key=lambda s: -s["bytes"])
 
@@ -363,6 +360,31 @@ def parse(path):
         c["unit"] = chans.uiv_short.get(c["short"]) or chans.uiv.get(c["name"], "")
     cfg["units"] = {c["name"]: c["unit"] for c in cfg["logged"] if c["unit"]}
     return cfg
+
+
+def _stream(a, name, info):
+    """One stream definition: what it is called, how big, and what it holds.
+
+    An .xc1 is decrypted by parsers/aim_xc1. A stream that will not decode is
+    reported as such and never as empty - "I could not read it" and "there is
+    nothing in it" are different claims, and conflating them is the specific
+    mistake this car's file has cost the repo three times.
+    """
+    s = {"name": re.sub(r"_\d{8}_\d{6}$", "",
+                        name.rsplit("/", 2)[-2] if "/" in name else name),
+         "file": name.rsplit("/", 1)[-1],
+         "bytes": info.file_size,
+         "readable": name.endswith(".xml"),
+         # The old size heuristic, kept as a cross-check against the decode.
+         "looks_loaded": info.file_size > 2048,
+         "decoded": None, "error": ""}
+    if name.endswith(".xc1"):
+        try:
+            s["decoded"] = aim_xc1.parse_bytes(a.zip.read(name), s["name"])
+            s["readable"] = True
+        except Exception as exc:                 # noqa: BLE001 - reported, not raised
+            s["error"] = str(exc)
+    return s
 
 
 def _outputs(a, chans):

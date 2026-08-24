@@ -77,6 +77,16 @@ def _sniff_xrk(head, size):
     return head[:5] == b"<hCNF"
 
 
+def _sniff_xc1(head, size):
+    # Structural: a 4-byte little-endian plaintext length that fits inside the
+    # body, and a body that is a whole number of 16-byte AES blocks. Not a
+    # magic number — the format has none, the file is ciphertext from byte 4.
+    if len(head) < 8 or size < 20:
+        return False
+    plain = struct.unpack_from("<I", head, 0)[0]
+    return (size - 4) % 16 == 0 and 0 < plain <= size - 4
+
+
 def _sniff_ld(head, size):
     # Structural, not magic: the header's two pointers (meta at +0x08, data at
     # +0x0C — see motec_ld) must be nonzero and land inside the file, with room
@@ -116,6 +126,10 @@ def _parse_e35(path, car_dir, device):
 
 def _parse_m1pkg(path, car_dir, device):
     return importlib.import_module("parsers.motec_m1pkg").describe(path)
+
+
+def _parse_xc1(path, car_dir, device):
+    return importlib.import_module("parsers.aim_xc1").parse(path)
 
 
 def _parse_ld(path, car_dir, device):
@@ -180,6 +194,14 @@ REGISTRY = {
         "logs": True,
         "sniff": _sniff_ld,
         "parse": _parse_ld,
+    },
+    "aim_xc1": {
+        "label": "AiM encrypted stream definition",
+        "ext": (".xc1",),
+        "kind": "structured",
+        "map": "",
+        "sniff": _sniff_xc1,
+        "parse": _parse_xc1,
     },
     "aim_xrk": {
         "label": "AiM RaceStudio 3 logged data",

@@ -34,7 +34,10 @@ from render.style import stylesheet
 
 
 def esc(s):
-    return html.escape(str(s or ""))
+    # 0 is a value, not an absence. This collapsed every falsy value to ""
+    # until 24 Aug 2026, which rendered a CAN start bit of 0 — the first
+    # field of every frame — as an empty cell. None and False still blank.
+    return "" if s is None or s is False else html.escape(str(s))
 
 
 # The house components this page uses beyond the shared base: bordered tables,
