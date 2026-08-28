@@ -1,8 +1,14 @@
 # BMW E46 M3 (Canada)
 
-Two files: an AiM MXG 1.2 dash configuration and one session log from Watkins
-Glen. Everything below traces to one of them, or to a screenshot of RaceStudio
-showing what the files do not — and where it is the latter, it says so.
+Three files: an AiM MXG 1.2 dash configuration and **two** session logs from one
+morning at Watkins Glen, 09:21 and 09:41. Everything below traces to one of
+them, or to a screenshot of RaceStudio showing what the files do not — and where
+it is the latter, it says so.
+
+This line said "one session log" until 25 Aug 2026, while the page below
+compared the two sessions against each other and `logs/index.json` cataloged
+both. A summary that contradicts the body two paragraphs later is the same
+failure as a page that prints a file as if it were the car, in miniature.
 
 `cars/m3` is also an E46 M3. **This is a different vehicle and nothing travels
 between them.** That car has a harness drawing, a PDM32 and an M150.

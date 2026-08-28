@@ -116,6 +116,11 @@ python3 garage.py test        # every suite below, discovered — not a list to 
 It finds every `test_*.py` in the repo, so a new suite is run by existing it.
 What they cover:
 
+All twenty of them, which is the point of listing them: the runner discovers
+suites, so a table that lags makes the repo look less tested than it is. This
+one listed twelve until 25 Aug 2026 and omitted every parser and analysis suite
+added after it was written.
+
 | Suite | What it holds |
 |---|---|
 | `test_model.py` | the shared model — reconciliation and provenance |
@@ -124,9 +129,17 @@ What they cover:
 | `parsers/test_m1pkg.py` | the M1 package reader |
 | `parsers/test_c1212.py` | the dash reader: the layout gate, and the display-page decode |
 | `parsers/test_e35.py` | the M800 reader, sweeping every committed tune |
+| `parsers/test_aim_zconf.py` | the AiM archive, both trigger routes — the PDM's formulas and the MXG's condition tree |
+| `parsers/test_aim_xrk.py` | the log reader: record walk, stream decode, and every named channel's evidence |
+| `parsers/test_aim_xc1.py` | the encrypted stream definition — the cipher against FIPS-197 before any real file |
 | `parsers/test_registry.py` | the format registry against the car manifests |
-| `render/test_generic.py` | the default page, both cars |
+| `analysis/test_log_inventory.py` | what a log actually carries, before anything judges it |
+| `analysis/test_log_checks.py` | the diagnostics, and the refusals that keep them off channels they cannot read |
+| `analysis/test_tuning.py` | the tune-vs-log comparison |
+| `render/test_generic.py` | the default page, every car |
 | `render/test_index.py` | the library page — every link must resolve |
+| `render/test_docs.py` | the markdown-to-HTML doc renderer |
+| `render/test_palette.py` | the colour vocabulary, including its contrast floors |
 | `test_garage.py` | the CLI: discovery, dates, intake, run data, staging |
 | `test_garage_app.py` | the window's command lines, against `garage.py`'s own parser |
 | `analysis/test_log_app.py` | the log-report window's one command line, against `log_report.py`'s own parser |

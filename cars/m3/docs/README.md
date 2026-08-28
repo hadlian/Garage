@@ -1,8 +1,16 @@
 # docs/
 
-Analysis and findings. These are also mirrored in the **Ravin M3** Claude project,
-which is where new sessions pick up context automatically. If the two ever
-disagree, the Claude project copy is canonical — it's the one that gets revised.
+Analysis and findings. Some of this is also mirrored in the **Ravin M3** Claude
+project, which is where new sessions pick up context automatically. **If the two
+disagree, this repo is canonical.**
+
+That said the opposite until 25 Aug 2026 — "the Claude project copy is
+canonical, it's the one that gets revised" — and it had to go, because the rest
+of the repo is built on the reverse. `source/` holds the originals, `car.json`
+records provenance per fact, the tests run against the committed files, and
+`publish` refuses a dirty tree. None of that machinery can be authoritative if a
+mirror nobody can diff outranks it. A copy that cannot be parsed, tested or
+rebuilt is a convenience, not a source of truth.
 
 | File | What it covers |
 |---|---|

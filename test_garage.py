@@ -38,7 +38,12 @@ def check(label, got, want=True):
 
 # ------------------------------------------------------------------ discovery
 names = [c.name for c in garage.discover_cars()]
-check("both cars discovered", set(names) >= {"m3", "z4"})
+# Every committed car, not a subset. This read `>= {"m3", "z4"}` and was
+# labelled "both cars" from when there were two, so e46-canada was discovered
+# by the code and unasserted by the test for as long as it has existed - a
+# third car could have stopped being found and nothing here would have said so.
+check("every committed car is discovered",
+      set(names) >= {"m3", "z4", "e46-canada"})
 check("discovery is sorted", names, sorted(names))
 
 try:

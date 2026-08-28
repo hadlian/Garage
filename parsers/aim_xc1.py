@@ -183,7 +183,18 @@ def decrypt(data):
 
 
 def _p(e):
-    return {p.get("n"): (p.text or "") for p in e.findall("p")}
+    """Property dict of an AiM <e> element; None gives {}.
+
+    The None test is explicit because an Element's truth value is its CHILD
+    COUNT, and `x or ET.Element("e")` — which is what the call sites used until
+    25 Aug 2026 — is deprecated from Python 3.12 and slated to raise. It was
+    only ever a warning here and never a wrong answer: a falsy element has no
+    subelements, so it has no <p> children either, and this returned {} for it
+    exactly as the empty stand-in did. Recorded because the first read of it
+    called it a latent correctness bug, which it is not.
+    """
+    return {} if e is None else {p.get("n"): (p.text or "")
+                                 for p in e.findall("p")}
 
 
 def _num(s):
@@ -251,8 +262,8 @@ def parse_bytes(data, name=""):
     if root.tag != "canali_ecu":
         raise ValueError(f"decrypted, but the root is <{root.tag}>, "
                          f"not <canali_ecu>")
-    cfg = _p(_first(root, "GConfParam") or ET.Element("e"))
-    bus = _p(_first(root, "BusConfiguration") or ET.Element("e"))
+    cfg = _p(_first(root, "GConfParam"))
+    bus = _p(_first(root, "BusConfiguration"))
     man, mod = cfg.get("manlabel", ""), cfg.get("modlabel", "")
 
     channels = []
@@ -260,8 +271,8 @@ def parse_bytes(data, name=""):
         if ch.get("c") != "Canale":
             continue
         d = _p(ch)
-        sd = _p(_child(ch, "SENS") or ET.Element("e"))
-        cd = _p(_child(ch, "CANP") or ET.Element("e"))
+        sd = _p(_child(ch, "SENS"))
+        cd = _p(_child(ch, "CANP"))
         conv = _child(ch, "CANUserConv")
         ius = _num(d.get("IuS"))
         channels.append({

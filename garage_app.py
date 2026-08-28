@@ -40,10 +40,28 @@ ROOT = pathlib.Path(__file__).resolve().parent
 GARAGE = ROOT / "garage.py"
 PY = sys.executable
 
-CONFIG_TYPES = [("Device configurations",
-                 "*.pdm *.e35 *.zconf2 *.zconfig *.c1212v64 *.m1pkg *.m1pkg-archive"),
-                ("All files", "*.*")]
-LOG_TYPES = [("MoTeC logged data", "*.ld"), ("All files", "*.*")]
+sys.path.insert(0, str(ROOT))
+import parsers                                                   # noqa: E402
+
+# The file pickers are DERIVED from the registry, never listed by hand.
+#
+# LOG_TYPES was written out as ".ld" and stayed that way after add-log learned
+# to read an .xrk, so the window could not offer a file the CLI behind it
+# accepts — and CONFIG_TYPES had gone stale the same way, missing .xc1. That is
+# the exact drift parsers.LOG_FORMATS was added to stop, reappearing one layer
+# up because this file did not ask. A format added to the registry now reaches
+# both pickers without anyone remembering to come here.
+
+
+def _types(label, formats):
+    exts = sorted({e for f in formats for e in parsers.REGISTRY[f]["ext"]})
+    return [(label, " ".join("*" + e for e in exts)), ("All files", "*.*")]
+
+
+CONFIG_TYPES = _types("Device configurations",
+                      [f for f in parsers.REGISTRY
+                       if f not in parsers.LOG_FORMATS])
+LOG_TYPES = _types("Log files", parsers.LOG_FORMATS)
 COMMON_ROLES = ("pdm", "ecu", "dash", "harness")
 
 IDLE_HINT = """  Pick a car above, choose a tab, and press its button.

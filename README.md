@@ -17,10 +17,10 @@ cars/e46-canada/  BMW E46 M3 (Canada) — EMTRON ECU logged over CAN, AiM MXG 1.
 **`m3` and `e46-canada` are both E46 M3s and are different vehicles.** No fact
 travels between them: an S54 was attributed to the second from the first's ECU
 package label and had to be retracted. The one is a harness, a PDM32 and an
-M150; the other is two files, a dash configuration and one session log.
+M150; the other is three files, a dash configuration and two session logs.
 
-Frank owns all three — stated 19 Aug 2026, and not something either of
-`e46-canada`'s two files says. It is recorded here and nowhere else in the repo,
+Frank owns all three — stated 19 Aug 2026, and not something any of
+`e46-canada`'s three files says. It is recorded here and nowhere else in the repo,
 because a car's own files render onto the published site. It also licenses
 nothing: the same owner is exactly the reason someone reaches for the M3's ECU
 package label to fill a gap in the other E46 M3, and that is the mistake this
@@ -73,11 +73,12 @@ garage status z4
 
 One file because Windows filenames are case-insensitive — `Garage.cmd` and
 `garage.cmd` cannot both exist. To type `garage` from anywhere rather than
-from the repo, put the repo on your PATH (PowerShell, once):
+from the repo, put the repo on your PATH — run this **from the repo**, once,
+so the path recorded is the repo's own rather than one machine's:
 
 ```powershell
 [Environment]::SetEnvironmentVariable('Path',
-  [Environment]::GetEnvironmentVariable('Path','User') + ';C:\Users\Harry\Documents\Ravin M3\garage',
+  [Environment]::GetEnvironmentVariable('Path','User') + ';' + (Get-Location).Path,
   'User')
 ```
 
