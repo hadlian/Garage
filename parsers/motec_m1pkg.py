@@ -5,6 +5,9 @@
     python3 parsers/motec_m1pkg.py <file> --json
     python3 parsers/motec_m1pkg.py <file> --tree 3
     python3 parsers/motec_m1pkg.py <file> --resources   # the IO parameter list
+    python3 parsers/motec_m1pkg.py <file> --payloads    # what each XZ stream is
+    python3 parsers/motec_m1pkg.py <file> --tables      # the firmware table dictionary
+    python3 parsers/motec_m1pkg.py <file> --fingerprint # the encrypted calibration
 
 What this gets you, and what it does not.
 
@@ -13,16 +16,24 @@ values. It does NOT contain the Input/Output resource assignments that
 cars/m3/ecu/resources.json is waiting for, and the reason is
 sharper than "the names are not in it": the names ARE in it. Four XZ streams are
 embedded in the tree, and the largest decompresses to 15.7 MB of <TuneConfig>
-XML declaring 333 IO resource parameters, 9,228 addresses and 13,328 typed
+XML declaring 333 IO resource parameters, 9,228 addresses and 13,661 typed
 values — with not one literal value among them. Every parameter states where its
 value lives; what is stored there is the calibration, and that is in the ECU.
 
 This reader walks the outer tree for the package identity, and decompresses the
-XZ payloads: `payloads()` returns all four, `tune_config()` picks out the 15.7 MB
-TuneConfig stream, and `io_resources()` parses the 333 parameter names out of it
-— which is how formats/m1_io_resources.json was generated (`--resources`). The
-other three streams are decompressed but not identified. See
-formats/m1pkg_map.json.
+XZ payloads. `payloads()` returns all four and `classify_payload()` names each
+from its document rather than its size: a summary_tree, an ASAP2 dump, the M1
+Tune workbook layout, and the 15.7 MB TuneConfig. `tune_config()` picks out the
+last of those; `io_resources()` parses the 333 parameter names out of it, which
+is how formats/m1_io_resources.json was generated (`--resources`), and
+`parse_tune_config_xml()` walks the same document for the 783 table definitions
+and the element counts the format map quotes.
+
+The package also states its own ECU serial. `numeric_properties()` decodes the
+5-byte leaves — device.serialnum reads 25631 on this sample — which is the
+cheapest provenance test there is: an archive naming a different serial is not
+this ECU. Necessary, not sufficient; `encrypt_fingerprint()` hashes the
+encrypted calibration for the rest of that question. See formats/m1pkg_map.json.
 
 So this parser is here for what it does give — which package a car is running,
 by name, version and firmware identity — and because the container format is
@@ -49,7 +60,8 @@ Format, validated against two independent samples (see formats/m1pkg_map.json):
                    holding [string, value] is a named property, which is how the
                    Summary.* identity fields are stored.
 """
-import argparse, json, lzma, pathlib, re, struct, sys, zlib
+import argparse, hashlib, io, json, lzma, math, pathlib, re, struct, sys, zlib
+import xml.etree.ElementTree as ET
 
 MAGIC = bytes.fromhex("ffff0000")
 HDR = 12                       # size of a tree record header
@@ -130,6 +142,41 @@ def properties(buf, off=0, end=None, depth=0, maxdepth=12, out=None):
     return out
 
 
+def tagged_u32(payload):
+    """A 5-byte leaf: one tag byte, then a u32 little-endian.
+
+    Two anchors on the M150 sample settle this, and they are independent of one
+    another: version.major / version.minor / version.build decode to 1 / 6 /
+    552 against the package's own string identity 01.06.0552, and
+    device.serialnum decodes to 25631 against the ECU serial already recorded
+    in cars/m3/docs/03. Neither could come out right by accident, which is what
+    the open question against these bytes was waiting for.
+
+    The tag reads 0x02 on almost every five-byte leaf and 0x00 on two of them
+    (device.boardtype, and a nested `version`). What it distinguishes is not
+    claimed — one sample does not anchor it, and guessing at a numeric encoding
+    from one sample is how the aux-output table got read wrong on the other car.
+    """
+    if not isinstance(payload, (bytes, bytearray)) or len(payload) != 5:
+        return None
+    return {"tag": payload[0], "value": int.from_bytes(payload[1:5], "little")}
+
+
+def numeric_properties(buf):
+    """The named 5-byte leaves of a tree, decoded. {name: {tag, value}}.
+
+    properties() returns anything that is not text as raw bytes on purpose;
+    this is the one encoding that has been anchored, so it is the one that gets
+    decoded here rather than there.
+    """
+    out = {}
+    for name, value in properties(buf).items():
+        decoded = tagged_u32(value)
+        if decoded:
+            out[name] = decoded
+    return out
+
+
 XZ_MAGIC = bytes([0xFD]) + b"7zXZ" + bytes([0x00])
 
 
@@ -147,6 +194,62 @@ def payloads(data):
         except lzma.LZMAError:
             pass
     return sorted(out, key=len)
+
+
+_XML_ROOT_END = (b"</TuneConfig>", b"</Workbooks>", b"</Objs>")
+_DOCUMENT_HEAD = 4096      # a document starting further in than this is a passenger
+
+
+def xml_from_payload(blob):
+    """The XML (or ASAP2) document inside a payload, without trailing records.
+
+    A payload is a Mo record wrapping its document, so the text usually starts
+    a few bytes in. Not always: in the 324,722-byte stream the <Objs> document
+    begins at offset 318,036 and 193 bytes of further records follow </Objs>.
+    Returning blob[i:] read that whole tree as an Objs stream and overstated
+    the document fiftyfold. Slice to the root close-tag instead.
+    """
+    i = blob.find(b"<?xml")
+    if i >= 0:
+        for root in _XML_ROOT_END:
+            j = blob.find(root, i)
+            if j >= 0:
+                return blob[i:j + len(root)]
+        return blob[i:]
+    i = blob.find(b"ASAP2_VERSION")
+    return blob[i:] if i >= 0 else b""
+
+
+def classify_payload(blob):
+    """Name one XZ payload from its document, not from its size."""
+    xml_off = blob.find(b"<?xml")
+    doc = xml_from_payload(blob)
+    head = doc[:4000]
+    if xml_off >= _DOCUMENT_HEAD and b"<Objs" in head:
+        # The <Objs> document is the passenger here, 6,493 bytes of it. What
+        # carries it is a record tree of Summary.* properties and the release
+        # notes, and after the document come Summary.Published,
+        # device.serialnum and Summary.VehicleId. Naming the payload for its
+        # document would describe 2% of it.
+        kind = "summary_tree"
+    elif b"<TuneConfig" in head:
+        kind = "tune_config"
+    elif b"<Workbooks" in head:
+        kind = "workbooks"
+    elif b"<Objs" in head:
+        kind = "objs"
+    elif b"ASAP2_VERSION" in head[:80]:
+        kind = "asap2"
+    else:
+        kind = "xml_unknown" if doc else "unknown"
+    return {"kind": kind, "size": len(blob), "document": len(doc),
+            "xml_off": xml_off if xml_off >= 0 else None,
+            "head": doc[:80].decode("latin1", "replace")}
+
+
+def named_payloads(data):
+    """Every XZ stream, named. payloads() order, so largest last."""
+    return [classify_payload(b) for b in payloads(data)]
 
 
 def tune_config(data):
@@ -178,6 +281,165 @@ def io_resources(data):
     return sorted(re.sub(r"[.]Value$", "", n) for n in names)
 
 
+def _address(elem):
+    a = elem.find("Address") if elem is not None else None
+    if a is None:
+        return None
+    off = a.get("Offset")
+    return {"base": int(a.get("Base", "0"), 0),
+            "offset": int(off, 0) if off else None}
+
+
+def _axis(elem, role):
+    """One axis of a table: its type, its unit, and where its values live."""
+    if elem is None:
+        return None
+    val = elem.find("Value")
+    return {"role": role,
+            "type": val.get("Type") if val is not None else None,
+            "unit": val.get("Unit") if val is not None else None,
+            "max_sites": int(elem.get("MaxSites")) if elem.get("MaxSites") else None,
+            "input": elem.get("ItemInput"),
+            "output": elem.get("ItemOutput"),
+            "address": _address(val) if val is not None else None}
+
+
+def _table(elem, kind):
+    props = elem.find("Properties")
+    axes = []
+    if props is not None:
+        axes.append(_axis(props.find("Body"), "body"))
+        for tag, role in (("X", "x"), ("Y", "y"), ("Z", "z")):
+            axes.append(_axis(props.find(tag), role))
+    return {"kind": kind,
+            "name": elem.get("Name"),
+            # The local Name is often just 'Translation'; the fully qualified
+            # path is the parent Properties' ItemValue.
+            "path": props.get("ItemValue") if props is not None else None,
+            "axes": [a for a in axes if a]}
+
+
+def parse_tune_config_xml(xml_bytes):
+    """The firmware dictionary: identity, element counts, IO names, tables.
+
+    This is the evidence behind the numbers formats/m1pkg_map.json quotes, and
+    it lives here rather than only in the map because a count nobody can re-run
+    is a count that goes on being printed after it stops being true. Two of
+    them did exactly that: <Value> was recorded as 13,328 where the document
+    holds 13,661, and BuiltIn.IOResourceValueInput as 1,676 where it holds 838
+    — the opening and closing tag of each element counted as two.
+
+    Not one Value element carries a literal. Each states a Type, a Unit, an
+    EnumID and an Address, and the Address is where the ECU keeps the
+    calibration, not the calibration.
+    """
+    # tune_config() hands back the whole payload, Mo wrapper and all, because
+    # io_resources() only ever regexed over it. A parser wants the document.
+    if not xml_bytes.startswith(b"<"):
+        xml_bytes = xml_from_payload(xml_bytes)
+    identity, counts, io_names, tables = {}, {}, set(), []
+    for event, elem in ET.iterparse(io.BytesIO(xml_bytes), events=("start", "end")):
+        if event == "start":
+            counts[elem.tag] = counts.get(elem.tag, 0) + 1
+            if elem.tag == "TuneConfig":
+                identity["locale"] = elem.get("Locale")
+                identity["file_version"] = elem.get("FileVersion")
+            elif elem.tag == "Project":
+                identity["project"] = elem.get("Name")
+            elif elem.tag == "TargetModel":
+                identity["hardware"] = elem.get("DisplayID")
+                identity["board"] = elem.get("Board")
+            continue
+        if elem.tag == "Properties":
+            n = elem.get("IOResourceNameItem")
+            if n:
+                io_names.add(re.sub(r"[.]Value$", "", n))
+        elif elem.tag == "BuiltIn.Table":
+            tables.append(_table(elem, "table"))
+        elif elem.tag == "BuiltIn.CalibrationTable":
+            tables.append(_table(elem, "calibration_table"))
+        # Clear only item-level nodes. Clearing Body/X/Properties on their own
+        # end events drops ItemValue and Address before the parent table is
+        # assembled, and the walk then reports tables with no axes at all.
+        if elem.tag.startswith("BuiltIn."):
+            elem.clear()
+    return {"identity": identity,
+            "counts": {"Address": counts.get("Address", 0),
+                       "Value": counts.get("Value", 0),
+                       "Properties": counts.get("Properties", 0),
+                       **{k: v for k, v in sorted(counts.items())
+                          if k.startswith("BuiltIn.")}},
+            "io_resources": sorted(io_names),
+            "tables": tables}
+
+
+def entropy_bits(data):
+    """Shannon entropy in bits per byte. 8.0 is indistinguishable from random."""
+    if not data:
+        return 0.0
+    freq = [0] * 256
+    for b in data:
+        freq[b] += 1
+    n = len(data)
+    return -sum((c / n) * math.log2(c / n) for c in freq if c)
+
+
+def encrypt_fingerprint(buf):
+    """The labelled Encrypt region: three sibling records, and a hash.
+
+    Not an undifferentiated high-entropy span, which is how it was recorded
+    before. On the M150 sample the siblings are
+
+      type 0/3 x=4  len 44       ASCII '...July 2022:Encrypt'
+      type 0/1 x=5  len 225      DER envelope, SEQUENCE + OID 1.0.10118.3.0.55
+      type 0/1 x=6  len 216,796  the body, 7.9991 bits/byte
+
+    Hashing the third record is a provenance test that reads nothing: an
+    archive saved off the ECU whose ciphertext_sha256 matches carries the same
+    encrypted calibration as the tracked library file, and one that differs
+    does not. Pair it with device.serialnum, which is cheaper and answers a
+    different question — who the package says it belongs to, rather than
+    whether the calibration moved.
+
+    The envelope's structure is recorded because it is format: it is DER, read
+    off the bytes, and 10118-3 is the dedicated-hash-function standard. What
+    the scheme actually is, is not claimed, and the body is not an object of
+    attack here.
+    """
+    def walk(off, end):
+        kids = list(records(buf, off, end))
+        for i, r in enumerate(kids):
+            # A parent container holds ':Encrypt' too, in its concatenated
+            # children. Recurse first; only a leaf is the label itself.
+            if is_container(buf, r):
+                hit = walk(r["body"], r["body"] + r["len"])
+                if hit:
+                    return hit
+                continue
+            body = buf[r["body"]:r["body"] + r["len"]]
+            if not body.rstrip(b"\x00").endswith(b":Encrypt"):
+                continue
+            env = kids[i + 1] if i + 1 < len(kids) else None
+            cipher = kids[i + 2] if i + 2 < len(kids) else None
+            env_body = buf[env["body"]:env["body"] + env["len"]] if env else b""
+            ct = buf[cipher["body"]:cipher["body"] + cipher["len"]] if cipher else b""
+            return {"label": body.decode("latin1", "replace"),
+                    "label_off": r["off"],
+                    "envelope_off": env["off"] if env else None,
+                    "envelope_len": env["len"] if env else None,
+                    "envelope_sha256": hashlib.sha256(env_body).hexdigest() if env_body else None,
+                    "envelope_is_der": env_body[:1] == b"\x30",
+                    "ciphertext_off": cipher["off"] if cipher else None,
+                    "ciphertext_len": cipher["len"] if cipher else None,
+                    "ciphertext_sha256": hashlib.sha256(ct).hexdigest() if ct else None,
+                    "ciphertext_entropy_bits": round(entropy_bits(ct), 4) if ct else None,
+                    "ciphertext_mod16": len(ct) % 16 if ct else None,
+                    "following": len(kids) - i - 1}
+        return None
+
+    return walk(0, len(buf))
+
+
 def check_bindings(bound, parameters):
     """Complaints about a car's bindings against a firmware's parameter list.
 
@@ -199,12 +461,20 @@ def check_bindings(bound, parameters):
 
 
 def describe(path):
-    """Identity of a package: what it is, which firmware, who built it."""
+    """Identity of a package: what it is, which firmware, who built it.
+
+    Including the ECU serial it states about itself. That is a claim the
+    package makes, not proof of where it came from — M1 Tune writes the
+    package, so a library file names whichever ECU it was last joined to. It
+    is still the cheapest half of a provenance check: a different serial
+    settles the question on its own, the same serial does not.
+    """
     raw = unwrap(pathlib.Path(path).read_bytes())
     props = properties(raw)
     printable = {k: v for k, v in props.items() if isinstance(v, str) and v}
     summary = {k.split(".", 1)[1]: v for k, v in printable.items()
                if k.startswith("Summary.")}
+    numbers = numeric_properties(raw)
     return {
         "file": pathlib.Path(path).name,
         "uncompressed": len(raw),
@@ -212,6 +482,8 @@ def describe(path):
         "embedded": printable.get("name", ""),
         "summary": summary,
         "properties": len(props),
+        "serial": (numbers.get("device.serialnum") or {}).get("value"),
+        "numeric": {k: v["value"] for k, v in sorted(numbers.items())},
     }
 
 
@@ -238,10 +510,46 @@ def main(argv=None):
                     help="dump the record tree to DEPTH")
     ap.add_argument("--resources", action="store_true",
                     help="list the IO resource parameters the firmware exposes")
+    ap.add_argument("--payloads", action="store_true",
+                    help="name each embedded XZ stream")
+    ap.add_argument("--tables", action="store_true",
+                    help="the firmware's table dictionary — definitions, not values")
+    ap.add_argument("--fingerprint", action="store_true",
+                    help="the encrypted calibration: offsets, sizes and its sha256")
     a = ap.parse_args(argv)
 
     if a.tree is not None:
         tree(a.path, a.tree)
+        return 0
+
+    if a.payloads or a.tables or a.fingerprint:
+        raw = unwrap(pathlib.Path(a.path).read_bytes())
+
+    if a.fingerprint:
+        print(json.dumps(encrypt_fingerprint(raw), indent=2))
+        return 0
+
+    if a.payloads:
+        found = named_payloads(raw)
+        if a.json:
+            print(json.dumps(found, indent=2))
+        else:
+            for c in found:
+                at = "" if c["xml_off"] in (None, 0) else f'  doc @{c["xml_off"]:,}'
+                print(f'  {c["kind"]:<14} {c["size"]:>11,}  document {c["document"]:>11,}{at}')
+        return 0
+
+    if a.tables:
+        tc = parse_tune_config_xml(tune_config(raw))
+        if a.json:
+            print(json.dumps(tc, indent=2))
+            return 0
+        for k, v in tc["counts"].items():
+            print(f'  {k:<32} {v:>7,}')
+        print(f'{chr(10)}  {len(tc["tables"]):,} tables, '
+              f'{len(tc["io_resources"]):,} IO resource parameters.')
+        print("  Definitions and addresses. The values at those addresses are "
+              "the calibration.")
         return 0
 
     if a.resources:
@@ -266,6 +574,8 @@ def main(argv=None):
         print(f'  description : {d["description"]}')
     if d["embedded"]:
         print(f'  embedded    : {d["embedded"]}')
+    if d["serial"] is not None:
+        print(f'  {"ECU serial":<26} {d["serial"]}')
     for k, v in sorted(d["summary"].items()):
         # Firmware Description is the release notes, several KB of HTML. Whole
         # in --json, one line here.

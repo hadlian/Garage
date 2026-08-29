@@ -102,6 +102,22 @@ package sits behind four XZ streams, and a scan of the outer tree alone reads as
 nearly empty — which produced a confidently wrong negative result in this repo
 once already. `motec_m1pkg.payloads()` exists because of it.
 
+**Then name each stream by what it is, not by the first document you find in
+it.** Three of the four were unread until 28 Aug 2026, and the first attempt at
+naming them called a 324,722-byte record tree an `<Objs>` stream because that is
+where `<?xml` first appears — 318,036 bytes in, for a 6,493-byte document with
+more records after it. `classify_payload()` slices to the root close-tag and
+reports the document length beside the payload length, so the two can never
+again be quoted as one number.
+
+**Count elements, not tags.** Two figures in `formats/m1pkg_map.json` were taken
+by counting occurrences of a tag, so every element with a closing tag was
+counted twice: `BuiltIn.IOResourceValueInput` read 1,676 against a true 838, and
+`<Value>` read 13,328 against a true 13,661. `<Address>` escaped only because it
+is self-closing. Both numbers had been printed for two weeks and neither was
+reproducible by anything in the repo; `parse_tune_config_xml()` now produces
+them and `test_m1pkg.py` fails if a tag is ever counted twice again.
+
 ## How far to trust `aim_zconf.py` (the PDM32 archive)
 
 Most of an AiM `.zconf2` is plain XML plus firmware-side `.cff` files in a

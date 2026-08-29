@@ -18,7 +18,7 @@
   "does_not_contain": {
     "status": "confirmed",
     "finding": "An M1 package holds FIRMWARE — the strategy, its calibration table definitions and the release notes. It does not hold the Input/Output resource assignments that a car's ecu/resources.json needs.",
-    "evidence": "The package carries a parameter dictionary and a memory map, not values. 333 distinct IO resource parameters (Airbox.Pressure.Sensor Resource, Alternator.Actuator Output Resource, ...) across 1,676 BuiltIn.IOResourceValueInput elements; 9,228 <Address> elements and 13,328 typed <Value> elements - and not one literal value among them. Every parameter states its type and where its value lives; what is actually stored there is the calibration. The resource names that do appear are in help text and enum members, not in an assignment table.",
+    "evidence": "The package carries a parameter dictionary and a memory map, not values. 333 distinct IO resource parameters (Airbox.Pressure.Sensor Resource, Alternator.Actuator Output Resource, ...) across 838 BuiltIn.IOResourceValueInput elements; 9,228 <Address> elements and 13,661 typed <Value> elements - and not one literal value among them. Every parameter states its type and where its value lives; what is actually stored there is the calibration. The resource names that do appear are in help text and enum members, not in an assignment table. Two of those counts were wrong until 28 Aug 2026 and are corrected here: BuiltIn.IOResourceValueInput read 1,676 and <Value> read 13,328. The first was exactly double, the opening and closing tag of each element counted as two; 9,228 <Address> was right only because Address is self-closing and so tagged once. They now come from motec_m1pkg.parse_tune_config_xml(), which counts elements, and parsers/test_m1pkg.py fails if a tag is ever counted twice again. The finding these support is unchanged - only the arithmetic was wrong.",
     "consequence": "The 85 resource assignments still have to be read off the ECU over Ethernet with M1 Tune. No file on the machine carries them: there is no .m1cal, the M1 Build project named 'Ravin M3' is an empty stub with only a Root group, and the M1 Tune workspace has <Resources/> empty.",
     "corrected": "The evidence previously recorded here was wrong, though the conclusion was not. It claimed the package contains no occurrence of 'Resource' or 'Analogue' and no nested compressed sections. Both are false: there are four XZ streams inside (the earlier scan looked only for zlib), and the largest decompresses to 15.7 MB of <TuneConfig> XML in which 40 of the 85 M1 resource names do appear. A second correction, same day: the claim that the calibration is simply not in the package was also too strong. There is an encrypted section (see ENCRYPTED_SECTION), so the values may well be present and unreadable rather than missing. What is demonstrably true is narrower - nothing readable in this package states which resource is assigned to which function.",
     "independently_retested": "14 Aug 2026, by a different route and reaching the same place. The TuneConfig's own <Address Base=\"0\" Offset=\"0x...\"/> elements were harvested for every BuiltIn.IOResourceValueInput block: 140 of the firmware's 333 resource parameters carry one, spanning 0x009F00-0x03FEEC, on a clean 0x14 stride within a group (Ignition Cylinder 1-12 sit at 0xB0D0 + n*0x14). Reading those addresses in every readable payload and in the outer tree - widths 1/2/4, both endiannesses, base shifts, and a whole-blob scan for the signature 'cylinders 1-4 consecutive, 5-12 equal' - produced only coincidental hits in zero runs and one ASCII '0123' in the outer tree. Nothing at the declared addresses. That is what the encrypted section predicts, so it is confirmation rather than news.",
@@ -42,6 +42,20 @@
       ],
       "note": "A plain .m1pkg has no header and no compression — it is the record tree directly. Its outermost record length plus 12 equals the file size exactly."
     },
+    "TAGGED_VALUE": {
+      "status": "confirmed",
+      "stride": "5 bytes: one tag byte, then a u32 little-endian",
+      "evidence": "Two anchors on the M150 sample, independent of one another. version.major, version.minor and version.build read 02 01 00 00 00, 02 06 00 00 00 and 02 28 02 00 00, decoding to 1, 6 and 552 - which is the package's own string identity 01.06.0552. And device.serialnum reads 02 1F 64 00 00, decoding to 25631, which is the ECU serial cars/m3/docs/03 records from a separate source. Neither could come out right by accident; big-endian would make 552 into 671,088,640.",
+      "tag": "0x02 on almost every five-byte leaf, 0x00 on device.boardtype and on one nested 'version'. What the tag distinguishes is NOT established - one sample does not vary it.",
+      "seen": [
+        "version 5, destination 3, schema 8 - the archive's own wrapper properties, which were the open question this closes",
+        "version.major 1, version.minor 6, version.build 552",
+        "device.serialnum 25631, device.boardtype 5 (tag 0x00)",
+        "log_sys_index 0-7, each with log_sys_modified 0 beside it"
+      ],
+      "why_it_matters": "device.serialnum is the cheapest provenance test this format offers: an ECU-saved archive naming a different serial is not this ECU, settled without decrypting anything. Necessary, not sufficient - M1 Tune writes the package, so a library file names whichever ECU it was last joined to. The ciphertext hash in ENCRYPTED_SECTION is the other half.",
+      "read_by": "motec_m1pkg.tagged_u32() and numeric_properties(). describe() reports the serial, and parsers/test_m1pkg.py holds both anchors."
+    },
     "RECORD": {
       "status": "confirmed",
       "stride": "12-byte header, payload padded to a 4-byte boundary",
@@ -62,11 +76,19 @@
       "detail": "Four XZ streams are embedded in the record tree, magic FD 37 7A 58 5A 00. They decompress to 436,597 / 15,727,917 / 324,722 / 1,157,800 bytes. The largest is the TuneConfig: XML declaring every parameter the firmware exposes, its type, its address, its validator, its help text and its enum members.",
       "evidence": "lzma.LZMADecompressor().decompress() from each magic offset; the largest begins with a Mo record wrapping '<?xml version=\"1.0\"?><TuneConfig ...'.",
       "why_it_matters": "This is where the package's real content is - 68% of it by size. A scan of the outer tree alone sees compressed noise and concludes the package is nearly empty, which is the mistake recorded above.",
-      "open_question": "The other three streams are not identified. motec_m1pkg.py decompresses all four (payloads()) and parses the largest, the TuneConfig, for the firmware's IO parameter list; the other three are decompressed but unread."
+      "resolved": "28 Aug 2026. All four streams are identified, each by its document rather than by its size - motec_m1pkg.classify_payload(). Largest last, the order payloads() returns them in.",
+      "payloads": [
+        "summary_tree    324,722  A record tree of Summary.* properties and the release-notes HTML, carrying a 6,493-byte <Objs> document of table axis stubs at offset 318,036. A further 193 bytes of records follow </Objs>: Summary.Published, device.serialnum, Summary.VehicleId. Naming this payload for its document, which this map first did, described 2% of it.",
+        "asap2           436,597  ASAM MCD-2MC text, ASAP2_VERSION 1 51, /begin PROJECT. The same firmware dictionary in ASAP2 form. Identified, not parsed.",
+        "workbooks     1,157,800  <Workbooks> XML, Version 100. The M1 Tune worksheet layout. Layout, not calibration.",
+        "tune_config  15,727,917  <TuneConfig FileVersion=\"104\"> XML. The firmware dictionary and memory map: 783 table definitions, 333 IO resource parameters, 9,228 addresses, and no values."
+      ]
     },
     "ENCRYPTED_SECTION": {
       "status": "confirmed",
-      "detail": "One label, 'GPRP Pro (M150).M1.Package.July 2022:Encrypt', followed by data at 7.999 bits/byte - indistinguishable from random. The outer tree as a whole measures 6.711, so this is a distinct high-entropy region and not the general texture of the file.",
+      "detail": "Three sibling records, not an undifferentiated high-entropy span. A leaf label 'GPRP Pro (M150).M1.Package.July 2022:Encrypt' (type 0/3 x=4, len 44) at offset 667,360 of the unwrapped tree, then a 225-byte envelope (type 0/1 x=5), then the body (type 0/1 x=6, 216,796 bytes) at 7.9991 bits/byte - indistinguishable from random. The outer tree as a whole measures 6.711, so this is a distinct region and not the general texture of the file. Nothing follows the body at that depth.",
+      "envelope": "DER, read off the bytes: a SEQUENCE (30 81 DE, 222 bytes) holding an OID 1.0.10118.3.0.55 and a 145-byte OCTET STRING whose contents are a further SEQUENCE of a BIT STRING and two INTEGERs. ISO/IEC 10118-3 is the dedicated-hash-function standard. That the envelope is DER is confirmed; what the scheme is, is not claimed, and no consequence for how the body is encrypted is drawn from it. The body is 216,796 bytes, not a whole number of 16-byte blocks (216,796 mod 16 = 12) - an observation, not an argument about the cipher.",
+      "provenance_test": "motec_m1pkg.py --fingerprint. The body's sha256 on the tracked M150 sample is 3d5da020344c082b5d4ac23abfb240dd4085aee11fa9e2d7783e9dae62ebcc9a. An archive saved off the ECU with the same hash carries the same encrypted calibration; a different hash means the calibration moved. This reads nothing and decrypts nothing. Pair it with device.serialnum, which is cheaper and answers the other half of the question - who the package says it belongs to. See TAGGED_VALUE.",
       "consequence": "The package almost certainly does carry calibration, encrypted. It cannot be read outside MoTeC's tools, so the practical conclusion is unchanged - the resource assignments come off the ECU with M1 Tune - but the reason is 'encrypted', not 'absent'."
     }
   },
@@ -84,7 +106,6 @@
     ]
   },
   "open_questions": [
-    "The 5-byte values behind the archive's 'version' and 'destination' properties (type 1/1, x=8) are not decoded. They read 02 05 00 00 00 and 02 03 00 00 00 and were never varied, so nothing anchors them.",
     "Summary.Firmware Description is HTML release notes for the firmware line, not for this build. It says what changed across versions, not what this package is configured to do."
   ],
   "sample": {
