@@ -492,7 +492,7 @@
   "save_behaviour": {
     "guid_regeneration": {
       "status": "confirmed",
-      "detail": "Dash Manager rewrites every object GUID in the VIMCOM section on save. One trivial edit produced 186 differing runs, of which 180 were pure GUID churn — 6466 of 6576 bytes. tools/diff_e35.py suppresses these by default.",
+      "detail": "Dash Manager rewrites every object GUID in the VIMCOM section on save. One trivial edit - Alsense IdTest.c1212v64 against C1212 Alsense.c1212v64 - produced 186 differing runs, of which 180 were pure GUID churn — 6,467 of 6,627 bytes. cars/z4/tools/diff_e35.py suppresses these by default, and re-derives all four numbers: run it on that pair with --map formats/c1212_map.json. The byte counts read 6466 of 6576 until 29 Aug 2026, off by one and by fifty-one; they were typed once and the tool moved on without them. The pair is named here because a count nobody can re-run is a count that goes on being printed after it stops being true.",
       "consequence": "VIMCOM cannot be diffed for content; changes there are invisible under the churn."
     },
     "verdict": {
