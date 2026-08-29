@@ -15,7 +15,9 @@ Kept here once, it inherits every controlled edit already paid for.
 | `e35_schema.json` | MoTeC M800 — ECU Manager's own parameter table, mined from `WinEMP.exe` | 575 records typed; shape and scale, never meaning; 58.6% of the file |
 | `c1212_map.json` | MoTeC C1212 dash | IO and CAN complete, including message byte layouts |
 | `m1pkg_map.json` | MoTeC M1 package (`.m1pkg`, `.m1pkg-archive`) | container decoded; holds firmware only, not the pinout |
+| `aim_xrk_map.json` | AiM RaceStudio 3 logged data (`.xrk`) | nine record layouts, all confirmed: channels, samples, batches, GPS, the group table; the file carries no per-channel scale factor, and the corpus behind it is not in the repo — see its `sample` note |
 | `m800_channels.json` | MoTeC's master channel list, derived from `master.chl` | names trustworthy only to id 26 — see the file |
+| `e35_names.json` | MoTeC M800 — ECU Manager's name vocabulary, mined from `WinEMP.exe` | 482 names in the tool's own order, and **no binding to `.e35` offsets**: joining the Nth name to the Nth record was tried and fails |
 | `pdm_operators.json` | MoTeC PDM operator codes | 20 codes, 8 pinned by vendor samples, the rest interpolated |
 | `m1_io_resources.json` | MoTeC M1 firmware — assignable IO parameters | keyed by firmware and version, not by hardware |
 
