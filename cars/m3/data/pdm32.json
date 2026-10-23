@@ -1,7 +1,7 @@
 {
-  "source": "M3 PDM32.zconf2 — AiM RaceStudio configuration (decoded)",
+  "source": "M3 PDM32 2026-10-22.zconf2 — AiM RaceStudio configuration (decoded)",
   "provenance": "parsed/confirmed",
-  "provenance_note": "Decoded from source/M3 PDM32 .zconf2 by tools/aim_audit.py.",
+  "provenance_note": "Decoded from source/M3 PDM32 .zconf2 by tools/aim_audit.py; the outputs, feeds and keypad the 22 Oct 2026 update changed were re-read from source/M3 PDM32 2026-10-22.zconf2 (see docs/05-pdm-update-2026-10-22.md).",
   "legend": {
     "hpo": {
       "label": "High power out · 20 A",
@@ -73,8 +73,8 @@
           "pin": 2,
           "type": "mpo",
           "designation": "Mid power out 1",
-          "load": "Fuel Pump 1",
-          "trigger": "RPM > 50 · or Fuel Pump key",
+          "load": "Lift pump 1",
+          "trigger": "RPM > 50 · or Fuel Pump key · or surge tank switch > 1300 mV",
           "note": "splice 3",
           "flag": ""
         },
@@ -82,8 +82,8 @@
           "pin": 3,
           "type": "mpo",
           "designation": "Mid power out 2",
-          "load": "Fuel Pump 2",
-          "trigger": "RPM > 50 · or Fuel Pump key",
+          "load": "Lift pump 2",
+          "trigger": "RPM > 50 · or Fuel Pump key · or surge tank switch > 1300 mV",
           "note": "splice 2",
           "flag": ""
         },
@@ -110,7 +110,7 @@
           "type": "mpo",
           "designation": "Mid power out 5",
           "load": "IGN on 1 — MoTeC/coil/inj/VSS",
-          "trigger": "Ignition ON",
+          "trigger": "Power key ON",
           "note": "splice 7",
           "flag": ""
         },
@@ -119,7 +119,7 @@
           "type": "mpo",
           "designation": "Mid power out 6",
           "load": "IGN on 2 — MoTeC/coil/inj/VSS",
-          "trigger": "Ignition ON",
+          "trigger": "Power key ON",
           "note": "splice 6",
           "flag": ""
         },
@@ -387,7 +387,7 @@
           "type": "hbpo",
           "designation": "Half bridge out 1",
           "load": "PCM 12VPWR — MoTeC/coil/inj/VSS",
-          "trigger": "Ignition ON",
+          "trigger": "Power key ON",
           "note": "",
           "flag": ""
         },
@@ -396,7 +396,7 @@
           "type": "hbpo",
           "designation": "Half bridge out 1",
           "load": "PCM 12VPWR — MoTeC/coil/inj/VSS",
-          "trigger": "Ignition ON",
+          "trigger": "Power key ON",
           "note": "",
           "flag": ""
         },
@@ -411,20 +411,20 @@
         },
         {
           "pin": 4,
-          "type": "nc",
+          "type": "mpo",
           "designation": "Mid power out 9",
-          "load": "",
-          "trigger": "disabled",
-          "note": "",
-          "flag": ""
+          "load": "Fuel pump 1",
+          "trigger": "RPM > 31 · or Fuel Pump key",
+          "note": "enabled 22 Oct 2026 · starts at 31 rpm, its pair at 50",
+          "flag": "warn"
         },
         {
           "pin": 5,
-          "type": "nc",
+          "type": "mpo",
           "designation": "Mid power out 10",
-          "load": "",
-          "trigger": "disabled",
-          "note": "",
+          "load": "Fuel pump 2",
+          "trigger": "RPM > 50 · or Fuel Pump key",
+          "note": "enabled 22 Oct 2026",
           "flag": ""
         },
         {
@@ -438,12 +438,12 @@
         },
         {
           "pin": 7,
-          "type": "nc",
+          "type": "lpo",
           "designation": "Low power out 11",
           "load": "alternator",
-          "trigger": "disabled",
-          "note": "field is on M150 HB9",
-          "flag": ""
+          "trigger": "always ON",
+          "note": "enabled 22 Oct 2026 · field is on M150 HB9 — which drives it?",
+          "flag": "warn"
         },
         {
           "pin": 8,
@@ -594,18 +594,18 @@
           "type": "hbpo",
           "designation": "Half bridge out 3",
           "load": "PCM12Vpwr2 — MoTeC/coil/inj/VSS",
-          "trigger": "Ignition OFF",
-          "note": "inverted vs Grey 1/2",
-          "flag": "crit"
+          "trigger": "Power key ON",
+          "note": "was Ignition OFF until 22 Oct 2026",
+          "flag": ""
         },
         {
           "pin": 25,
           "type": "hbpo",
           "designation": "Half bridge out 3",
           "load": "PCM12Vpwr2 — MoTeC/coil/inj/VSS",
-          "trigger": "Ignition OFF",
-          "note": "inverted vs Grey 1/2",
-          "flag": "crit"
+          "trigger": "Power key ON",
+          "note": "was Ignition OFF until 22 Oct 2026",
+          "flag": ""
         },
         {
           "pin": 26,
@@ -683,19 +683,19 @@
           "pin": 34,
           "type": "hbpo",
           "designation": "Half bridge out 4",
-          "load": "Air shift compressor",
-          "trigger": "Battery > 12 V and Ignition ON",
-          "note": "keypad K11 orphaned",
-          "flag": "warn"
+          "load": "Compressor pump (CMPSR PMP)",
+          "trigger": "Power key ON",
+          "note": "K11 removed 22 Oct 2026",
+          "flag": ""
         },
         {
           "pin": 35,
           "type": "hbpo",
           "designation": "Half bridge out 4",
-          "load": "Air shift compressor",
-          "trigger": "Battery > 12 V and Ignition ON",
-          "note": "keypad K11 orphaned",
-          "flag": "warn"
+          "load": "Compressor pump (CMPSR PMP)",
+          "trigger": "Power key ON",
+          "note": "K11 removed 22 Oct 2026",
+          "flag": ""
         }
       ]
     }
@@ -703,7 +703,7 @@
   "keypad": [
     {
       "key": "K1",
-      "function": "Ignition"
+      "function": "Power (was Ignition until 22 Oct 2026)"
     },
     {
       "key": "K2",
@@ -743,7 +743,7 @@
     },
     {
       "key": "K11",
-      "function": "Compressor power — not referenced by any output"
+      "function": "— unused — (Compressor power removed 22 Oct 2026)"
     },
     {
       "key": "K12",
@@ -764,7 +764,7 @@
       "circuit": "MoTeC / coil / inj / VSS",
       "output": "Mid power out 5 + 6",
       "rating": "15 A each",
-      "trigger": "Ignition ON",
+      "trigger": "Power key ON",
       "flag": ""
     },
     {
@@ -772,7 +772,7 @@
       "circuit": "MoTeC / coil / inj / VSS",
       "output": "Half bridge out 1",
       "rating": "35 A",
-      "trigger": "Ignition ON",
+      "trigger": "Power key ON",
       "flag": ""
     },
     {
@@ -780,15 +780,15 @@
       "circuit": "MoTeC / coil / inj / VSS",
       "output": "Half bridge out 3",
       "rating": "35 A",
-      "trigger": "Ignition OFF — inverted",
-      "flag": "crit"
+      "trigger": "Power key ON",
+      "flag": ""
     },
     {
       "pins": "Grey 34 + 35",
       "circuit": "Compressor power",
       "output": "Half bridge out 4",
       "rating": "35 A",
-      "trigger": "Battery > 12 V and Ignition ON",
+      "trigger": "Power key ON",
       "flag": ""
     }
   ]

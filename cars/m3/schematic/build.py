@@ -368,15 +368,19 @@ def build(date_str=None, out=None):
 <p class="meta">M150 side from {esc(m150['source'])} · PDM32 side decoded from
 {esc(pdm['source'])} · Generated {esc(date_str)}</p>
 
-<div class="note"><b>Two confirmed faults are marked in red below.</b>
-PDM Grey 24/25 feeds MoTeC / coil / injector / VSS but its output is configured to switch on
-when ignition is <b>OFF</b> — the inverse of the identical feeds on Grey 1/2 and Black 6/7.
+<div class="note"><b>One confirmed fault is marked in red below.</b>
 PDM Black 12/23 drives the headlights at 20 A but its trigger is hard-coded to constant zero,
-so the output can never turn on.</div>
+so the output can never turn on. The second, Grey 24/25 switching on with ignition <b>OFF</b>,
+is gone as of the 22 Oct 2026 configuration: all four MoTeC / coil / injector / VSS feeds
+now switch on the Power key.</div>
 <div class="note w"><b>Amber rows are items to verify.</b>
 CAN3 (ECU ↔ PDM) is terminated only at the AiM end · CAN 2 accessories are fed from two
 sources · brake/tail output is permanently on · the transponder feed is missing from the
-layout sheet · keypad K11 “Compressor power” is not referenced by any output.</div>
+layout sheet · the alternator output (Grey 7) is now enabled, while the field is on M150 HB9 ·
+new fuel pump 1 (Grey 4) starts at 31 rpm, its pair at 50.</div>
+<div class="note w"><b>This configuration was edited after it was last sent to the PDM.</b>
+Three text alarms added on 23 Oct 2026 — OIL TEMP HOT, LOW FUEL PRESSURE and LOW FUEL LEVEL —
+may not be on the device until it is sent again.</div>
 
 <h2>M150 — signal legend</h2>
 <div class="legend">{legend(m150['legend'])}</div>

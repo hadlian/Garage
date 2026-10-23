@@ -21,7 +21,7 @@
     "pdm": {
       "device": "AiM PDM32",
       "format": "aim_zconf",
-      "file": "M3 PDM32.zconf2",
+      "file": "M3 PDM32 2026-10-22.zconf2",
       "data": "data/pdm32.json",
       "reflects": "as-exported",
       "origin": "parsed",
@@ -41,7 +41,7 @@
     }
   },
   "log_markers": {
-    "about": "Channel names that identify a log as this car's. Read off the device's own configuration rather than guessed: these are all in the PDM32's logged-channel list in source/M3 PDM32.zconf2, which is what an .xrk off this car will contain. The output names are this car's wiring, not AiM's defaults, which is what makes them identifying.",
+    "about": "Channel names that identify a log as this car's. Read off the device's own configuration rather than guessed: each is in the PDM32's logged-channel list of at least one tracked config - source/M3 PDM32.zconf2 (before 22 Oct 2026) or source/M3 PDM32 2026-10-22.zconf2 (from then) - which is what an .xrk off this car will contain. AIR_SHIFT_COMP and Compressor_power are only in logs from before the update; CMPSR_PMP, LIFT_PUMP_2 and surge_tank_switc only in logs after it. Both sets are kept so a log from either side still identifies the car. The output names are this car's wiring, not AiM's defaults, which is what makes them identifying.",
     "provenance": "parsed/confirmed",
     "names": [
       "PCM12Vpwr2",
@@ -51,7 +51,10 @@
       "EPSTrigger",
       "Can2_AccPo",
       "Bk_Tail",
-      "Compressor_power"
+      "Compressor_power",
+      "CMPSR_PMP",
+      "LIFT_PUMP_2",
+      "surge_tank_switc"
     ],
     "corrected": "The first version of this list guessed at ECU CY, ECU IGN TIME, ECU THROTTLE, RPM 01 and Water Temp 01. None of the five is in the logged list — they are names from the config's channel TABLE, which is what the device could log, not what it does. A log from this car would have matched none of them.",
     "note": "The PDM32 also logs AFR, Oil_Pressure, Water_Temperature and Battery_Voltage at 10 Hz. Those are engine channels worth having but they are not identifying — every car has something called AFR."

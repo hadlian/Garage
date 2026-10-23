@@ -153,18 +153,20 @@ class TestMarkersAreGroundedInADevice(unittest.TestCase):
     """
 
     def test_every_m3_marker_is_a_channel_the_pdm32_logs(self):
-        cfg = ROOT / "cars" / "m3" / "source" / "M3 PDM32.zconf2"
-        if not cfg.exists():
+        # Every tracked config, not just the current one: a log from before
+        # the 22 Oct 2026 update carries the old names, and must still match.
+        cfgs = sorted((ROOT / "cars" / "m3" / "source").glob("M3 PDM32*.zconf2"))
+        if not cfgs:
             self.skipTest("source config not present")
         sys.path.insert(0, str(ROOT))
         from parsers import aim_zconf
-        logged = {c["name"] for c in aim_zconf.parse(cfg)["logged"]}
+        logged = {c["name"] for cfg in cfgs for c in aim_zconf.parse(cfg)["logged"]}
         markers = li.fingerprints()["m3"][0]
         self.assertTrue(markers)
         for m in markers:
             with self.subTest(marker=m):
                 self.assertIn(m, logged,
-                              f"{m!r} is not in the PDM32's logged-channel list, "
+                              f"{m!r} is in no tracked PDM32 config's logged-channel list, "
                               f"so no log off this car can carry it")
 
     def test_the_two_cars_do_not_share_a_marker(self):

@@ -1,6 +1,6 @@
-# AiM configuration audit — M3 PDM32 
+# AiM configuration audit — RMOD 10 21 2026 
 
-`M3 PDM32.zconf2` · PDM32 · 567 channels · last transmitted 25 Jul 2026 · generated 12 Aug 2026
+`M3 PDM32 2026-10-22.zconf2` · PDM32 · 574 channels · last transmitted 22 Oct 2026 · generated 23 Oct 2026
 
 Produced by `tools/aim_audit.py` straight from the archive in `source/`. Findings describe the configuration file, not the car — a fault here is only on the car if this config is what was flashed.
 
@@ -8,12 +8,12 @@ Produced by `tools/aim_audit.py` straight from the archive in `source/`. Finding
 
 | Area | Score | |
 |---|---:|---|
-| Power outputs | 78% | 18/23 enabled outputs have a decodable trigger |
-| Alarm coverage | 30% | 3/10 of the recommended set exists |
-| Driver display | 50% | 40 bound fields on 3 page(s); 11 recommended measurement(s) shown nowhere |
-| Keypad | 90% | 9/10 named buttons drive something |
-| SmartyCam feed | 29% | 9/31 overlay functions mapped |
-| Shift lights | 100% | RPM 01 |
+| Power outputs | 77% | 20/26 enabled outputs have a decodable trigger |
+| Alarm coverage | 70% | 7/10 of the recommended set exists |
+| Driver display | 73% | 40 bound fields on 3 page(s); 6 recommended measurement(s) shown nowhere |
+| Keypad | 100% | 9/9 named buttons drive something |
+| SmartyCam feed | 71% | 22/31 overlay functions mapped |
+| Shift lights | 100% | ENGINE RPM |
 
 ## Findings
 
@@ -23,18 +23,6 @@ Enabled at 20 A but its trigger is the constant 0 (c0;), and nothing else drives
 
 **Fix:** Bind a trigger, or disable the output so it stops reading as live.
 
-### CRIT — Output 31 "PCM12Vpwr2" switches on with ignition OFF
-
-Trigger: IGNITION == OFF. Sister feeds AIR SHIFT COMP, Ign On2, Ign On 1, PCM 12VPWR use IGNITION == ON.
-
-**Fix:** Set the trigger to IGNITION == ON unless this really is a key-out circuit.
-
-### CRIT — Text message "ECU Voltage Low" measures the wrong quantity
-
-It is driven by ECU IGN TIME, which is in deg, while the name says V/mV. Condition: ECU IGN TIME < 12000 deg.
-
-**Fix:** Rebind to a V/mV channel. The threshold will be meaningless against the present source, so the warning is effectively stuck.
-
 ### CRIT — No shift light ever lights below the rev limit
 
 First LED is at 8200 rpm; the profile puts the limit at 7000 rpm. The whole sequence sits above what the engine turns.
@@ -43,19 +31,19 @@ First LED is at 8200 rpm; the profile puts the limit at 7000 rpm. The whole sequ
 
 ### WARN — Config has been edited since it was last sent to the device
 
-Last modified 01 Aug 2026, last transmitted 25 Jul 2026. What is in this file is not what is running.
+Last modified 23 Oct 2026, last transmitted 22 Oct 2026. What is in this file is not what is running.
 
 **Fix:** Transmit in RaceStudio, or treat the device as the master record.
 
-### WARN — 4 output(s) are permanently on
+### WARN — 5 output(s) are permanently on
 
-16 Can2 AccPo (10 A), 17 Bk Tail (15 A), 19 transponde (10 A), 25 Caveman Sw (15 A). Each is triggered by the constant 1, so it is live whenever the PDM has battery — ignition off, car parked, trailer.
+16 Can2 AccPo (10 A), 17 Bk Tail (15 A), 19 transponde (10 A), 23 alternator (10 A), 25 Caveman Sw (15 A). Each is triggered by the constant 1, so it is live whenever the PDM has battery — ignition off, car parked, trailer.
 
 **Fix:** Correct for a true always-on circuit; a parasitic drain otherwise. Decide per circuit and move the rest onto the ignition feed.
 
-### WARN — 5 motor/solenoid output(s) not flagged as inductive
+### WARN — 7 motor/solenoid output(s) not flagged as inductive
 
-7 WiperHS, 8 WipeLS, 15 WiperPark, 18 Cabin Fan, 28 EPS1. Motors, pumps, fans and solenoids kick back when switched off; without the flag the PDM does not clamp the transient, and the spike goes onto a rail shared with the ECU.
+7 WiperHS, 8 WipeLS, 13 Rad Fan1, 14 Rad Fan2, 15 WiperPark, 18 Cabin Fan, 28 EPS1. Motors, pumps, fans and solenoids kick back when switched off; without the flag the PDM does not clamp the transient, and the spike goes onto a rail shared with the ECU.
 
 **Fix:** Tick 'inductive load' on each in RaceStudio.
 
@@ -71,33 +59,15 @@ Tire Pressure 1, Tire Pressure 2, Tire Pressure 3, Tire Pressure 4 — this conf
 
 **Fix:** Fit an AiM TPMS receiver, or put a channel the car actually has in those positions. Empty fields on a driver page are worse than no field: they read as a failed sensor.
 
-### WARN — 3 alarmed measurement(s) appear on no display page
-
-ECU V BATT, Oil P 01, Water Temp 01. The warning fires and the driver has no number to report, and no way to see whether it is drifting or recovering.
-
-**Fix:** Put each on the page that is up when it would fire — the race page for anything that ends a lap early, the in/out-lap page for the rest.
-
-### WARN — "Water Temp 01" drives an output but appears on no display page
-
-Rad Fan1, Rad Fan2 switch on Water Temp 01, which arrives over the ECU CAN stream. It is on none of the 3 display pages, so if the stream stops or the ECU protocol does not match, the output silently stops working and the dash shows nothing about it.
-
-**Fix:** Put Water Temp 01 on a page before relying on the automation — it is also how you bench-check that the ECU is really transmitting it.
-
-### WARN — Keypad button "Compressor power" does nothing
-
-The button is named, so the driver will expect it to work, but no output, alarm or command references it.
-
-**Fix:** Wire it to an output, or clear the label.
-
 ### INFO — CAN Output2 KeyPad_20230405_130416: 120 Ω termination is off in the config
 
 1000 kbit/s. Correct only if the bus is terminated at both ends by other devices.
 
 **Fix:** Confirm against the physical bus — a bus terminated at one end passes on the bench and fails hot.
 
-### INFO — SmartyCam overlay: 9 of 31 functions mapped
+### INFO — SmartyCam overlay: 22 of 31 functions mapped
 
-22 overlay slots have no channel behind them.
+9 overlay slots have no channel behind them.
 
 **Fix:** Map the ones you review video for; leave the rest.
 
@@ -105,29 +75,29 @@ The button is named, so the driver will expect it to work, but no output, alarm 
 
 | # | Load | Limit | Protection | Trigger |
 |---:|---|---:|---|---|
-| 1 | AIR SHIFT COMP | 35 A | ind | Ext Battery > 12.0 V AND IGNITION == ON |
+| 1 | CMPSR PMP | 35 A | ind | Power == ON |
 | 2 | HBPO2 | 35 A | — | _disabled_ |
 | 3 | LowPO5 | 10 A | — | _disabled_ |
 | 4 | LowPO6 | 10 A | — | _disabled_ |
-| 5 | Ign On2 | 15 A | — | IGNITION == ON |
-| 6 | Ign On 1 | 15 A | — | IGNITION == ON |
+| 5 | Ign On2 | 15 A | — | Power == ON |
+| 6 | Ign On 1 | 15 A | — | Power == ON |
 | 7 | WiperHS | 10 A | — | Wiper == S2 |
 | 8 | WipeLS | 10 A | — | Wiper == ON |
-| 9 | Fuel Pump2 | 15 A | ind inrush | RPM 01 > 50 rpm OR Fuel Pump == ON |
-| 10 | Fuel Pump1 | 15 A | ind inrush | RPM 01 > 50 rpm OR Fuel Pump == ON |
+| 9 | LIFT PUMP 2 | 15 A | inrush | (ENGINE RPM > 50 rpm OR Fuel Pump == ON) OR surge tank switc > 1300 mV |
+| 10 | LIFT PUMP | 15 A | inrush | (ENGINE RPM > 50 rpm OR Fuel Pump == ON) OR surge tank switc > 1300 mV |
 | 11 | LowPO4 | 10 A | — | _disabled_ |
 | 12 | Defrost | 10 A | — | Defroster == ON |
-| 13 | Rad Fan1 | 15 A | ind inrush | latched — ON when Water Temp 01 > 195 F OR Rad Fan == ON; OFF when Water Temp 01 < 185 F AND Rad Fan == OFF |
-| 14 | Rad Fan2 | 15 A | ind inrush | latched — ON when Water Temp 01 > 195 F OR Rad Fan == ON; OFF when Water Temp 01 < 185 F AND Rad Fan == OFF |
+| 13 | Rad Fan1 | 15 A | inrush | latched — ON when WATER TEMP > 195 F OR Rad Fan == ON; OFF when WATER TEMP < 185 F AND Rad Fan == OFF |
+| 14 | Rad Fan2 | 15 A | — | latched — ON when WATER TEMP > 195 F OR Rad Fan == ON; OFF when WATER TEMP < 185 F AND Rad Fan == OFF |
 | 15 | WiperPark | 10 A | — | Wiper == OFF |
 | 16 | Can2 AccPo | 10 A | — | always ON (constant 1) |
 | 17 | Bk Tail | 15 A | — | always ON (constant 1) |
 | 18 | Cabin Fan | 15 A | — | Cabin Air == ON |
 | 19 | transponde | 10 A | — | always ON (constant 1) |
 | 20 | LowPO9 | 10 A | — | _disabled_ |
-| 21 | MidPO9 | 15 A | — | _disabled_ |
-| 22 | MidP10 | 15 A | — | _disabled_ |
-| 23 | alternator | 10 A | — | _disabled_ |
+| 21 | FUEL PUMP 1 | 15 A | inrush | ENGINE RPM > 31 rpm OR Fuel Pump == ON |
+| 22 | FUEL PUMP 2 | 15 A | inrush | ENGINE RPM > 50 rpm OR Fuel Pump == ON |
+| 23 | alternator | 10 A | — | always ON (constant 1) |
 | 24 | EPSTrigger | 10 A | — | Power Steering == ON |
 | 25 | Caveman Sw | 15 A | — | always ON (constant 1) |
 | 26 | MidP11 | 15 A | — | _disabled_ |
@@ -135,23 +105,30 @@ The button is named, so the driver will expect it to work, but no output, alarm 
 | 28 | EPS1 | 20 A | — | Power Steering == ON |
 | 29 | Headlights | 20 A | ind | never ON (constant 0) |
 | 30 | Starter | 20 A | ind | Start == ON |
-| 31 | PCM12Vpwr2 | 35 A | — | IGNITION == OFF |
-| 32 | PCM 12VPWR | 35 A | — | IGNITION == ON |
+| 31 | PCM12Vpwr2 | 35 A | ind | Power == ON |
+| 32 | PCM 12VPWR | 35 A | — | Power == ON |
 
 ## Alarms as configured
 
 | | Kind | Label | Priority | Condition |
 |---|---|---|---:|---|
-| on | text message | Water Temp | 4 | Water Temp 01 > 212 F |
-| on | text message | LOW  OIL PRESSURE | 3 | Oil P 01 < 15 psi |
-| on | text message | ECU Voltage Low | 2 | ECU IGN TIME < 12000 deg |
-| on | text message | ALT OVER CHARGING | 1 | ECU V BATT > 15.0 V |
-| on | warning icon | Battery_Voltage | 1 | state selector: Ext Battery > 12.0 V |
+| on | text message | COOLANT TEMP HIGH | 6 | WATER TEMP > 212 F |
+| on | text message | LOW  OIL PRESSURE | 5 | OIL PRESS < 15 psi AND ENGINE RPM > 1000 rpm |
+| on | text message | BATTERY VOLTAGE LOW | 4 | BATTERY VOLT < 12.8 V AND ENGINE RPM > 2000 rpm |
+| on | text message | OIL TEMP HOT | 3 | OIL TEMP > 250.0 F AND ENGINE RPM > 1000 rpm |
+| on | text message | LOW FUEL PRESSURE | 2 | ENGINE RPM > 2500 rpm AND FUEL PRESS < 50.00 psi |
+| on | text message | LOW FUEL LEVEL | 1 | FUEL LEVEL < 15 % AND SPEED > 25.0 mph |
+| on | warning icon | Battery_Voltage | 1 | state selector: Ext Battery > 11.8 V |
 | on | warning icon | High_Beam | 1 | state selector: Cabin Fan == OFF |
-| on | warning icon | Oil_Pressure | 1 | state selector: Oil P 01 > 0.689474 |
-| on | warning icon | Water_Temperature | 1 | state selector: Water Temp 01 < 104 |
+| on | warning icon | Oil_Pressure | 1 | state selector: OIL PRESS > 0.689474 |
+| on | warning icon | Water_Temperature | 1 | state selector: WATER TEMP < 104 |
 | on | warning icon | Wiper | 1 | state selector: WiperHS == OFF |
-| on | command | rear_camera | 3 | RPM 01 > 500 rpm AND RPM 01 < 1500 |
+| off | warning icon | Ico_1 | 1 | state selector: CMPSR PMPCurrent > 1.0 A |
+| off | warning icon | Ico_2 | 1 | state selector: FUEL PRESS < 2.000 psi |
+| off | warning icon | Ico_3 | 1 | state selector: FUEL LEVEL < 10 % |
+| off | warning icon | Ico_4 | 1 | state selector: surge tank switc > 1000 mV |
+| off | warning icon | Ico_5 | 1 | c0;c0;g10139,42,1,0;c1;o40;c1;nop2;o61; |
+| on | command | rear_camera | 3 | GEAR == 1 gear OR GEAR == R |
 | on | command | Next_DisplayPage | 2 | NextDisplayPage == ON |
 
 ## Recommended alarms
@@ -160,14 +137,14 @@ The button is named, so the driver will expect it to work, but no output, alarm 
 |---|---|---|---|---|
 | needs channel | PDM output tripped | output status channels enabled in the config | any output status == overcurrent, latched | The PDM already knows which circuit it shut down. Surfacing it turns 'the car died' into 'output 13 tripped at 14 A'. |
 | needs channel | Air-shift supply pressure low | a pressure sensor on the shift air supply | Air P < 5 bar, latched | The car has a paddle shift and an AIR SHIFT COMP output. Losing bottle or accumulator pressure means the next upshift does not happen, and the driver should know before the corner rather than during it. |
-| needs channel | High oil temperature | oil temperature sensor | Oil T > 130 °C, 5 s delay | Oil temperature climbs long after water on a track car and is the better indicator of whether the cooling package is actually sized. |
-| buildable | Low fuel pressure | ECU FUEL P | Fuel P < 2.5 bar AND RPM > 2000, 1 s delay, latched | Catches a failing pump or a blocked filter before it leans the engine out under load. |
 | buildable | Lean under load | AFR | Lambda > 1.05 AND ECU THROTTLE > 70 %, 2 s delay, latched | A lean excursion at full throttle is the failure mode that follows every other fuel-system fault. Worth having even if the wideband is only there for tuning. |
-| buildable | ECU communications lost | RPM 01 | RPM == 0 AND IGNITION == ON AND Ext Battery > 12 V, 3 s delay | If the ECU stream stops, every RPM-driven and temperature-driven output in this config silently reverts to its keypad fallback. That failure is invisible today. |
-| buildable | Low fuel level | Fuel Level | Fuel Level < 10 %, 10 s delay | The PDM has an analog input already named Fuel_Level. Nothing is on it. |
-| covered | Low oil pressure (RPM-gated) | Oil P 01 | Oil P < 1.0 bar AND RPM > 2000, 1 s delay, latched | The one alarm that saves an engine. Gate it on RPM so idle and cranking do not cry wolf; latch it so a momentary drop in a long corner is still there in the pits. |
-| covered | High coolant temperature | Water Temp 01 | Water Temp > 105 °C, 3 s delay | Set it above the fan-on point so the fans get a chance to work before the driver is told anything. |
-| covered | Charging fault / low battery | Battery Voltage | Ext Battery < 12.6 V AND RPM > 2000, 5 s delay, latched | With a PDM the whole car is downstream of this rail. A dead alternator shows here twenty minutes before anything else stops working. |
+| covered | Low oil pressure (RPM-gated) | OIL PRESS | Oil P < 1.0 bar AND RPM > 2000, 1 s delay, latched | The one alarm that saves an engine. Gate it on RPM so idle and cranking do not cry wolf; latch it so a momentary drop in a long corner is still there in the pits. |
+| covered | Low fuel pressure | ECU FUEL P | Fuel P < 2.5 bar AND RPM > 2000, 1 s delay, latched | Catches a failing pump or a blocked filter before it leans the engine out under load. |
+| covered | ECU communications lost | ENGINE RPM | RPM == 0 AND IGNITION == ON AND Ext Battery > 12 V, 3 s delay | If the ECU stream stops, every RPM-driven and temperature-driven output in this config silently reverts to its keypad fallback. That failure is invisible today. |
+| covered | High coolant temperature | COOLANT PRESS | Water Temp > 105 °C, 3 s delay | Set it above the fan-on point so the fans get a chance to work before the driver is told anything. |
+| covered | Charging fault / low battery | BATTERY VOLT | Ext Battery < 12.6 V AND RPM > 2000, 5 s delay, latched | With a PDM the whole car is downstream of this rail. A dead alternator shows here twenty minutes before anything else stops working. |
+| covered | High oil temperature | OIL TEMP | Oil T > 130 °C, 5 s delay | Oil temperature climbs long after water on a track car and is the better indicator of whether the cooling package is actually sized. |
+| covered | Low fuel level | FUEL LEVEL | Fuel Level < 10 %, 10 s delay | The PDM has an analog input already named Fuel_Level. Nothing is on it. |
 
 ## Recommended screens
 
@@ -177,15 +154,13 @@ The button is named, so the driver will expect it to work, but no output, alarm 
 
 Fields: GEAR, RPM, Water Temp, Oil P, Ext Battery, Fuel Level, Lap Time, Predictive
 
-Not displayed anywhere today: **Water Temp, Oil P, Ext Battery**
+Not displayed anywhere today: **Ext Battery**
 
 ### Driver — out lap / in lap
 
 *pit lane, out lap, cool-down* — Temperatures and pressures that need to come up before the car is pushed, and the ones checked on the way back in. Different information from the race page, not a smaller version of it.
 
 Fields: Water Temp, Oil T, Oil P, AFR / Lambda, Fuel Level, Speed
-
-Not displayed anywhere today: **Water Temp, Oil T, Oil P**
 
 ### Engineer — systems
 
@@ -205,8 +180,8 @@ Not displayed anywhere today: **Air P / Shift P**
 
 ## Display pages as configured
 
-**Page 2** (1280x480) — RPM 01 [rpm], ECU GEAR [gear], Tire Pressure 3 [psi], Tire Pressure 4 [psi], AFR [A/F], ECU THROTTLE [%], Tire Pressure 2 [psi], Tire Pressure 1 [psi], ECU FUEL P [bar], ECU FUEL TIME [deg], ECU IGN TIME [deg], Calculated Gear [#], Fuel Level [gal], ECU FUEL [l], Sensor Failure 6 [#], ECU CY1 KNK [%], ECU IAT [C], ECU CY2 KNK [%], ECU CY4 KNK [%], Latitude [deg], Sats Number [ ]
+**Page 2** (1280x480) — ENGINE RPM [rpm], GEAR [gear], Tire Pressure 3 [psi], Tire Pressure 4 [psi], AFR [lambda], ECU THROTTLE [%], Tire Pressure 2 [psi], Tire Pressure 1 [psi], FUEL PRESS [psi], OIL TEMP [F], WATER TEMP [F], COOLANT PRESS [psi], FUEL LEVEL [%], OIL PRESS [psi], BATTERY VOLT [V], MAP [inHg], IAT [F], SPEED [mph], YawRate [deg/s], Latitude [deg], Sats Number [ ]
 
-**Page 1** (1280x480) — RPM 01 [rpm], GPS Speed [mph], Best Time [ ], Predictive Time [ ], +- Ref Time [sec], Lap Time [ ], LAP [ ], ECU FUEL P [bar], ECU GEAR [gear], ECU FUEL TIME [deg], ECU THROTTLE [%]
+**Page 1** (1280x480) — ENGINE RPM [rpm], SPEED [mph], Best Time [ ], Predictive Time [ ], +- Ref Time [sec], Lap Time [ ], LAP [ ], FUEL PRESS [psi], Calculated Gear [#], ECU FUEL TIME [deg], ECU THROTTLE [%]
 
-**Page 3** (1280x480) — GPS Speed [mph], LAP [ ], Best Time [ ], Predictive Time [ ], Lap Time [ ], ECU FUEL P [bar], GalMile [l/hkm], ECU THROTTLE [%]
+**Page 3** (1280x480) — SPEED [mph], LAP [ ], Best Time [ ], Predictive Time [ ], Lap Time [ ], ECU FUEL P [bar], GalMile [l/hkm], ECU THROTTLE [%]

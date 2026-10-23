@@ -9,7 +9,9 @@ to the document it came from.
 | File | What it is |
 |---|---|
 | `Ravin M3 harness pinout REV01 2026-01-18.pdf` | RMod Wiring & Fabrication engine harness pinout — M150 connectors A–D, 61-pin bulkhead, sub-connectors, CAN termination |
-| `M3 PDM32.zconf2` | AiM RaceStudio configuration archive. A zip of XML and `.cff` files — output definitions, trigger math channels, keypad map, display pages |
+| `M3 PDM32 2026-10-22.zconf2` | **Current** PDM32 configuration (`car.json` names it). Sent to the device 22 Oct 2026, edited after — see `docs/05-pdm-update-2026-10-22.md`. Byte-identical to the file that arrived with the update; only the name changed, to this pattern |
+| `M3 PDM32.zconf2` | The PDM32 configuration before the 22 Oct 2026 update. AiM RaceStudio configuration archive. A zip of XML and `.cff` files — output definitions, trigger math channels, keypad map, display pages. The parser tests are pinned to this file |
+| `parts/ATL adapter flange 2026-10-23.stl` | Fuel-cell adapter flange, as a mesh (millimetres, inferred — STL carries no units). Arrived with the 22 Oct 2026 PDM update. No parser reads it; geometry in `docs/05` |
 | `GPRP Pro (M150) [01.06.0552, July 2022] T1 , FRANK M3 S54.m1pkg-archive` | The M1 package this ECU runs. Read by `parsers/motec_m1pkg.py`; identity lands in `ecu/resources.json`. Firmware only — see below |
 
 ## When a new revision arrives

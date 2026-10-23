@@ -8,7 +8,7 @@ This repo tracks three things that drift apart from each other:
 | | What it is | Where it lives here | Status |
 |---|---|---|---|
 | **The harness as built** | RMod engine harness, REV 01, 18 Jan 2026 | `data/m150.json` ← `source/…REV01….pdf` | Transcribed, complete |
-| **The PDM32 configuration** | AiM RaceStudio config | `data/pdm32.json` ← `source/M3 PDM32.zconf2`, and read directly by `tools/aim_audit.py` | Decoded, complete — but **not what is on the device**, see below |
+| **The PDM32 configuration** | AiM RaceStudio config | `data/pdm32.json` ← `source/M3 PDM32 2026-10-22.zconf2` (current since 22 Oct 2026; the earlier `M3 PDM32.zconf2` is kept), and read directly by `tools/aim_audit.py` | Decoded — sent to the device 22 Oct 2026, but **edited after**: three alarms may not be on it, see below |
 | **The M150 calibration** | What the ECU actually assigns each resource | `ecu/resources.json` | **Empty template — not yet read out** |
 
 Which device is which file is declared in `car.json`; `build.py` reads it and
@@ -34,26 +34,39 @@ can open at the car.
   `ecu/resources.json` are `""`. Until they're filled in, the harness ↔ ECU
   reconciliation in the schematic stays dormant and `docs/03` cannot be trusted —
   see the open questions below.
-- **The PDM32 archive is not what is running.** `source/M3 PDM32.zconf2` records
-  itself as modified 1 Aug 2026 and last transmitted 25 Jul 2026 — the file has been
-  edited since it was sent. Until a fresh export is pulled off the device and
-  `tools/aim_diff.py` says the two agree, every finding here describes the file and
-  only maybe the car.
+- **The PDM32 configuration was updated on 22 Oct 2026, and the file is not quite
+  what is running.** `source/M3 PDM32 2026-10-22.zconf2` records itself as last sent
+  to the device 22 Oct 2026 00:39, then modified 23 Oct 03:04. Three text alarms were
+  created in that gap — **OIL TEMP HOT, LOW FUEL PRESSURE and LOW FUEL LEVEL** (02:11–02:16
+  on 23 Oct, by their own IDs) — so **they may not be on the PDM until it is sent
+  again.** Everything else in the update carries no creation time, so this file is
+  the best record of the device there is, not proof of it. A fresh export off the PDM,
+  diffed with `garage.py diff`, settles it. The update, item by item against the email
+  that announced it: `docs/05-pdm-update-2026-10-22.md`. The file it replaced,
+  `source/M3 PDM32.zconf2`, had the same problem (edited 1 Aug, last sent 25 Jul).
 - **The configuration audits itself.** `tools/aim_audit.py` decodes the archive
   directly — output triggers, alarms, display pages, shift lights — into
   `docs/04-config-audit.md` and `.html`. `tools/ravin_app.py` (Desktop icon) drives it
   and the schematic from one window.
-- Nothing in this repo has been flashed to anything. The faults below are **documented,
+- Nothing in this repo has been flashed to anything. The 22 Oct 2026 PDM update was
+  made and sent outside it, and it fixed fault 1 below; fault 2 is still **documented,
   not fixed.**
 
 ## Confirmed faults
 
-Two, both hard-flagged red in the data and in the schematic. Both are faults in the
-**PDM32 configuration**, not in the harness. `source/M3 PDM32.zconf2` is the master
+Two found, one still open. Both are faults in the **PDM32 configuration**, not in
+the harness. The current PDM32 file named in `car.json` is the master
 record — the schematic reports what that file contains, whether or not the circuit
 is physically connected today.
 
-### 1. PDM Grey 24/25 — MoTeC feed triggers on ignition OFF
+### 1. PDM Grey 24/25 — MoTeC feed triggers on ignition OFF — *fixed 22 Oct 2026*
+
+**Fixed in the 22 Oct 2026 configuration.** The Ignition key became a Power key, and
+all four MoTeC / coil / injector / VSS feeds — Black 6/7, Grey 1/2 and Grey 24/25 —
+now switch on `Power == ON`. That also means the multimeter check below can no longer
+be done the cheap way: with the trigger fixed, all three feeds switch together. Kept
+for the record and for question 2.
+
 
 `PCM12Vpwr2` (HBPO3, 35 A) feeds MOTEC / COIL / INJ / VSS, and its trigger is
 configured to switch on when ignition is **OFF** — the exact inverse of its two
@@ -100,18 +113,19 @@ Amber rows in the schematic, none confirmed either way:
 - **Brake/tail (B8) is permanently on** — correct for tail lamps, wrong if brake
   lamps share the circuit.
 - **Transponder (Grey 6) is always-on and absent from the layout sheet.**
-- **Keypad K11 "Compressor power" does nothing** — the config never references it.
-  Relabel or remove before a driver expects it to work.
+- ~~**Keypad K11 "Compressor power" does nothing**~~ — removed in the 22 Oct 2026
+  configuration. The compressor output (Grey 34/35, now `CMPSR PMP`) switches on the
+  Power key instead of battery voltage plus ignition.
 
 ## Configuration audit
 
-`tools/aim_audit.py` reads `source/M3 PDM32.zconf2` directly and reports the
+`tools/aim_audit.py` reads the current archive (`source/M3 PDM32 2026-10-22.zconf2`) directly and reports the
 configuration rather than a transcription of it — output triggers decoded to
 readable text, alarms, display pages, shift lights, and the gaps. The current
 output is `docs/04-config-audit.md` and `.html`; regenerate them, don't edit them.
 
 ```
-python3 tools/aim_audit.py "source/M3 PDM32.zconf2" \
+python3 tools/aim_audit.py "source/M3 PDM32 2026-10-22.zconf2" \
     --md docs/04-config-audit.md --html docs/04-config-audit.html --quiet
 ```
 
@@ -124,8 +138,9 @@ two archives, which is how you answer "what is on the device that is not in this
 file": export the live configuration off the PDM alongside the tracked one and
 diff them.
 
-It re-derives both confirmed faults above from the file, and adds these, none of
-which were on this list before:
+Run against the earlier `M3 PDM32.zconf2`, it re-derived both confirmed faults above
+from the file, and added these, none of which were on this list before. What the
+22 Oct 2026 update changed about each is in `docs/05`:
 
 - **The "ECU Voltage Low" message is bound to `ECU IGN TIME`, not to a voltage.**
   It fires on ignition timing below 12000 °, which is every moment the engine
@@ -187,7 +202,9 @@ In rough priority order. The first is the one everything else is queued behind.
    the car runs identically either way, so symptoms can't tell them apart.
 
    **A multimeter at the 61-pin bulkhead settles it in ten minutes** (pin list and
-   decision rule in `docs/02` §1). Do it **before** flipping the HBPO3 trigger: the
+   decision rule in `docs/02` §1). *Overtaken 22 Oct 2026: the trigger was flipped in
+   that update, so if the update is on the car the window below has closed and the
+   mapping needs the loom traced.* Do it **before** flipping the HBPO3 trigger: the
    inverted fault is the only thing that currently makes the feeds distinguishable —
    Grey 24/25 is the sole output live with K1 off. Fix the trigger first and all
    three switch together, and the mapping can only be had by tracing the loom.
