@@ -19,6 +19,7 @@ from a terminal, and a bug in the window cannot produce a wrong report.
 Needs nothing beyond a stock Python 3 — tkinter ships with the python.org
 Windows installer.
 """
+import json
 import pathlib
 import queue
 import subprocess
@@ -63,9 +64,17 @@ def brand(root):
 
 
 def archives():
-    """Every AiM archive in source/, newest first."""
+    """Every AiM archive in source/: the one car.json names as the PDM's
+    current file first, then the rest newest first. File times alone are not
+    enough — a fresh clone stamps every file with the checkout time."""
     found = [p for pat in ("*.zconf2", "*.zconfig") for p in SOURCE.glob(pat)]
-    return sorted(found, key=lambda p: p.stat().st_mtime, reverse=True)
+    found.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    try:
+        current = json.loads((REPO / "car.json").read_text(encoding="utf-8")
+                             )["devices"]["pdm"]["file"]
+    except (OSError, ValueError, KeyError):
+        return found
+    return sorted(found, key=lambda p: p.name != current)
 
 
 class App(ttk.Frame):
