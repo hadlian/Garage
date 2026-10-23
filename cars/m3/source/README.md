@@ -15,7 +15,8 @@ to the document it came from.
 ## When a new revision arrives
 
 New exports land first in `M3/` beside the repo, the untracked drop folder (see
-"Drop folders beside the repo" in the root README). Add it alongside the old one with the revision and date in the filename:
+"Drop folders beside the repo" in the root README) and go through "When an
+update arrives" in `CONVENTIONS.md`. Part drawings go to `parts/`. Add it alongside the old one with the revision and date in the filename:
 
 ```
 Ravin M3 harness pinout REV02 2026-11-03.pdf

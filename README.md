@@ -212,7 +212,9 @@ garage/   this repo
 
 Nothing in the repo reads these folders, and no test or build depends on them.
 A file arrives in a car by being copied into its `source/` (with
-`garage.py add-source`), never by being referenced where it lies. Until 23 Oct
+`garage.py add-source`), never by being referenced where it lies. How an
+update gets from an email to a commit is "When an update arrives" in
+`CONVENTIONS.md`. Until 23 Oct
 2026 the M3's exports sat loose at the top of the working folder rather than
 in `M3/`; they were moved without renaming, and the three of them that
 `cars/m3/source/` tracks were byte-identical to the tracked copies at the

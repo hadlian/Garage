@@ -107,6 +107,71 @@ the revision and date in the filename — don't overwrite. The old one is the
 record of what was true before, and without it a diff of the data has nothing to
 point back to.
 
+## When an update arrives
+
+An update — usually an email with a new export and a list of what changed —
+goes through the same five steps every time, on every car. The email says what
+was *meant* to change; the file is what *did*. Neither is taken on the other's
+word.
+
+**1. File it as it came.** In the car's drop folder beside the repo (see "Drop
+folders beside the repo" in the README), one folder per update, named by date
+and subject:
+
+```
+M3/2026-10-23 PDM update/
+    email.txt              the message, verbatim
+    <attachments>          names unchanged
+```
+
+Nothing in the repo moves yet.
+
+**2. Check it against the tracked original.**
+
+```
+python3 garage.py diff <car> "<drop folder>/<export>"
+```
+
+Then go through the email item by item and give each one a verdict:
+
+| Verdict | Means |
+|---|---|
+| **confirmed** | the diff shows the change, as described |
+| **contradicted** | the diff shows something else, or nothing |
+| **not checked** | the diff tool does not compare that part of the format — say what would check it |
+| **unexplained** | a difference the email does not mention |
+
+*Unexplained* is the important one. The tracked file is not always what was on
+the device before the update (the M3's PDM32 archive was edited after it was
+last transmitted), so a difference can be old drift rather than this update.
+Name it; don't fold it into the update.
+
+**3. Bring it in.** Rename the export to the existing pattern for that device,
+with the date (`M3 PDM32 2026-10-23.zconf2`), then:
+
+```
+python3 garage.py add-source <car> "<renamed export>" --device <role> --as-current
+```
+
+`--as-current` only if the file is **on the device now**. If it is not, or
+nobody can say, use `--sibling` — which needs a `siblings` directory declared
+for that device in `car.json` first. Either way the old file stays; the tool
+refuses to overwrite.
+
+Attachments no parser reads and no device owns — a part drawing such as an
+adapter flange — go to `cars/<car>/source/parts/`, dated in the filename,
+copied by hand.
+
+**4. Rebuild and commit.** Regenerate every output the new source feeds (the
+table above), in the same commit. The message says whether it reached the
+hardware and when (above); if a car is running on it, tag it `<car>-<date>`.
+
+**5. Write up the check** as `cars/<car>/docs/NN-<device>-update-<date>.md`,
+the next free number: the email's items, each with its verdict from step 2 and
+the evidence for it, then the unexplained differences. Paraphrase the email
+rather than pasting it, and leave out names — these pages are public. The
+verbatim copy stays in the drop folder.
+
 ## Run the tests when you touch the merge
 
 ```bash
