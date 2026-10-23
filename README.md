@@ -197,6 +197,27 @@ pushes there, and a minute later the change is live at
 (`CNAME`, `.nojekyll`, `.gitattributes`, `LICENSE`, `README.md`) across a
 restage, so adding a custom domain survives the next rebuild.
 
+## Drop folders beside the repo
+
+The repo sits inside a working folder that also holds one untracked drop
+folder per car: exports as they come off the laptop, before anything here
+tracks them.
+
+```
+M2/       an M2 not yet in cars/ (two dash configs)
+M3/       drop folder for cars/m3   — incl. SCANS/, the harness photo set
+Z4/       drop folder for cars/z4
+garage/   this repo
+```
+
+Nothing in the repo reads these folders, and no test or build depends on them.
+A file arrives in a car by being copied into its `source/` (with
+`garage.py add-source`), never by being referenced where it lies. Until 23 Oct
+2026 the M3's exports sat loose at the top of the working folder rather than
+in `M3/`; they were moved without renaming, and the three of them that
+`cars/m3/source/` tracks were byte-identical to the tracked copies at the
+time.
+
 ## Run data
 
 ```bash

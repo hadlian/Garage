@@ -14,7 +14,8 @@ to the document it came from.
 
 ## When a new revision arrives
 
-Add it alongside the old one with the revision and date in the filename:
+New exports land first in `M3/` beside the repo, the untracked drop folder (see
+"Drop folders beside the repo" in the root README). Add it alongside the old one with the revision and date in the filename:
 
 ```
 Ravin M3 harness pinout REV02 2026-11-03.pdf

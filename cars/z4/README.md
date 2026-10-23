@@ -48,7 +48,7 @@ and the limits on it.
 | `tmp/` | Scratch. Not tracked. |
 
 `Z4/` alongside the repo is the untracked drop folder for new exports, the same
-way `SCANS/` and the loose copies sit outside it. Copy into `source/` to
+way `M3/` is the M3's (see "Drop folders beside the repo" in the root README). Copy into `source/` to
 track a revision — add alongside the old with revision and date in the filename,
 never overwrite.
 
