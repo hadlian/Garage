@@ -169,7 +169,13 @@ def audit(cfg, profile):
             continue
         # A warning whose name promises volts and whose channel is in degrees is
         # not a naming quibble — it is the wrong row picked from a long list.
-        want = unit_conflict(al["label"], al["units"][0] if al["units"] else "", profile)
+        # Every source has to miss, not just the first: "ENGINE RPM > 2500 AND
+        # FUEL PRESS < 50 psi" is a pressure warning gated on revs, and was
+        # flagged as the wrong quantity when only its first channel was read.
+        units = al["units"] or [""]
+        want = unit_conflict(al["label"], units[0], profile)
+        if want and any(not unit_conflict(al["label"], u, profile) for u in units[1:]):
+            want = None
         if want:
             add("CRIT", f'{al["kind"].capitalize()} "{al["label"]}" measures the wrong quantity',
                 f'It is driven by {al["sources"][0]}, which is in {al["units"][0]}, '
