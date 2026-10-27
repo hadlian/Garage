@@ -34,10 +34,50 @@
       "status": "confirmed",
       "evidence": "AxisDataSource is a realtime channel index: 61 = RPM and 19 = Throttle position in ecuRealtimeDataDefinitions.xml, and the log headers carry the same pairs (\"RPM [61]\", \"Throttle position [19]\")."
     },
+    "gpo_aux_join": {
+      "status": "confirmed",
+      "evidence": "MTune's Output Config screen (GP Output Functions, the 914's tune - its AUX values are identical in the 2024 and 1.153 files - screenshot 27 Oct 2026) lists GP Out 1-9 and 11-16, and the tune's GPO PinFunc AUX n settings agree with it row for row: AUX 5 = 101 where the screen shows GP Out 5 = Fuel pump relay, AUX 9 = 91 where it shows GP Out 9 = Lambda sensor 1 heater, and 10 on every output the screen shows Disabled. So the manual's GPO n is the tune's AUX n. The same screen names GP Out 9 \"Internal lambda heater\", which is the GEN1 pinout's WBO2 Heater- (D1), GP Out 8 \"Tach output\" (A4, GPO 8/TACHO), GP Out 11-14 the two H-bridge motors and GP Out 15-16 \"12V driving\" (G1, G2). It shows no GP Out 10, and the GEN1 pinout has no GPO 10 pin.",
+      "corrected": "Was probable, by numbering alone. AUX 9 = 91 was flagged on the car's page as set on no GEN1 pin; it is the internal wideband's heater, on D1.",
+      "open_question": "Which of each H-bridge pair (GP Out 11/12, 13/14) is the motor's + pin and which its -. Both are disabled on the 914."
+    },
+    "aux_function_labels": {
+      "status": "confirmed",
+      "labels": {
+        "10": "Disabled",
+        "91": "Lambda sensor 1 heater",
+        "101": "Fuel pump relay"
+      },
+      "evidence": "Read off MTune's Output Config screen against the same tune's GPO PinFunc AUX values - see gpo_aux_join. Three values, each seen once on that screen. They apply to the AUX output-function list only: whether INJ and IGN functions share the numbering is not established."
+    },
     "option_labels": {
       "status": "candidate",
       "evidence": "Option settings (Engine Type, sensor Predef, output functions) are stored as numbers. No definitions file MTune ships carries their labels - the settings file gives type and range only - so the reader reports numbers and names none.",
-      "open_question": "The labels are probably compiled into MaxxECU.exe. Read them off MTune's screens for the settings that matter, one screenshot per setting, rather than guess."
+      "open_question": "The labels are probably compiled into MaxxECU.exe. Read them off MTune's screens for the settings that matter, one screenshot per setting, rather than guess. Seen so far: see option_labels_seen."
+    },
+    "option_labels_seen": {
+      "status": "confirmed",
+      "labels": {
+        "Engine Type": {
+          "0": "Piston 4-stroke"
+        },
+        "Trigger Wheeltype": {
+          "1": "Missingtooth"
+        },
+        "Lambdareg Type": {
+          "0": "Disabled",
+          "2": "Wideband (target=lambda table)"
+        },
+        "CANInVal Destination": {
+          "102": "Lambda sensor bank B"
+        }
+      },
+      "evidence": "Each read off an MTune 1.161.3 screen with the 914's 2024-5-13 tune loaded, against that file's value: Engine settings (Engine type Piston 4-stroke, Engine Type 0), Trigger/Home inputs (Trigger system Missingtooth, Trigger Wheeltype 1, 60 teeth, 2 missing), Lambda Control (Lambda controller type Disabled, Lambdareg Type 0) and CAN input value 2 (Destination Lambda sensor bank B, CANInVal 2 Destination 102). The tune is identified by its CAN input 5 name: the screen tree reads \"Latitude\", which is the 2024 file; the 1.153 tune calls it \"Lat 1\". One value each. Lambdareg Type 2 is from the same screen with the 1.153 tune loaded (identified by its CAN input 5 name, \"Lat 1\"), where the setting is 2.",
+      "open_question": "Fuel Inj Type, and every option not listed here, is still a number."
+    },
+    "fire_order": {
+      "status": "confirmed",
+      "detail": "Engine Fireorder n holds the cylinder fired n-th, minus one: 0-based cylinder numbers, 255 for an unused slot.",
+      "evidence": "MTune's Engine settings screen shows Engine fireorder 1-6 as Cyl 1, 6, 2, 4, 3, 5 where the 914's tunes store 0, 5, 1, 3, 2, 4."
     },
     "undefined_settings": {
       "status": "confirmed",
@@ -50,12 +90,13 @@
     "log_time": {
       "status": "probable",
       "evidence": "Every channel is on every row, so time = row x LogRate (862.6 s here). \"Log Timestamp [498]\" is not a clock: it reads ~40 on most rows (the 40 ms interval), starts at -0.01 and dips to -2.21.",
-      "open_question": "Whether LogRate can change mid-log is unknown; nothing in the file marks it."
+      "open_question": "Whether LogRate can change mid-log is unknown; nothing in the file marks it.",
+      "channel_rates": "Rows are not samples. MTune's Channel setup screen (screenshot 27 Oct 2026) sets a log rate per channel - \"Full\", \"Limit to 20Hz\" or \"Limit to 10Hz\" - and the 914's April 2025 log agrees: at LogRate 0.04 s (25 rows/s) RPM (Full) changes on 98% of rows, Lambda (20 Hz) holds each value for 2 rows, and the 10 Hz channels - throttle, Lambda A, fuel duty, Adjusted VE 1 - for 3, about 8 changes a second. A limited channel's value is held between updates, so a 25 Hz row resolution is not 25 Hz data. The screen's 24 rows are the log's first 24 channels in the same order."
     },
     "log_units": {
       "status": "probable",
-      "evidence": "Units come from the realtime definitions by index. Channels with a unitClass instead of a unit store an ECU base unit: temp is Celsius on the evidence of Coolant temp 56-106 and Intake air temp 20-33. Pressure, speed and the other classes are left unitless - the only pressure channel logged reads a constant 8.0.",
-      "open_question": "A log with a working pressure sensor and a known reading pins relpressure and abspressure."
+      "evidence": "Units come from the realtime definitions by index. Channels with a unitClass instead of a unit store an ECU base unit: temp is Celsius on the evidence of Coolant temp 56-106 and Intake air temp 20-33. relpressure is kPa - probable: MTune shows fuel pressure in kPa, and the one relpressure channel logged, Primary fuel pressure, reads a constant 8.0 that is exactly the static 8 kPa the 914's dash transmits in that CAN slot. A constant cannot separate a unit from a scale, which is why it is probable. Speed and the other classes are left unitless.",
+      "open_question": "A log with a working pressure sensor and a known reading confirms relpressure and pins abspressure."
     }
   }
 }

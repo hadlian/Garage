@@ -97,16 +97,31 @@ fn = {p["pin"]: p["function"] for p in c1}
 check("manual anchors", (fn["A2"], fn["K1"], fn["H3"], fn["A1"]),
       ("IGN 1", "INJ 1", "TRIGGER", "GPO 5"))
 check("join by name", sec._join("IGN 3"), ("GPO PinFunc IGN 3", "name match"))
-check("GPO joins to AUX, as probable", sec._join("gpo 15(+12v)"),
-      ("GPO PinFunc AUX 15", "probable"))
+check("GPO joins to AUX, confirmed by MTune's Output Config screen",
+      sec._join("gpo 15(+12v)"), ("GPO PinFunc AUX 15", "MTune screen"))
+check("the internal wideband's heater pin is GP Out 9",
+      sec._join("WBO2 Heater-"), ("GPO PinFunc AUX 9", "MTune screen"))
 check("a supply pin joins nothing", sec._join("+5V sensor supply"), ("", ""))
 check("the pinout is the car's file, not the format's",
       (ROOT / "formats/maxxecu_pinout.json").exists(), False)
 secs = sec._connectors(t, T2024, ecu)
+
+# MTune's Engine settings screen shows Cyl 1, 6, 2, 4, 3, 5 for a stored
+# 0, 5, 1, 3, 2, 4, and names Engine Type 0; the page shows both.
+card = next(x for x in sec.sections(T2024, t, ecu) if x.get("title") == "Engine")
+items = dict(card["items"])
+check("firing order shown as cylinders", items["Firing order (cylinders)"], "1, 6, 2, 4, 3, 5")
+check("an option named where a screen showed it", items["Engine Type"], "0 (Piston 4-stroke)")
+check("an option no screen has shown stays a number", items["Fuel Inj Type"], "0")
 rows = {r[0]: r for r in secs[0]["rows"]}
 check("A2 carries IGN 1's value", rows["A2"][3], "51")
-check("AUX 9 is set and has no GEN1 pin - surfaced, not dropped",
-      "GPO PinFunc AUX 9 = 91" in secs[-1]["text"])
+check("AUX 9 = 91 is the lambda heater on D1, not a stray",
+      rows["D1"][2:5], ["GPO PinFunc AUX 9", "91 (Lambda sensor 1 heater)", "MTune screen"])
+check("the fuel pump relay is named where the screen named it",
+      rows["A1"][3], "101 (Fuel pump relay)")
+check("no output is left set on no pin",
+      not any("on no" in s.get("text", "") for s in secs))
+check("an IGN value is not given an AUX label", rows["A2"][3], "51")
 
 # --------------------------------------------------------------------- logs
 HEAD = "RPM [61]\tCoolant temp [18]\tLog Timestamp [498]\tNot a channel\t"
@@ -131,6 +146,7 @@ with tempfile.TemporaryDirectory() as d:
     check("channel id parsed", [c["id"] for c in log["channels"]], [61, 18, 498, None])
     check("rpm unit from definitions", log["channels"][0]["unit"], "rpm")
     check("temp class stored as C", log["channels"][1]["unit"], "C")
+    check("relpressure stored as kPa (probable)", maxxecu_log.CLASS_UNIT["relpressure"], "kPa")
     check("unknown header kept, undefined", log["channels"][3]["defined"], False)
     _, s = maxxecu_log.series(p)
     check("series values", s["RPM"], [800.0, 900.0, 1000.0])

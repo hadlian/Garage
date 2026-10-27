@@ -17,11 +17,18 @@ angle matches the IgnAdv Table 1 of the tune embedded in the April 2025 ECU log
 to 0.06° median, within 0.15° on 82% of samples. Against the two committed tunes
 it is 0.31° and 46%, so the car is not running either of them.
 
-**The timing trims are not knock.** The ECU pulled up to 5° on 10.5% of
-samples. Knock control is switched off in the 1.153 tune (`KnockCtrl Enable`
-and `KnockCtrl Retard Enable` are both 0), and the knock CAN frame never
-reached the dash. Some other ignition correction is doing it; which one is not
-read.
+**The timing trims are mostly the acceleration correction** — *probable*. The
+ECU pulled up to 5° on 18% of samples above 2,000 rpm, under load: median 4,518
+rpm at 76% throttle. The 1.153 tune's Ignition acc correction is enabled: when
+the throttle opens faster than 25%/s it retards 2° (at 100%/s) to 5° (at 500%/s
+and up), holds for 4 ignition events and decays 1° per event. 77% of the pulls
+come within half a second of a throttle opening that fast, and most are 1–2°,
+the decay. It is not knock (`KnockCtrl Enable` and `KnockCtrl Retard Enable`
+are both 0), not temperature (MTune's Ignition correction tables give 0° across
+the intake 26.7–34.8 °C and coolant 73.6–97.2 °C seen), and not idle control
+(only below 4% throttle and 2,400 rpm). The other 23% come at near-full throttle
+around 5,600 rpm with no fast throttle movement before them, and are not
+explained.
 
 **Nothing reached a limit.** Peak 7,368 rpm against a rev limit of 7,500
 (control range 200, from the 1.153 tune). Fuel cut and ignition cut are 0 for
@@ -36,6 +43,50 @@ rpm up, at its 0.65 minimum on 15% of samples above 5,000 rpm. The ECU's target
 in April 2025 was about 0.87. Details in
 [`01-dash-log-2026-10-26.md`](01-dash-log-2026-10-26.md). The logged lambda
 target is missing from this file because its CAN frame (0x527) never arrived.
+
+**The fuel map itself runs rich** — *probable*. In the April 2025 ECU log,
+when the ECU's own sensor was still reading, Lambda A sat at 0.69 (median)
+against a target of 0.87 above 2,000 rpm, richer than target on 95% of rows.
+Closed loop could not close the gap: it is only allowed in above 90 °C
+coolant, was inactive on most rows, and when active sat at −5%, its limit. So the base fuelling is about 20%
+richer than its own target, and the dash's 0.74 in October 2026 agrees. That is
+a question for whoever tunes the car, and it is the context for the injector
+duty below.
+
+**What the ECU is told over CAN is placeholders.** The ECU takes two inputs
+from the dash on frame 0x1: "Fuel Pressure", which feeds fuel pressure sensor
+1, and "Left Lambda", routed to lambda bank B (cylinders 1–3). The dash's CAN
+Output1 fills both slots with **fixed values, not channels**: 8 kPa and 0. So:
+
+- **The ECU's fuel pressure is a constant 8 kPa** — it read exactly 8.0 all
+  through the April 2025 log — and MTune's Fuel general screen has injector
+  flow tracking that sensor ("Fuel pressure sensor 1 tracking", 286 cc/min at
+  3 bar, target 300 kPa). The real fuel pressure, which the dash measures on a
+  channel expander, ran 3.24–3.98 bar (median 3.47) on 26 Oct. How the MaxxECU
+  treats an implausible 8 kPa is not established; a straight square-root
+  correction would make every pulse about six times longer, which plainly did
+  not happen.
+- **Bank B has no lambda.** The tune runs "2 sensors/Dual VE", sensor A on the
+  internal wideband's channel 1 for cylinders 4–6 and sensor B on channel 2 for
+  cylinders 1–3. Lambda B read 0 throughout both logs, which is what the CAN
+  input routed to bank B carries. So whatever closed loop does, it can only
+  ever act on bank A.
+- The dash's own fuel pressure and LambdaCAN lambda are real, and neither is
+  sent. Pointing those two CAN slots at those channels, or turning the ECU's
+  use of them off, is a change for whoever looks after the car.
+
+The internal wideband is set to sensor type **LSU 4.2**, and MTune warns that a
+wrong setting can damage the sensor. Which Bosch sensor is fitted is not in any
+file; if it is an LSU 4.9, the setting is wrong and Lambda A's lean reading
+would be one result.
+
+**Closed loop can only move fuel 5% either way.** In the 2024 tune it is off;
+in the 1.153 tune the car runs it is "Wideband (target=lambda table)". It acts
+only with coolant at 90 °C or more and 30 s after start, is switched off while
+the throttle is moving, and its correction range is −5% to +5% across the whole
+table, every rpm and throttle. The 26 Oct log agrees: the correction is never
+non-zero below 90 °C coolant, and sits at +5% on 30% of samples above 2,000 rpm.
+Fuel adaptation is disabled, so nothing else learns a correction.
 
 **Injector duty is worth a look** — *probable*. It peaked at 88.1%, above 80%
 on 91 samples and above 85% on 20, all between 6,600 and 7,370 rpm. That is
@@ -88,6 +139,21 @@ lights use the same input. If the rev counter works, the input is live and the
 alarms arm as the table above says. If it does not, every alarm gated on
 "RPM > 500" can never fire, and Oil_Filter_Cold, gated on RPM < 500, lights
 whenever the filter is under 140 °F. See [`02-whats-needed.md`](02-whats-needed.md).
+
+## The ECU's own warnings
+
+Separate from the dash's alarms, the tune sets warning levels of its own. Where
+they are shown, if anywhere, is not established.
+
+| Warning | Level | On 26 Oct |
+|---|---|---|
+| RPM | 6,500 rpm | **on for 28 s** of the session; peak 7,368 |
+| Lambda deviation | 0.900 above target at load | **on almost throughout**: Lambda A sat 1.12 above the tune's target (median), more than 0.9 on 98% of samples above 2,000 rpm |
+| Injector duty | 90% | no: peak 88.1% |
+| High voltage | 18 V | no: peak 14.3 V |
+| CLT | 187.8 °C | no — and at that level it never would. 187.8 °C is 370 °F exactly, which reads as a Fahrenheit figure entered into a Celsius field. |
+| MAP | 204.7 kPa | not applicable: the MAP sensor is disabled (fuelling is throttle-based) |
+| EGT | 950 | not applicable: no EGT channel is logged |
 
 ## Sensors that do not look right
 

@@ -11,14 +11,35 @@ from parsers.maxxecu_save import channel_name
 
 #: How a pin function in MTune's manual names the tune setting that drives it,
 #: and how far that join is established. IGN/INJ: the manual and the setting
-#: use the same words. GPO n -> AUX n and DIN/VR n -> DIN PinFunc n: the
-#: numbering lines up but the words differ, so the join is probable until an
-#: MTune output screen shows "GPO 5" against the AUX 5 setting.
+#: use the same words. GPO n -> AUX n: confirmed by MTune's Output Config
+#: screen, which also names GP Out 9 the internal lambda heater - the pinout's
+#: WBO2 Heater- (see formats/maxxecu_map.json gpo_aux_join). DIN/VR n -> DIN
+#: PinFunc n: the numbering lines up but the words differ, so probable.
 JOINS = [
     (r"(ign|inj)\s*(\d+)", lambda m: f"GPO PinFunc {m[1].upper()} {m[2]}", "name match"),
-    (r"gpo\s*(\d+)", lambda m: f"GPO PinFunc AUX {m[1]}", "probable"),
+    (r"gpo\s*(\d+)", lambda m: f"GPO PinFunc AUX {m[1]}", "MTune screen"),
+    (r"wbo2 heater", lambda m: "GPO PinFunc AUX 9", "MTune screen"),
     (r"din(?:/vr)?\s*(\d+)", lambda m: f"DIN PinFunc {m[1]}", "probable"),
 ]
+
+#: Names for AUX output-function numbers, read off MTune's own screen. Only
+#: the ones a screenshot has shown; the rest stay numbers.
+_MAP = pathlib.Path(__file__).resolve().parents[1] / "formats" / "maxxecu_map.json"
+_FIELDS = json.loads(_MAP.read_text(encoding="utf-8"))["fields"]
+AUX_LABELS = _FIELDS["aux_function_labels"]["labels"]
+OPTION_LABELS = _FIELDS["option_labels_seen"]["labels"]
+
+
+def _option(setting, val):
+    label = OPTION_LABELS.get(setting, {}).get(str(val))
+    return f"{val} ({label})" if label else str(val)
+
+
+def _value(setting, val):
+    if val == "":
+        return ""
+    label = AUX_LABELS.get(str(val)) if setting.startswith("GPO PinFunc AUX") else None
+    return f"{val} ({label})" if label else str(val)
 
 
 def _join(function):
@@ -61,7 +82,7 @@ def _connectors(d, path, device):
             joined.add(setting)
             val = s.get(setting, "") if setting else ""
             rows.append([pin["pin"], pin["function"], setting,
-                         "" if val == "" else str(val), status, pin["note"]])
+                         _value(setting, val), status, pin["note"]])
         out.append(table(
             f'{p["hardware"]} {conn} ({len(pins)}-pin)',
             ["Pin", "Function (MTune manual)", "Tune setting", "Value", "Join", "Note"],
@@ -70,11 +91,12 @@ def _connectors(d, path, device):
         f'Pin functions are MTune\'s own GEN1 pinout page, transcribed into '
         f'{name}. That this ECU is GEN1 is '
         f'{p["applies_to"]["status"]}: {p["applies_to"]["evidence"]} '
-        f'Values are function numbers whose names MTune keeps in its screens. '
+        f'Values are function numbers; an AUX value is named where MTune\'s Output '
+        f'Config screen has shown its name, and the rest stay numbers. '
         f'On this car the INJ and IGN numbers follow the Engine Fireorder '
-        f'setting (INJ 1-6 = 61, 66, 62, 64, 63, 65 against fire order 0, 5, 1, '
-        f'3, 2, 4), which reads as "function 61+k drives cylinder k+1" - an '
-        f'inference, not confirmed. Analogue inputs, CAN, sensor supplies and '
+        f'setting (INJ 1-6 = 61, 66, 62, 64, 63, 65 against firing order '
+        f'1, 6, 2, 4, 3, 5), which reads as "function 60+c drives cylinder c" - '
+        f'an inference, not confirmed. Analogue inputs, CAN, sensor supplies and '
         f'grounds have no per-pin function setting and show none.'))
     # An output given a function that no pin on this hardware carries. Either
     # it drives nothing, or a join above is wrong - worth seeing either way.
@@ -93,9 +115,8 @@ def _connectors(d, path, device):
         stray += [f"{n} = {v}" for n, v in items if v != common and n not in joined]
     if stray:
         out.append(note(f'Set, but on no {p["hardware"]} pin: {", ".join(stray)}. '
-                        f'Either the output is not wired on this hardware or the '
-                        f'AUX-to-GPO join is wrong; an MTune output screen settles '
-                        f'which.', "w"))
+                        f'The output is not wired on this hardware, or its pin '
+                        f'is named differently in the pinout.', "w"))
     return out
 
 #: Settings worth a line on the identity card, by MTune's own names. Values are
@@ -120,21 +141,20 @@ def _live(t):
 
 def sections(path, d, device):
     s = d["settings"]
-    # Raw, not turned into cylinder numbers: 255 plainly marks an unused slot,
-    # but whether the rest are 0-based cylinders or output channels is not
-    # established.
+    # 0-based cylinders, 255 an unused slot - confirmed against MTune's
+    # Engine settings screen (fire_order in formats/maxxecu_map.json).
     fire = [s.get(f"Engine Fireorder {i}") for i in range(1, 13)]
-    order = ", ".join(str(c) for c in fire if isinstance(c, int) and c != 255)
+    order = ", ".join(str(c + 1) for c in fire if isinstance(c, int) and c != 255)
     out = [
         kv("ECU", [("Hardware", f'{d["hw_type"]} v{d["hw_version"]}'),
                    ("Firmware", d["firmware"]), ("Saved by MTune", d["software"]),
                    ("Last edited", d["edit_time"]),
                    ("Settings", f'{len(s):,}'), ("Tables", len(d["tables"]))]),
         # str(): kv() drops falsy values, and 0 is a real setting here.
-        kv("Engine", [(n, str(s[n])) for n in BASICS if n in s]
-           + [("Engine Fireorder 1..n", order)],
-           note="As the tune stores them. Option settings such as Engine Type "
-                "are numbers whose labels live only in MTune's screens."),
+        kv("Engine", [(n, _option(n, s[n])) for n in BASICS if n in s]
+           + [("Firing order (cylinders)", order)],
+           note="As the tune stores them. An option is a number, named where "
+                "an MTune screen has shown its label; the rest stay numbers."),
     ]
     out += _connectors(d, path, device)
     live = [t for t in d["tables"] if t["x_size"] * t["y_size"] > 1 and _live(t)]
