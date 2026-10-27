@@ -198,4 +198,23 @@ check("the MXP's logged list is its own, not the EPM08's",
 check("module-only files still resolve: the EPM08's power outputs",
       [o["name"] for o in mxp["outputs"]][:2], ["PO FP", "PO Coils"])
 
+# A formula reference is resolved by module serial too. The EPM08's FP Trigger
+# and the K8's button 1 ("IGN") are both FID 9355 / IDFis 0, and only the
+# reference's fourth field - the module's serial - tells them apart. Without it
+# the coils, LCU and injector outputs all read "FP Trigger".
+out = {o["name"]: o for o in mxp["outputs"]}
+check("the coils trigger is the K8's IGN button, not the EPM08's input",
+      (out["PO Coils"]["trigger"], out["PO Coils"]["formula"]),
+      ("IGN == S1", "zv9355,0,14,1900122;zcS1;o54;"))
+check("...and the fuel pump's is still the EPM08's own input",
+      (out["PO FP"]["trigger"], out["PO FP"]["formula"]),
+      ("FP Trigger == S1", "zv9355,0,14,3800108;zcS1;o54;"))
+check("LCU and injectors follow the same button",
+      (out["PO LCU"]["sources"], out["PO Injectors"]["sources"]), (["IGN"], ["IGN"]))
+chans = aim_zconf.Channels(ET.fromstring(
+    '<e c="Root"><e c="Canale"><p n="FID">9</p><p n="IDFis">0</p>'
+    '<p n="LongName">On device</p><p n="LogHWSerialID">0</p></e></e>'))
+check("serial 0 is the device itself and resolves by the pair, as before",
+      chans.name("9", "0", "0"), "On device")
+
 print(f"{ok} checks passed")

@@ -147,12 +147,20 @@ class Channels:
 
     Trigger formulas reference channels as `g<fid>,<idf>,<typ>,<dev>`, so the
     pair is the lookup key — IDFis alone collides across feature types.
+
+    The pair collides too, across expansion modules: two modules of different
+    kinds can number a channel the same way. On the 914 the EPM08's FP Trigger
+    and the K8 keypad's button 1 ("IGN") are both FID 9355 / IDFis 0, and the
+    coils output's trigger, which reads the K8's, was printed as "FP Trigger".
+    `<dev>` is the module's serial, the channel's LogHWSerialID, so a reference
+    that carries one is resolved by it first. 0 is the device itself.
     """
 
     def __init__(self, *roots):
         roots = [r for r in roots if r is not None]
         elems = [e for r in roots for e in r.iter("e")]
         self.by_key, self.all, self.uiv, self.thr = {}, [], {}, {}
+        self.by_serial = {}
         self.uiv_short = {}
         for e in elems:
             if e.get("c") != "Canale":
@@ -160,6 +168,8 @@ class Channels:
             d = _p(e)
             d["_name"] = d.get("LabelLongName") or d.get("LongName") or d.get("ShortName") or "?"
             self.by_key[(d.get("FID"), d.get("IDFis"))] = d
+            if d.get("LogHWSerialID") not in (None, "", "0"):
+                self.by_serial[(d.get("FID"), d.get("IDFis"), d["LogHWSerialID"])] = d
             self.uiv[d["_name"]] = d.get("UIV", "")
             # Also by short name, which is the only key that joins the XML
             # catalog to the firmware-side logged table: the catalog calls a
@@ -182,7 +192,10 @@ class Channels:
             if src and shown and d.get("CondSoglia1"):
                 self.thr[(src, _num(d["CondSoglia1"]))] = shown
 
-    def get(self, fid, idf):
+    def get(self, fid, idf, dev=None):
+        c = self.by_serial.get((fid, idf, dev))
+        if c:
+            return c
         c = self.by_key.get((fid, idf))
         if c:
             return c
@@ -191,8 +204,8 @@ class Channels:
                 return c
         return None
 
-    def name(self, fid, idf):
-        c = self.get(fid, idf)
+    def name(self, fid, idf, dev=None):
+        c = self.get(fid, idf, dev)
         return c["_name"] if c else f"ch:{fid}/{idf}"
 
     def formulas(self):
@@ -250,7 +263,7 @@ def _infix(f, chans):
             return f, "partial"
         m = CH_REF.match(t)
         if m:
-            stack.append(chans.name(m.group(1), m.group(2)))
+            stack.append(chans.name(m.group(1), m.group(2), m.group(4)))
             continue
         if t.startswith("zc"):
             stack.append(t[2:])
@@ -601,7 +614,7 @@ def sources(formula, chans):
     for t in (formula or "").split(";"):
         m = CH_REF.match(t)
         if m:
-            n = chans.name(m.group(1), m.group(2))
+            n = chans.name(m.group(1), m.group(2), m.group(4))
             if n not in out:
                 out.append(n)
     return out

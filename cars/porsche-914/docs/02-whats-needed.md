@@ -14,6 +14,8 @@ question does not matter. Most need MTune or RaceStudio and no car.
 | **5** | One MTune screenshot of the output configuration (GPO/AUX outputs). | The tune sets `GPO PinFunc AUX 9 = 91`, and GEN1 RACE has no pin for AUX 9. The AUX-to-GPO numbering is also only probable. | Whether AUX 9 drives anything, and the output pin joins. |
 | **6 — small** | MTune screenshots of the option settings that matter: Engine Type, Trigger Wheeltype, Fuel Inj Type. | The tune stores options as numbers; their labels are compiled into MTune. | Names instead of numbers on the page. |
 | **7 — small** | The unit MTune shows for fuel pressure in a log. | The MaxxECU log does not state pressure units. | Pressure values in log reports. |
+| **8 — a glance** | Does the rev counter on the dash work? | Every dash alarm is gated on the dash's own RPM input (37-pin, pin 15), and that channel is not in the 26 Oct log; engine rpm there comes from the ECU over CAN. See [`03-tune-and-alarms.md`](03-tune-and-alarms.md). | Whether the dash's alarms can fire at all. If the rev counter is dead, pin 15 is not wired and the alarms need re-pointing at the ECU's rpm. |
+| **9 — on the car** | Battery voltage at idle, warm, with the fans and pumps running. | The 26 Oct session idled near 1,350 rpm at 11.3–11.8 V (dash and ECU agree) before driving at about 13.6 V, which would have held the Batt_Fan alarm on. | Whether the charging system keeps up at idle. |
 
 When an item lands, the file goes into `source/` or `logs/` with
 `garage.py add-source` / `add-log`, and the status it settles moves in the
