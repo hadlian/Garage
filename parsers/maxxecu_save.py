@@ -236,7 +236,9 @@ def build_defs(install):
     }
 
 
-PINOUT_PATH = pathlib.Path(__file__).parents[1] / "formats" / "maxxecu_pinout.json"
+#: Where a car keeps its transcribed pinout is the car's business: car.json
+#: names it on the ecu device as "connectors", and --build-pinout is told the
+#: path. Nothing here names a car.
 PINOUT_PAGE = "webhelp/wirings-maxxecu_pinout.html"
 
 #: Which column of which table in MTune's GEN1 pinout page is which connector.
@@ -274,9 +276,9 @@ def build_pinout(install):
     return {
         "about": ("MaxxECU GEN1 RACE connector pinout, transcribed by "
                   "parsers/maxxecu_save.py --build-pinout from MTune's offline "
-                  "manual. Generated - do not edit. A fact about the hardware, "
-                  "the same on any GEN1 RACE; which tune setting drives each pin "
-                  "is joined on the car's page, with its status, in "
+                  "manual. Generated - do not edit. The pin functions are the "
+                  "hardware's; which tune setting drives each pin is joined on "
+                  "the car's page, from the current tune, in "
                   "sections/maxxecu_save.py."),
         "source": {"install": str(install), "page": PINOUT_PAGE,
                    "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()},
@@ -321,11 +323,12 @@ if __name__ == "__main__":
         print(f"wrote {DEFS_PATH.name}: {len(d['settings'])} settings, "
               f"{len(d['pdm_settings'])} PDM settings, {len(d['realtime'])} "
               f"realtime channels (MTune {d['source']['mtune_version']})")
-    elif len(sys.argv) == 3 and sys.argv[1] == "--build-pinout":
-        p = build_pinout(sys.argv[2])
-        PINOUT_PATH.write_text(json.dumps(p, indent=1, ensure_ascii=False) + "\n",
-                               encoding="utf-8")
-        print(f"wrote {PINOUT_PATH.name}: " + ", ".join(
+    elif len(sys.argv) == 4 and sys.argv[1] == "--build-pinout":
+        # python parsers/maxxecu_save.py --build-pinout <MTune install> <out.json>
+        p, out = build_pinout(sys.argv[2]), pathlib.Path(sys.argv[3])
+        out.write_text(json.dumps(p, indent=1, ensure_ascii=False) + "\n",
+                       encoding="utf-8")
+        print(f"wrote {out}: " + ", ".join(
             f"{c} {len(v)} pins" for c, v in p["connectors"].items()))
     elif len(sys.argv) == 2:
         p = parse(sys.argv[1])

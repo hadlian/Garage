@@ -1,5 +1,5 @@
 {
- "about": "MaxxECU GEN1 RACE connector pinout, transcribed by parsers/maxxecu_save.py --build-pinout from MTune's offline manual. Generated - do not edit. A fact about the hardware, the same on any GEN1 RACE; which tune setting drives each pin is joined on the car's page, with its status, in sections/maxxecu_save.py.",
+ "about": "MaxxECU GEN1 RACE connector pinout, transcribed by parsers/maxxecu_save.py --build-pinout from MTune's offline manual. Generated - do not edit. The pin functions are the hardware's; which tune setting drives each pin is joined on the car's page, from the current tune, in sections/maxxecu_save.py.",
  "source": {
   "install": "C:\\Program Files (x86)\\MaxxECU MTune",
   "page": "webhelp/wirings-maxxecu_pinout.html",

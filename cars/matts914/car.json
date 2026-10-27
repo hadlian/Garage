@@ -13,7 +13,8 @@
       "file": "2024-5-13.MaxxECU-save",
       "reflects": "as-exported",
       "origin": "parsed",
-      "siblings": "tunes"
+      "siblings": "tunes",
+      "connectors": "data/maxxecu-gen1-race-pinout.json"
     },
     "dash": {
       "device": "AiM MXP",

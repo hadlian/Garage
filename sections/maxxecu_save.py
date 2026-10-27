@@ -3,10 +3,11 @@ default page lists what the tune is set up as and which tables carry data;
 what each option NUMBER means is not in any file MTune ships, and the page
 says so rather than naming one."""
 import json
+import pathlib
 import re
 
 from . import kv, table, note
-from parsers.maxxecu_save import PINOUT_PATH, channel_name
+from parsers.maxxecu_save import channel_name
 
 #: How a pin function in MTune's manual names the tune setting that drives it,
 #: and how far that join is established. IGN/INJ: the manual and the setting
@@ -29,15 +30,29 @@ def _join(function):
     return "", ""
 
 
-def _connectors(d):
+def _car_dir(path):
+    for p in pathlib.Path(path).resolve().parents:
+        if (p / "car.json").exists():
+            return p
+    return None
+
+
+def _connectors(d, path, device):
     """One table per connector: the manual's pin function, the tune setting
-    that drives it, and the value this tune gives it - raw, see BASICS."""
-    if not PINOUT_PATH.exists():
+    that drives it, and the value this tune gives it - raw, see BASICS. The
+    pinout is the car's file, named on its device entry as "connectors"
+    (not "pinout": render/generic.py draws a "pinout" file itself, and this
+    page draws the joined table instead of a second, unjoined copy)."""
+    name, car = device.get("connectors"), _car_dir(path)
+    if not name or car is None:
         return []
-    p = json.loads(PINOUT_PATH.read_text(encoding="utf-8"))
+    f = car / name
+    if not f.exists():
+        raise SystemExit(f"car.json names connectors that do not exist: {name}")
+    p = json.loads(f.read_text(encoding="utf-8"))
     if d["hw_type"] != p["applies_to"]["EcuHWType"]:
-        return [note(f'No pinout held for hardware {d["hw_type"]!r} - only '
-                     f'{p["hardware"]} is transcribed (formats/maxxecu_pinout.json).', "w")]
+        return [note(f'{name} is the {p["hardware"]} pinout, and this tune '
+                     f'says hardware {d["hw_type"]!r}.', "w")]
     s, out, joined = d["settings"], [], set()
     for conn, pins in p["connectors"].items():
         rows = []
@@ -53,7 +68,7 @@ def _connectors(d):
             rows))
     out.append(note(
         f'Pin functions are MTune\'s own GEN1 pinout page, transcribed into '
-        f'formats/maxxecu_pinout.json. That this ECU is GEN1 is '
+        f'{name}. That this ECU is GEN1 is '
         f'{p["applies_to"]["status"]}: {p["applies_to"]["evidence"]} '
         f'Values are function numbers whose names MTune keeps in its screens. '
         f'On this car the INJ and IGN numbers follow the Engine Fireorder '
@@ -121,7 +136,7 @@ def sections(path, d, device):
            note="As the tune stores them. Option settings such as Engine Type "
                 "are numbers whose labels live only in MTune's screens."),
     ]
-    out += _connectors(d)
+    out += _connectors(d, path, device)
     live = [t for t in d["tables"] if t["x_size"] * t["y_size"] > 1 and _live(t)]
     out.append(table(
         "Tables with data", ["Table", "X axis", "Y axis", "Size", "Range"],

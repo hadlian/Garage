@@ -87,7 +87,8 @@ check("sniff rejects a zip", parsers.sniff(CAR / "source/MXP Chiquita 2026-9.zco
 import json
 from sections import maxxecu_save as sec
 
-pin = json.loads(maxxecu_save.PINOUT_PATH.read_text(encoding="utf-8"))
+ecu = json.loads((CAR / "car.json").read_text(encoding="utf-8"))["devices"]["ecu"]
+pin = json.loads((CAR / ecu["connectors"]).read_text(encoding="utf-8"))
 c1, c2 = pin["connectors"]["connector 1"], pin["connectors"]["connector 2"]
 check("connector sizes", (len(c1), len(c2)), (48, 32))
 check("pins are unique per connector",
@@ -99,7 +100,9 @@ check("join by name", sec._join("IGN 3"), ("GPO PinFunc IGN 3", "name match"))
 check("GPO joins to AUX, as probable", sec._join("gpo 15(+12v)"),
       ("GPO PinFunc AUX 15", "probable"))
 check("a supply pin joins nothing", sec._join("+5V sensor supply"), ("", ""))
-secs = sec._connectors(t)
+check("the pinout is the car's file, not the format's",
+      (ROOT / "formats/maxxecu_pinout.json").exists(), False)
+secs = sec._connectors(t, T2024, ecu)
 rows = {r[0]: r for r in secs[0]["rows"]}
 check("A2 carries IGN 1's value", rows["A2"][3], "51")
 check("AUX 9 is set and has no GEN1 pin - surfaced, not dropped",
