@@ -112,7 +112,7 @@ class Archive:
         # The device's own files first, an expansion module's only if the
         # device has none. Expansion modules carry their own features/Channels,
         # MathChannels and the rest under expansions/, and zip order put them
-        # FIRST on the matts914 MXP: its EPM08's eleven channels were read as
+        # FIRST on the porsche-914 MXP: its EPM08's eleven channels were read as
         # the dash's logged list until 27 Oct 2026. Archives with no modules
         # (the M3's PDM32, the E46's MXG) resolve exactly as before.
         hits = [n for n in self.names
@@ -399,7 +399,7 @@ def _expansions(a):
     2026 this read the first XML whose path merely CONTAINED "expansions" -
     on an MXP that is a channel expander's own file - and took ElExpHWRel's
     properties, which are always empty. The M3's PDM32 and the E46's MXG
-    declare no modules, so they could not show it; the matts914 MXP declares
+    declare no modules, so they could not show it; the porsche-914 MXP declares
     eleven and read as none.
 
     The module type is the leading word of its own folder name

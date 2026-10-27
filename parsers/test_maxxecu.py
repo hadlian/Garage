@@ -3,7 +3,7 @@
 
     python3 parsers/test_maxxecu.py
 
-The two committed matts914 tunes are the tune fixtures. The log is run data and
+The two committed porsche-914 tunes are the tune fixtures. The log is run data and
 gitignored, so the log half runs against a small archive built here in the
 format observed, and against the real log too when it is present.
 
@@ -24,7 +24,7 @@ import parsers
 from parsers import maxxecu_log, maxxecu_save
 
 ROOT = pathlib.Path(__file__).parents[1]
-CAR = ROOT / "cars/matts914"
+CAR = ROOT / "cars/porsche-914"
 T2024 = CAR / "source/2024-5-13.MaxxECU-save"
 T2023 = CAR / "source/tunes/2023-4-26 after dyno.MaxxECU-save"
 
@@ -153,6 +153,6 @@ if real:
     check("real embedded tune is 1.153",
           maxxecu_log.embedded_tune(real[0])["firmware"], "1.153.18144")
 else:
-    print("  (no matts914 log present - real-log checks skipped; logs are not committed)")
+    print("  (no porsche-914 log present - real-log checks skipped; logs are not committed)")
 
 print(f"all {ok} checks passed")

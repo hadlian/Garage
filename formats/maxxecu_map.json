@@ -7,7 +7,7 @@
     "say for themselves, and how far each has been checked. MTune's own definitions",
     "(type, scale, range, unit class, version introduced) are vendored separately in",
     "maxxecu_defs.json, generated from the install by parsers/maxxecu_save.py.",
-    "Observed on: two tunes from cars/matts914 (firmware 1.147 and 1.149, hardware RACE",
+    "Observed on: two tunes from cars/porsche-914 (firmware 1.147 and 1.149, hardware RACE",
     "v13), the tune embedded in its one log (firmware 1.153), MTune's shipped",
     "default.MaxxECU-save (1.161), and that one log."
   ],

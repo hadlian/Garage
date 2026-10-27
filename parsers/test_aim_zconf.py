@@ -179,11 +179,11 @@ check("keypad slots are flagged so the page can leave them to the keypad table",
       pmath["K01"]["keypad"], True)
 
 # ------------------------------------------------- expansion modules (MXP)
-# The matts914 MXP is the one archive here with modules, and it is the fixture
+# The porsche-914 MXP is the one archive here with modules, and it is the fixture
 # for two bugs that both read a module's file as the device's: the expansion
 # list (empty, from the wrong file and the wrong element) and the logged list
 # (the EPM08's eleven channels, because zip order put the module first).
-MXP = ROOT / "cars/matts914/source/MXP Chiquita 2026-9.zconf2"
+MXP = ROOT / "cars/porsche-914/source/MXP Chiquita 2026-9.zconf2"
 mxp = aim_zconf.parse(MXP)
 check("PDM32 and MXG declare no modules", (pdm["expansions"], mxg["expansions"]), ([], []))
 check("MXP declares eleven modules", len(mxp["expansions"]), 11)

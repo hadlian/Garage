@@ -1,5 +1,5 @@
 {
-  "car": "Matts914",
+  "car": "Porsche 914",
   "about": [
     "Which device is which file - the car's own fact, and what drives its build.",
     "Devices are added by garage.py add-source, which validates each file by",
