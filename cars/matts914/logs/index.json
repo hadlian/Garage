@@ -1,0 +1,22 @@
+{
+  "about": [
+    "One entry per log in this folder. The data itself is local-only",
+    "(.gitignore) - this index is what travels, so any clone knows what",
+    "run data exists and which bytes produced a committed report."
+  ],
+  "logs": [
+    {
+      "file": "log_2025-04-27_162645_426.MaxxECU-Zip-log",
+      "format": "maxxecu_log",
+      "sha256": "ece07bb1276cb8c5fa9ad385f4a28368139996ce77c3fc50df18eea2d9b7329f",
+      "size": 753156,
+      "date": "2025-04-27",
+      "time": "16:26:45",
+      "date_from": "the file's own date and time fields",
+      "gps_utc": "",
+      "label": "",
+      "channels": 58,
+      "duration_s": 862.6
+    }
+  ]
+}

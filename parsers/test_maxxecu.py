@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Tests for the MaxxECU tune and log readers.
+
+    python3 parsers/test_maxxecu.py
+
+The two committed matts914 tunes are the tune fixtures. The log is run data and
+gitignored, so the log half runs against a small archive built here in the
+format observed, and against the real log too when it is present.
+
+The checks that matter most are the ones a structural test would miss: that a
+table's rows are its Y axis rows (a comma split alone loses Y-1 cells per
+table, and still "parses"), and that the row order runs the right way up.
+
+No framework. Failures raise.
+"""
+import io
+import pathlib
+import sys
+import tempfile
+import zipfile
+
+sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
+import parsers
+from parsers import maxxecu_log, maxxecu_save
+
+ROOT = pathlib.Path(__file__).parents[1]
+CAR = ROOT / "cars/matts914"
+T2024 = CAR / "source/2024-5-13.MaxxECU-save"
+T2023 = CAR / "source/tunes/2023-4-26 after dyno.MaxxECU-save"
+
+ok = 0
+
+
+def check(label, got, want=True):
+    global ok
+    if got != want:
+        raise AssertionError(f"{label}\n  got  {got!r}\n  want {want!r}")
+    ok += 1
+
+
+# ------------------------------------------------------------------- tunes
+t = maxxecu_save.parse(T2024)
+check("2024 fileinfo firmware", t["firmware"], "1.149")
+check("2024 hardware", (t["hw_type"], t["hw_version"]), ("RACE", "13"))
+check("2024 settings count", len(t["settings"]), 9699)
+check("2024 table count", len(t["tables"]), 279)
+check("declared utf-16 but single-byte: the bytes are not utf-16",
+      T2024.read_bytes()[:2] != b"\xff\xfe" and b'encoding="utf-16"' in T2024.read_bytes()[:64])
+check("scalar setting", t["settings"]["Engine Cylcount"], 6)
+check("engineering units already applied", t["settings"]["TPS Voltage Closed"], 1.924)
+check("list setting", len(t["settings"]["IATSensor Input Voltage"]), 18)
+check("every table holds YSize rows of XSize", all(x["shape_ok"] for x in t["tables"]))
+
+ve = next(x for x in t["tables"] if x["name"] == "VE Table 1 data")
+check("VE size", (ve["x_size"], ve["y_size"]), (17, 11))
+check("VE axis sources are realtime channels",
+      (maxxecu_save.channel_name(ve["axes"]["X"]["source"]),
+       maxxecu_save.channel_name(ve["axes"]["Y"]["source"])),
+      ("RPM", "Throttle position"))
+# Row order: the evidence formats/maxxecu_map.json table_row_order cites. If
+# rows were bottom-up these would all run the wrong way.
+ign = next(x for x in t["tables"] if x["name"] == "IgnAdv Table 1 data")
+lam = next(x for x in t["tables"] if x["name"] == "Lambda Table 1 data")
+mid = lambda row: sum(row[6:12]) / 6
+check("VE rises with throttle rows", mid(ve["rows"][-1]) > mid(ve["rows"][0]))
+check("advance falls with throttle rows", mid(ign["rows"][-1]) < mid(ign["rows"][0]))
+check("lambda richens with throttle rows", mid(lam["rows"][-1]) < mid(lam["rows"][0]))
+
+check("PDM2..n resolve to PDM1's definition",
+      maxxecu_save.definition("PDM2 PinFunction 1"),
+      maxxecu_save.definition("PDM1 PinFunction 1"))
+fams = {" ".join(n.split()[:2]) for n in t["undefined"]}
+check("2024 undefined are only the dropped families",
+      fams <= {"TracMod AIN", "TracMod Temp", "TracMod AOUT", "CANMOD Trac",
+               "Lambdareg dummy02", "Lambdareg dummy03"})
+
+old = maxxecu_save.parse(T2023)
+check("2023 firmware", old["firmware"], "1.147.16613")
+check("2023 tables shaped", all(x["shape_ok"] for x in old["tables"]))
+
+check("registry detects mixed-case extension", parsers.detect(T2024), "maxxecu_save")
+check("registry sniff", parsers.sniff(T2024), True)
+check("sniff rejects a zip", parsers.sniff(CAR / "source/MXP Chiquita 2026-9.zconf2",
+                                           "maxxecu_save"), False)
+
+# --------------------------------------------------------------------- logs
+HEAD = "RPM [61]\tCoolant temp [18]\tLog Timestamp [498]\tNot a channel\t"
+ROWS = ["800\t60.5\t-0.01\t1\t", "900\t60.6\t40\t2\t", "1000\t60.7\t40.02\t3\t"]
+
+with tempfile.TemporaryDirectory() as d:
+    p = pathlib.Path(d) / "log_2025-01-02_030405_000.MaxxECU-Zip-log"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("log_2025-01-02_030405_000.MaxxECU-Log",
+                   ("\r\n".join([HEAD] + ROWS) + "\r\n").encode("cp1252"))
+        z.writestr("fileinfo01.LogMetaData", "LogRate=0.04\r\n")
+        z.writestr("Embedded Tune 2025-01-02_030410.MaxxECU-save",
+                   T2024.read_bytes())
+    p.write_bytes(buf.getvalue())
+
+    log = maxxecu_log.parse_log(p)
+    check("log date from the member name", (log["date"], log["time"]),
+          ("2025-01-02", "03:04:05"))
+    check("rate", log["rate_s"], 0.04)
+    check("rows, trailing tab not a channel", (log["rows"], len(log["channels"])), (3, 4))
+    check("channel id parsed", [c["id"] for c in log["channels"]], [61, 18, 498, None])
+    check("rpm unit from definitions", log["channels"][0]["unit"], "rpm")
+    check("temp class stored as C", log["channels"][1]["unit"], "C")
+    check("unknown header kept, undefined", log["channels"][3]["defined"], False)
+    _, s = maxxecu_log.series(p)
+    check("series values", s["RPM"], [800.0, 900.0, 1000.0])
+    check("embedded tune read", maxxecu_log.embedded_tune(p)["firmware"], "1.149")
+    check("registry: log format is run data", "maxxecu_log" in parsers.LOG_FORMATS)
+    check("registry detects the log", parsers.detect(p), "maxxecu_log")
+
+    from analysis.log_inventory import read_series
+    _, rows, times = read_series(p)
+    check("inventory reads it", [r[0] for r in rows][:2], ["RPM", "Coolant temp"])
+    check("inventory times from LogRate", times["RPM"], [0.0, 40.0, 80.0])
+
+real = sorted((CAR / "logs").glob("*.MaxxECU-Zip-log"))
+if real:
+    log, s = maxxecu_log.series(real[0])
+    check("real log channels", len(log["channels"]), 58)
+    check("real log rows", log["rows"], 21566)
+    check("every real cell numeric", all(v is not None for c in s.values() for v in c))
+    check("every real channel id is defined", all(c["defined"] for c in log["channels"]))
+    check("real embedded tune is 1.153",
+          maxxecu_log.embedded_tune(real[0])["firmware"], "1.153.18144")
+else:
+    print("  (no matts914 log present - real-log checks skipped; logs are not committed)")
+
+print(f"all {ok} checks passed")
