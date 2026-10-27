@@ -1,0 +1,421 @@
+{
+ "about": "MaxxECU GEN1 RACE connector pinout, transcribed by parsers/maxxecu_save.py --build-pinout from MTune's offline manual. Generated - do not edit. A fact about the hardware, the same on any GEN1 RACE; which tune setting drives each pin is joined on the car's page, with its status, in sections/maxxecu_save.py.",
+ "source": {
+  "install": "C:\\Program Files (x86)\\MaxxECU MTune",
+  "page": "webhelp/wirings-maxxecu_pinout.html",
+  "bytes": 179424,
+  "sha256": "600dfe3aef3dae611eeffe0ba38c62e9734c29220539a8c5a58cf318b97be0ca"
+ },
+ "hardware": "GEN1 RACE",
+ "applies_to": {
+  "EcuHWType": "RACE",
+  "status": "probable",
+  "evidence": "MTune 1.161 ships two default tunes whose Fileinfo says EcuHWType RACE and GEN2 RACE, so the type string distinguishes the generations and a plain RACE is GEN1. Not checked against an ECU label. GEN2 RACE has a different pinout (MX1/MX2, pins 1-34) on wirings-maxxecu_gen2_pinout.html, not transcribed."
+ },
+ "connectors": {
+  "connector 1": [
+   {
+    "pin": "A1",
+    "function": "GPO 5",
+    "note": ""
+   },
+   {
+    "pin": "A2",
+    "function": "IGN 1",
+    "note": ""
+   },
+   {
+    "pin": "A3",
+    "function": "IGN 2",
+    "note": ""
+   },
+   {
+    "pin": "A4",
+    "function": "GPO 8/TACHO",
+    "note": "660ohm pullup"
+   },
+   {
+    "pin": "B1",
+    "function": "GPO 6",
+    "note": ""
+   },
+   {
+    "pin": "B2",
+    "function": "IGN 3",
+    "note": ""
+   },
+   {
+    "pin": "B3",
+    "function": "IGN 4",
+    "note": ""
+   },
+   {
+    "pin": "B4",
+    "function": "GPO 1",
+    "note": ""
+   },
+   {
+    "pin": "C1",
+    "function": "GPO 7",
+    "note": ""
+   },
+   {
+    "pin": "C2",
+    "function": "IGN 5",
+    "note": ""
+   },
+   {
+    "pin": "C3",
+    "function": "IGN 6",
+    "note": ""
+   },
+   {
+    "pin": "C4",
+    "function": "GPO 2",
+    "note": ""
+   },
+   {
+    "pin": "D1",
+    "function": "WBO2 Heater-",
+    "note": ""
+   },
+   {
+    "pin": "D2",
+    "function": "IGN 7",
+    "note": ""
+   },
+   {
+    "pin": "D3",
+    "function": "IGN 8",
+    "note": ""
+   },
+   {
+    "pin": "D4",
+    "function": "GPO 3",
+    "note": ""
+   },
+   {
+    "pin": "E1",
+    "function": "CAN H",
+    "note": ""
+   },
+   {
+    "pin": "E2",
+    "function": "CAN L",
+    "note": ""
+   },
+   {
+    "pin": "E3",
+    "function": "GND Shield",
+    "note": ""
+   },
+   {
+    "pin": "E4",
+    "function": "GPO 4",
+    "note": ""
+   },
+   {
+    "pin": "F1",
+    "function": "CLT",
+    "note": ""
+   },
+   {
+    "pin": "F2",
+    "function": "IAT",
+    "note": ""
+   },
+   {
+    "pin": "F3",
+    "function": "WBO2 VREF",
+    "note": ""
+   },
+   {
+    "pin": "F4",
+    "function": "WBO2 VS",
+    "note": ""
+   },
+   {
+    "pin": "G1",
+    "function": "+5V sensor supply",
+    "note": "(peak 0.5A, max 150mA)"
+   },
+   {
+    "pin": "G2",
+    "function": "TPS/AIN",
+    "note": ""
+   },
+   {
+    "pin": "G3",
+    "function": "WBO2 IP",
+    "note": ""
+   },
+   {
+    "pin": "G4",
+    "function": "WBO2 RCAL",
+    "note": ""
+   },
+   {
+    "pin": "H1",
+    "function": "Sensor GND",
+    "note": ""
+   },
+   {
+    "pin": "H2",
+    "function": "Trigger GND",
+    "note": ""
+   },
+   {
+    "pin": "H3",
+    "function": "TRIGGER",
+    "note": ""
+   },
+   {
+    "pin": "H4",
+    "function": "HOME",
+    "note": ""
+   },
+   {
+    "pin": "J1",
+    "function": "AIN 1 (Temperature)",
+    "note": ""
+   },
+   {
+    "pin": "J2",
+    "function": "AIN 2 (Temperature)",
+    "note": ""
+   },
+   {
+    "pin": "J3",
+    "function": "AIN 3 (0-5V)",
+    "note": ""
+   },
+   {
+    "pin": "J4",
+    "function": "AIN 4 (0-5V)",
+    "note": ""
+   },
+   {
+    "pin": "K1",
+    "function": "INJ 1",
+    "note": ""
+   },
+   {
+    "pin": "K2",
+    "function": "INJ 2",
+    "note": ""
+   },
+   {
+    "pin": "K3",
+    "function": "DIN/VR 1",
+    "note": ""
+   },
+   {
+    "pin": "K4",
+    "function": "DIN/VR 2",
+    "note": ""
+   },
+   {
+    "pin": "L1",
+    "function": "INJ 8",
+    "note": ""
+   },
+   {
+    "pin": "L2",
+    "function": "INJ 7",
+    "note": ""
+   },
+   {
+    "pin": "L3",
+    "function": "INJ 6",
+    "note": ""
+   },
+   {
+    "pin": "L4",
+    "function": "Engine GND",
+    "note": ""
+   },
+   {
+    "pin": "M1",
+    "function": "INJ 3",
+    "note": ""
+   },
+   {
+    "pin": "M2",
+    "function": "INJ 4",
+    "note": ""
+   },
+   {
+    "pin": "M3",
+    "function": "INJ 5",
+    "note": ""
+   },
+   {
+    "pin": "M4",
+    "function": "+12V ECU power supply",
+    "note": ""
+   }
+  ],
+  "connector 2": [
+   {
+    "pin": "A1",
+    "function": "egt 5+",
+    "note": ""
+   },
+   {
+    "pin": "A2",
+    "function": "egt 6+",
+    "note": ""
+   },
+   {
+    "pin": "A3",
+    "function": "egt 7+",
+    "note": ""
+   },
+   {
+    "pin": "A4",
+    "function": "egt 8+",
+    "note": ""
+   },
+   {
+    "pin": "B1",
+    "function": "egt 5-",
+    "note": ""
+   },
+   {
+    "pin": "B2",
+    "function": "egt 6-",
+    "note": ""
+   },
+   {
+    "pin": "B3",
+    "function": "egt 7-",
+    "note": ""
+   },
+   {
+    "pin": "B4",
+    "function": "egt 8-",
+    "note": ""
+   },
+   {
+    "pin": "C1",
+    "function": "EGT 1 +",
+    "note": ""
+   },
+   {
+    "pin": "C2",
+    "function": "EGT 2+",
+    "note": ""
+   },
+   {
+    "pin": "C3",
+    "function": "EGT 3+",
+    "note": ""
+   },
+   {
+    "pin": "C4",
+    "function": "EGT 4+",
+    "note": ""
+   },
+   {
+    "pin": "D1",
+    "function": "EGT 1-",
+    "note": ""
+   },
+   {
+    "pin": "D2",
+    "function": "EGT 2-",
+    "note": ""
+   },
+   {
+    "pin": "D3",
+    "function": "EGT 3-",
+    "note": ""
+   },
+   {
+    "pin": "D4",
+    "function": "EGT 4-",
+    "note": ""
+   },
+   {
+    "pin": "E1",
+    "function": "KNOCK GND",
+    "note": ""
+   },
+   {
+    "pin": "E2",
+    "function": "Knock 1",
+    "note": ""
+   },
+   {
+    "pin": "E3",
+    "function": "knock 2",
+    "note": ""
+   },
+   {
+    "pin": "E4",
+    "function": "AIN 6 (0-5v)",
+    "note": ""
+   },
+   {
+    "pin": "F1",
+    "function": "ain 7 (0-5v)",
+    "note": ""
+   },
+   {
+    "pin": "F2",
+    "function": "ain 8(0-5V)",
+    "note": ""
+   },
+   {
+    "pin": "F3",
+    "function": "din/vr 4",
+    "note": ""
+   },
+   {
+    "pin": "F4",
+    "function": "din/vr5",
+    "note": ""
+   },
+   {
+    "pin": "G1",
+    "function": "gpo 15(+12v)",
+    "note": ""
+   },
+   {
+    "pin": "G2",
+    "function": "gpo 16 (+12v)",
+    "note": ""
+   },
+   {
+    "pin": "G3",
+    "function": "ain 5 (0-5V)",
+    "note": ""
+   },
+   {
+    "pin": "G4",
+    "function": "eNGINE GROUND",
+    "note": ""
+   },
+   {
+    "pin": "H1",
+    "function": "mOTOR 2+",
+    "note": ""
+   },
+   {
+    "pin": "H2",
+    "function": "mOTOR 1-",
+    "note": ""
+   },
+   {
+    "pin": "H3",
+    "function": "mOTOR 2-",
+    "note": ""
+   },
+   {
+    "pin": "H4",
+    "function": "mOTOR 1+",
+    "note": ""
+   }
+  ]
+ }
+}

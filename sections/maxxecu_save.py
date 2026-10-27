@@ -2,8 +2,86 @@
 default page lists what the tune is set up as and which tables carry data;
 what each option NUMBER means is not in any file MTune ships, and the page
 says so rather than naming one."""
+import json
+import re
+
 from . import kv, table, note
-from parsers.maxxecu_save import channel_name
+from parsers.maxxecu_save import PINOUT_PATH, channel_name
+
+#: How a pin function in MTune's manual names the tune setting that drives it,
+#: and how far that join is established. IGN/INJ: the manual and the setting
+#: use the same words. GPO n -> AUX n and DIN/VR n -> DIN PinFunc n: the
+#: numbering lines up but the words differ, so the join is probable until an
+#: MTune output screen shows "GPO 5" against the AUX 5 setting.
+JOINS = [
+    (r"(ign|inj)\s*(\d+)", lambda m: f"GPO PinFunc {m[1].upper()} {m[2]}", "name match"),
+    (r"gpo\s*(\d+)", lambda m: f"GPO PinFunc AUX {m[1]}", "probable"),
+    (r"din(?:/vr)?\s*(\d+)", lambda m: f"DIN PinFunc {m[1]}", "probable"),
+]
+
+
+def _join(function):
+    f = function.lower()
+    for pat, name, status in JOINS:
+        m = re.match(pat, f)
+        if m:
+            return name(m), status
+    return "", ""
+
+
+def _connectors(d):
+    """One table per connector: the manual's pin function, the tune setting
+    that drives it, and the value this tune gives it - raw, see BASICS."""
+    if not PINOUT_PATH.exists():
+        return []
+    p = json.loads(PINOUT_PATH.read_text(encoding="utf-8"))
+    if d["hw_type"] != p["applies_to"]["EcuHWType"]:
+        return [note(f'No pinout held for hardware {d["hw_type"]!r} - only '
+                     f'{p["hardware"]} is transcribed (formats/maxxecu_pinout.json).', "w")]
+    s, out, joined = d["settings"], [], set()
+    for conn, pins in p["connectors"].items():
+        rows = []
+        for pin in pins:
+            setting, status = _join(pin["function"])
+            joined.add(setting)
+            val = s.get(setting, "") if setting else ""
+            rows.append([pin["pin"], pin["function"], setting,
+                         "" if val == "" else str(val), status, pin["note"]])
+        out.append(table(
+            f'{p["hardware"]} {conn} ({len(pins)}-pin)',
+            ["Pin", "Function (MTune manual)", "Tune setting", "Value", "Join", "Note"],
+            rows))
+    out.append(note(
+        f'Pin functions are MTune\'s own GEN1 pinout page, transcribed into '
+        f'formats/maxxecu_pinout.json. That this ECU is GEN1 is '
+        f'{p["applies_to"]["status"]}: {p["applies_to"]["evidence"]} '
+        f'Values are function numbers whose names MTune keeps in its screens. '
+        f'On this car the INJ and IGN numbers follow the Engine Fireorder '
+        f'setting (INJ 1-6 = 61, 66, 62, 64, 63, 65 against fire order 0, 5, 1, '
+        f'3, 2, 4), which reads as "function 61+k drives cylinder k+1" - an '
+        f'inference, not confirmed. Analogue inputs, CAN, sensor supplies and '
+        f'grounds have no per-pin function setting and show none.'))
+    # An output given a function that no pin on this hardware carries. Either
+    # it drives nothing, or a join above is wrong - worth seeing either way.
+    # "Given a function" = a value other than the one most of its family holds
+    # (0 on INJ/IGN, 10 on AUX on this car); that is what the outputs left
+    # alone hold, not a documented "off".
+    fams = {}
+    for n, v in s.items():
+        m = re.match(r"(GPO PinFunc (?:AUX|INJ|IGN)) \d+$", n)
+        if m:
+            fams.setdefault(m[1], []).append((n, v))
+    stray = []
+    for fam, items in fams.items():
+        vals = [v for _, v in items]
+        common = max(set(vals), key=vals.count)
+        stray += [f"{n} = {v}" for n, v in items if v != common and n not in joined]
+    if stray:
+        out.append(note(f'Set, but on no {p["hardware"]} pin: {", ".join(stray)}. '
+                        f'Either the output is not wired on this hardware or the '
+                        f'AUX-to-GPO join is wrong; an MTune output screen settles '
+                        f'which.', "w"))
+    return out
 
 #: Settings worth a line on the identity card, by MTune's own names. Values are
 #: shown raw - see the option-labels note.
@@ -43,6 +121,7 @@ def sections(path, d, device):
            note="As the tune stores them. Option settings such as Engine Type "
                 "are numbers whose labels live only in MTune's screens."),
     ]
+    out += _connectors(d)
     live = [t for t in d["tables"] if t["x_size"] * t["y_size"] > 1 and _live(t)]
     out.append(table(
         "Tables with data", ["Table", "X axis", "Y axis", "Size", "Range"],

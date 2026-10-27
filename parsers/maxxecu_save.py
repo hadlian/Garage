@@ -236,6 +236,64 @@ def build_defs(install):
     }
 
 
+PINOUT_PATH = pathlib.Path(__file__).parents[1] / "formats" / "maxxecu_pinout.json"
+PINOUT_PAGE = "webhelp/wirings-maxxecu_pinout.html"
+
+#: Which column of which table in MTune's GEN1 pinout page is which connector.
+#: The page carries one table per connector with a column per model; these are
+#: the RACE columns, matched by their header text exactly.
+PINOUT_COLUMNS = {"connector 1": "V1/RACE/PRO function",
+                  "connector 2": "RACE connector 2 function"}
+
+
+def _html_tables(text):
+    import html as _h
+    clean = lambda s: re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", s))).strip()
+    for t in re.findall(r"<table[^>]*>(.*?)</table>", text, re.S):
+        yield [[clean(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+               for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)]
+
+
+def build_pinout(install):
+    """The GEN1 RACE connector pinout, read from MTune's own manual page."""
+    install = pathlib.Path(install)
+    raw = (install / PINOUT_PAGE).read_bytes()
+    conns = {}
+    for rows in _html_tables(raw.decode("utf-8", "replace")):
+        head = rows[0] if rows else []
+        for conn, col in PINOUT_COLUMNS.items():
+            if col in head and conn not in conns:
+                i = head.index(col)
+                conns[conn] = [{"pin": r[0], "function": r[i],
+                                "note": r[-1] if len(r) > len(head) - 1 and r[-1] != r[i] else ""}
+                               for r in rows[1:] if len(r) > i and re.fullmatch(r"[A-M]\d", r[0])]
+    missing = set(PINOUT_COLUMNS) - set(conns)
+    if missing:
+        raise ValueError(f"{PINOUT_PAGE}: no table with column(s) "
+                         f"{[PINOUT_COLUMNS[m] for m in sorted(missing)]}")
+    return {
+        "about": ("MaxxECU GEN1 RACE connector pinout, transcribed by "
+                  "parsers/maxxecu_save.py --build-pinout from MTune's offline "
+                  "manual. Generated - do not edit. A fact about the hardware, "
+                  "the same on any GEN1 RACE; which tune setting drives each pin "
+                  "is joined on the car's page, with its status, in "
+                  "sections/maxxecu_save.py."),
+        "source": {"install": str(install), "page": PINOUT_PAGE,
+                   "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()},
+        "hardware": "GEN1 RACE",
+        "applies_to": {
+            "EcuHWType": "RACE",
+            "status": "probable",
+            "evidence": ("MTune 1.161 ships two default tunes whose Fileinfo "
+                         "says EcuHWType RACE and GEN2 RACE, so the type string "
+                         "distinguishes the generations and a plain RACE is GEN1. "
+                         "Not checked against an ECU label. GEN2 RACE has a "
+                         "different pinout (MX1/MX2, pins 1-34) on "
+                         "wirings-maxxecu_gen2_pinout.html, not transcribed.")},
+        "connectors": conns,
+    }
+
+
 def write_defs(defs, path=DEFS_PATH):
     """One entry per line, so an MTune update diffs as the settings it changed."""
     lines = ["{"]
@@ -263,6 +321,12 @@ if __name__ == "__main__":
         print(f"wrote {DEFS_PATH.name}: {len(d['settings'])} settings, "
               f"{len(d['pdm_settings'])} PDM settings, {len(d['realtime'])} "
               f"realtime channels (MTune {d['source']['mtune_version']})")
+    elif len(sys.argv) == 3 and sys.argv[1] == "--build-pinout":
+        p = build_pinout(sys.argv[2])
+        PINOUT_PATH.write_text(json.dumps(p, indent=1, ensure_ascii=False) + "\n",
+                               encoding="utf-8")
+        print(f"wrote {PINOUT_PATH.name}: " + ", ".join(
+            f"{c} {len(v)} pins" for c, v in p["connectors"].items()))
     elif len(sys.argv) == 2:
         p = parse(sys.argv[1])
         print(f"{p['file']}: fw {p['firmware']} {p['hw_type']}, "

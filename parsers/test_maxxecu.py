@@ -83,6 +83,28 @@ check("registry sniff", parsers.sniff(T2024), True)
 check("sniff rejects a zip", parsers.sniff(CAR / "source/MXP Chiquita 2026-9.zconf2",
                                            "maxxecu_save"), False)
 
+# ------------------------------------------------------------------ pinout
+import json
+from sections import maxxecu_save as sec
+
+pin = json.loads(maxxecu_save.PINOUT_PATH.read_text(encoding="utf-8"))
+c1, c2 = pin["connectors"]["connector 1"], pin["connectors"]["connector 2"]
+check("connector sizes", (len(c1), len(c2)), (48, 32))
+check("pins are unique per connector",
+      (len({p["pin"] for p in c1}), len({p["pin"] for p in c2})), (48, 32))
+fn = {p["pin"]: p["function"] for p in c1}
+check("manual anchors", (fn["A2"], fn["K1"], fn["H3"], fn["A1"]),
+      ("IGN 1", "INJ 1", "TRIGGER", "GPO 5"))
+check("join by name", sec._join("IGN 3"), ("GPO PinFunc IGN 3", "name match"))
+check("GPO joins to AUX, as probable", sec._join("gpo 15(+12v)"),
+      ("GPO PinFunc AUX 15", "probable"))
+check("a supply pin joins nothing", sec._join("+5V sensor supply"), ("", ""))
+secs = sec._connectors(t)
+rows = {r[0]: r for r in secs[0]["rows"]}
+check("A2 carries IGN 1's value", rows["A2"][3], "51")
+check("AUX 9 is set and has no GEN1 pin - surfaced, not dropped",
+      "GPO PinFunc AUX 9 = 91" in secs[-1]["text"])
+
 # --------------------------------------------------------------------- logs
 HEAD = "RPM [61]\tCoolant temp [18]\tLog Timestamp [498]\tNot a channel\t"
 ROWS = ["800\t60.5\t-0.01\t1\t", "900\t60.6\t40\t2\t", "1000\t60.7\t40.02\t3\t"]
