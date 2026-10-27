@@ -178,4 +178,24 @@ check("the total-current math channel is not read as a status variable",
 check("keypad slots are flagged so the page can leave them to the keypad table",
       pmath["K01"]["keypad"], True)
 
+# ------------------------------------------------- expansion modules (MXP)
+# The matts914 MXP is the one archive here with modules, and it is the fixture
+# for two bugs that both read a module's file as the device's: the expansion
+# list (empty, from the wrong file and the wrong element) and the logged list
+# (the EPM08's eleven channels, because zip order put the module first).
+MXP = ROOT / "cars/matts914/source/MXP Chiquita 2026-9.zconf2"
+mxp = aim_zconf.parse(MXP)
+check("PDM32 and MXG declare no modules", (pdm["expansions"], mxg["expansions"]), ([], []))
+check("MXP declares eleven modules", len(mxp["expansions"]), 11)
+check("module types from their folders",
+      sorted({e["Type"] for e in mxp["expansions"]}),
+      ["ChannelsExp", "EPM08", "GSDash", "K8", "LambdaCan", "ShiftLight"])
+epm = next(e for e in mxp["expansions"] if e["Type"] == "EPM08")
+check("EPM08's first input", (epm["channels"][0]["short"], epm["channels"][0]["name"]),
+      ("Ch01", "FP_Trigger"))
+check("the MXP's logged list is its own, not the EPM08's",
+      next(c["name"] for c in mxp["logged"] if c["short"] == "Ch01"), "FR_Shock")
+check("module-only files still resolve: the EPM08's power outputs",
+      [o["name"] for o in mxp["outputs"]][:2], ["PO FP", "PO Coils"])
+
 print(f"{ok} checks passed")

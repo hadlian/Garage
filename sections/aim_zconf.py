@@ -137,6 +137,23 @@ def sections(path, d, device):
                  f'the RAW CAN value and gives the unit in this table, which '
                  f'is not necessarily the unit the device stores or displays.'))
 
+    # Expansion modules and what each one's inputs carry. Only a configuration
+    # that declares modules gets this; the PDM32 and the MXG declare none.
+    if d["expansions"]:
+        out.append(table(
+            "Expansion modules — inputs as configured",
+            ["Slot", "Module", "Input", "Channel"],
+            [[e["slot"], e["Type"], c["short"], c["name"]]
+             for e in d["expansions"]
+             for c in sorted(e["channels"], key=lambda c: c["index"])]
+            + [[e["slot"], e["Type"], "—", "no channels of its own"]
+               for e in d["expansions"] if not e["channels"]],
+            note="Read from each module's own channel file. A name that is the "
+                 "module's default (0Ch02, 0K8_Btn_3, 0E08_Ch04) is an input "
+                 "nothing has been configured on. Which PIN each input lands on "
+                 "is in AiM's technical sheet for that module, not in the "
+                 "archive."))
+
     if d["outputs"]:
         out.append(table(
             "Power outputs",

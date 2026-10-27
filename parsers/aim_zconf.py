@@ -109,10 +109,16 @@ class Archive:
         self.names = self.zip.namelist()
 
     def find(self, *needles, suffix=".xml"):
-        for n in self.names:
-            if n.endswith(suffix) and all(x in n for x in needles):
-                return n
-        return None
+        # The device's own files first, an expansion module's only if the
+        # device has none. Expansion modules carry their own features/Channels,
+        # MathChannels and the rest under expansions/, and zip order put them
+        # FIRST on the matts914 MXP: its EPM08's eleven channels were read as
+        # the dash's logged list until 27 Oct 2026. Archives with no modules
+        # (the M3's PDM32, the E46's MXG) resolve exactly as before.
+        hits = [n for n in self.names
+                if n.endswith(suffix) and all(x in n for x in needles)]
+        own = [n for n in hits if "/expansions/" not in n]
+        return (own or hits or [None])[0]
 
     def xml(self, *needles, suffix=".xml"):
         n = self.find(*needles, suffix=suffix)
@@ -339,8 +345,7 @@ def parse(path):
          if "stream" in n.lower() and (n.endswith(".xc1") or n.endswith(".xml"))),
         key=lambda s: -s["bytes"])
 
-    exp = a.xml("expansions")
-    cfg["expansions"] = [_p(e) for e in a.each(exp, "ElExpHWRel") if _p(e)]
+    cfg["expansions"] = _expansions(a)
 
     cfg["outputs"] = _outputs(a, chans)
     cfg["alarms"] = _alarms(a, chans)
@@ -385,6 +390,55 @@ def _stream(a, name, info):
         except Exception as exc:                 # noqa: BLE001 - reported, not raised
             s["error"] = str(exc)
     return s
+
+
+def _expansions(a):
+    """The expansion modules the configuration declares, from exptable.et.xml.
+
+    One ExpHWRel per module, under ElencoExpHWRel > ElExpHWRel. Until 27 Oct
+    2026 this read the first XML whose path merely CONTAINED "expansions" -
+    on an MXP that is a channel expander's own file - and took ElExpHWRel's
+    properties, which are always empty. The M3's PDM32 and the E46's MXG
+    declare no modules, so they could not show it; the matts914 MXP declares
+    eleven and read as none.
+
+    The module type is the leading word of its own folder name
+    (EPM08_20260906_213019 -> EPM08); the archive states it nowhere else in
+    words, only as ExpFWTypeCode.
+    """
+    root = a.xml("exptable")
+    out = []
+    for e in a.each(root, "ExpHWRel"):
+        p = _p(e)
+        folder = (p.get("SWRelPathExpFile") or "").split("/")[0]
+        out.append({"Type": folder.split("_")[0] or "?", "folder": folder,
+                    "fw_type": p.get("ExpFWTypeCode", ""),
+                    "serial": p.get("hwSerialID", ""),
+                    "slot": p.get("ExpSWUniqueID", ""),
+                    "channels": _module_channels(a, folder)})
+    return out
+
+
+def _module_channels(a, folder):
+    """A module's own channels, from the .ch.xml in its folder (not its math
+    channels). index is IDFis, the module's input number counted from 0 -
+    0C01..0C04 on a channel expander are IDFis 0..3. A name that is the
+    module's default ("0Ch02", "0K8_Btn_2", "0E08_Ch03") means nothing was
+    configured on that input; the name is kept as written and nothing here
+    decides which are defaults."""
+    out = []
+    if not folder:
+        return out
+    for n in a.names:
+        if (f"/expansions/{folder}/" in n and n.endswith(".ch.xml")
+                and "mathchannels" not in n.lower()):
+            root = ET.fromstring(a.zip.read(n))
+            for e in a.each(root, "ChPlcHldr"):
+                q = _p(e)
+                out.append({"short": q.get("ShortName", ""),
+                            "name": q.get("LongName", ""),
+                            "index": int(q.get("IDFis") or -1)})
+    return out
 
 
 def _outputs(a, chans):
