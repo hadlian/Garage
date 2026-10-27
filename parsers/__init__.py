@@ -11,7 +11,9 @@ dicts and lists, and what to draw is somebody else's problem.
     motec_ld      MoTeC logged data (.ld) — binary, self-describing channel list
     aim_zconf     AiM RaceStudio 3 archive (.zconf2, .zconfig) — zip of XML
     aim_xrk       AiM RaceStudio 3 logged data (.xrk) — undocumented binary
-    binary        low-level helpers the binary formats share
+    maxxecu_save  MaxxECU calibration (.MaxxECU-save) — XML, every value named
+    maxxecu_log   MaxxECU logged data (.MaxxECU-Zip-log) — zip of tab-separated text
+    binary       low-level helpers the binary formats share
 
 The offset maps that say what has been located inside the undocumented formats,
 and the evidence for each entry, live in formats/ beside this package.
@@ -53,8 +55,11 @@ def _sniff_zconf(head, size):
 def _sniff_pdm(head, size):
     # The .pdm is a plain XML document; every export observed starts with the
     # declaration. Tolerate a UTF-8 BOM and leading whitespace.
+    # Any XML passes, because the repo holds one .pdm and a root element read
+    # off one file is the one-anchor mistake. A MaxxECU tune is XML too, and its
+    # root is known, so that one is refused by name.
     h = head[3:] if head[:3] == b"\xef\xbb\xbf" else head
-    return h.lstrip()[:5] == b"<?xml"
+    return h.lstrip()[:5] == b"<?xml" and b"<MaxxECUSettingsFile" not in head
 
 
 def _sniff_m1pkg(head, size):
@@ -69,6 +74,28 @@ def _sniff_e35(head, size):
     # are zero and bytes 4–7 read 0x15E little-endian. Advisory — an
     # observation over this repo's files, not a documented magic.
     return head[:2] == b"\x00\x00" and head[4:8] == b"\x5e\x01\x00\x00"
+
+
+def _sniff_maxxecu_save(head, size):
+    # Every tune observed (this car's two, the log's embedded one, MTune's
+    # shipped defaults and all 113 of its engine base maps) is single-byte XML
+    # whose root,
+    # <MaxxECUSettingsFile>, ends at byte 62 - inside the 64-byte head. A BOM'd
+    # UTF-16 file would push it out of reach; none has been seen, so that case
+    # answers None rather than guess.
+    if head[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return None
+    return head.lstrip()[:5] == b"<?xml" and b"<MaxxECUSettingsFile" in head
+
+
+def _sniff_maxxecu_log(head, size):
+    # A zip whose first member is one of the three an MTune log archive holds.
+    # The local header puts the member name at byte 30; only its start fits in
+    # the head, so this matches on the observed prefixes. A .zconf2's first
+    # member is not named any of these.
+    if head[:4] != b"PK\x03\x04":
+        return False
+    return head[30:].startswith((b"Embedded Tune ", b"log_", b"fileinfo"))
 
 
 def _sniff_xrk(head, size):
@@ -138,6 +165,14 @@ def _parse_ld(path, car_dir, device):
 
 def _parse_xrk(path, car_dir, device):
     return importlib.import_module("parsers.aim_xrk").parse_log(path)
+
+
+def _parse_maxxecu_save(path, car_dir, device):
+    return importlib.import_module("parsers.maxxecu_save").parse(path)
+
+
+def _parse_maxxecu_log(path, car_dir, device):
+    return importlib.import_module("parsers.maxxecu_log").parse_log(path)
 
 
 # The format names are the ones car.json already uses in its "format" fields —
@@ -211,6 +246,25 @@ REGISTRY = {
         "logs": True,
         "sniff": _sniff_xrk,
         "parse": _parse_xrk,
+    },
+    # Extensions are lowercase because detect() lowercases the suffix; MTune
+    # writes them as .MaxxECU-save and .MaxxECU-Zip-log.
+    "maxxecu_save": {
+        "label": "MaxxECU calibration",
+        "ext": (".maxxecu-save",),
+        "kind": "structured",
+        "map": "maxxecu_map.json",
+        "sniff": _sniff_maxxecu_save,
+        "parse": _parse_maxxecu_save,
+    },
+    "maxxecu_log": {
+        "label": "MaxxECU logged data",
+        "ext": (".maxxecu-zip-log",),
+        "kind": "structured",
+        "map": "maxxecu_map.json",
+        "logs": True,
+        "sniff": _sniff_maxxecu_log,
+        "parse": _parse_maxxecu_log,
     },
 }
 

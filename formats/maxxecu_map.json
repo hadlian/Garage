@@ -1,0 +1,61 @@
+{
+  "format": "MaxxECU calibration (.MaxxECU-save) and logged data (.MaxxECU-Zip-log)",
+  "tool": "MaxxECU MTune 1.161.9730.22123",
+  "about": [
+    "Both formats are structured and name every value, so nothing here was found by",
+    "controlled edit. What this file records is the handful of things the files do NOT",
+    "say for themselves, and how far each has been checked. MTune's own definitions",
+    "(type, scale, range, unit class, version introduced) are vendored separately in",
+    "maxxecu_defs.json, generated from the install by parsers/maxxecu_save.py.",
+    "Observed on: two tunes from cars/matts914 (firmware 1.147 and 1.149, hardware RACE",
+    "v13), the tune embedded in its one log (firmware 1.153), MTune's shipped",
+    "default.MaxxECU-save (1.161), and that one log."
+  ],
+  "status_meaning": "confirmed = verified across every observed file, or by MTune; probable = the reading is solid, the meaning inferred from the car's own values; candidate = observed, not attributed",
+  "fields": {
+    "encoding": {
+      "status": "confirmed",
+      "evidence": "Every tune observed declares encoding=\"utf-16\" and is single-byte with no BOM; no byte above 0x7F in any of them. ElementTree handed the bytes fails on the declaration. The reader decodes by BOM, else cp1252, and drops the declaration."
+    },
+    "values_are_engineering_units": {
+      "status": "confirmed",
+      "evidence": "TPS Voltage Closed reads 1.924 against a definition of scale 0.001, range 0-5; sensor calibration lists read 4.66..0.172 V and -40..130 deg. The scale in the definitions is the ECU's storage scale, already applied in the file."
+    },
+    "table_rows": {
+      "status": "confirmed",
+      "evidence": "DynamicTableData holds YSize lines of XSize comma-separated values. Holds on all 279 tables of the 2024 tune, all 271 of the 2023 tune, and all 350 of MTune's default."
+    },
+    "table_row_order": {
+      "status": "probable",
+      "evidence": "Row i pairs with Y-axis cell i. On the 2024 tune, with Y = Throttle position 0..100: VE Table 1 rises from 28.3 to ~76, IgnAdv Table 1 falls from 29 to ~25, Lambda Table 1 richens from 0.92-0.95 to 0.87 - each the right direction only if row 0 is closed throttle.",
+      "open_question": "Not yet checked against MTune's own table view. One screenshot of VE Table 1 settles it."
+    },
+    "axis_source": {
+      "status": "confirmed",
+      "evidence": "AxisDataSource is a realtime channel index: 61 = RPM and 19 = Throttle position in ecuRealtimeDataDefinitions.xml, and the log headers carry the same pairs (\"RPM [61]\", \"Throttle position [19]\")."
+    },
+    "option_labels": {
+      "status": "candidate",
+      "evidence": "Option settings (Engine Type, sensor Predef, output functions) are stored as numbers. No definitions file MTune ships carries their labels - the settings file gives type and range only - so the reader reports numbers and names none.",
+      "open_question": "The labels are probably compiled into MaxxECU.exe. Read them off MTune's screens for the settings that matter, one screenshot per setting, rather than guess."
+    },
+    "undefined_settings": {
+      "status": "confirmed",
+      "evidence": "Settings the current definitions do not name come in whole families - TracMod AIN/Temp/AOUT, CANMOD Trac, CAN PDM, PDMGPO - present in the 1.147-1.153 tunes and absent from MTune 1.161's files, so dropped or renamed since. PDM2..n resolve to PDM1's definitions. Values are read either way; only the definition is missing."
+    },
+    "log_layout": {
+      "status": "confirmed",
+      "evidence": "Zip of a .MaxxECU-Log (tab-separated cp1252, CRLF, a trailing tab on every line, header cells \"Name [index]\"), fileinfo01.LogMetaData (\"LogRate=0.04\"), and an Embedded Tune .MaxxECU-save. 58 channels x 21,566 rows, every cell numeric."
+    },
+    "log_time": {
+      "status": "probable",
+      "evidence": "Every channel is on every row, so time = row x LogRate (862.6 s here). \"Log Timestamp [498]\" is not a clock: it reads ~40 on most rows (the 40 ms interval), starts at -0.01 and dips to -2.21.",
+      "open_question": "Whether LogRate can change mid-log is unknown; nothing in the file marks it."
+    },
+    "log_units": {
+      "status": "probable",
+      "evidence": "Units come from the realtime definitions by index. Channels with a unitClass instead of a unit store an ECU base unit: temp is Celsius on the evidence of Coolant temp 56-106 and Intake air temp 20-33. Pressure, speed and the other classes are left unitless - the only pressure channel logged reads a constant 8.0.",
+      "open_question": "A log with a working pressure sensor and a known reading pins relpressure and abspressure."
+    }
+  }
+}

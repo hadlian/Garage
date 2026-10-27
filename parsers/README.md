@@ -14,6 +14,8 @@ and lists, and what to draw with them is somebody else's problem.
 | `aim_zconf.py` | AiM RaceStudio 3 archive (`.zconf2`, `.zconfig`) | zip of XML + compiled `.cff` |
 | `aim_xrk.py` | AiM RaceStudio 3 logged data (`.xrk`) | undocumented binary, three record blocks |
 | `aim_xc1.py` | AiM encrypted stream definition (`.xc1`) | AES-128-ECB under a fixed key, then XML |
+| `maxxecu_save.py` | MaxxECU calibration (`.MaxxECU-save`) | XML, every value named — structured |
+| `maxxecu_log.py` | MaxxECU logged data (`.MaxxECU-Zip-log`) | zip of tab-separated text + the running tune |
 | `binary.py` | helpers the binary formats share | — |
 
 What each has located, and the evidence for it, is in `formats/`. Confidence

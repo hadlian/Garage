@@ -34,7 +34,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import parsers  # noqa: E402
-from parsers import aim_xrk, motec_ld  # noqa: E402
+from parsers import aim_xrk, maxxecu_log, motec_ld  # noqa: E402
 
 
 def config_units(log_path):
@@ -182,9 +182,25 @@ def read_series(path):
             else:
                 rows.extend(new_rows)
         return log, rows, times
+    if fmt == "maxxecu_log":
+        # One row per sample for every channel, at one rate: times are exact
+        # from LogRate, as on a .ld.
+        log, cols = maxxecu_log.series(path)
+        step = (log["rate_s"] or 0) * 1000.0
+        out, times = [], {}
+        for ch in log["channels"]:
+            vals = cols[ch["name"]]
+            if any(v is None for v in vals):
+                out.append((ch["name"], ch["unit"], ch["freq"],
+                            ValueError("non-numeric cells")))
+                continue
+            out.append((ch["name"], ch["unit"], ch["freq"], vals))
+            if step:
+                times[ch["name"]] = [i * step for i in range(len(vals))]
+        return log, out, times
     raise SystemExit(
         f"no log reader for {path.name} — the inventory reads "
-        f"{', '.join(sorted(e for f in ('motec_ld', 'aim_xrk') for e in parsers.REGISTRY[f]['ext']))}")
+        f"{', '.join(sorted(e for f in parsers.LOG_FORMATS for e in parsers.REGISTRY[f]['ext']))}")
 
 #: A capability is a question the diagnostics layer can ask. Each names the
 #: channels it needs (any one of each group) and the rate it needs them at.
