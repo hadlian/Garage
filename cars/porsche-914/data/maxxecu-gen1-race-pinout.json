@@ -9,8 +9,8 @@
  "hardware": "GEN1 RACE",
  "applies_to": {
   "EcuHWType": "RACE",
-  "status": "probable",
-  "evidence": "MTune 1.161 ships two default tunes whose Fileinfo says EcuHWType RACE and GEN2 RACE, so the type string distinguishes the generations and a plain RACE is GEN1. Not checked against an ECU label. GEN2 RACE has a different pinout (MX1/MX2, pins 1-34) on wirings-maxxecu_gen2_pinout.html, not transcribed."
+  "status": "confirmed",
+  "evidence": "MTune 1.161.3's ECU Type list (Start screen, screenshot 27 Oct 2026) offers MaxxECU RACE and MaxxECU GEN2 RACE as separate types, alongside V1, PRO, STREET, SPORT, MINI and GEN2 TRACK, so a plain RACE is the first-generation RACE. Every tune on this car says EcuHWType RACE, hardware version 13 - including the one the ECU itself embedded in its 27 Apr 2025 log, which makes it the ECU's own identification and not only a file's. GEN2 RACE has a different pinout (MX1/MX2, pins 1-34), not transcribed. Previously probable, from MTune's two default tunes alone."
  },
  "connectors": {
   "connector 1": [

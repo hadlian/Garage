@@ -17,18 +17,19 @@ angle matches the IgnAdv Table 1 of the tune embedded in the April 2025 ECU log
 to 0.06° median, within 0.15° on 82% of samples. Against the two committed tunes
 it is 0.31° and 46%, so the car is not running either of them.
 
-**The timing trims are mostly the acceleration correction** — *probable*. The
-ECU pulled up to 5° on 18% of samples above 2,000 rpm, under load: median 4,518
-rpm at 76% throttle. The 1.153 tune's Ignition acc correction is enabled: when
-the throttle opens faster than 25%/s it retards 2° (at 100%/s) to 5° (at 500%/s
-and up), holds for 4 ignition events and decays 1° per event. 77% of the pulls
-come within half a second of a throttle opening that fast, and most are 1–2°,
-the decay. It is not knock (`KnockCtrl Enable` and `KnockCtrl Retard Enable`
-are both 0), not temperature (MTune's Ignition correction tables give 0° across
-the intake 26.7–34.8 °C and coolant 73.6–97.2 °C seen), and not idle control
-(only below 4% throttle and 2,400 rpm). The other 23% come at near-full throttle
-around 5,600 rpm with no fast throttle movement before them, and are not
-explained.
+**The timing trims are the acceleration correction** — *probable*. The ECU
+pulled up to 5° on 18% of samples above 2,000 rpm, under load: median 4,518 rpm
+at 76% throttle. The 1.153 tune's Ignition acc correction is enabled: when the
+throttle opens faster than 25%/s it retards 2° (at 100%/s) to 5° (at 500%/s and
+up), holds for 4 ignition events and decays 1° per event. 91% of the pulls come
+with a throttle step that fast, in the half second before or into the next
+sample, and most are 1–2°, the decay. The rest, 118 samples, are under 1.2°
+(median 0.6°). A first pass put this at 77%: it smoothed the throttle rate over
+two samples, which hid the small, quick blips behind the shallow pulls. It is
+not knock (`KnockCtrl Enable` and `KnockCtrl Retard Enable` are both 0), not
+temperature (MTune's Ignition correction tables give 0° across the intake
+26.7–34.8 °C and coolant 73.6–97.2 °C seen), not idle control (only below 4%
+throttle and 2,400 rpm), and not a shift cut (disabled).
 
 **Nothing reached a limit.** Peak 7,368 rpm against a rev limit of 7,500
 (control range 200, from the 1.153 tune). Fuel cut and ignition cut are 0 for
