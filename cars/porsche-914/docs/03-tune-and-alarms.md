@@ -4,35 +4,42 @@ Two logs: the dash's from 26 Oct 2026 (Monticello) and the ECU's own from
 27 Apr 2025. Both are run data and stay local; this page records what was read
 out of them. Where a check could not be made, it says so and why.
 
-**A caution on durations.** The dash log's sample times do not hold up: they
-give 600 samples to each of the first 21 minutes and 49,000 to the last one,
-for a stream that runs at a steady ~47 Hz. Durations below are therefore given
-as a share of the session's samples, with the seconds that share would be if
-sampling was even.
+The dash log is the session alone: 42–1,358 s, an out-lap and three laps. The
+file also carries 1,614 copies of its last three seconds, which the reader now
+drops; see [`01-dash-log-2026-10-26.md`](01-dash-log-2026-10-26.md). Figures
+first written on this page were counted with those copies, and every one below
+has been recomputed without them.
 
 ## The tune
 
-**Ignition did what the tune says.** At every logged rpm and throttle, the
-ignition angle matches the tune's IgnAdv Table 1: median error 0.08°, within
-0.15° on 84–89% of samples, against any of the three tunes held (their tables
-are too close for the log to pick between them). The ECU trimmed timing by up
-to 5° on about 15% of samples. Why is not read: the knock channels come back
-empty from this file.
+**Ignition did what the 1.153 tune says.** Above 2,000 rpm the logged ignition
+angle matches the IgnAdv Table 1 of the tune embedded in the April 2025 ECU log
+to 0.06° median, within 0.15° on 82% of samples. Against the two committed tunes
+it is 0.31° and 46%, so the car is not running either of them.
+
+**The timing trims are not knock.** The ECU pulled up to 5° on 10.5% of
+samples. Knock control is switched off in the 1.153 tune (`KnockCtrl Enable`
+and `KnockCtrl Retard Enable` are both 0), and the knock CAN frame never
+reached the dash. Some other ignition correction is doing it; which one is not
+read.
 
 **Nothing reached a limit.** Peak 7,368 rpm against a rev limit of 7,500
-(control range 200, from the 1.153 tune in the April 2025 log). Fuel cut and
-ignition cut are 0 for the whole session. Coolant ran 73.6–97.2 °C and intake
-air 26.7–34.8 °C; the ECU's error channel is 0 throughout.
+(control range 200, from the 1.153 tune). Fuel cut and ignition cut are 0 for
+the whole session. Coolant ran 73.6–97.2 °C and intake air 26.7–34.8 °C; the
+ECU's error channel is 0 throughout.
 
-**Mixture cannot be judged.** Lambda A sat at a flat 2.4 (see
-[`01-dash-log-2026-10-26.md`](01-dash-log-2026-10-26.md)), and closed loop
-added +5% fuel on 39% of full-throttle samples chasing it. The logged lambda
-target comes back empty from this file, so it could not be set against the
-tune's lambda table either.
+**The mixture was rich, and the ECU thought it was lean** — *probable*. The
+ECU's Lambda A read 1.8–2.4 above 2,000 rpm and never below 1.68, and closed
+loop added +5% fuel on 30% of those samples, 39% at full throttle. The dash's
+own LambdaCAN read about 0.74 over the same range: 0.73 at idle, 0.74 from 3,000
+rpm up, at its 0.65 minimum on 15% of samples above 5,000 rpm. The ECU's target
+in April 2025 was about 0.87. Details in
+[`01-dash-log-2026-10-26.md`](01-dash-log-2026-10-26.md). The logged lambda
+target is missing from this file because its CAN frame (0x527) never arrived.
 
 **Injector duty is worth a look** — *probable*. It peaked at 88.1%, above 80%
 on 91 samples and above 85% on 20, all between 6,600 and 7,370 rpm. That is
-close to where an injector runs out of headroom. Some of it is the +5% the dead
+close to where an injector runs out of headroom. Some of it is the +5% the bad
 lambda reading was adding, so it may fall once the sensor is fixed. This reads
 the dash's `FuelDut` channel as a plain percentage, which has not been checked
 against MTune.
@@ -53,39 +60,57 @@ LED alarm (`Batt_Fan`) is listed twice. Thresholds as the reader decodes them:
 | EPM_Error | RPM > 500 and the EPM08's SV_Error is not in its first state (the formula's last operator is not decoded, so probable) |
 | Text: Oil filter warm, Oil tank warm, Trans warm | the same conditions as the LED alarms of those names |
 
-**The log does not say which fired.** Fourteen of the fifteen alarm channels
-come back with no samples. The fifteenth, EPM_Error, reads a constant 13,248 —
-the same word the K8's unlit button LEDs carry, so a placeholder, not a state.
-What can be done is to evaluate a condition from its source channels, and only
-one alarm's sources are readable:
+**The log does not record which fired**: the alarm status channels carry no
+readable state. What it does carry is every alarm's source channel, so each
+condition was evaluated against the values it watches, with the ECU's rpm
+standing in for the dash's own (see below):
 
-**Batt_Fan would have been on for the first stretch of the session** —
-*probable*. The dash's own battery input read 11.46–12.5 V over the first 10%
-of samples (about 2 minutes if evenly spaced) with the engine near 1,350 rpm,
-and the ECU's battery channel agrees: 11.27 V minimum, 11.81 V median. Once
-driving it ran at about 13.6 V. Below 12.5 V at that idle speed reads as the
-charging system not keeping up at idle; it recovers as soon as the revs rise.
-The oil pressure, fuel pressure and oil and transmission temperature alarms
-cannot be evaluated: their sensors are on expansion modules whose data the
-reader does not decode yet.
+| Alarm | Would it have fired? | What its source read |
+|---|---|---|
+| Batt_Fan | **yes, 42–657 s** — the whole opening idle, about 10 minutes | dash battery 11.46–12.5 V (median 11.68) at about 1,350 rpm; the ECU's own battery channel agrees, 11.27 V minimum. About 13.3 V once driving. |
+| Trans_Cold | **yes, 43–693 s**, until the gearbox passed 125 °F | transmission 48.4–66.1 °C |
+| Oil_Press_Low | no | oil pressure 2.0 bar at idle, 5.1 bar above 5,000 rpm, never below 3.37 bar above 3,000 rpm |
+| Low_Fuel_Press | no | fuel pressure 3.24–3.98 bar (47–58 psi) |
+| Oil_Tank_Hot / Warm / Cold | no | oil tank 66.6–88.9 °C |
+| Trans_Hot / Warm | no | transmission never above 66.1 °C |
+| Oil_Filter_* | no — but see the sensor below | filter 20.8–29.2 °C all session |
+| EPM_Error | not evaluated | the EPM08's status channels are framed but not decoded |
+
+The battery result reads as the charging system not keeping up at idle with
+the fans and pumps running - the EPM08's outputs drew 10.5–36.4 A over the
+session - and the voltage recovers as soon as the revs rise.
 
 **Every alarm depends on the dash's own RPM input** — *not established*. The
 "RPM" in these conditions is channel id 15, the MXP's RPM input on pin 15 of
 the 37-pin connector, not the ECU's rpm, which arrives over CAN. That channel
 is not in the 26 Oct log. The rev counter on display pages 2 and 3 and the shift
 lights use the same input. If the rev counter works, the input is live and the
-alarms arm as intended. If it does not, every alarm gated on "RPM > 500" can
-never fire, and Oil_Filter_Cold, gated on RPM < 500, lights whenever the
-filter is under 140 °F. See [`02-whats-needed.md`](02-whats-needed.md).
+alarms arm as the table above says. If it does not, every alarm gated on
+"RPM > 500" can never fire, and Oil_Filter_Cold, gated on RPM < 500, lights
+whenever the filter is under 140 °F. See [`02-whats-needed.md`](02-whats-needed.md).
 
-**What switches the EPM08's outputs.** The keypad does most of it. The
-coils, LCU and injector outputs are triggered by `IGN == S1`: button 1 on the
-**K8 keypad** (serial 1900122), named "IGN". The fuel pump is triggered by the
-EPM08's own FP_Trigger input. Wipers 1 and 2 are set never-on, which is why
-neither is in the 26 Oct log. The page showed all three of the keypad's
-outputs as `FP Trigger == S1` until 27 Oct 2026: the EPM08's input and the
-K8's button share a channel id and input number, and the reader ignored the
-module serial that tells them apart. That is fixed in `parsers/aim_zconf.py`.
+## Sensors that do not look right
+
+These are readings, not faults found on the car:
+
+- **Oil filter temperature, 20.8–29.2 °C all session**, while the oil tank ran
+  66.6–88.9 °C. A filter cooler than the tank by 40 °C on track reads as a
+  sensor that is not measuring the filter. Every oil-filter alarm depends on it.
+- **RR_Inside is flat at −13.2** for the whole session — a channel with nothing
+  behind it, or a dead sensor.
+- **Track_Temp reads −24.5 to −3.3 °C** (median −9.4) on a day the intake air
+  was 27–35 °C.
+
+## What switches the EPM08's outputs
+
+The keypad does most of it. The coils, LCU and injector outputs are triggered
+by `IGN == S1`: button 1 on the **K8 keypad** (serial 1900122), named "IGN".
+The fuel pump is triggered by the EPM08's own FP_Trigger input. Wipers 1 and 2
+are set never-on, which is why neither is in the 26 Oct log. The page showed
+all three of the keypad's outputs as `FP Trigger == S1` until 27 Oct 2026: the
+EPM08's input and the K8's button share a channel id and input number, and the
+reader ignored the module serial that tells them apart. That is fixed in
+`parsers/aim_zconf.py`.
 
 ## The ECU's own errors (27 Apr 2025 log)
 

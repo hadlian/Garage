@@ -626,6 +626,53 @@ META_TAGS = {
 }
 
 
+#: The page size of the repeated tail in the 914's MXP log - see _load.
+REPEAT_PAGE = 65536
+
+
+def _load(path_or_data):
+    """The file's bytes with a repeated tail removed.
+
+    The 914's MXP log of 26 Oct 2026 is 134 MB, and 106 MB of it is one 64 KiB
+    block - the last three seconds of the session - written out 1,614 more
+    times, byte-identical, then a partial copy, then the closing metadata.
+    Every count over the whole file was inflated by it: the 1,619 "laps", the
+    stream timestamps that put 49,000 samples in the last minute, and logged
+    rates that looked 4.7x the declared ones. What a 64 KiB run of copies is -
+    a download artefact or the logger's own write path - is not established;
+    that it is not session data is, because every copy carries the same
+    timestamps.
+
+    So: if the bytes near the end repeat with a period of 64 KiB, find where
+    that periodic run starts and ends - a page at a time, then a byte at a
+    time, because the run need not start on a page boundary - keep one period
+    of it, and keep whatever follows it. A file without the run - every other
+    .xrk held - costs one 64 KiB compare and is untouched.
+
+    One imprecision, stated rather than hidden: if the bytes just before the
+    block happen to equal the block's own last bytes, the run is found to start
+    that many bytes early and that many bytes of the kept block are lost. On
+    the 914 log the boundary is clean.
+    """
+    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
+            else pathlib.Path(path_or_data).read_bytes())
+    P, n = REPEAT_PAGE, len(data)
+    x = n - 2 * P
+    if x < P or data[x:x + P] != data[x - P:x]:
+        return data
+    s = x - P                           # somewhere inside the periodic run
+    while s - P >= 0 and data[s - P:s] == data[s:s + P]:
+        s -= P
+    while s > 0 and data[s - 1] == data[s - 1 + P]:
+        s -= 1                          # the run's first byte
+    m = s + P
+    while m + P <= n and data[m:m + P] == data[m - P:m]:
+        m += P
+    while m < n and data[m] == data[m - P]:
+        m += 1                          # first byte after the run
+    return data[:s + P] + data[m:]
+
+
 def _u32(d, o):
     return struct.unpack_from("<I", d, o)[0]
 
@@ -690,7 +737,12 @@ def _channels(data, end):
         b = i + 12
         try:
             out.append({
-                "index": _u32(data, b),
+                # The index is the LOW u16 of +0. Read as u32 it was right on
+                # every file until the 914's MXP log, whose EPM08 channels
+                # carry other bytes in the high half (PO_FP read 0x6E01009E,
+                # index 158) - and its )(c records reference those channels
+                # by the low u16 alone.
+                "index": _u32(data, b) & 0xFFFF,
                 "short": _str(data, b + 24, 8),
                 "name": _str(data, b + 32, 32),
                 # No unit is stored in the channel block: +76 is numeric, not
@@ -789,7 +841,7 @@ def parse_log(path):
     Shaped like `motec_ld.parse_log` so a caller can treat the two the same.
     """
     path = pathlib.Path(path)
-    data = path.read_bytes()
+    data = _load(path)
     if data[:5] != b"<hCNF":
         raise ValueError(f"not an .xrk: {path.name} does not start with <hCNF")
 
@@ -819,7 +871,9 @@ def parse_log(path):
         pos = i + 5
 
     return {
-        "file": path.name, "size": len(data),
+        # The file's size on disk, not what _load kept: the catalog and a
+        # reader comparing two copies both mean the file.
+        "file": path.name, "size": path.stat().st_size,
         "date": meta.get("date", ""), "time": meta.get("time", ""),
         "label": " · ".join(v for v in (meta.get("driver"), meta.get("track"),
                                         meta.get("session")) if v),
@@ -887,14 +941,14 @@ def _walk_samples(path_or_data, log):
     format with three record shapes is two chances to disagree about which
     records exist.
     """
-    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
-            else pathlib.Path(path_or_data).read_bytes())
+    data = _load(path_or_data)
     width = {c["index"]: c["width"] for c in log["channels"]}
     dtype = {c["index"]: c["dtype"] for c in log["channels"]}
 
     pos = data.find(b"<CNF")
     pos = pos + 10 if pos >= 0 else log["header_end"]
     end = len(data)
+    c_ts = None             # the open )(c set's timestamp, for its continuations
     # Bounds are checked per record, not once for the widest: a trailing
     # 11-byte record is real and a `< end - 13` loop silently drops it.
     while pos < end - 2:
@@ -921,6 +975,34 @@ def _walk_samples(path_or_data, log):
             # on the one file that has these records; stream() is what reads
             # their contents.
             pos += 25
+        elif tag == b")(c":
+            # The compact record - see COMPACT_RECORD in formats/aim_xrk_map.json.
+            # tag + flag u8 + id u16 + 0x84 + length u8 + payload. Flag 0 opens
+            # a set with a u32 timestamp; flag 1 continues it. id bits 3-11 are
+            # the channel index. Only the 2- and 4-byte channels are decoded;
+            # an 8-byte (dtype 15) or 1-byte value is framed and skipped,
+            # because what those bytes hold is not established.
+            if pos + 8 > end:
+                break
+            flag, ref, ln = data[pos + 3], _u16(data, pos + 4), data[pos + 7]
+            if data[pos + 6] != 0x84 or pos + 8 + ln > end:
+                pos += 1
+                continue
+            body = data[pos + 8:pos + 8 + ln]
+            if flag == 0 and ln >= 4:
+                c_ts, body = _u32(body, 0), body[4:]
+            cid = (ref & 0xFFF) >> 3
+            w = width.get(cid)
+            if w == 2 and c_ts is not None and len(body) % 2 == 0:
+                fmt = "e" if dtype.get(cid) == DTYPE_FLOAT16 else "h"
+                # A batch (bit 12) holds consecutive samples whose spacing is
+                # not known, so each keeps the set's timestamp rather than an
+                # invented one.
+                for v in struct.unpack_from(f"<{len(body) // 2}{fmt}", body):
+                    yield cid, c_ts, [v]
+            elif w == 4 and flag == 0 and len(body) == 4:
+                yield cid, c_ts, [struct.unpack_from("<f", body)[0]]
+            pos += 8 + ln
         elif tag == b")(M":
             if pos + 11 > end:
                 break
@@ -981,32 +1063,14 @@ def measured_rates(path_or_data, log):
     reports a check as too slow to run when eight times the rate is sitting in
     the file, which is the same kind of wrong answer as claiming a check ran.
     """
-    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
-            else pathlib.Path(path_or_data).read_bytes())
-    width = {c["index"]: c["width"] for c in log["channels"]}
+    # The shared walk, so a record type taught to _walk_samples is counted
+    # here too. This kept its own copy of the walk until 27 Oct 2026, and the
+    # copy did not know )(c.
     first, last, n = {}, {}, {}
-    pos = data.find(b"<CNF")
-    pos = pos + 10 if pos >= 0 else log["header_end"]
-    end = len(data)
-    while pos < end - 2:
-        tag = data[pos:pos + 3]
-        if tag in (b")(S", b")(M"):
-            if pos + 11 > end:
-                break
-            cid, ts = _u16(data, pos + 7), _u32(data, pos + 3)
-            cnt = _u16(data, pos + 9) if tag == b")(M" else 1
-            if tag == b")(M" and not 0 < cnt <= 200:
-                pos += 1
-                continue
-            first.setdefault(cid, ts)
-            last[cid] = ts
-            n[cid] = n.get(cid, 0) + cnt
-            pos += (11 + cnt * 2 if tag == b")(M"
-                    else 11 if width.get(cid, 4) == 2 else 13)
-        elif tag == b")(G":
-            pos += 25
-        else:
-            pos += 1
+    for cid, ts, vals in _walk_samples(path_or_data, log):
+        first.setdefault(cid, ts)
+        last[cid] = ts
+        n[cid] = n.get(cid, 0) + len(vals)
     out = {}
     for cid, count in n.items():
         span = (last[cid] - first[cid]) / 1000.0
@@ -1034,8 +1098,7 @@ def group_table(path_or_data):
     for being between two things in the same file rather than between a file and
     a photograph. See STREAM_CHANNELS.
     """
-    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
-            else pathlib.Path(path_or_data).read_bytes())
+    data = _load(path_or_data)
     out, pos = {}, 0
     while True:
         i = data.find(b"<hGRP\x00", pos)
@@ -1075,8 +1138,7 @@ def stream(path_or_data, log=None):
     is returned rather than dropped so the next person with a second .xrk or a
     second screenshot can name it without re-doing the decode.
     """
-    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
-            else pathlib.Path(path_or_data).read_bytes())
+    data = _load(path_or_data)
     got = {}
     i = data.find(b")(G")
     while i >= 0:
@@ -1216,8 +1278,7 @@ def gps(path_or_data):
     `satellites`, and `raw` carrying every field including the four that are not
     named. Nothing is dropped because it is not understood.
     """
-    data = (path_or_data if isinstance(path_or_data, (bytes, bytearray))
-            else pathlib.Path(path_or_data).read_bytes())
+    data = _load(path_or_data)
     out, pos = [], 0
     while True:
         i = data.find(b"<hGPS\x00", pos)
@@ -1316,7 +1377,7 @@ if __name__ == "__main__":
         if k != "_offset":
             print(f"  {k}: {v}")
     print(f"  {len(log['channels'])} channels, {len(log['laps'])} laps")
-    data = pathlib.Path(sys.argv[1]).read_bytes()
+    data = _load(sys.argv[1])
     got = samples(data, log)
     for c in log["channels"]:
         n = len(got.get(c["index"], []))

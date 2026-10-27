@@ -13,6 +13,7 @@ reader gets wrong and neither announces itself:
 import datetime
 import math
 import pathlib
+import random
 import struct
 import sys
 import tempfile
@@ -599,6 +600,172 @@ class TestStream(unittest.TestCase):
         b = aim_xrk.samples(mixed, aim_xrk.parse_log(write(mixed, "b.xrk")))
         self.assertEqual(a[1], [7, 9])
         self.assertEqual(b[1], [7, 9])
+
+
+def c_record(flag, cid, payload, batch=False, last=True):
+    """One )(c compact record: tag + flag + id + 0x84 + length + payload."""
+    ref = (cid << 3) | (0x1000 if batch else 0) | (4 if last else 0)
+    return (b")(c" + bytes([flag]) + struct.pack("<H", ref) + b"\x84"
+            + bytes([len(payload)]) + payload)
+
+
+def with_dtype(data, index, dtype):
+    """Set one channel block's dtype (+20) - build_xrk writes 3 for every one."""
+    b = bytearray(data)
+    i = b.find(b"<hCHS")
+    while i >= 0:
+        if struct.unpack_from("<I", b, i + 12)[0] == index:
+            struct.pack_into("<I", b, i + 12 + 20, dtype)
+        i = b.find(b"<hCHS", i + 1)
+    return bytes(b)
+
+
+class TestCompact(unittest.TestCase):
+    """The )(c record - see COMPACT_RECORD in formats/aim_xrk_map.json."""
+
+    def build(self):
+        chans = [(1, "A", "A", "", 100, 2), (2, "Lmd", "Lambda", "", 100, 2),
+                 (3, "Tot", "Total", "", 100, 4), (4, "St", "Status", "", 100, 8)]
+        d = with_dtype(build_xrk(chans, samples=[(1, 7, 10)]), 2, aim_xrk.DTYPE_FLOAT16)
+        e = lambda *v: struct.pack(f"<{len(v)}e", *v)
+        d += c_record(0, 2, struct.pack("<I", 50) + e(0.65, 0.66), batch=True)
+        d += c_record(0, 3, struct.pack("<I", 60) + struct.pack("<f", 22.5))
+        # An 8-byte status split across a set: framed, not decoded.
+        d += c_record(0, 4, struct.pack("<I", 70) + b"\x01\x00\x53\x31", last=False)
+        d += c_record(1, 4, b"\x00" * 4)
+        # A batch continued by a flag-1 record keeps the set's timestamp.
+        d += c_record(0, 2, struct.pack("<I", 80) + e(0.70, 0.71), batch=True, last=False)
+        d += c_record(1, 2, e(0.72, 0.73), batch=True)
+        d += b")(S" + struct.pack("<I", 90) + struct.pack("<H", 1) + struct.pack("<h", 9)
+        return d
+
+    def test_values_are_typed_by_the_channel_block(self):
+        d = self.build()
+        log = aim_xrk.parse_log(write(d, "c.xrk"))
+        got = aim_xrk.samples(d, log)
+        self.assertEqual([round(v, 3) for v in got[2]],
+                         [0.65, 0.66, 0.70, 0.71, 0.72, 0.73])
+        self.assertEqual(got[3], [22.5])
+        self.assertEqual(got[4], [], "an 8-byte value is framed, never guessed at")
+
+    def test_continuations_share_the_set_timestamp(self):
+        d = self.build()
+        log = aim_xrk.parse_log(write(d, "c.xrk"))
+        self.assertEqual(aim_xrk.sample_times(d, log)[2], [50, 50, 80, 80, 80, 80])
+
+    def test_the_sample_walk_resumes_after_compact_records(self):
+        d = self.build()
+        log = aim_xrk.parse_log(write(d, "c.xrk"))
+        self.assertEqual(aim_xrk.samples(d, log)[1], [7, 9])
+
+    def test_measured_rates_count_compact_samples(self):
+        d = self.build()
+        log = aim_xrk.parse_log(write(d, "c.xrk"))
+        # six samples between 50 and 80 ms
+        self.assertEqual(aim_xrk.measured_rates(d, log)[2], 200.0)
+
+
+class TestRepeatedTail(unittest.TestCase):
+    """_load drops a run of byte-identical 64 KiB copies at the end of a file."""
+
+    def test_copies_are_dropped_and_what_follows_is_kept(self):
+        P = aim_xrk.REPEAT_PAGE
+        # Seeded random bytes: anything periodic in 64 KiB really is a run
+        # of copies, and the loader would be right to drop it.
+        rnd = random.Random(914)
+        session = bytes(rnd.randrange(256) for _ in range(153_600))
+        block = bytes(rnd.randrange(256) for _ in range(P))
+        trailer = b"<hRCR\x00\x00\x00\x00\x00>end\x00"
+        data = session + block + block * 4 + block[:1000] + trailer
+        self.assertEqual(aim_xrk._load(data), session + block + trailer)
+
+    def test_a_file_without_copies_is_untouched(self):
+        rnd = random.Random(46)
+        data = bytes(rnd.randrange(256) for _ in range(512_000))
+        self.assertIs(aim_xrk._load(data), data)
+
+
+# The 914's MXP log is the one file with )(c records, and the one with a
+# repeated tail. Logs are never committed, so these run only where it has been
+# put in the car's logs/ folder. The )(c checks are the three that confirmed
+# the layout, none with a fitted parameter.
+XRK_914 = sorted((ROOT / "cars/porsche-914/logs").glob("*.xrk"))
+
+
+@unittest.skipUnless(XRK_914, "no porsche-914 .xrk in cars/porsche-914/logs")
+class TestCompact914(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.log = aim_xrk.parse_log(XRK_914[0])
+        cls.data = aim_xrk._load(XRK_914[0])
+        cls.got = aim_xrk.samples(cls.data, cls.log)
+        cls.times = aim_xrk.sample_times(cls.data, cls.log)
+        cls.idx = {c["name"]: c["index"] for c in cls.log["channels"]}
+
+    def series(self, name):
+        i = self.idx[name]
+        return self.times[i], self.got[i]
+
+    def at(self, name, when):
+        """The last sample at or before each time. The EPM08's total reports
+        the PREVIOUS cycle's outputs: stamped 1-2 ms ahead of this cycle's,
+        it equals the sum of the last ones before it."""
+        t, v = self.series(name)
+        out, j = [], 0
+        for w in when:
+            while j + 1 < len(t) and t[j + 1] <= w:
+                j += 1
+            out.append(v[j])
+        return out
+
+    def test_the_repeated_tail_is_gone(self):
+        self.assertEqual(len(self.data), 28_511_612)
+        self.assertEqual([l["duration_ms"] for l in self.log["laps"]],
+                         [787905, 176414, 178270, 174993])
+        for name in ("PO_FPCurrent", "Oil_Pressure"):
+            t = self.times[self.idx[name]]
+            self.assertTrue(all(a <= b for a, b in zip(t, t[1:])), name)
+
+    def test_every_module_channel_has_samples(self):
+        for name in ("0Lambda", "Fuel_Pressure", "Oil_Pressure", "Tran_Temp",
+                     "PO_FPCurrent", "0E08_POTotCrntExp"):
+            self.assertGreater(len(self.got[self.idx[name]]), 100, name)
+
+    def test_the_epm08_total_is_the_sum_of_its_outputs(self):
+        t, total = self.series("0E08_POTotCrntExp")
+        parts = [self.at(n, t) for n in ("PO_FPCurrent", "PO_CoilsCurrent",
+                                         "PO_Trans_PumpCurrent", "PO_Trans_FanCurrent",
+                                         "PO_LCUCurrent", "PO_InjectorsCurrent")]
+        diff = sorted(abs(tv - sum(p[k] for p in parts)) for k, tv in enumerate(total))
+        self.assertLess(diff[len(diff) * 95 // 100], 0.01)
+
+    def test_afr_is_lambda_times_stoichiometric(self):
+        lam, afr = self.got[self.idx["0Lambda"]], self.got[self.idx["0AFR"]]
+        n = min(len(lam), len(afr))
+        bad = [k for k in range(n) if abs(afr[k] - lam[k] * 14.57) > 0.05]
+        self.assertLess(len(bad), n // 100)
+
+    def test_oil_pressure_follows_the_ecu_rpm_on_one_clock(self):
+        rpm = next(s for s in aim_xrk.stream(self.data, self.log)
+                   if self.log_name(s) == "RPM")
+        t, oil = self.series("Oil_Pressure")
+        r = []
+        j = 0
+        for w in t:
+            while j + 1 < len(rpm["times"]) and rpm["times"][j + 1] <= w:
+                j += 1
+            r.append(rpm["values"][j])
+        n = len(oil)
+        mo, mr = sum(oil) / n, sum(r) / n
+        cov = sum((a - mo) * (b - mr) for a, b in zip(oil, r))
+        sd = (sum((a - mo) ** 2 for a in oil) * sum((b - mr) ** 2 for b in r)) ** 0.5
+        self.assertGreater(cov / sd, 0.8)
+
+    def log_name(self, s):
+        gt = aim_xrk.group_table(self.data)
+        names = {c["index"]: c["name"] for c in self.log["channels"]}
+        idx = gt.get(s["group"], ())
+        return names.get(idx[s["slot"]]) if s["slot"] < len(idx) else None
 
 
 class TestDeclaredEcuPage(unittest.TestCase):
