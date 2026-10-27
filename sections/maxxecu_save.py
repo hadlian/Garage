@@ -150,7 +150,8 @@ def sections(path, d, device):
              f'with data is not a feature in use - MTune fills nitrous, '
              f'transmission and the like with defaults, and whether each is '
              f'enabled is a separate setting. Rows pair '
-             f'with the Y axis from its first cell - probable, see '
+             f'with the Y axis from its first cell - confirmed against the '
+             f'ECU\'s own logged lambda target and ignition angle, see '
              f'formats/maxxecu_map.json table_row_order.'))
     bad = [t["name"] for t in d["tables"] if not t["shape_ok"]]
     if bad:

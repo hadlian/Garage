@@ -57,8 +57,8 @@ check("VE axis sources are realtime channels",
       (maxxecu_save.channel_name(ve["axes"]["X"]["source"]),
        maxxecu_save.channel_name(ve["axes"]["Y"]["source"])),
       ("RPM", "Throttle position"))
-# Row order: the evidence formats/maxxecu_map.json table_row_order cites. If
-# rows were bottom-up these would all run the wrong way.
+# Row order, from shape: if rows were bottom-up these would all run the wrong
+# way. The proof against the ECU itself is in the real-log section below.
 ign = next(x for x in t["tables"] if x["name"] == "IgnAdv Table 1 data")
 lam = next(x for x in t["tables"] if x["name"] == "Lambda Table 1 data")
 mid = lambda row: sum(row[6:12]) / 6
@@ -152,6 +152,29 @@ if real:
     check("every real channel id is defined", all(c["defined"] for c in log["channels"]))
     check("real embedded tune is 1.153",
           maxxecu_log.embedded_tune(real[0])["firmware"], "1.153.18144")
+
+    # Row order, proven against the ECU: the tune the log carries, read the
+    # way the parser reads it, must reproduce the ECU's own lambda target.
+    # Reversed rows must not. The figures are in table_row_order's evidence.
+    import bisect
+    def at(ax, v):
+        if v <= ax[0]: return 0, 0, 0.0
+        if v >= ax[-1]: return len(ax) - 1, len(ax) - 1, 0.0
+        i = bisect.bisect_right(ax, v) - 1
+        return i, i + 1, (v - ax[i]) / (ax[i + 1] - ax[i])
+    def look(tb, rows, x, y):
+        i0, i1, fx = at(tb["axes"]["X"]["values"], x)
+        j0, j1, fy = at(tb["axes"]["Y"]["values"], y)
+        a = rows[j0][i0] * (1 - fx) + rows[j0][i1] * fx
+        b = rows[j1][i0] * (1 - fx) + rows[j1][i1] * fx
+        return a * (1 - fy) + b * fy
+    lt = next(x for x in maxxecu_log.embedded_tune(real[0])["tables"]
+              if x["name"] == "Lambda Table 1 data")
+    run = [k for k, r in enumerate(s["RPM"]) if r > 600]
+    exact = lambda rows: sum(abs(look(lt, rows, s["RPM"][k], s["Throttle position"][k])
+                                 - s["Lambda target"][k]) < 0.0015 for k in run) / len(run)
+    check("rows as read reproduce the logged lambda target", exact(lt["rows"]) > 0.75)
+    check("reversed rows do not", exact(lt["rows"][::-1]) < 0.10)
 else:
     print("  (no porsche-914 log present - real-log checks skipped; logs are not committed)")
 

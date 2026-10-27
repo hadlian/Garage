@@ -11,7 +11,7 @@
     "v13), the tune embedded in its one log (firmware 1.153), MTune's shipped",
     "default.MaxxECU-save (1.161), and that one log."
   ],
-  "status_meaning": "confirmed = verified across every observed file, or by MTune; probable = the reading is solid, the meaning inferred from the car's own values; candidate = observed, not attributed",
+  "status_meaning": "confirmed = verified across every observed file, by MTune, or against the ECU's own logged output; probable = the reading is solid, the meaning inferred from the car's own values; candidate = observed, not attributed",
   "fields": {
     "encoding": {
       "status": "confirmed",
@@ -26,9 +26,9 @@
       "evidence": "DynamicTableData holds YSize lines of XSize comma-separated values. Holds on all 279 tables of the 2024 tune, all 271 of the 2023 tune, and all 350 of MTune's default."
     },
     "table_row_order": {
-      "status": "probable",
-      "evidence": "Row i pairs with Y-axis cell i. On the 2024 tune, with Y = Throttle position 0..100: VE Table 1 rises from 28.3 to ~76, IgnAdv Table 1 falls from 29 to ~25, Lambda Table 1 richens from 0.92-0.95 to 0.87 - each the right direction only if row 0 is closed throttle.",
-      "open_question": "Not yet checked against MTune's own table view. One screenshot of VE Table 1 settles it."
+      "status": "confirmed",
+      "evidence": "Row i pairs with Y-axis cell i - row 0 is the FIRST Y cell. Proven against the ECU's own output: the 2025-04-27 log carries the tune it was running, and looking each logged RPM/throttle sample up in that tune's Lambda Table 1 reproduces the logged \"Lambda target\" exactly (within 0.0015) on 17,276 of 21,302 samples above 600 rpm read this way, against 721 with the rows reversed. IgnAdv Table 1 against the logged \"Ignition angle\": median error 0.08 deg read this way, 2.59 reversed (the rest is ignition correction). parsers/test_maxxecu.py repeats the check whenever the log is present.",
+      "corrected": "Was probable (27 Oct 2026), argued from shape alone: on the 2024 tune VE rises, ignition falls and lambda richens as the throttle rows climb, each the right direction only if row 0 is closed throttle. The log check replaced the screenshot that was going to settle it."
     },
     "axis_source": {
       "status": "confirmed",

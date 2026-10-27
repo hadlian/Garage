@@ -18,11 +18,10 @@ A list setting is comma-separated; a table's data is one comma-separated row
 per LINE, which is why a naive split on commas comes up Y-1 cells short.
 
 Row i of a table pairs with Y-axis cell i, and column j with X cell j. The
-order is read straight off the file; that row 0 is the FIRST Y cell rather than
-the last is supported by the car's own tables (ignition advance falls and VE
-rises as the TPS rows climb, see test_maxxecu.py) but has not been checked
-against MTune's table view, so it is recorded in formats/maxxecu_map.json as
-probable rather than confirmed.
+order is read straight off the file, and that row 0 is the FIRST Y cell rather
+than the last is confirmed against the ECU itself: a log's embedded tune, read
+this way, reproduces the logged lambda target sample for sample (see
+formats/maxxecu_map.json table_row_order and test_maxxecu.py).
 
 AxisDataSource is a realtime channel index - the same id space the logs carry
 in their column headers ("RPM [61]") and ecuRealtimeDataDefinitions.xml
