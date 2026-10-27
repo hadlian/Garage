@@ -183,16 +183,30 @@ def pinout_block(dev, car_dir):
     Which document is the right one is decided by the FILE, not by resemblance.
     The MXG 1.2's sheet, the MXS's, and the previous-generation MXG's all
     disagree in detail, and the configuration names its own device.
+
+    "pinout" may be a list: a dash's expansion modules have connectors of their
+    own (the 914's EPM08), and they belong under the device that configures
+    them. A file's "caveat" is shown as a warning - for when the sheet's model
+    is not one the car's files name, which is a reason to doubt every row.
     """
-    name = dev.get("pinout")
-    if not name:
-        return []
+    names = dev.get("pinout") or []
+    if isinstance(names, str):
+        names = [names]
+    out = []
+    for name in names:
+        out += _pinout(car_dir, name)
+    return out
+
+
+def _pinout(car_dir, name):
     f = car_dir / name
     if not f.exists():
         raise SystemExit(f"car.json names a pinout that does not exist: {name}")
     d = json.loads(f.read_text(encoding="utf-8"))
     out = [f'<h3>Connector pinout — {esc(d["device"])}</h3>',
            f'<p class="meta">{esc(d["source"])}</p>']
+    if d.get("caveat"):
+        out.append(f'<div class="note w">{esc(d["caveat"])}</div>')
     for con in d["connectors"]:
         rows = []
         for pin in con["pins"]:

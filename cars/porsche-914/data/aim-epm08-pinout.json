@@ -1,0 +1,204 @@
+{
+ "device": "AiM EPM08",
+ "source": "AiM EPM08 technical sheet, Ver. 1.13, page 3/3 (aim_epm08_tech_sheet.pdf, supplied 27 Oct 2026)",
+ "provenance": "documented/confirmed",
+ "provenance_note": [
+  "Pin numbers, functions and ratings are transcribed from AiM's EPM08 sheet.",
+  "The configuration names this expansion 'EPM08' (serial 3800108), the model",
+  "the sheet is for. The `assigned` field comes from the configuration's",
+  "channel and output names.",
+  "Ratings, from the sheet: Power out 1 (pins 1 and 13) up to 25 A; Power out 8",
+  "(pins 12 and 23) up to 20 A with an internal series diode; the other six up",
+  "to 15 A. 100 A total."
+ ],
+ "channel_mapping": {
+  "rule": "PO N in the configuration is Power out N on the connector, and Ch0N is Channel Input N.",
+  "status": "probable",
+  "why": "Outputs by name: the configuration's PO1-PO8 against the sheet's Power out 1-8. Inputs by the configuration's physical index: Ch01-Ch06 are 0-5. Neither file states the correspondence outright.",
+  "settles": "The EPM08's own output LEDs: switch one output from RaceStudio and see which LED lights. Or the same unplug test as the dash's inputs."
+ },
+ "connectors": [
+  {
+   "id": "A35",
+   "title": "35-pin AMP — male, panel",
+   "sub": "power outputs, inputs, AiM CAN, IGN",
+   "pins": [
+    {
+     "pin": 1,
+     "function": "Power out 1",
+     "assigned": "PO1 — PO_FP (fuel pump)",
+     "note": "25 A; out 1 is on pins 1 and 13"
+    },
+    {
+     "pin": 2,
+     "function": "Power out 2",
+     "assigned": "PO2 — PO_Coils"
+    },
+    {
+     "pin": 3,
+     "function": "CAN AiM High",
+     "assigned": "to the MXP's expansion bus"
+    },
+    {
+     "pin": 4,
+     "function": "Power out 3",
+     "assigned": "PO3 — PO_Trans_Pump"
+    },
+    {
+     "pin": 5,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 6,
+     "function": "Power out 4",
+     "assigned": "PO4 — PO_Trans_Fan"
+    },
+    {
+     "pin": 7,
+     "function": "Power out 5",
+     "assigned": "PO5 — PO_LCU"
+    },
+    {
+     "pin": 8,
+     "function": "Channel Input 1",
+     "assigned": "Ch01 — FP_Trigger"
+    },
+    {
+     "pin": 9,
+     "function": "Power out 6",
+     "assigned": "PO6 — PO_Wiper1",
+     "note": "named in the configuration; not in the 26 Oct log"
+    },
+    {
+     "pin": 10,
+     "function": "Channel Input 2"
+    },
+    {
+     "pin": 11,
+     "function": "Power out 7",
+     "assigned": "PO7 — PO_Wiper2",
+     "note": "named in the configuration; not in the 26 Oct log"
+    },
+    {
+     "pin": 12,
+     "function": "Power out 8",
+     "assigned": "PO8 — PO_Injectors",
+     "note": "20 A with internal series diode; out 8 is on pins 12 and 23"
+    },
+    {
+     "pin": 13,
+     "function": "Power out 1",
+     "assigned": "PO1 — PO_FP (fuel pump)",
+     "note": "25 A; second pin for out 1"
+    },
+    {
+     "pin": 14,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 15,
+     "function": "CAN AiM Low",
+     "assigned": "to the MXP's expansion bus"
+    },
+    {
+     "pin": 16,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 17,
+     "function": "GND"
+    },
+    {
+     "pin": 18,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 19,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 20,
+     "function": "Channel Input 3"
+    },
+    {
+     "pin": 21,
+     "function": "Channel Input 4"
+    },
+    {
+     "pin": 22,
+     "function": "+5VRef"
+    },
+    {
+     "pin": 23,
+     "function": "Power out 8",
+     "assigned": "PO8 — PO_Injectors",
+     "note": "20 A with internal series diode; second pin for out 8"
+    },
+    {
+     "pin": 24,
+     "function": "LIN"
+    },
+    {
+     "pin": 25,
+     "function": "IGN",
+     "note": "the configuration's SafeIgnition channel carries physical index 25, the same number as this pin - suggestive, not established"
+    },
+    {
+     "pin": 26,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 27,
+     "function": "GND"
+    },
+    {
+     "pin": 28,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 29,
+     "function": "RESERVED"
+    },
+    {
+     "pin": 30,
+     "function": "Channel Input 5"
+    },
+    {
+     "pin": 31,
+     "function": "+5VRef"
+    },
+    {
+     "pin": 32,
+     "function": "+VB out"
+    },
+    {
+     "pin": 33,
+     "function": "Channel Input 6"
+    },
+    {
+     "pin": 34,
+     "function": "GND"
+    },
+    {
+     "pin": 35,
+     "function": "GND"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "Amphenol Surlok — male, panel, 120 A",
+   "sub": "battery feed",
+   "pins": [
+    {
+     "pin": 1,
+     "function": "9-15 Vdc from battery"
+    }
+   ]
+  }
+ ],
+ "not_wired_here": [
+  "Channel Inputs 2-6 - left with default names in the configuration and not in the 26 Oct log.",
+  "LIN - nothing in the configuration uses it."
+ ]
+}

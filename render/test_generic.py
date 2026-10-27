@@ -167,6 +167,21 @@ with tempfile.TemporaryDirectory() as td:
     check("...and what this car has on it", "Ch01 — Oil_Pressure" in html)
     check("...colouring the mapping's confidence", 'class="st-probable"' in html)
     check("a device with no pinout renders none", generic.pinout_block({}, fake), [])
+    # An expansion module's connector sits under the device that configures it,
+    # so "pinout" may name several files; a caveat renders as a warning.
+    (fake / "data" / "mod.json").write_text(json.dumps({
+        "device": "Test Module 8", "source": "Module sheet Ver. 1.0",
+        "caveat": "Model not named by the configuration.",
+        "connectors": [{"id": "M2", "title": "2-pin",
+                        "pins": [{"pin": 1, "function": "Power out 1"},
+                                 {"pin": 2, "function": "GND"}]}]}), encoding="utf-8")
+    both = "".join(generic.pinout_block(
+        {"pinout": ["data/pins.json", "data/mod.json"]}, fake))
+    check("a list renders every file, in order",
+          both.index("Test Dash 1.2") < both.index("Test Module 8"))
+    check("...and a caveat is a warning, under the sheet it qualifies",
+          '<p class="meta">Module sheet Ver. 1.0</p><div class="note w">'
+          'Model not named by the configuration.</div>' in both)
     try:
         generic.pinout_block({"pinout": "data/nope.json"}, fake)
         raise AssertionError("a named pinout that does not exist must fail loudly")
