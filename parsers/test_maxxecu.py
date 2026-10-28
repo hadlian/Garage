@@ -114,14 +114,21 @@ check("firing order shown as cylinders", items["Firing order (cylinders)"], "1, 
 check("an option named where a screen showed it", items["Engine Type"], "0 (Piston 4-stroke)")
 check("an option no screen has shown stays a number", items["Fuel Inj Type"], "0")
 rows = {r[0]: r for r in secs[0]["rows"]}
-check("A2 carries IGN 1's value", rows["A2"][3], "51")
+check("A2 carries IGN 1's value", rows["A2"][3].split()[0], "51")
 check("AUX 9 = 91 is the lambda heater on D1, not a stray",
       rows["D1"][2:5], ["GPO PinFunc AUX 9", "91 (Lambda sensor 1 heater)", "MTune screen"])
 check("the fuel pump relay is named where the screen named it",
       rows["A1"][3], "101 (Fuel pump relay)")
 check("no output is left set on no pin",
       not any("on no" in s.get("text", "") for s in secs))
-check("an IGN value is not given an AUX label", rows["A2"][3], "51")
+# MTune's INJ/IGN Output Functions screen: outputs in firing order, function
+# 60 + c is cylinder c's injector and 50 + c its coil.
+check("IGN out 1 is cylinder 1's coil", rows["A2"][3], "51 (Ignition output cylinder 1)")
+inj = {r[2]: r[3] for r in rows.values() if r[2].startswith("GPO PinFunc INJ ")}
+check("INJ out 2 fires cylinder 6", inj["GPO PinFunc INJ 2"], "66 (Primary injector 6)")
+check("the six injector outputs follow the firing order",
+      [inj[f"GPO PinFunc INJ {i}"].split()[-1].rstrip(")") for i in range(1, 7)],
+      ["1", "6", "2", "4", "3", "5"])
 
 # --------------------------------------------------------------------- logs
 HEAD = "RPM [61]\tCoolant temp [18]\tLog Timestamp [498]\tNot a channel\t"

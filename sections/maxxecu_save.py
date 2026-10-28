@@ -27,6 +27,9 @@ JOINS = [
 _MAP = pathlib.Path(__file__).resolve().parents[1] / "formats" / "maxxecu_map.json"
 _FIELDS = json.loads(_MAP.read_text(encoding="utf-8"))["fields"]
 AUX_LABELS = _FIELDS["aux_function_labels"]["labels"]
+#: INJ and IGN have function lists of their own (0 is the plain output there,
+#: where AUX 10 is Disabled), so each family is looked up in its own.
+FUNC_LABELS = {"AUX": AUX_LABELS, **_FIELDS["inj_ign_function_labels"]["labels"]}
 OPTION_LABELS = _FIELDS["option_labels_seen"]["labels"]
 
 
@@ -38,7 +41,8 @@ def _option(setting, val):
 def _value(setting, val):
     if val == "":
         return ""
-    label = AUX_LABELS.get(str(val)) if setting.startswith("GPO PinFunc AUX") else None
+    fam = setting.split()[2] if setting.startswith("GPO PinFunc ") else None
+    label = FUNC_LABELS.get(fam, {}).get(str(val))
     return f"{val} ({label})" if label else str(val)
 
 
@@ -91,12 +95,10 @@ def _connectors(d, path, device):
         f'Pin functions are MTune\'s own GEN1 pinout page, transcribed into '
         f'{name}. That this ECU is GEN1 is '
         f'{p["applies_to"]["status"]}: {p["applies_to"]["evidence"]} '
-        f'Values are function numbers; an AUX value is named where MTune\'s Output '
-        f'Config screen has shown its name, and the rest stay numbers. '
-        f'On this car the INJ and IGN numbers follow the Engine Fireorder '
-        f'setting (INJ 1-6 = 61, 66, 62, 64, 63, 65 against firing order '
-        f'1, 6, 2, 4, 3, 5), which reads as "function 60+c drives cylinder c" - '
-        f'an inference, not confirmed. Analogue inputs, CAN, sensor supplies and '
+        f'Values are function numbers, named where MTune\'s Output Config screen '
+        f'has shown the name. The injector and ignition outputs are assigned in '
+        f'firing order (1, 6, 2, 4, 3, 5): INJ out 2 is cylinder 6\'s injector, '
+        f'IGN out 2 its coil - confirmed against that screen. Analogue inputs, CAN, sensor supplies and '
         f'grounds have no per-pin function setting and show none.'))
     # An output given a function that no pin on this hardware carries. Either
     # it drives nothing, or a join above is wrong - worth seeing either way.

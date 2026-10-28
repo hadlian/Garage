@@ -49,6 +49,31 @@
       },
       "evidence": "Read off MTune's Output Config screen against the same tune's GPO PinFunc AUX values - see gpo_aux_join. Three values, each seen once on that screen. They apply to the AUX output-function list only: whether INJ and IGN functions share the numbering is not established."
     },
+    "inj_ign_function_labels": {
+      "status": "confirmed",
+      "labels": {
+        "INJ": {
+          "0": "Injector output",
+          "61": "Primary injector 1",
+          "62": "Primary injector 2",
+          "63": "Primary injector 3",
+          "64": "Primary injector 4",
+          "65": "Primary injector 5",
+          "66": "Primary injector 6"
+        },
+        "IGN": {
+          "0": "Ignition output",
+          "51": "Ignition output cylinder 1",
+          "52": "Ignition output cylinder 2",
+          "53": "Ignition output cylinder 3",
+          "54": "Ignition output cylinder 4",
+          "55": "Ignition output cylinder 5",
+          "56": "Ignition output cylinder 6"
+        }
+      },
+      "evidence": "MTune's Output Config screen, INJ and IGN Output Functions, with the 914's 1.153 tune loaded (screenshot 27 Oct 2026), row for row against GPO PinFunc INJ/IGN 1-8: INJ out 1-6 = 61, 66, 62, 64, 63, 65 shown as Primary injector 1, 6, 2, 4, 3, 5; IGN out 1-6 = 51, 56, 52, 54, 53, 55 shown as Ignition output cylinder 1, 6, 2, 4, 3, 5; outputs 7 and 8 = 0 shown as Injector output and Ignition output. So an INJ function is 60 + the cylinder it fires and an IGN function 50 + the cylinder. The INJ and IGN lists are their own: AUX 10 is Disabled where INJ and IGN 0 are the plain output.",
+      "corrected": "Was an inference on the car's page: that the INJ numbers following the firing order read as 'function 60+c drives cylinder c'."
+    },
     "option_labels": {
       "status": "candidate",
       "evidence": "Option settings (Engine Type, sensor Predef, output functions) are stored as numbers. No definitions file MTune ships carries their labels - the settings file gives type and range only - so the reader reports numbers and names none.",
