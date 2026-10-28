@@ -103,11 +103,34 @@ def parse_log(path):
                       "group": d.get("group", ""), "lookup": d.get("lookup", ""),
                       "defined": bool(d), "freq": round(1 / rate, 3) if rate else 0,
                       "n": len(rows)})
+    _user_can_units(path, chans)
     return {"file": path.name, "size": path.stat().st_size,
             "date": date, "time": time_s, "label": "",
             "member": log_name, "rate_s": rate, "rows": len(rows),
             "duration_s": round(len(rows) * rate, 2) if rate else None,
             "embedded_tune": tune or "", "channels": chans}
+
+
+_USER_CAN = re.compile(r"User CAN(\d+) \(")
+
+
+def _user_can_units(path, chans):
+    """Fill the user CAN inputs' units from the tune the log carries.
+
+    MTune's definitions give these channels the unit "{y}", a placeholder for
+    whatever the tune's author typed in that CAN input's Unit field
+    (CANInVal n TextUnit). The embedded tune is the one the ECU ran, so its
+    text is the right one. Kept as typed - the 914's reads "kpa", "Lambd"
+    (MTune's field is five characters) and "MPH" - and empty where the field
+    is empty, never a guess."""
+    if not any(c["unit"] == "{y}" for c in chans):
+        return
+    tune = embedded_tune(path)
+    settings = tune["settings"] if tune else {}
+    for c in chans:
+        m = _USER_CAN.match(c["name"])
+        if c["unit"] == "{y}" and m:
+            c["unit"] = str(settings.get(f"CANInVal {m.group(1)} TextUnit") or "")
 
 
 def series(path):

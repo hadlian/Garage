@@ -49,6 +49,10 @@ check("declared utf-16 but single-byte: the bytes are not utf-16",
 check("scalar setting", t["settings"]["Engine Cylcount"], 6)
 check("engineering units already applied", t["settings"]["TPS Voltage Closed"], 1.924)
 check("list setting", len(t["settings"]["IATSensor Input Voltage"]), 18)
+# A "table" setting is rows of numbers, one per line - it came back as raw text.
+trim = t["settings"]["Trim Fuel Table data"]
+check("table setting is 6 rows of 6", [len(r) for r in trim], [6] * 6)
+check("table setting values are numbers", trim[3][:2], [-4.87, -4.42])
 check("every table holds YSize rows of XSize", all(x["shape_ok"] for x in t["tables"]))
 
 ve = next(x for x in t["tables"] if x["name"] == "VE Table 1 data")
@@ -173,6 +177,11 @@ if real:
     check("real log rows", log["rows"], 21566)
     check("every real cell numeric", all(v is not None for c in s.values() for v in c))
     check("every real channel id is defined", all(c["defined"] for c in log["channels"]))
+    check("user CAN units come from the tune the log carries, as typed",
+          {c["name"]: c["unit"] for c in log["channels"] if c["name"].startswith("User CAN")},
+          {"User CAN1 (Fuel Pressure)": "kpa", "User CAN2 (Left Lambda)": "Lambd",
+           "User CAN3 (Speed)": "MPH", "User CAN4 (Lap Number)": ""})
+    check("no placeholder unit is left", any(c["unit"] == "{y}" for c in log["channels"]), False)
     check("real embedded tune is 1.153",
           maxxecu_log.embedded_tune(real[0])["firmware"], "1.153.18144")
 

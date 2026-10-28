@@ -81,11 +81,19 @@ def decode(raw):
 
 
 def _value(text, kind):
-    """A setting's text as a number, a list of numbers, or the string itself.
-    Strings are kept whole: a name may contain a comma."""
+    """A setting's text as a number, a list of numbers, a table (rows of
+    numbers), or the string itself. Strings are kept whole: a name may contain
+    a comma. A "table" setting is one row per line, like a DynamicTable's data
+    - the 914's Trim Fuel Table is 6 x 6 - and came back as raw text until
+    28 Oct 2026."""
     text = (text or "").strip()
     if kind == "string":
         return text
+    if kind == "table":
+        try:
+            return [_nums(line) for line in text.splitlines() if line.strip()]
+        except ValueError:
+            return text
     parts = text.split(",")
     try:
         nums = [float(p) for p in parts]
