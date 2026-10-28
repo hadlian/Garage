@@ -17,13 +17,20 @@
       "connectors": "data/maxxecu-gen1-race-pinout.json"
     },
     "dash": {
-      "device": "AiM MXP",
+      "device": "AiM MXP 1.2",
       "format": "aim_zconf",
       "file": "MXP Chiquita 2026-9.zconf2",
       "reflects": "as-exported",
       "origin": "parsed",
-      "pinout": ["data/aim-mxp-1.3-pinout.json", "data/aim-epm08-pinout.json"]
+      "pinout": ["data/aim-mxp-pinout.json", "data/aim-epm08-pinout.json"]
     }
+  },
+  "engine": {
+    "stated": "A flat-six Porsche 911 engine from a 911 SC, 3.0 litres. Trigger off the flywheel.",
+    "by": "the owner, 28 Oct 2026",
+    "provenance": "stated",
+    "agrees_with": "Every tune held: Engine Cylcount 6, Engine Volume 3000 cc, firing order 1, 6, 2, 4, 3, 5 (the flat-six order), and a 60-2 missing-tooth trigger wheel with a once-per-cam-revolution home signal before TDC cylinder 1.",
+    "also_stated": "The ECU is a GEN1 MaxxECU RACE, as MTune's ECU Type list and the ECU's own embedded tune already showed; GP Out 9 is the lambda heater, as the Output Config screen showed. The dash is an MXP 1.2, wired exactly as the MXP 1.3 - see data/aim-mxp-pinout.json."
   },
   "log_markers": {
     "about": "Channel names that identify a log as this car's, read off the MXP's configuration: each is a channel this car's dash logs under a name its owner chose - an expansion-module input, or an EPM08 output - and each was checked to appear in the cataloged .xrk of 26 Oct 2026. They identify the dash's logs only; the MaxxECU's logs share no car-specific name with them.",
@@ -36,5 +43,5 @@
       "FR_Shock"
     ]
   },
-  "not_established": "No device here records whether its file matches what is on the hardware; reflects is 'as-exported' because that is all an export supports. CONVENTIONS.md asks the commit message to carry the flashing date, and the tag name to carry the car. Neither tracked tune is known to be on the ECU now, and one is known not to have been: the log of 27 Apr 2025 carries the tune that was running as it recorded, and that tune is firmware 1.153, last edited 2025-04-27 16:26:55 - newer than both files here (1.149, edited 2024-05-14; 1.147, 2023-04-26). parsers/maxxecu_log.embedded_tune() reads it. Nothing about the engine is established beyond what the tune states as settings."
+  "not_established": "No device here records whether its file matches what is on the hardware; reflects is 'as-exported' because that is all an export supports. CONVENTIONS.md asks the commit message to carry the flashing date, and the tag name to carry the car. Neither tracked tune is known to be on the ECU now, and one is known not to have been: the log of 27 Apr 2025 carries the tune that was running as it recorded, and that tune is firmware 1.153, last edited 2025-04-27 16:26:55 - newer than both files here (1.149, edited 2024-05-14; 1.147, 2023-04-26). parsers/maxxecu_log.embedded_tune() reads it. The engine is the owner's statement (see engine), not a file's; nothing about it beyond that and the tune's settings is established."
 }

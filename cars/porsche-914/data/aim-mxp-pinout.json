@@ -1,16 +1,16 @@
 {
- "device": "AiM MXP 1.3",
- "source": "AiM MXP 1.3 technical sheet, Ver. 1.02, page 3/3 (aim_mxp_1.3_tech_sheet.pdf, supplied 27 Oct 2026)",
- "provenance": "documented/probable",
+ "device": "AiM MXP 1.2",
+ "source": "AiM MXP 1.3 technical sheet, Ver. 1.02, page 3/3 (aim_mxp_1.3_tech_sheet.pdf, supplied 27 Oct 2026). The dash is an MXP 1.2, which its owner states is wired exactly as the 1.3.",
+ "provenance": "documented/stated",
  "provenance_note": [
   "Pin numbers and pin FUNCTIONS are transcribed from AiM's technical sheet for",
-  "the MXP 1.3. What is car-specific is the `assigned` field, which comes from",
-  "source/MXP Chiquita 2026-9.zconf2 and the 26 Oct 2026 dash log.",
-  "The functions are probable rather than confirmed for one reason: the",
-  "configuration names its device only 'MXP' (Type MXP, TypeCode 11), and the",
-  "log does not name a version either. The sheet is the 1.3's. See caveat."
+  "the MXP 1.3. The dash on this car is an MXP 1.2: its owner states that (28 Oct",
+  "2026), and that the two are wired exactly the same, which is what lets the 1.3",
+  "sheet stand for it. The configuration names the device only 'MXP' (Type MXP,",
+  "TypeCode 11) and the logs name no version, so the model is the owner's word,",
+  "not a file's. What is car-specific is the `assigned` field, which comes from",
+  "source/MXP Chiquita 2026-9.zconf2 and the 26 Oct 2026 dash log."
  ],
- "caveat": "This is the MXP 1.3's sheet, and nothing in this car's files says the dash is a 1.3: the configuration names it only \"MXP\". If it is an earlier MXP, its pinout may differ. The label on the dash, or RaceStudio's device information, settles it.",
  "channel_mapping": {
   "rule": "Ch0N in the configuration is Analog Input N on the connector, and SpdN is Speed N.",
   "status": "probable",
