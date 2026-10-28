@@ -126,7 +126,7 @@ standing in for the dash's own (see below):
 | Oil_Tank_Hot / Warm / Cold | no | oil tank 66.6–88.9 °C |
 | Trans_Hot / Warm | no | transmission never above 66.1 °C |
 | Oil_Filter_* | no — but see the sensor below | filter 20.8–29.2 °C all session |
-| EPM_Error | not evaluated | the EPM08's status channels are framed but not decoded |
+| EPM_Error | no, probably | its own source, SV_Error, is not logged; every output's status read "ok" all session |
 
 The battery result reads as the charging system not keeping up at idle with
 the fans and pumps running - the EPM08's outputs drew 10.5–36.4 A over the
@@ -167,6 +167,25 @@ These are readings, not faults found on the car:
   behind it, or a dead sensor.
 - **Track_Temp reads −24.5 to −3.3 °C** (median −9.4) on a day the intake air
   was 27–35 °C.
+
+## What the EPM08's outputs did
+
+The power module logs each output's state, its current and a health status.
+All six read **"ok"** for the whole session: no output tripped or faulted.
+
+| Output | State through the session | Current |
+|---|---|---|
+| Fuel pump | ON throughout | 9.0–13.3 A |
+| Coils, LCU, injectors | ON throughout | up to 7.1, 3.2 and 9.8 A |
+| Trans pump | switched 17 times: ON above about 1,500 rpm, OFF at idle | up to 6.0 A |
+| Trans fan | OFF until 975 s, then ON | 0.00 A while OFF, about 3.75 A ON |
+
+Both switching outputs did what their triggers say. The trans pump's is rpm
+above 1,500 (with a 2 s off-delay) or GPS speed above 6.4 km/h; it read ON at a
+median 4,400 rpm and OFF at idle. The trans fan's includes the transmission
+above 60 °C; it switched on with the transmission at 60.1 °C. The statuses are
+recorded about every 2 seconds, so around a switch the state and the current
+can disagree for a moment.
 
 ## What switches the EPM08's outputs
 

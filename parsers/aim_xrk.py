@@ -934,15 +934,17 @@ def sample_times(path_or_data, log):
     return out
 
 
-def _walk_samples(path_or_data, log):
+def _walk_samples(path_or_data, log, labels=None):
     """(channel index, record timestamp ms, [values]) per record, in file order.
 
     One walker for samples() and sample_times(). Kept private because what a
     caller wants is one or the other, and kept single because two walkers over a
     format with three record shapes is two chances to disagree about which
-    records exist.
+    records exist. `labels`, if given, collects each state channel's
+    {state: text} as the walk meets them - see states().
     """
     data = _load(path_or_data)
+    open_state = {}         # an 8-byte )(c value's first half, by channel
     width = {c["index"]: c["width"] for c in log["channels"]}
     dtype = {c["index"]: c["dtype"] for c in log["channels"]}
 
@@ -980,9 +982,12 @@ def _walk_samples(path_or_data, log):
             # The compact record - see COMPACT_RECORD in formats/aim_xrk_map.json.
             # tag + flag u8 + id u16 + 0x84 + length u8 + payload. Flag 0 opens
             # a set with a u32 timestamp; flag 1 continues it. id bits 3-11 are
-            # the channel index. Only the 2- and 4-byte channels are decoded;
-            # an 8-byte (dtype 15) or 1-byte value is framed and skipped,
-            # because what those bytes hold is not established.
+            # the channel index. A 2-byte value reads by dtype, a 4-byte one as
+            # float32, and an 8-byte one (dtype 15) is a STATE - u16 state
+            # number then its label, ASCII, zero-padded ("ON", "OFF", "ok",
+            # "S1") - split 4 + 4 across a set and its continuation; the number
+            # is the sample. A 1-byte value is framed and skipped: what it
+            # holds is not established.
             if pos + 8 > end:
                 break
             flag, ref, ln = data[pos + 3], _u16(data, pos + 4), data[pos + 7]
@@ -1003,6 +1008,16 @@ def _walk_samples(path_or_data, log):
                     yield cid, c_ts, [v]
             elif w == 4 and flag == 0 and len(body) == 4:
                 yield cid, c_ts, [struct.unpack_from("<f", body)[0]]
+            elif w == 8 and flag == 0 and len(body) == 4:
+                open_state[cid] = (c_ts, body)
+            elif w == 8 and flag == 1 and cid in open_state and len(body) == 4:
+                ts, first = open_state.pop(cid)
+                raw = first + body
+                state = _u16(raw, 0)
+                if labels is not None:
+                    text = raw[2:].split(b"\x00")[0].decode("ascii", "replace")
+                    labels.setdefault(cid, {})[state] = text
+                yield cid, ts, [state]
             pos += 8 + ln
         elif tag == b")(M":
             if pos + 11 > end:
@@ -1021,6 +1036,20 @@ def _walk_samples(path_or_data, log):
                 pos += 1
         else:
             pos += 1
+
+
+def states(path_or_data, log):
+    """{channel index: {state number: label}} for every state channel (dtype 15).
+
+    samples() gives such a channel's state NUMBER per sample; this says what
+    each number is called, as the logger wrote it: the EPM08's outputs carry
+    0 "OFF" / 1 "ON", their statuses 0 "ok", its trigger input 1 "S1" - the
+    very word the configuration's trigger formulas compare against.
+    """
+    labels = {}
+    for _ in _walk_samples(path_or_data, log, labels):
+        pass
+    return labels
 
 
 def measured_rates(path_or_data, log):

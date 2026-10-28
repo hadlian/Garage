@@ -669,7 +669,7 @@ class TestCompact(unittest.TestCase):
         e = lambda *v: struct.pack(f"<{len(v)}e", *v)
         d += c_record(0, 2, struct.pack("<I", 50) + e(0.65, 0.66), batch=True)
         d += c_record(0, 3, struct.pack("<I", 60) + struct.pack("<f", 22.5))
-        # An 8-byte status split across a set: framed, not decoded.
+        # An 8-byte state split across a set: u16 state + its label.
         d += c_record(0, 4, struct.pack("<I", 70) + b"\x01\x00\x53\x31", last=False)
         d += c_record(1, 4, b"\x00" * 4)
         # A batch continued by a flag-1 record keeps the set's timestamp.
@@ -685,7 +685,13 @@ class TestCompact(unittest.TestCase):
         self.assertEqual([round(v, 3) for v in got[2]],
                          [0.65, 0.66, 0.70, 0.71, 0.72, 0.73])
         self.assertEqual(got[3], [22.5])
-        self.assertEqual(got[4], [], "an 8-byte value is framed, never guessed at")
+        self.assertEqual(got[4], [1], "an 8-byte state's sample is its number")
+
+    def test_a_state_carries_its_own_label(self):
+        d = self.build()
+        log = aim_xrk.parse_log(write(d, "c.xrk"))
+        self.assertEqual(aim_xrk.states(d, log), {4: {1: "S1"}})
+        self.assertEqual(aim_xrk.sample_times(d, log)[4], [70])
 
     def test_continuations_share_the_set_timestamp(self):
         d = self.build()
@@ -764,6 +770,23 @@ class TestCompact914(unittest.TestCase):
         for name in ("PO_FPCurrent", "Oil_Pressure"):
             t = self.times[self.idx[name]]
             self.assertTrue(all(a <= b for a, b in zip(t, t[1:])), name)
+
+    def test_the_epm08_reports_its_outputs_and_their_health(self):
+        lab = aim_xrk.states(self.data, self.log)
+        for out in ("PO_FP", "PO_Coils", "PO_Trans_Fan"):
+            self.assertEqual(lab[self.idx[out]], {0: "OFF", 1: "ON"} if out == "PO_Trans_Fan"
+                             else {1: "ON"}, out)
+        for st in ("PO_FPStatus", "PO_CoilsStatus", "PO_InjectorsStatus"):
+            self.assertEqual(lab[self.idx[st]], {0: "ok"}, st)
+        self.assertEqual(lab[self.idx["FP_Trigger"]], {1: "S1"})
+
+    def test_an_output_off_draws_nothing(self):
+        # The state and the current are independent channels: when the fan
+        # reads OFF its current must be zero, and ON must draw some.
+        t, fan = self.series("PO_Trans_Fan")
+        cur = self.at("PO_Trans_FanCurrent", t)
+        self.assertTrue(all(c < 0.05 for s, c in zip(fan, cur) if s == 0))
+        self.assertGreater(max(c for s, c in zip(fan, cur) if s == 1), 1.0)
 
     def test_every_module_channel_has_samples(self):
         for name in ("0Lambda", "Fuel_Pressure", "Oil_Pressure", "Tran_Temp",
