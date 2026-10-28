@@ -45,7 +45,7 @@ _WHEN = re.compile(r"log_(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})")
 
 #: What a log stores for a unitClass, where a log has shown it. "C" is the
 #: house spelling the log inventory's plausibility gate expects.
-# relpressure is probable - see log_units in formats/maxxecu_map.json.
+# relpressure is kPa, confirmed - see log_units in formats/maxxecu_map.json.
 CLASS_UNIT = {"temp": "C", "relpressure": "kPa"}
 
 

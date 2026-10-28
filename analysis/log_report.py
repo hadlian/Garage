@@ -58,9 +58,10 @@ def table(headers, rows):
 def build(path, out=None):
     path = pathlib.Path(path)
     log, rows, seconds = inv.summarise(path)
-    caps = inv.capabilities(rows)
     prints = inv.fingerprint(rows)
-    profile, profile_src = log_checks.load_profile(log_checks.car_for_profile(prints))
+    car = log_checks.car_for_profile(prints)
+    caps = inv.capabilities(rows, log_checks.load_rates(car))
+    profile, profile_src = log_checks.load_profile(car)
     findings = log_checks.run(path, rows, profile)
 
     body = []
@@ -175,7 +176,8 @@ def build(path, out=None):
     rowsc = []
     for c in caps:
         if c["state"] == "yes":
-            avail = "yes"
+            avail = "yes" + ("" if not c.get("notes") else
+                             " — " + esc("; ".join(c["notes"])))
         elif c["state"] == "rate":
             avail = "<b>too slow</b> — " + esc("; ".join(c["slow"]))
         elif c["state"] == "broken":

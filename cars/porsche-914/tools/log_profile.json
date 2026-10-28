@@ -29,5 +29,10 @@
     "oil_max_c": "Oil_Tank_Hot: oil tank above 255 F (123.9 C). The warm level, 240 F, and the filter levels, 275 and 295 F, are alarms the check has no slot for.",
     "battery_min_v": "Batt_Fan: RPM > 500 and the dash's external battery input below 12.5 V, held 2 s."
   },
+  "sensor_rates": {
+    "Oil_Pressure": 10,
+    "Fuel_Pressure": 5
+  },
+  "sensor_rates_why": "The rates this car's dash is configured to log these channel-expander inputs at, as the 26 Oct 2026 log's own channel table declares them. They are the car's choice, not lost data, so analysis/log_inventory.capabilities counts the oil and fuel pressure checks as available at them, and says that a dip shorter than one sample can be missed. 10 Hz oil pressure is below the 20 Hz the oil check would like; raising it is a dash setting, not a reader change.",
   "not_established": "Coolant: the dash sets no coolant alarm, and the ECU's own coolant warning is 187.8 C (370 F), which reads as a Fahrenheit figure in a Celsius field, so neither is used and coolant stays on log_checks.DEFAULTS. Transmission temperature limits exist on the dash (Trans_Hot 205 F, Trans_Warm 200 F, Trans_Cold 125 F) and have no check to go into. Nothing here was read off a session."
 }

@@ -60,7 +60,10 @@ from the dash on frame 0x1: "Fuel Pressure", which feeds fuel pressure sensor
 Output1 fills both slots with **fixed values, not channels**: 8 kPa and 0. So:
 
 - **The ECU's fuel pressure is a constant 8 kPa** — it read exactly 8.0 all
-  through the April 2025 log — and MTune's Fuel general screen has injector
+  through the April 2025 log. MTune's CAN input value 1 reads those two bytes
+  as unsigned 16-bit at a resolution of 1, straight into "Fuel pressure sensor
+  1 (kPa)", so the dash's 8 arrives as 8 kPa with nothing in between. MTune's
+  Fuel general screen has injector
   flow tracking that sensor ("Fuel pressure sensor 1 tracking", 286 cc/min at
   3 bar, target 300 kPa). The real fuel pressure, which the dash measures on a
   channel expander, ran 3.24–3.98 bar (median 3.47) on 26 Oct. How the MaxxECU

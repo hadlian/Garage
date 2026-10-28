@@ -35,6 +35,16 @@ class TestRefusals(unittest.TestCase):
         self.assertIn("not usable as coolant", titles(f))
         self.assertNotIn("over limit", titles(f))
 
+    def test_a_refused_lambda_falls_back_to_the_dash_s_own(self):
+        # The 914: the ECU's "Lambda" pinned near 2.4, its dash's LambdaCAN 0.74.
+        p, rows, _ = _mk([("Lambda", "", 10, [2400 - (i % 2) for i in range(60)], 1, 1, 3),
+                          ("0Lambda", "", 10, wob(740, 60), 1, 1, 3)])
+        have, refused = lc.usable(rows)
+        self.assertEqual(have["lambda"]["name"], "0Lambda")
+        self.assertEqual(refused["lambda"][0], "Lambda")
+        f = [x for x in lc.run(p, rows) if "not usable as lambda" in x["title"]][0]
+        self.assertIn('used "0Lambda" instead', f["detail"])
+
     def test_a_real_coolant_overtemp_is_still_found(self):
         p, rows, _ = _mk([("Engine Temp", "C", 1, wob(1180, 60), 10, 1, 0)])
         f = lc.run(p, rows)
@@ -289,6 +299,11 @@ class TestProfileLoading(unittest.TestCase):
         strong = [{"car": "e46-canada", "hits": ["a", "b", "c"], "of": 4},
                   {"car": "m3", "hits": [], "of": 8}]
         self.assertEqual(lc.car_for_profile(strong), "e46-canada")
+
+    def test_sensor_rates_come_only_from_the_identified_car(self):
+        self.assertEqual(lc.load_rates("porsche-914"), {"Oil_Pressure": 10.0, "Fuel_Pressure": 5.0})
+        self.assertEqual(lc.load_rates(None), {})
+        self.assertEqual(lc.load_rates("m3"), {})
 
     def test_one_marker_in_common_is_not_an_identification(self):
         weak = [{"car": "e46-canada", "hits": ["a"], "of": 5},

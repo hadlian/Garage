@@ -224,7 +224,7 @@ CAPABILITIES = [
     ("fuel pressure", 10, [["Fuel Pres", "Fuel Pressure", "Fuel Rail Pres Prim", "Fuel_Pressure"]],
      "absolute floor, and collapse under demand"),
     ("lean-under-load excursions", 10,
-     [["Lambda 1", "Lambda", "Lambda 2", "Lambda1"],
+     [["Lambda 1", "Lambda", "Lambda 2", "Lambda1", "0Lambda"],
       ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos", "Throttle1",
        "ThrotPos", "Throttle position"]],
      "sustained lean at high throttle is what melts pistons"),
@@ -383,14 +383,21 @@ def summarise(path):
     return log, rows, seconds
 
 
-def capabilities(rows):
+def capabilities(rows, configured=None):
     """Which checks this log supports.
 
     A channel that is present but flatlined, all-invalid or decoding
     implausibly does NOT count as available. Saying "yes" on the strength of a
     channel full of nonsense is the failure this whole tool exists to stop —
     the check would run, find nothing, and read as a clean bill of health.
+
+    `configured` is {channel: Hz} from the car's profile (log_checks.load_rates):
+    the rate the car is SET UP to log a sensor at. A channel below a check's
+    wanted rate but at 90% or more of its configured rate is the car's own
+    choice, not lost data, so the check counts as available - with a note that
+    says the rate, because a short dip between samples can still be missed.
     """
+    configured = configured or {}
     def why_unusable(r):
         if r.get("suspect"):
             return "decodes implausibly"
@@ -407,7 +414,7 @@ def capabilities(rows):
     rates = {r["name"]: r["freq"] for r in rows}
     out = []
     for name, need_hz, groups, why in CAPABILITIES:
-        found, missing, slow, broken = [], [], [], []
+        found, missing, slow, broken, notes = [], [], [], [], []
         for group in groups:
             hit = next((g for g in group if g in have), None)
             if hit is None:
@@ -417,11 +424,19 @@ def capabilities(rows):
             else:
                 found.append(hit)
                 if rates.get(hit, 0) < need_hz:
-                    slow.append(f"{hit} at {rates[hit]} Hz, wants {need_hz}")
+                    cfg = configured.get(hit)
+                    if cfg and rates.get(hit, 0) >= 0.9 * cfg:
+                        notes.append(f"{hit} at {rates[hit]} Hz, as this car is set up "
+                                     f"to log it ({cfg:g} Hz) - below the {need_hz} Hz "
+                                     f"this check wants, so a dip shorter than a "
+                                     f"sample can be missed")
+                    else:
+                        slow.append(f"{hit} at {rates[hit]} Hz, wants {need_hz}")
         state = ("no" if missing else "broken" if broken
                  else "rate" if slow else "yes")
         out.append({"check": name, "state": state, "why": why, "found": found,
-                    "missing": missing, "slow": slow, "broken": broken})
+                    "missing": missing, "slow": slow, "broken": broken,
+                    "notes": notes})
     return out
 
 

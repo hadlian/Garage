@@ -146,7 +146,7 @@ with tempfile.TemporaryDirectory() as d:
     check("channel id parsed", [c["id"] for c in log["channels"]], [61, 18, 498, None])
     check("rpm unit from definitions", log["channels"][0]["unit"], "rpm")
     check("temp class stored as C", log["channels"][1]["unit"], "C")
-    check("relpressure stored as kPa (probable)", maxxecu_log.CLASS_UNIT["relpressure"], "kPa")
+    check("relpressure stored as kPa (confirmed)", maxxecu_log.CLASS_UNIT["relpressure"], "kPa")
     check("unknown header kept, undefined", log["channels"][3]["defined"], False)
     _, s = maxxecu_log.series(p)
     check("series values", s["RPM"], [800.0, 900.0, 1000.0])

@@ -68,10 +68,27 @@
           "2": "Wideband (target=lambda table)"
         },
         "CANInVal Destination": {
-          "102": "Lambda sensor bank B"
+          "0": "Not used",
+          "102": "Lambda sensor bank B",
+          "115": "Fuel pressure sensor 1 (kPa)"
+        },
+        "CANInVal Enable": {
+          "1": "Enable, CAN Message Input"
+        },
+        "CANInVal Bus": {
+          "0": "CAN 1"
+        },
+        "CANInVal ValueType": {
+          "3": "unsigned 16 bit",
+          "4": "signed 32 bit"
+        },
+        "CANInVal Scale": {
+          "0": "0.1 (-3276.8 to 3276.7)",
+          "101": "1 (-32768 to 32767)",
+          "102": "0.01 (-327.68 to 327.67)"
         }
       },
-      "evidence": "Each read off an MTune 1.161.3 screen with the 914's 2024-5-13 tune loaded, against that file's value: Engine settings (Engine type Piston 4-stroke, Engine Type 0), Trigger/Home inputs (Trigger system Missingtooth, Trigger Wheeltype 1, 60 teeth, 2 missing), Lambda Control (Lambda controller type Disabled, Lambdareg Type 0) and CAN input value 2 (Destination Lambda sensor bank B, CANInVal 2 Destination 102). The tune is identified by its CAN input 5 name: the screen tree reads \"Latitude\", which is the 2024 file; the 1.153 tune calls it \"Lat 1\". One value each. Lambdareg Type 2 is from the same screen with the 1.153 tune loaded (identified by its CAN input 5 name, \"Lat 1\"), where the setting is 2.",
+      "evidence": "Each read off an MTune 1.161.3 screen with the 914's 2024-5-13 tune loaded, against that file's value: Engine settings (Engine type Piston 4-stroke, Engine Type 0), Trigger/Home inputs (Trigger system Missingtooth, Trigger Wheeltype 1, 60 teeth, 2 missing), Lambda Control (Lambda controller type Disabled, Lambdareg Type 0) and CAN input value 2 (Destination Lambda sensor bank B, CANInVal 2 Destination 102). The tune is identified by its CAN input 5 name: the screen tree reads \"Latitude\", which is the 2024 file; the 1.153 tune calls it \"Lat 1\". One value each. Lambdareg Type 2 is from the same screen with the 1.153 tune loaded (identified by its CAN input 5 name, \"Lat 1\"), where the setting is 2. The CANInVal labels are from MTune's CAN input value 1, 2 and 5 screens with the 1.153 tune loaded, against that tune's values: input 1 (Destination 115, ValueType 3, Scale 101), input 2 (102, 3, 102) and input 5 (0, 4, 0).",
       "open_question": "Fuel Inj Type, and every option not listed here, is still a number."
     },
     "fire_order": {
@@ -95,8 +112,8 @@
     },
     "log_units": {
       "status": "probable",
-      "evidence": "Units come from the realtime definitions by index. Channels with a unitClass instead of a unit store an ECU base unit: temp is Celsius on the evidence of Coolant temp 56-106 and Intake air temp 20-33. relpressure is kPa - probable: MTune shows fuel pressure in kPa, and the one relpressure channel logged, Primary fuel pressure, reads a constant 8.0 that is exactly the static 8 kPa the 914's dash transmits in that CAN slot. A constant cannot separate a unit from a scale, which is why it is probable. Speed and the other classes are left unitless.",
-      "open_question": "A log with a working pressure sensor and a known reading confirms relpressure and pins abspressure."
+      "evidence": "Units come from the realtime definitions by index. Channels with a unitClass instead of a unit store an ECU base unit: temp is Celsius on the evidence of Coolant temp 56-106 and Intake air temp 20-33. relpressure is kPa - confirmed through one complete chain: the 914's dash transmits a static 8 in kPa on frame 0x1 bytes 0-1; MTune's CAN input value 1 reads those bytes as unsigned 16-bit at resolution 1 into \"Fuel pressure sensor 1 (kPa)\"; and Primary fuel pressure, the relpressure channel, logs 8.0. Every step states its unit and none rescales. Speed and the other classes are left unitless.",
+      "open_question": "abspressure is not yet pinned; a log with a MAP sensor would."
     }
   }
 }

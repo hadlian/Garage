@@ -77,7 +77,9 @@ ROLES = {
     "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01", "ECT",
                 "Water_Temp", "EngTmp", "EngCoolTemp", "Coolant temp"],
     "fuel_p": ["Fuel Pres", "Fuel Pressure", "Fuel_Pressure", "FuelPr"],
-    "lambda": ["Lambda 1", "Lambda", "Lambda1"],
+    # 0Lambda is an AiM LambdaCAN's own reading - last, so an ECU's lambda is
+    # preferred, and taken when the ECU's is refused (the 914's reads 2.0).
+    "lambda": ["Lambda 1", "Lambda", "Lambda1", "0Lambda"],
     "lambda2": ["Lambda 2", "Lambda2"],
     # ThrotPos and EngCoolTemp are AiM's MaxxECU driver names, which is how
     # they reach a dash log; "Coolant temp" and "Throttle position" are the
@@ -317,6 +319,22 @@ def load_profile(car):
     return limits, f"cars/{car}/tools/log_profile.json"
 
 
+def load_rates(car):
+    """{channel name: Hz} a car's profile says its sensors are CONFIGURED to log
+    at, or {}. Read only for a car the fingerprint already chose - see
+    load_profile - and used by log_inventory.capabilities, which otherwise marks
+    a check whose channel logs below the generic rate as too slow even though
+    that rate is what the car is set up to record."""
+    if not car:
+        return {}
+    f = ROOT / "cars" / car / "tools" / "log_profile.json"
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k: float(v) for k, v in (d.get("sensor_rates") or {}).items()}
+
+
 def car_for_profile(prints):
     """The car id a profile may be loaded for, or None. See load_profile."""
     if not prints:
@@ -376,9 +394,11 @@ def run(path, rows, profile=None):
             "Settle the decode or the sensor before trusting a quiet report.")
 
     for role, (name, why) in sorted(refused.items()):
+        instead = have.get(role)
         add("WARN", f'"{name}" is not usable as {role}',
-            f"It was the candidate channel for {role}, but {why}. The checks that "
-            f"needed it were skipped, not passed.",
+            f"It was the candidate channel for {role}, but {why}. "
+            + (f'The checks that needed it used "{instead["name"]}" instead.'
+               if instead else "The checks that needed it were skipped, not passed."),
             "Either the channel is mislabelled, the sensor is wrong, or the "
             "decode is — worth knowing which before reading a quiet report.")
 

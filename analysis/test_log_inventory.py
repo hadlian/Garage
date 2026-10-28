@@ -124,6 +124,19 @@ class TestInventory(unittest.TestCase):
         self.assertEqual(caps["oil pressure vs RPM"]["state"], "rate")
         self.assertEqual(caps["fuel pressure"]["state"], "no")
 
+    def test_a_rate_the_car_is_set_up_for_is_not_too_slow(self):
+        # The 914 logs oil pressure at 10 Hz because its dash is configured to;
+        # 9.2 Hz measured is that choice, not lost data. Its profile says so.
+        _, rows, _ = written([("Eng Oil Pres", "psi", 9, list(range(60, 100)), 1, 1, 0),
+                              ("Engine RPM", "rpm", 20, list(range(40)), 1, 1, 0)])
+        oil = rows[0]["freq"]
+        caps = {c["check"]: c for c in li.capabilities(rows, {"Eng Oil Pres": oil / 0.95})}
+        self.assertEqual(caps["oil pressure vs RPM"]["state"], "yes")
+        self.assertIn("can be missed", caps["oil pressure vs RPM"]["notes"][0])
+        # Far below what the car is set up for IS lost data, and stays too slow.
+        caps = {c["check"]: c for c in li.capabilities(rows, {"Eng Oil Pres": oil * 3})}
+        self.assertEqual(caps["oil pressure vs RPM"]["state"], "rate")
+
     def test_fingerprint_reports_evidence_for_both_cars(self):
         _, rows, _ = written([("PDM Output 1 Current", "A", 5, [10] * 20, 1, 1, 0),
                               ("PDM Temp", "C", 5, [40] * 20, 1, 1, 0)])
