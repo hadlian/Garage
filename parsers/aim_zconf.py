@@ -377,6 +377,15 @@ def parse(path):
     for c in cfg["logged"]:
         c["unit"] = chans.uiv_short.get(c["short"]) or chans.uiv.get(c["name"], "")
     cfg["units"] = {c["name"]: c["unit"] for c in cfg["logged"] if c["unit"]}
+    # Expansion-module channels are not in the device's logged list, so they had
+    # no unit, and the 914's module oil and fuel pressures - stored in bar - were
+    # compared against psi floors. The configuration's own record of each module
+    # channel carries its unit; it is told apart by the module's serial. The
+    # device's own channels win where a name is in both.
+    for d in chans.all:
+        if (d.get("LogHWSerialID") not in (None, "", "0") and d.get("LongName")
+                and (d.get("UIV") or "").strip()):
+            cfg["units"].setdefault(d["LongName"], d["UIV"])
     return cfg
 
 

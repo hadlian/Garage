@@ -17,6 +17,21 @@
       "label": "",
       "channels": 58,
       "duration_s": 862.6
+    },
+    {
+      "file": "porsche-914_monticello_2026-10-26_0154.xrk",
+      "format": "aim_xrk",
+      "sha256": "b50764ff2dd5fc7fbc4fe0766cc6acfdad4572e1bd33f413dc5a33dc5b446b5f",
+      "size": 134352252,
+      "date": "2026-10-26",
+      "time": "14:50:52 UTC",
+      "date_from": "the log's own GPS records - a week number and a time of week are an absolute instant. UTC and NOT local: the file does not carry the circuit's offset, and deriving one from the longitude would be inventing evidence to get a nicer string.",
+      "gps_utc": "2026-10-26T14:50:52Z",
+      "label": "Generic testing",
+      "channels": 181,
+      "duration_s": 1367.5,
+      "renamed": "Downloaded under a filename carrying a person's name. Renamed 27 Oct 2026 because the catalog's filename reaches the PUBLIC pages through the log report and the root index. The file's <hRCR carries the same name; the reader keeps it out of the label, and add-log checked that neither the label nor this filename repeats it. Bytes untouched, sha256 unchanged.",
+      "note": "134 MB on disk, of which the session is the first 28.5 MB: the last 64 KiB block is repeated 1,614 times, and the reader drops the copies (REPEATED_TAIL in formats/aim_xrk_map.json). The session runs 42-1,358 s: an out-lap and three laps at Monticello (MMC Full)."
     }
   ]
 }

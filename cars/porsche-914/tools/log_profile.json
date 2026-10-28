@@ -1,0 +1,33 @@
+{
+  "car": "Porsche 914",
+  "about": [
+    "Limits for THIS car, used by analysis/log_checks.py in place of the generic",
+    "values in its DEFAULTS. A threshold is a fact about one car, so it lives",
+    "beside the car with its source, as cars/e46-canada/tools/log_profile.json",
+    "does. It loads for a log whose channels match this car's log_markers in",
+    "car.json - in practice the AiM dash logs, which carry every sensor these",
+    "limits are about. The MaxxECU's own logs carry none of them and are checked",
+    "against the generic defaults."
+  ],
+  "provenance": "configured/confirmed",
+  "source": "The dash's own alarm settings in source/MXP Chiquita 2026-9.zconf2, as parsers/aim_zconf.py decodes them: the levels this car is ALREADY set to warn at. They are the owner's configured warnings, not an engine specification, and a stated specification should replace any of them. The configuration stores thresholds in SI and shows them in psi and F; both are given below.",
+  "limits": {
+    "oil_psi_floor": 10.0,
+    "oil_psi_per_1000rpm": 0.0,
+    "oil_psi_plateau_rpm": 3000,
+    "oil_psi_plateau_min": 30.0,
+    "fuel_psi_floor": 45.0,
+    "oil_max_c": 123.9,
+    "battery_min_v": 12.5
+  },
+  "why": {
+    "oil_psi_floor": "Oil_Press_Low: RPM > 500 and oil pressure < 10 psi.",
+    "oil_psi_per_1000rpm": "Zero: the alarm does not rise with rpm. It has two fixed steps instead, the second below.",
+    "oil_psi_plateau_rpm": "Oil_Press_Low's second condition: RPM > 3,000 and oil pressure < 30 psi.",
+    "oil_psi_plateau_min": "30 psi, the same condition. The check compares the MEDIAN above 3,000 rpm where the dash alarms on any sample, so it is the gentler of the two: it reports a pressure that sits low, not a single dip.",
+    "fuel_psi_floor": "Low_Fuel_Press: RPM > 500 and fuel pressure < 45 psi (3.10 bar).",
+    "oil_max_c": "Oil_Tank_Hot: oil tank above 255 F (123.9 C). The warm level, 240 F, and the filter levels, 275 and 295 F, are alarms the check has no slot for.",
+    "battery_min_v": "Batt_Fan: RPM > 500 and the dash's external battery input below 12.5 V, held 2 s."
+  },
+  "not_established": "Coolant: the dash sets no coolant alarm, and the ECU's own coolant warning is 187.8 C (370 F), which reads as a Fahrenheit figure in a Celsius field, so neither is used and coolant stays on log_checks.DEFAULTS. Transmission temperature limits exist on the dash (Trans_Hot 205 F, Trans_Warm 200 F, Trans_Cold 125 F) and have no check to go into. Nothing here was read off a session."
+}

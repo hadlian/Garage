@@ -72,13 +72,18 @@ ROLES = {
     # inputs as; they are the car's real sensors and were unreachable until the
     # units came in from the configuration.
     "oil_p": ["Eng Oil Pres", "Engine Oil Pressure", "Oil Pres", "Oil_Pressure", "OilPr"],
-    "oil_t": ["Eng Oil Temp", "Engine Oil Temperature", "Oil Temp", "Oil_Temp", "OilTmp"],
+    "oil_t": ["Eng Oil Temp", "Engine Oil Temperature", "Oil Temp", "Oil_Temp", "OilTmp",
+              "Oil_Tank_Temp"],
     "coolant": ["Engine Temp", "Coolant Temperature", "Water Temp 01", "ECT",
-                "Water_Temp", "EngTmp"],
+                "Water_Temp", "EngTmp", "EngCoolTemp", "Coolant temp"],
     "fuel_p": ["Fuel Pres", "Fuel Pressure", "Fuel_Pressure", "FuelPr"],
     "lambda": ["Lambda 1", "Lambda", "Lambda1"],
     "lambda2": ["Lambda 2", "Lambda2"],
-    "throttle": ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos", "Throttle1"],
+    # ThrotPos and EngCoolTemp are AiM's MaxxECU driver names, which is how
+    # they reach a dash log; "Coolant temp" and "Throttle position" are the
+    # MaxxECU's own log names. Matching is exact, case included.
+    "throttle": ["Throttle Pos A", "Throttle Position", "Accel Pedal Pos", "Throttle1",
+                 "ThrotPos", "Throttle position"],
     "throttle_b": ["Throttle Pos B", "TPS2"],
     "battery": ["Battery Volts", "Battery Voltage", "VBat", "ECU V BATT",
                 "External Voltage", "VBatt"],
