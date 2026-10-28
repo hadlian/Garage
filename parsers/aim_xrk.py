@@ -121,6 +121,7 @@ divisor for any analogue channel that is not dtype 20, the display unit of
 anything (it is a fact about the CONFIGURATION, not the log), and the 25 stream
 positions named by the ECU page alone.
 """
+import collections
 import datetime
 import math
 import pathlib
@@ -1132,11 +1133,25 @@ def stream(path_or_data, log=None):
     times four slots is exactly the 40 stream channels the table declares,
     which is why the count is worth stating: nothing here is left over.
 
-    Returns one dict per (group, slot) that carries data, named where
-    STREAM_CHANNELS has an anchor for it and left honestly unnamed where it
-    does not. An unnamed series is real data with no established identity; it
-    is returned rather than dropped so the next person with a second .xrk or a
-    second screenshot can name it without re-doing the decode.
+    Returns one dict per (group, slot) that carries data. Names come from the
+    file itself, two ways:
+
+    - The FILE'S OWN group table (<hGRP, see group_table) names every slot by
+      its channel-table index. That is the default, for any car, and it is
+      `probable`: on the one stream checked against measured values - the E46
+      Canada's EMTRON - the table was right on 37 of 40 slots and permuted
+      three within group 101.
+    - STREAM_CHANNELS is that check: the E46's stream, position by position,
+      with what each name rests on. It applies only to a file whose group
+      table carries exactly the annotated channels in every group (order may
+      differ - that is the group 101 finding), and there the measured names
+      win. It was applied to every file until 27 Oct 2026, which named the
+      914's MaxxECU stream with the E46's channels.
+
+    A file with no group table gets unnamed slots rather than another car's
+    names. An unnamed series is real data with no established identity; it is
+    returned rather than dropped so it can be named later without re-doing the
+    decode.
     """
     data = _load(path_or_data)
     got = {}
@@ -1152,8 +1167,9 @@ def stream(path_or_data, log=None):
         i = data.find(b")(G", i + 1)
 
     out = []
+    names = _stream_names(data, log)
     for (gid, slot), (times, values) in sorted(got.items()):
-        name, unit, status, why = STREAM_CHANNELS.get(
+        name, unit, status, why = names.get(
             (gid, slot), ("", "", "candidate", ""))
         span = (times[-1] - times[0]) / 1000.0 if len(times) > 1 else 0.0
         out.append({
@@ -1167,6 +1183,48 @@ def stream(path_or_data, log=None):
             "times": times,
             "values": values,
         })
+    return out
+
+
+def _is_annotated_stream(table, chans):
+    """True when every group in the file's table holds exactly the channels
+    STREAM_CHANNELS names for that group - the E46 Canada's stream."""
+    ann = collections.defaultdict(set)
+    for (g, _), ent in STREAM_CHANNELS.items():
+        ann[g].add(ent[0])
+    if not table or set(table) != set(ann):
+        return False
+    for g, idxs in table.items():
+        ids = [chans.get(i) for i in idxs]
+        if None in ids or len(ids) != len(ann[g]):
+            return False
+        hits = {n for c in ids for n in c if n in ann[g]}
+        if hits != ann[g] or not all(set(c) & ann[g] for c in ids):
+            return False
+    return True
+
+
+def _stream_names(data, log=None):
+    """{(group, slot): (name, unit, status, evidence)} for this file's stream."""
+    if log is None:
+        end = data.find(b"<CNF", 0x0800)
+        end = end if end >= 0 else data.find(b"<CNF")
+        channels = _channels(data, end if end >= 0 else min(0x1000, len(data)))
+    else:
+        channels = log["channels"]
+    chans = {c["index"]: (c["name"], c["short"]) for c in channels}
+    table = group_table(data)
+    if _is_annotated_stream(table, chans):
+        return dict(STREAM_CHANNELS)
+    out = {}
+    for g, idxs in table.items():
+        for slot, i in enumerate(idxs):
+            if i in chans:
+                name = chans[i][0] or chans[i][1]
+                out[(g, slot)] = (name, "", "probable",
+                                  f"Named by this file's own <hGRP group table (channel {i}). "
+                                  "On the one stream checked against measured values, the "
+                                  "E46 Canada's, the table was right on 37 of 40 slots.")
     return out
 
 

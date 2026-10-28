@@ -506,12 +506,51 @@ class TestStream(unittest.TestCase):
         self.assertAlmostEqual(st[(104, 1)]["values"][0], 0.90, places=5)
         self.assertAlmostEqual(st[(104, 3)]["values"][0], 0.85, places=5)
 
-    def test_positions_are_named_from_the_ecu_page(self):
+    def test_without_a_group_table_nothing_is_named(self):
+        # The annotations are the E46 Canada's stream. A file that does not
+        # say which channel is in which slot gets unnamed slots, not that car's
+        # names - applying them to every file named the 914's MaxxECU stream
+        # with the E46's channels.
         st = {(x["group"], x["slot"]): x for x in aim_xrk.stream(self.path)}
+        self.assertFalse(st[(100, 0)]["named"])
+        self.assertEqual(st[(100, 0)]["name"], "stream 100/0")
+
+    def test_a_file_names_its_own_stream(self):
+        chans = [(70, "RPM", "RPM", "", 10, 4), (71, "ECT", "EngCoolTemp", "", 10, 4)]
+        data = (build_xrk(chans) + grp_record(100, (70, 71))
+                + g_record(0, 100, (3000.0, 88.0, 0.0, 0.0)))
+        st = {(x["group"], x["slot"]): x for x in aim_xrk.stream(data)}
+        self.assertEqual((st[(100, 0)]["name"], st[(100, 1)]["name"]), ("RPM", "EngCoolTemp"))
+        self.assertEqual(st[(100, 1)]["status"], "probable")
+        self.assertIn("group table", st[(100, 1)]["evidence"])
+        self.assertFalse(st[(100, 2)]["named"], "a slot the table does not list stays unnamed")
+
+    def test_the_e46_stream_keeps_its_measured_names(self):
+        # An E46-shaped file: every group holds the annotated channels, and
+        # group 101 in the FILE's order (Gear, ChargeT, Throttle1, VBatt). The
+        # annotations rest on measurements that put Throttle1 at slot 3, so
+        # they win where the table disagrees.
+        names = {}
+        for (g, s), ent in aim_xrk.STREAM_CHANNELS.items():
+            names.setdefault(g, {})[s] = ent[0]
+        file_order = {101: ["Gear", "ChargeT", "Throttle1", "VBatt"]}
+        chans, grps, idx = [], b"", 25
+        for g in sorted(names):
+            order = file_order.get(g, [names[g][s] for s in sorted(names[g])])
+            ids = []
+            for n in order:
+                chans.append((idx, n[:8], n, "", 100, 4))
+                ids.append(idx)
+                idx += 1
+            grps += grp_record(g, ids)
+        data = (build_xrk(chans) + grps
+                + g_record(0, 101, (0.0, 13.5, -50.0, 19.6))
+                + g_record(0, 100, (6139.0, 90.0, 0.0, 0.0)))
+        st = {(x["group"], x["slot"]): x for x in aim_xrk.stream(data)}
         self.assertEqual(st[(100, 0)]["name"], "RPM")
-        self.assertTrue(st[(100, 0)]["named"])
-        self.assertEqual(st[(104, 1)]["name"], "Lambda1")
-        self.assertEqual(st[(104, 3)]["name"], "LambTarg")
+        self.assertEqual(st[(100, 0)]["status"], "confirmed")
+        self.assertEqual(st[(101, 3)]["name"], "Throttle1", "the measured position, not the table's")
+        self.assertEqual(st[(101, 3)]["unit"], "%")
 
     def test_a_position_with_no_entry_is_not_invented(self):
         # The reason stream() reports an unlisted position as data rather than
@@ -746,8 +785,9 @@ class TestCompact914(unittest.TestCase):
         self.assertLess(len(bad), n // 100)
 
     def test_oil_pressure_follows_the_ecu_rpm_on_one_clock(self):
-        rpm = next(s for s in aim_xrk.stream(self.data, self.log)
-                   if self.log_name(s) == "RPM")
+        # Named by the file's own group table - the E46's names do not apply.
+        rpm = next(s for s in aim_xrk.stream(self.data, self.log) if s["name"] == "RPM")
+        self.assertEqual(rpm["status"], "probable")
         t, oil = self.series("Oil_Pressure")
         r = []
         j = 0
@@ -760,12 +800,6 @@ class TestCompact914(unittest.TestCase):
         cov = sum((a - mo) * (b - mr) for a, b in zip(oil, r))
         sd = (sum((a - mo) ** 2 for a in oil) * sum((b - mr) ** 2 for b in r)) ** 0.5
         self.assertGreater(cov / sd, 0.8)
-
-    def log_name(self, s):
-        gt = aim_xrk.group_table(self.data)
-        names = {c["index"]: c["name"] for c in self.log["channels"]}
-        idx = gt.get(s["group"], ())
-        return names.get(idx[s["slot"]]) if s["slot"] < len(idx) else None
 
 
 class TestDeclaredEcuPage(unittest.TestCase):
