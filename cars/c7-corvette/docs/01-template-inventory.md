@@ -21,15 +21,45 @@ only where the evidence says so.
 ## Names bound to IDs
 
 The template stores IDs and never names; the names export stores names and
-never IDs, so its rows are not joined to records by position. Two IDs are bound,
-by VCM Editor screenshots of 3 Nov 2026:
+never IDs, so its rows are not joined to records by position. Seven IDs are
+bound, by VCM Editor on 3 Nov 2026. Descriptions are quoted from the names export.
 
 | ID | Name | Record |
 |---|---|---|
+| 2861 | `TCS Enable ECT` — "Above this coolant temp torque reduction for TCS will be allowed." | Scalar 255; VCM Editor shows 491. 255 °C is exactly 491 °F. |
+| 2869 | `Delivered Torque Max` — "Maximum engine torque range for delivered torque signal to TCS system. ie. at this torque Duty Cycle Max will be commanded." | Scalar 8191; VCM Editor shows 6,041. 8191 N m is 6,041 lb-ft. |
+| 289 | `BTM disabled by TCS` — "If enabled, Brake Torque Management may be disabled by Traction Control events." | Enumeration `Enable` |
+| 12872 | `Brake Torque Limit` — "Maximum torque limit when brakes are applied to prevent engine overpowering vehicle brakes." | Table labelled `Wheel Torque Limit`, N m × 0–80 kPa, 131068 in all 17 cells; VCM Editor shows 96,671 lb-ft, the same value converted. |
+| 12869 | `Brake Torque Limit Mult` — "Multiplier for Brake Torque Limit." | Table, 0–100 % × 0–25 km/h, 1 in every cell |
 | 32433 | `Engine Torque Coeff AirmassSq C` | Table, 0–30 ° (5 rows) × 550–6600 rpm, values −0.001896 to 0.001101. Byte-identical to 32432, 32434, 32435, 32436, 32437 and 32438, which stay unbound. |
 | 25017 | `Maximum MAP` | Scalar: an eight-byte value decoded as 99.59999918937683; VCM Editor displays 99.60. Its original numeric representation is not established. No unit in the record. |
 
+The template stores 2861, 2869 and 12872 in metric units (12872's own text
+says `N m`); VCM Editor's figures are those values converted to °F and lb-ft.
+The display unit setting was not recorded, so the conversion is arithmetic,
+not a confirmed setting. The scalars' trailing byte differs (241 for 2861,
+120 for 2869) and stays unmapped.
+
 Every other record is identified by its ID and the text inside its own table.
+
+## What the five traction bindings say, and what they don't
+
+Read with their descriptions, the calibration says:
+
+- **2861:** torque reduction for traction control is allowed only above a
+  coolant temperature of 255 °C (491 °F), which normal operation does not reach.
+- **2869:** the delivered-torque signal sent to traction control is scaled to a
+  range of 8191 N m (6,041 lb-ft).
+- **289:** traction control events may disable brake torque management.
+- **12872 and 12869:** the brake torque limit is 131068 N m (96,671 lb-ft) in
+  every cell, with a multiplier of 1 everywhere. Brake torque management does
+  not restrict engine torque through these two tables.
+
+That is the ECM's calibration, not the whole traction system. The EBCM can
+still brake individual wheels, and torque may be reduced by paths these five
+parameters don't cover. Whether these values are factory or tuner-set is not
+established until the stock comparison, and how the car behaves is not
+established until it is logged. See [`02-whats-needed.md`](02-whats-needed.md).
 
 ## Labelled tables
 
@@ -40,7 +70,7 @@ A label is text written inside the table. It is not the parameter's name.
 | 19049 | `Torque Limit`, N m | 0–340 km/h | 0 at 0 km/h, rising to 2970 at 340 km/h |
 | 26460 | `Torque Limit`, N m | −100…100, no unit | 10324 → 0 at axis 0 → −1476 |
 | 12836 | `Torque Limit`, N m | 0–8192 rpm | 8191 in all 9 cells |
-| 12872 | `Wheel Torque Limit`, N m | 0–80 kPa | 131068 in all 17 cells |
+| 12872 (`Brake Torque Limit`) | `Wheel Torque Limit`, N m | 0–80 kPa | 131068 in all 17 cells |
 | 32924 | `Torque`, N m | 1–6250 rpm | 8191 in all cells |
 | 23618 | `Torque`, N m | 1000–5000, axis unit `rpm / 1000` | 4096 in all cells |
 | 12820 | corner `N m`; rows Reverse, 1st–8th Gear | 500–3000, no unit | 8191.875 in all cells |
@@ -77,7 +107,7 @@ systems; how this car's 7th gear is indexed is not visible in the template.
 | 33495 | same | 33482 with its columns reversed |
 | 32930–32934 | N m × 600–3200 kPa × 900–6000 rpm | 0.25–19.1 |
 | 32447 | 0.8–1.6 × 0–6400, no units | 0.82–1.04 |
-| 12869 | 0–100 % × 0–25 km/h | 1 everywhere |
+| 12869 (`Brake Torque Limit Mult`) | 0–100 % × 0–25 km/h | 1 everywhere |
 
 ## The 208 grids
 
@@ -102,22 +132,22 @@ stock, is not established; see [`02-whats-needed.md`](02-whats-needed.md).
 
 | Value | Where |
 |---|---|
-| 8191 | 12836, 32924; scalars 2850, 2851, 2869 |
+| 8191 | 12836, 32924; scalars 2850, 2851, 2869 (`Delivered Torque Max`) |
 | 8191.75 | 32923; 9513/9514; row 7 of 9515/9516 |
 | 8191.875 | 12820 |
 | 4096 | 27389, 23618; scalars 23570, 23594, 23595 |
-| 131068 | 12872 |
+| 131068 | 12872 (`Brake Torque Limit`) |
 | 131072 | Scalars 2807, 2808, 2811–2815 |
 | −8192 / −8191 | 9509–9512 |
 
 ## Enumerations and scalars
 
-No labels; identified by ID only.
+No labels; identified by ID unless bound above.
 
 | Kind | IDs and values |
 |---|---|
-| Enumerations | 289 Enable · 295 Disabled · 247 Enable · 27388 Disabled · 20218/20219 Disable · 26590 Engine Torque · 9508 Enabled · 215 None · 216 Turbo WG · 189 DC Motor · 190/191 Vacuum · 219 Disable |
-| Scalars | 2807, 2808, 2811–2815 = 131072 · 2850, 2851, 2869 = 8191 · 23570, 23594, 23595 = 4096 · 3306, 3307, 3312 = 0.6 · 2861 = 255 · 23609 = 3 · 26461 = 100 · 9653 = 1170 · 9654 = 780 · 3316 = 1000 · 3317 = 70 · 3308/3309/3310 = 5/98/0 · 25015/25016 = 150/15 · 25017 = 99.59999918937683 (`Maximum MAP`) |
+| Enumerations | 289 Enable (`BTM disabled by TCS`) · 295 Disabled · 247 Enable · 27388 Disabled · 20218/20219 Disable · 26590 Engine Torque · 9508 Enabled · 215 None · 216 Turbo WG · 189 DC Motor · 190/191 Vacuum · 219 Disable |
+| Scalars | 2807, 2808, 2811–2815 = 131072 · 2850, 2851, 2869 = 8191 (2869 `Delivered Torque Max`) · 23570, 23594, 23595 = 4096 · 3306, 3307, 3312 = 0.6 · 2861 = 255 (`TCS Enable ECT`) · 23609 = 3 · 26461 = 100 · 9653 = 1170 · 9654 = 780 · 3316 = 1000 · 3317 = 70 · 3308/3309/3310 = 5/98/0 · 25015/25016 = 150/15 · 25017 = 99.59999918937683 (`Maximum MAP`) |
 
 Boost and supercharger entries (33460, enum 216) are part of a shared GM
 operating system; whether this naturally aspirated car uses them is not

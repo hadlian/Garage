@@ -74,8 +74,9 @@ def sections(path, d, device):
     bindings = device.get("bindings") or []
     if bindings:
         out.append(table(
-            "Names bound to IDs", ["ID", "Name", "Evidence"],
-            [[b["id"], b["name"], b["evidence"]] for b in bindings],
+            "Names bound to IDs", ["ID", "Name", "VCM Editor shows", "Evidence"],
+            [[b["id"], b["name"], b.get("shows", ""), b["evidence"]]
+             for b in bindings],
             note="Only these IDs carry a name. Every other record below is "
                  "identified by its ID and the labels inside its own table."))
     if cat:
