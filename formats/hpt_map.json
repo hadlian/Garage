@@ -1,0 +1,72 @@
+{
+  "format": "HP Tuners VCM Editor tune — .hpt",
+  "tool": "HP Tuners VCM Editor",
+  "about": [
+    "A proprietary tune container. This map records only what the bytes establish.",
+    "The first sample is a 2017 Corvette LT1 7MT tune kept outside this repository.",
+    "No calibration name, address or value is assigned from entropy or filename text."
+  ],
+  "status_meaning": {
+    "confirmed": "measured directly and reproducibly from the sample",
+    "probable": "a strong interpretation, but not yet established by controlled comparison",
+    "candidate": "observed in one sample and deliberately left unnamed"
+  },
+  "sample": {
+    "file": "17 CORVETTE LT1 7MT PHIL SHOEMAKER 95MM MSD INTAKE CAM LT 93 W RATIO FIX 3 cold start.hpt",
+    "committed": false,
+    "size": 1542472,
+    "sha256": "60c66dfc5eaac9c1de8329f1928ebfc257cd563e93b13b40ff687c64364ad73b"
+  },
+  "observations": {
+    "magic": {
+      "status": "probable",
+      "offset": "0x00",
+      "bytes": "48 50 54 20",
+      "ascii": "HPT ",
+      "evidence": "The extension is .hpt and the file begins with its vendor/format name. Only one sample has been checked, so cross-version invariance remains unproven."
+    },
+    "opaque_body": {
+      "status": "confirmed",
+      "offset": "0x04",
+      "size": 1542468,
+      "entropy_bits_per_byte": 7.999869,
+      "distinct_byte_values": 256,
+      "finding": "The body is statistically indistinguishable from random at whole-file scale and contains no meaningful ASCII or UTF-16 runs.",
+      "interpretation": {
+        "status": "probable",
+        "value": "encrypted and/or strongly compressed vendor envelope",
+        "limit": "Entropy alone does not distinguish encryption from compression."
+      }
+    },
+    "prefix": {
+      "status": "candidate",
+      "offset": "0x04",
+      "length": 12,
+      "hex": "500e01010065000000800000",
+      "u32_little_endian": [16846416, 25856, 32768],
+      "finding": "Three aligned words can be read, but their meanings are unknown. Treating the latter two as compressed and expanded lengths fails: the next putative record at 0x6510 is random and cannot continue a record walk."
+    }
+  },
+  "parser_scope": {
+    "reads": [
+      "HPT signature",
+      "exact size and SHA-256",
+      "raw 12-byte prefix and its three unnamed little-endian words",
+      "body entropy, byte diversity and zero-byte fraction"
+    ],
+    "does_not_read": [
+      "VIN or vehicle identity",
+      "controller operating-system identifiers",
+      "calibration tables, axes, scalars or flags",
+      "change history or notes",
+      "remote-tuning access restrictions"
+    ]
+  },
+  "next_evidence": [
+    "A stock/tuned pair saved by the same VCM Editor version, differing by one controlled scalar.",
+    "A second save of the same open tune with only Notes changed.",
+    "VCM Editor Tune Details copied to text for an identity anchor.",
+    "Supported VCM Editor exports or templates that expose named values without reverse-engineering protected content.",
+    "Additional .hpt generations to test whether the magic and prefix remain stable."
+  ]
+}

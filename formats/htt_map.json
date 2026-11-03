@@ -1,0 +1,21 @@
+{
+  "format": "HP Tuners VCM Editor tune template (.htt)",
+  "status": "structured",
+  "sample": "PhilC7-torque-management.htt",
+  "evidence": "Created in VCM Editor 5 from the loaded 2017 Corvette E92A tune; the accompanying official parameter-name export contains 309 rows, exactly matching 14 + 38 + 257 counted records.",
+  "layout": [
+    {"offset": "0x00", "type": "bytes[4]", "meaning": "magic", "value": "HPT "},
+    {"offset": "0x04", "type": "u32le[4]", "meaning": "unknown header words", "confidence": "unmapped"},
+    {"offset": "0x14", "type": "u16le", "meaning": "enumeration count", "confidence": "confirmed"},
+    {"type": "repeated", "meaning": "u32 parameter ID, u8 byte length, selected text (decoded CP-1252)", "confidence": "confirmed", "note": "Every sample string is under 128 bytes and plain ASCII, so a u8 length is indistinguishable from the tables' 7-bit varint, and CP-1252 from UTF-8. Left as read until a sample tells them apart."},
+    {"type": "u16le", "meaning": "scalar count", "confidence": "confirmed"},
+    {"type": "repeated", "meaning": "u32 parameter ID, f64le value, u8 unknown encoding code", "confidence": "confirmed"},
+    {"type": "u16le", "meaning": "table count", "confidence": "confirmed"},
+    {"type": "repeated", "meaning": "u32 parameter ID, 7-bit varint byte length (.NET string layout), UTF-8 TSV of that length, then 00 00", "confidence": "confirmed", "evidence": "In all 257 sample tables the varint length ends exactly on the first 00 00. Read as a u16 the field equals the text length in 0 of 257; all 243 two-byte prefixes satisfy u16 == (len & 0x7F | 0x80) + (len >> 7 << 8), and the 14 one-byte prefixes occur exactly where len < 128 (44-127), their second byte being the text's first character. All 257 texts decode as strict UTF-8; the file holds 218 C2 B0 degree signs. The earlier u16 'encoding code' + CP-1252 reading dropped the first character of 13 tables (e.g. 'N m' read as ' m' in 12836, a leading tab lost in 12869 shifting its grid) and turned every degree sign into 'Â°'.", "unmapped": "Whether the 00 00 after each text is its own field."},
+    {"type": "bytes[6]", "meaning": "zero trailer", "confidence": "confirmed"}
+  ],
+  "name_binding": {
+    "status": "unbound",
+    "reason": "VCM Editor's Export Parameter Names and Descriptions CSV contains Name and Description only, not the binary parameter ID. Positional binding is not asserted."
+  }
+}

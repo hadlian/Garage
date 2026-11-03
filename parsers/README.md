@@ -16,6 +16,8 @@ and lists, and what to draw with them is somebody else's problem.
 | `aim_xc1.py` | AiM encrypted stream definition (`.xc1`) | AES-128-ECB under a fixed key, then XML |
 | `maxxecu_save.py` | MaxxECU calibration (`.MaxxECU-save`) | XML, every value named — structured |
 | `maxxecu_log.py` | MaxxECU logged data (`.MaxxECU-Zip-log`) | zip of tab-separated text + the running tune |
+| `hp_tuners_hpt.py` | HP Tuners VCM Editor tune (`.hpt`) | proprietary opaque container |
+| `hp_tuners_htt.py` | HP Tuners VCM Editor template (`.htt`) | counted binary records + length-prefixed UTF-8 TSV tables |
 | `binary.py` | helpers the binary formats share | — |
 
 What each has located, and the evidence for it, is in `formats/`. Confidence
@@ -271,6 +273,22 @@ file size, a byte count that did not add up.
 Where a negative result is real, say what was tested. Where it is only "I could
 not find it", say that instead — they are different claims and this parser has
 published the wrong one three times.
+
+## How far to trust `hp_tuners_hpt.py`
+
+It identifies and fingerprints an `.hpt`; it does **not** decode the tune. The
+one available 1,542,472-byte Corvette sample starts with `HPT ` and everything
+after that measures 7.999869 bits/byte with all 256 byte values represented.
+That establishes an opaque high-entropy envelope, not whether it is encryption,
+compression, or both. Three aligned words after the magic are returned unnamed
+for future controlled comparisons. An attempted compressed-record reading of
+those words fails at the predicted next record, so the parser does not publish
+that attractive guess as a format.
+
+The useful next evidence is a one-change pair made in VCM Editor: save the same
+tune twice with only Notes changed, then repeat with one harmless scalar. Until
+that exists, VIN, controller identity and calibration values remain unreadable.
+`formats/hpt_map.json` records the measurements and the exact sample hash.
 
 ## Two things worth knowing before adding one
 

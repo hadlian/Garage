@@ -13,6 +13,8 @@ dicts and lists, and what to draw is somebody else's problem.
     aim_xrk       AiM RaceStudio 3 logged data (.xrk) — undocumented binary
     maxxecu_save  MaxxECU calibration (.MaxxECU-save) — XML, every value named
     maxxecu_log   MaxxECU logged data (.MaxxECU-Zip-log) — zip of tab-separated text
+    hp_tuners_hpt HP Tuners VCM Editor tune (.hpt) — opaque vendor container
+    hp_tuners_htt HP Tuners VCM Editor template (.htt) — structured values/tables
     binary       low-level helpers the binary formats share
 
 The offset maps that say what has been located inside the undocumented formats,
@@ -125,6 +127,19 @@ def _sniff_ld(head, size):
     return 0 < meta_ptr and meta_ptr + 124 <= size and 0 < data_ptr <= size
 
 
+def _sniff_hpt(head, size):
+    # One observed .hpt begins with its literal vendor/format name. This is a
+    # strong corroborator, but hpt_map.json keeps the one-sample limitation.
+    return head[:4] == b"HPT "
+
+
+def _sniff_htt(head, size):
+    # Same vendor magic as .hpt, plus room for the template's four header
+    # words and first counted section. Full structural validation is parse's
+    # job; extension distinguishes the two containers.
+    return size >= 22 and head[:4] == b"HPT "
+
+
 # ------------------------------------------------------------- parse adapters
 # Lazy imports: dispatching callers should not pay for (or depend on) every
 # format module just to read one file, and existing direct imports are
@@ -173,6 +188,14 @@ def _parse_maxxecu_save(path, car_dir, device):
 
 def _parse_maxxecu_log(path, car_dir, device):
     return importlib.import_module("parsers.maxxecu_log").parse_log(path)
+
+
+def _parse_hp_tuners_hpt(path, car_dir, device):
+    return importlib.import_module("parsers.hp_tuners_hpt").parse(path)
+
+
+def _parse_hp_tuners_htt(path, car_dir, device):
+    return importlib.import_module("parsers.hp_tuners_htt").parse(path)
 
 
 # The format names are the ones car.json already uses in its "format" fields —
@@ -265,6 +288,22 @@ REGISTRY = {
         "logs": True,
         "sniff": _sniff_maxxecu_log,
         "parse": _parse_maxxecu_log,
+    },
+    "hp_tuners_hpt": {
+        "label": "HP Tuners VCM Editor tune",
+        "ext": (".hpt",),
+        "kind": "opaque",
+        "map": "hpt_map.json",
+        "sniff": _sniff_hpt,
+        "parse": _parse_hp_tuners_hpt,
+    },
+    "hp_tuners_htt": {
+        "label": "HP Tuners VCM Editor template",
+        "ext": (".htt",),
+        "kind": "structured",
+        "map": "htt_map.json",
+        "sniff": _sniff_htt,
+        "parse": _parse_hp_tuners_htt,
     },
 }
 
