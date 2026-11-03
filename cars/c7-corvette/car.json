@@ -31,13 +31,13 @@
         {
           "id": 2861,
           "name": "TCS Enable ECT",
-          "shows": "491 (stored 255; 255 °C = 491 °F)",
+          "shows": "491 °C (stored 255)",
           "evidence": "VCM Editor, 3 Nov 2026"
         },
         {
           "id": 2869,
           "name": "Delivered Torque Max",
-          "shows": "6,041 (stored 8191; 8191 N m = 6,041 lb-ft)",
+          "shows": "6,041 N m (stored 8191)",
           "evidence": "VCM Editor, 3 Nov 2026"
         },
         {
@@ -49,19 +49,19 @@
         {
           "id": 12872,
           "name": "Brake Torque Limit",
-          "shows": "96,671 lb-ft in every cell (stored 131068 N m)",
+          "shows": "96,671 lb-ft in every cell (stored 131068, table text N m)",
           "evidence": "VCM Editor, 3 Nov 2026"
         },
         {
           "id": 12869,
           "name": "Brake Torque Limit Mult",
-          "shows": "1.000 in every cell",
+          "shows": "1.000 in every cell; axis km/h",
           "evidence": "VCM Editor, 3 Nov 2026"
         }
       ]
     }
   },
-  "not_established": "Only the 309 parameters in this template are held; the rest of the calibration is in an encrypted .hpt the garage cannot read. Seven IDs are bound to names; every other record is identified by ID and the labels inside its own table. Whether these values are what is flashed on the car is not recorded. VCM Editor's displayed values for 2861, 2869 and 12872 equal the stored metric values converted to °F and lb-ft; the display unit setting was not recorded.",
+  "not_established": "Only the 309 parameters in this template are held; the rest of the calibration is in an encrypted .hpt the garage cannot read. Seven IDs are bound to names; every other record is identified by ID and the labels inside its own table. Whether these values are what is flashed on the car is not recorded. VCM Editor's displayed numbers for 2861, 2869 and 12872 equal the stored values converted to °F and lb-ft, but 2861 and 2869 display with °C and N m labels. Why the displayed number differs from the stored one is not established. VCM Editor's units are mixed, not one imperial or metric setting.",
   "engine": {
     "stated": "2017 Corvette, LT1, 7-speed manual; cam, 95 mm MSD intake, tuned for 93 octane.",
     "by": "the name of the tune file the template was exported from",

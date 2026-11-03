@@ -26,18 +26,25 @@ bound, by VCM Editor on 3 Nov 2026. Descriptions are quoted from the names expor
 
 | ID | Name | Record |
 |---|---|---|
-| 2861 | `TCS Enable ECT` — "Above this coolant temp torque reduction for TCS will be allowed." | Scalar 255; VCM Editor shows 491. 255 °C is exactly 491 °F. |
-| 2869 | `Delivered Torque Max` — "Maximum engine torque range for delivered torque signal to TCS system. ie. at this torque Duty Cycle Max will be commanded." | Scalar 8191; VCM Editor shows 6,041. 8191 N m is 6,041 lb-ft. |
+| 2861 | `TCS Enable ECT` — "Above this coolant temp torque reduction for TCS will be allowed." | Scalar 255; VCM Editor shows 491 °C. |
+| 2869 | `Delivered Torque Max` — "Maximum engine torque range for delivered torque signal to TCS system. ie. at this torque Duty Cycle Max will be commanded." | Scalar 8191; VCM Editor shows 6,041 N m. |
 | 289 | `BTM disabled by TCS` — "If enabled, Brake Torque Management may be disabled by Traction Control events." | Enumeration `Enable` |
 | 12872 | `Brake Torque Limit` — "Maximum torque limit when brakes are applied to prevent engine overpowering vehicle brakes." | Table labelled `Wheel Torque Limit`, N m × 0–80 kPa, 131068 in all 17 cells; VCM Editor shows 96,671 lb-ft, the same value converted. |
-| 12869 | `Brake Torque Limit Mult` — "Multiplier for Brake Torque Limit." | Table, 0–100 % × 0–25 km/h, 1 in every cell |
+| 12869 | `Brake Torque Limit Mult` — "Multiplier for Brake Torque Limit." | Table, 0–100 % × 0–25 km/h, 1 in every cell; VCM Editor shows 1.000 and a km/h axis. |
 | 32433 | `Engine Torque Coeff AirmassSq C` | Table, 0–30 ° (5 rows) × 550–6600 rpm, values −0.001896 to 0.001101. Byte-identical to 32432, 32434, 32435, 32436, 32437 and 32438, which stay unbound. |
 | 25017 | `Maximum MAP` | Scalar: an eight-byte value decoded as 99.59999918937683; VCM Editor displays 99.60. Its original numeric representation is not established. No unit in the record. |
 
-The template stores 2861, 2869 and 12872 in metric units (12872's own text
-says `N m`); VCM Editor's figures are those values converted to °F and lb-ft.
-The display unit setting was not recorded, so the conversion is arithmetic,
-not a confirmed setting. The scalars' trailing byte differs (241 for 2861,
+VCM Editor's units are mixed: °C for 2861, N m for 2869, lb-ft for 12872, km/h
+for 12869's axis, and °F on other screens. Units may be set per category or
+carried by each parameter's definition.
+
+For 2861, 2869 and 12872 the displayed number is not the stored one, and it
+equals the stored value converted: 255 × 1.8 + 32 = 491, 8191 N m = 6,041
+lb-ft, 131068 N m = 96,671 lb-ft. For 12872 that matches the lb-ft label. For
+2861 and 2869 the labels read °C and N m, so the conversion does not explain
+them. How VCM Editor gets from the stored value to the displayed one is not
+established. Neither number is to be read as engineering units without its
+displayed unit. The scalars' trailing byte differs (241 for 2861,
 120 for 2869) and stays unmapped.
 
 Every other record is identified by its ID and the text inside its own table.
@@ -47,12 +54,13 @@ Every other record is identified by its ID and the text inside its own table.
 Read with their descriptions, the calibration says:
 
 - **2861:** torque reduction for traction control is allowed only above a
-  coolant temperature of 255 °C (491 °F), which normal operation does not reach.
+  coolant temperature VCM Editor displays as 491 °C (stored 255). Normal
+  operation reaches neither.
 - **2869:** the delivered-torque signal sent to traction control is scaled to a
-  range of 8191 N m (6,041 lb-ft).
+  range VCM Editor displays as 6,041 N m (stored 8191).
 - **289:** traction control events may disable brake torque management.
-- **12872 and 12869:** the brake torque limit is 131068 N m (96,671 lb-ft) in
-  every cell, with a multiplier of 1 everywhere. Brake torque management does
+- **12872 and 12869:** the brake torque limit is 96,671 lb-ft as displayed
+  (stored 131068, labelled `N m` in the template) in every cell, with a multiplier of 1 everywhere. Brake torque management does
   not restrict engine torque through these two tables.
 
 That is the ECM's calibration, not the whole traction system. The EBCM can
