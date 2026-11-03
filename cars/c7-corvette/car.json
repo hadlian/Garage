@@ -1,0 +1,38 @@
+{
+  "car": "Corvette C7",
+  "about": [
+    "Which device is which file - the car's own fact, and what drives its build.",
+    "Devices are added by garage.py add-source, which validates each file by",
+    "parsing it before the manifest names it."
+  ],
+  "provenance": "parsed/confirmed",
+  "devices": {
+    "ecu": {
+      "device": "GM E92 ECM",
+      "format": "hp_tuners_htt",
+      "file": "c7-corvette-torque-management.htt",
+      "reflects": "as-exported",
+      "origin": "parsed",
+      "catalog": "c7-corvette-torque-management-names.csv",
+      "note": "A VCM Editor template: a 309-parameter selection exported from the car's tune, not the whole calibration. The tune itself is an encrypted .hpt and is not held here.",
+      "bindings": [
+        {
+          "id": 32433,
+          "name": "Engine Torque Coeff AirmassSq C",
+          "evidence": "VCM Editor screenshot, 3 Nov 2026"
+        },
+        {
+          "id": 25017,
+          "name": "Maximum MAP",
+          "evidence": "VCM Editor screenshot, 3 Nov 2026"
+        }
+      ]
+    }
+  },
+  "not_established": "Only the 309 parameters in this template are held; the rest of the calibration is in an encrypted .hpt the garage cannot read. Two IDs are bound to names; every other record is identified by ID and the labels inside its own table. Whether these values are what is flashed on the car is not recorded.",
+  "engine": {
+    "stated": "2017 Corvette, LT1, 7-speed manual; cam, 95 mm MSD intake, tuned for 93 octane.",
+    "by": "the name of the tune file the template was exported from",
+    "provenance": "stated"
+  }
+}
