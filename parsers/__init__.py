@@ -127,17 +127,29 @@ def _sniff_ld(head, size):
     return 0 < meta_ptr and meta_ptr + 124 <= size and 0 < data_ptr <= size
 
 
+def _htt_layout(head):
+    # A template's last three header words are zero and its first enum record
+    # (u16 count, u32 ID, u8 length, text) is readable; the one .hpt sample has
+    # non-zero bytes at 8..19. One sample of each, so a corroborator, not proof.
+    if len(head) < 22 or any(head[8:20]):
+        return False
+    count = int.from_bytes(head[20:22], "little")
+    if count == 0:
+        return True
+    if len(head) < 27:
+        return False
+    text = head[27:27 + head[26]]
+    return bool(text) and all(32 <= b < 127 for b in text)
+
+
 def _sniff_hpt(head, size):
-    # One observed .hpt begins with its literal vendor/format name. This is a
-    # strong corroborator, but hpt_map.json keeps the one-sample limitation.
-    return head[:4] == b"HPT "
+    # Both HP Tuners containers open with "HPT "; a saved tune is the one
+    # without the template's structure. hpt_map.json keeps the one-sample limit.
+    return head[:4] == b"HPT " and not _htt_layout(head)
 
 
 def _sniff_htt(head, size):
-    # Same vendor magic as .hpt, plus room for the template's four header
-    # words and first counted section. Full structural validation is parse's
-    # job; extension distinguishes the two containers.
-    return size >= 22 and head[:4] == b"HPT "
+    return size >= 22 and head[:4] == b"HPT " and _htt_layout(head)
 
 
 # ------------------------------------------------------------- parse adapters
@@ -195,7 +207,12 @@ def _parse_hp_tuners_hpt(path, car_dir, device):
 
 
 def _parse_hp_tuners_htt(path, car_dir, device):
-    return importlib.import_module("parsers.hp_tuners_htt").parse(path)
+    # VCM Editor's names export is a separate file the car keeps beside the
+    # template; car.json names it, as it names the e35's sibling tunes.
+    names = None
+    if car_dir and device and device.get("catalog"):
+        names = pathlib.Path(car_dir) / "source" / device["catalog"]
+    return importlib.import_module("parsers.hp_tuners_htt").parse(path, names)
 
 
 # The format names are the ones car.json already uses in its "format" fields —
