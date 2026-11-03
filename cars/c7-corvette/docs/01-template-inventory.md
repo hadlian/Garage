@@ -38,13 +38,26 @@ VCM Editor's units are mixed: °C for 2861, N m for 2869, lb-ft for 12872, km/h
 for 12869's axis, and °F on other screens. Units may be set per category or
 carried by each parameter's definition.
 
-For 2861, 2869 and 12872 the displayed number is not the stored one, and it
-equals the stored value converted: 255 × 1.8 + 32 = 491, 8191 N m = 6,041
-lb-ft, 131068 N m = 96,671 lb-ft. For 12872 that matches the lb-ft label. For
-2861 and 2869 the labels read °C and N m, so the conversion does not explain
-them. How VCM Editor gets from the stored value to the displayed one is not
-established. Neither number is to be read as engineering units without its
-displayed unit. The scalars' trailing byte differs (241 for 2861,
+Two facts are kept apart.
+
+- **What VCM Editor displays** (literal): `491 °C` for 2861, `6,041 N m` for
+  2869, `96,671 lb-ft` for 12872.
+- **Normalized interpretation:** the template appears to store SI values;
+  converted to imperial, they equal the displayed numbers exactly.
+
+| ID | Stored (SI) | Converted | Display |
+|---|---|---|---|
+| 2861 | 255 °C | 491 °F | `491 °C`: suffix inconsistent |
+| 2869 | 8191 N m | 6,041 lb-ft | `6,041 N m`: suffix inconsistent |
+| 12872 | 131068 N m (the table's own text says `N m`) | 96,671 lb-ft | `96,671 lb-ft`: consistent |
+| 12869 | 1 | 1 | `1.000`: consistent |
+
+Three exact conversions make it more likely that VCM Editor converted the
+numbers to imperial and left two scalar unit suffixes unchanged than that three
+unrelated storage transforms happen to match. That is an interpretation; no
+unit-settings screenshot confirms it.
+
+The scalars' trailing byte differs (241 for 2861,
 120 for 2869) and stays unmapped.
 
 Every other record is identified by its ID and the text inside its own table.
@@ -54,10 +67,11 @@ Every other record is identified by its ID and the text inside its own table.
 Read with their descriptions, the calibration says:
 
 - **2861:** torque reduction for traction control is allowed only above a
-  coolant temperature VCM Editor displays as 491 °C (stored 255). Normal
-  operation reaches neither.
+  coolant temperature stored as 255 °C (491 °F; VCM Editor displays
+  `491 °C`). Either way it is unreachable as a normal coolant threshold.
 - **2869:** the delivered-torque signal sent to traction control is scaled to a
-  range VCM Editor displays as 6,041 N m (stored 8191).
+  range stored as 8191 N m (6,041 lb-ft; VCM Editor displays
+  `6,041 N m`), far beyond any realistic delivered engine torque.
 - **289:** traction control events may disable brake torque management.
 - **12872 and 12869:** the brake torque limit is 96,671 lb-ft as displayed
   (stored 131068, labelled `N m` in the template) in every cell, with a multiplier of 1 everywhere. Brake torque management does

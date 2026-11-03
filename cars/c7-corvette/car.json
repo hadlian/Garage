@@ -61,7 +61,7 @@
       ]
     }
   },
-  "not_established": "Only the 309 parameters in this template are held; the rest of the calibration is in an encrypted .hpt the garage cannot read. Seven IDs are bound to names; every other record is identified by ID and the labels inside its own table. Whether these values are what is flashed on the car is not recorded. VCM Editor's displayed numbers for 2861, 2869 and 12872 equal the stored values converted to °F and lb-ft, but 2861 and 2869 display with °C and N m labels. Why the displayed number differs from the stored one is not established. VCM Editor's units are mixed, not one imperial or metric setting.",
+  "not_established": "Only the 309 parameters in this template are held; the rest of the calibration is in an encrypted .hpt the garage cannot read. Seven IDs are bound to names; every other record is identified by ID and the labels inside its own table. Whether these values are what is flashed on the car is not recorded. VCM Editor's displayed numbers for 2861, 2869 and 12872 equal the stored values converted to °F and lb-ft, but 2861 and 2869 display with °C and N m labels. The likely reading is that the template stores SI values (255 °C, 8191 N m, 131068 N m) and VCM Editor converted the numbers to imperial but left two scalar suffixes unchanged; that is an interpretation, not a confirmed setting. VCM Editor's units are mixed, not one imperial or metric setting.",
   "engine": {
     "stated": "2017 Corvette, LT1, 7-speed manual; cam, 95 mm MSD intake, tuned for 93 octane.",
     "by": "the name of the tune file the template was exported from",
