@@ -12,11 +12,12 @@
     {"type": "repeated", "meaning": "u32 parameter ID, f64le value, u8 unknown encoding code", "confidence": "confirmed"},
     {"type": "u16le", "meaning": "table count", "confidence": "confirmed"},
     {"type": "repeated", "meaning": "u32 parameter ID, 7-bit varint byte length (.NET string layout), UTF-8 TSV of that length, then 00 00", "confidence": "confirmed", "evidence": "In all 257 sample tables the varint length ends exactly on the first 00 00. Read as a u16 the field equals the text length in 0 of 257; all 243 two-byte prefixes satisfy u16 == (len & 0x7F | 0x80) + (len >> 7 << 8), and the 14 one-byte prefixes occur exactly where len < 128 (44-127), their second byte being the text's first character. All 257 texts decode as strict UTF-8; the file holds 218 C2 B0 degree signs. The earlier u16 'encoding code' + CP-1252 reading dropped the first character of 13 tables (e.g. 'N m' read as ' m' in 12836, a leading tab lost in 12869 shifting its grid) and turned every degree sign into 'Â°'.", "unmapped": "Whether the 00 00 after each text is its own field."},
-    {"type": "bytes[6]", "meaning": "zero trailer", "confidence": "confirmed"}
+    {"type": "bytes[6] or bytes[12]", "meaning": "post-table bytes: six zero bytes, or exactly 000001003200000000000000; anything else is rejected", "confidence": "confirmed", "evidence": "The six-zero form is on the 309-record and single-parameter templates. The 12-byte form is on both wider C7 templates, which hold 100 decoded core records against 101 unbound catalog names.", "unmapped": "The 12-byte form is accepted but unmapped. As little-endian words it is 0, 1, 50, 0, 0; whether that is a record, and which name if any it belongs to, is not established."}
   ],
   "name_binding": {
     "status": "unbound",
     "reason": "VCM Editor's Export Parameter Names and Descriptions CSV contains Name and Description only, not the binary parameter ID. Positional binding is not asserted.",
-    "record_order": "Observed on one 309-record template: within each record type the records follow the names export's order, and the last 215 tables run in reverse. Eight IDs predicted from this were then confirmed by one-record templates. Evidence for a candidate only: a name is bound by a one-record template or VCM Editor."
+    "record_order": "Observed on one 309-record template: within each record type the records follow the names export's order, and the last 215 tables run in reverse. Eight IDs predicted from this were then confirmed by one-record templates. Evidence for a candidate only: a name is bound by a one-record template or VCM Editor.",
+    "catalog_discrepancy": "The wider templates have 101 catalog names, 100 decoded core records and one unmapped post-table entry. No ID-to-name association is claimed for that entry. check-master-dtc-list.htt is a valid 32-byte template with zero records, which is inconclusive: the export may not have saved a value."
   }
 }

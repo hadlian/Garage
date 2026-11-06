@@ -9,6 +9,8 @@ and is followed by two zero bytes.  Parameter IDs are
 stored with every value.  VCM Editor's separate "Export Parameter Names and
 Descriptions" CSV does *not* contain those IDs, so it is returned as an
 unbound catalog instead of being joined positionally and presented as fact.
+An exact post-table form is accepted but left unmapped: it is reported raw and
+tied to no name.
 """
 from __future__ import annotations
 
@@ -23,6 +25,10 @@ import struct
 MAGIC = b"HPT "
 HEADER_SIZE = 20
 TRAILER = b"\0" * 6
+# Seen on both wider C7 templates, which hold 100 core records against 101
+# catalog names. Accepted exactly and left unmapped; anything else is rejected.
+POST_TABLE_ENTRY = bytes.fromhex("000001003200000000000000")
+TRAILERS = (TRAILER, POST_TABLE_ENTRY)
 
 
 class _Reader:
@@ -92,6 +98,21 @@ def _catalog(path):
     }
 
 
+def _post_table(trailer):
+    """Report the bytes after the tables without assigning them a meaning."""
+    if trailer == TRAILER:
+        return {"raw_hex": trailer.hex(), "status": "standard", "unmapped_entries": 0}
+    return {
+        "raw_hex": trailer.hex(),
+        "status": "accepted, unmapped",
+        "unmapped_entries": 1,
+        "raw_le_words": dict(zip(
+            ("u16_0", "u16_1", "u32_2", "u16_3", "u16_4"),
+            struct.unpack("<HHIHH", trailer))),
+        "associated_name": None,
+    }
+
+
 def _table_rows(text):
     return list(csv.reader(io.StringIO(text), dialect="excel-tab"))
 
@@ -155,16 +176,19 @@ def parse(path, names_csv=None):
         })
 
     trailer = data[r.offset:]
-    if trailer != TRAILER:
+    if trailer not in TRAILERS:
         raise ValueError(
             f"unexpected HP Tuners template trailer at 0x{r.offset:x}: "
             f"{trailer.hex()}")
 
     total = enum_count + scalar_count + table_count
+    post_table = _post_table(trailer)
+    unmapped = post_table["unmapped_entries"]
     catalog = _catalog(names_csv)
-    if catalog is not None and catalog["count"] != total:
+    if catalog is not None and catalog["count"] != total + unmapped:
         raise ValueError(
-            f"parameter catalog has {catalog['count']} rows, template has {total} records")
+            f"parameter catalog has {catalog['count']} rows, template has {total} "
+            f"records and {unmapped} unmapped post-table entries")
 
     return {
         "format": "HP Tuners VCM Editor template",
@@ -183,6 +207,7 @@ def parse(path, names_csv=None):
         "scalars": scalars,
         "tables": tables,
         "trailer_hex": trailer.hex(),
+        "post_table": post_table,
         "parameter_catalog": catalog,
     }
 

@@ -80,9 +80,11 @@ def sections(path, d, device):
             note="Only these IDs carry a name. Every other record below is "
                  "identified by its ID and the labels inside its own table."))
     if cat:
+        unmapped = d["post_table"]["unmapped_entries"]
+        extra = f" and {unmapped} unmapped post-table entry" if unmapped else ""
         out.append(note(
             f"VCM Editor's names export lists {cat['count']} parameters, matching "
-            f"the {n['total']} records, but it carries no IDs, so its rows are not "
+            f"the {n['total']} records{extra}, but it carries no IDs, so its rows are not "
             f"joined to records by position. A name is bound to an ID only by a "
             f"template holding that one parameter, or by VCM Editor itself.", "w"))
 

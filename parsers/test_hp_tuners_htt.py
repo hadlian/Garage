@@ -111,4 +111,68 @@ with tempfile.TemporaryDirectory() as td:
     except ValueError as e:
         check("terminator validation", "0000" in str(e), True)
 
+    # A valid template can hold no records. check-master-dtc-list.htt is this
+    # shape, which is inconclusive: the export may not have saved a value.
+    def header():
+        return htt.MAGIC + struct.pack("<IIII", 850, 0, 0, 0)
+
+    def names(path, rows):
+        with path.open("w", encoding="utf-8", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["Name", "Description"])
+            w.writerows(rows)
+        return path
+
+    empty = root / "zero-records.htt"
+    empty.write_bytes(header() + b"\0" * 12)
+    check("zero-record size", empty.stat().st_size, 32)
+    check("registry detects empty template", parsers.detect(empty), "hp_tuners_htt")
+    check("sniff accepts empty template", parsers.sniff(empty), True)
+    d = htt.parse(empty)
+    check("no records", d["counts"]["total"], 0)
+    check("standard post-table", d["post_table"],
+          {"raw_hex": "000000000000", "status": "standard", "unmapped_entries": 0})
+    try:
+        htt.parse(empty, names(root / "one.csv", [["Master DTC List", ""]]))
+        raise AssertionError("name without a record or entry parsed")
+    except ValueError as e:
+        check("name without a record rejected", "catalog" in str(e), True)
+
+    # The wider C7 templates end with this form: N records against N + 1 names.
+    wider = root / "wider.htt"
+    wider.write_bytes(fixture()[:-len(htt.TRAILER)] + htt.POST_TABLE_ENTRY)
+    rows = [[f"Parameter {i}", ""] for i in range(8)]
+    d = htt.parse(wider, names(root / "wider.csv", rows))
+    check("post-table raw bytes", d["post_table"]["raw_hex"], "000001003200000000000000")
+    check("post-table raw trailer kept", d["trailer_hex"], "000001003200000000000000")
+    check("post-table status", d["post_table"]["status"], "accepted, unmapped")
+    check("post-table raw words", d["post_table"]["raw_le_words"],
+          {"u16_0": 0, "u16_1": 1, "u32_2": 50, "u16_3": 0, "u16_4": 0})
+    check("post-table bound to no name", d["post_table"]["associated_name"], None)
+    check("post-table not a core record", d["counts"]["total"], 7)
+    check("catalog keeps every name", d["parameter_catalog"]["count"], 8)
+    check("catalog stays unbound", d["parameter_catalog"]["binding_status"], "unbound")
+    check("no name singled out", "non_serialized" in d["parameter_catalog"], False)
+
+    near = bytearray(htt.POST_TABLE_ENTRY)
+    near[4] = 0x33
+    for label, tail in (("altered", bytes(near)),
+                        ("extended", htt.POST_TABLE_ENTRY + b"\0"),
+                        ("short", htt.POST_TABLE_ENTRY[:-1])):
+        bad = root / f"trailer-{label}.htt"
+        bad.write_bytes(fixture()[:-len(htt.TRAILER)] + tail)
+        try:
+            htt.parse(bad)
+            raise AssertionError(f"{label} trailer parsed")
+        except ValueError as e:
+            check(f"{label} trailer rejected", "trailer" in str(e), True)
+
+    for label, count in (("too few names", 7), ("too many names", 9)):
+        csv_rows = [[f"Parameter {i}", ""] for i in range(count)]
+        try:
+            htt.parse(wider, names(root / "mismatch.csv", csv_rows))
+            raise AssertionError(f"{label} parsed")
+        except ValueError as e:
+            check(f"{label} rejected", "catalog" in str(e), True)
+
 print(f"{ok} checks passed")
