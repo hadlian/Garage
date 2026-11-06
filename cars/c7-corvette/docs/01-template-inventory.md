@@ -21,8 +21,10 @@ only where the evidence says so.
 ## Names bound to IDs
 
 The template stores IDs and never names; the names export stores names and
-never IDs, so its rows are not joined to records by position. Seven IDs are
-bound, by VCM Editor on 3 Nov 2026. Descriptions are quoted from the names export.
+never IDs, so its rows are not joined to records by position. 15 IDs are
+directly confirmed, by VCM Editor and one-record templates on 3 Nov 2026.
+Descriptions are quoted from the names export. Sixteen further names are derived
+and kept separate in [`03-stock-comparison.md`](03-stock-comparison.md).
 
 | ID | Name | Record |
 |---|---|---|
@@ -31,6 +33,14 @@ bound, by VCM Editor on 3 Nov 2026. Descriptions are quoted from the names expor
 | 289 | `BTM disabled by TCS` — "If enabled, Brake Torque Management may be disabled by Traction Control events." | Enumeration `Enable` |
 | 12872 | `Brake Torque Limit` — "Maximum torque limit when brakes are applied to prevent engine overpowering vehicle brakes." | Table labelled `Wheel Torque Limit`, N m × 0–80 kPa, 131068 in all 17 cells; VCM Editor shows 96,671 lb-ft, the same value converted. |
 | 12869 | `Brake Torque Limit Mult` — "Multiplier for Brake Torque Limit." | Table, 0–100 % × 0–25 km/h, 1 in every cell; VCM Editor shows 1.000 and a km/h axis. |
+| 295 | `Powerhop Master` — "Master enable/disable for wheel hop (axle tramp) control." | Enumeration `Disabled` |
+| 2850 | `Fast Torque Exit Enable` — "Fast Torque Exit will be active if a transmission positive torque request suddenly ended and the difference between driver demanded torque and engine torque is greater than this." | Scalar 8191 |
+| 32924 | `Overboost Torque Limit` — "This is the overboost torque limit." | Table labelled `Torque`, N m × 1–6250 rpm, 8191 in all 16 cells |
+| 32920 | `Peak Engine Torque` — "This is the peak indicated engine torque." | Table, N m × 1–6250 rpm × %, 480.75–1043.75 |
+| 33050 | `Driver Demand - A` — "Normal Mode Driver Demand based on pedal position and RPM or VSS. This table may use axle torque or engine torque depending on the application. WARNING!!! Modify this table at OWN RISK." | Table. VCM Editor labels the axes Accelerator Pedal Position (%) and RPM or VSS. Output unit not shown. Stored −115.2 to 655.7; the normal view matches after rounding. |
+| 33051 | `Driver Demand - B` — "Winter/4WD/Track Mode Driver Demand based on pedal position and RPM or VSS.  This table may use axle torque or engine torque depending on the application. WARNING!!! Modify this table at OWN RISK." | Table, same axes, stored −115.2 to 655.7 |
+| 32460 | `Engine Torque Coeff Airmass A` — "Engine torque calculation coefficient for cylinder airmass term. If Exhaust Cam Angle Map is not defined exhaust angle 0 deg." | Table, 60 cells, 550–6600 rpm, 0.0825–2.1646 |
+| 26590 | `Use Axle Torque` — "Application uses axle torque when set to 1, engine torque when set to 0. Driver demand and other relevant parameters would have to be adjusted accordingly when switching." | Enumeration `Engine Torque`; VCM Editor displays the same |
 | 32433 | `Engine Torque Coeff AirmassSq C` | Table, 0–30 ° (5 rows) × 550–6600 rpm, values −0.001896 to 0.001101. Byte-identical to 32432, 32434, 32435, 32436, 32437 and 32438, which stay unbound. |
 | 25017 | `Maximum MAP` | Scalar: an eight-byte value decoded as 99.59999918937683; VCM Editor displays 99.60. Its original numeric representation is not established. No unit in the record. |
 
@@ -79,8 +89,8 @@ Read with their descriptions, the calibration says:
 
 That is the ECM's calibration, not the whole traction system. The EBCM can
 still brake individual wheels, and torque may be reduced by paths these five
-parameters don't cover. Whether these values are factory or tuner-set is not
-established until the stock comparison, and how the car behaves is not
+parameters don't cover. Which values are factory is in
+[`03-stock-comparison.md`](03-stock-comparison.md); how the car behaves is not
 established until it is logged. See [`02-whats-needed.md`](02-whats-needed.md).
 
 ## Labelled tables
@@ -91,9 +101,9 @@ A label is text written inside the table. It is not the parameter's name.
 |---|---|---|---|
 | 19049 | `Torque Limit`, N m | 0–340 km/h | 0 at 0 km/h, rising to 2970 at 340 km/h |
 | 26460 | `Torque Limit`, N m | −100…100, no unit | 10324 → 0 at axis 0 → −1476 |
-| 12836 | `Torque Limit`, N m | 0–8192 rpm | 8191 in all 9 cells |
+| 12836 (derived: `Trans Default Torque Limit`) | `Torque Limit`, N m | 0–8192 rpm | 8191 in all 9 cells |
 | 12872 (`Brake Torque Limit`) | `Wheel Torque Limit`, N m | 0–80 kPa | 131068 in all 17 cells |
-| 32924 | `Torque`, N m | 1–6250 rpm | 8191 in all cells |
+| 32924 (`Overboost Torque Limit`) | `Torque`, N m | 1–6250 rpm | 8191 in all cells |
 | 23618 | `Torque`, N m | 1000–5000, axis unit `rpm / 1000` | 4096 in all cells |
 | 12820 | corner `N m`; rows Reverse, 1st–8th Gear | 500–3000, no unit | 8191.875 in all cells |
 | 12838 | `Mapped Gear` | gear rows | 1st–6th → 0–5; EVT 1/2 → 5; Neutral → 7; Reverse → 1; Park → 7; `??` → 6. No 7th Gear row. |
@@ -115,12 +125,12 @@ systems; how this car's 7th gear is indexed is not visible in the template.
 
 | ID | Axes | Values |
 |---|---|---|
-| 32920 | N m × 1–6250 rpm × 0/10/85/100 % | 480.75–1043.75; rows identical except at 3000 rpm (0 % row 843.5, others 847.5) |
+| 32920 (`Peak Engine Torque`) | N m × 1–6250 rpm × 0/10/85/100 % | 480.75–1043.75; rows identical except at 3000 rpm (0 % row 843.5, others 847.5) |
 | 32923 | same axes | 8191.75 everywhere |
 | 27389 | N m × −40…180 °C × rpm | 4096 everywhere |
 | 12880 | N m × −30…130 °C × 0–6400 rpm | 0 everywhere |
-| 33050 = 33051 = 33052 | 0–260, no unit × 0–100 % | −115.2 to 655.7 |
-| 33053 | same axes | −148.1 to 113.4; its 100 % row is 0.173 × the other three's |
+| 33050 (`Driver Demand - A`) = 33051 (`Driver Demand - B`) = 33052 (derived: `Driver Demand - C`) | 0–260, no unit × 0–100 % | −115.2 to 655.7 |
+| 33053 (derived: `Driver Demand - Reduced Power`) | same axes | −148.1 to 113.4; its 100 % row is 0.173 × the other three's |
 | 19532 | 575–6000 × 0–100, no units | −35 to 1070 |
 | 9509 = 9510, 9511 = 9512 | N m −50…710 × rows 0–7 | negative values; row 7 and the last column −8192 / −8191 |
 | 9513 = 9514 | N m −50…400 × rows 0–7 | 8191.75 everywhere |
@@ -144,13 +154,14 @@ IDs 32431–32797 except 32447 and 32451 share the axes 0, 7.5, 15, 22.5, 30 ° 
 
 The names export describes the A–D coefficient sets as interpolation sets
 chosen by exhaust cam angle. Identical sets are normal where a coefficient does
-not vary with cam angle; which set each ID is stays unbound.
+not vary with cam angle. 32460 is confirmed as `Engine Torque Coeff Airmass A`;
+the changed A sets are in [`03-stock-comparison.md`](03-stock-comparison.md).
 
 ## Values at numeric ceilings
 
 These are numbers at power-of-two ceilings, recorded as numbers only. Whether
-any of them means a limit that is never reached, and whether they differ from
-stock, is not established; see [`02-whats-needed.md`](02-whats-needed.md).
+any of them means a limit that is never reached is not established. Which ones
+differ from stock is in [`03-stock-comparison.md`](03-stock-comparison.md).
 
 | Value | Where |
 |---|---|
@@ -168,8 +179,8 @@ No labels; identified by ID unless bound above.
 
 | Kind | IDs and values |
 |---|---|
-| Enumerations | 289 Enable (`BTM disabled by TCS`) · 295 Disabled · 247 Enable · 27388 Disabled · 20218/20219 Disable · 26590 Engine Torque · 9508 Enabled · 215 None · 216 Turbo WG · 189 DC Motor · 190/191 Vacuum · 219 Disable |
-| Scalars | 2807, 2808, 2811–2815 = 131072 · 2850, 2851, 2869 = 8191 (2869 `Delivered Torque Max`) · 23570, 23594, 23595 = 4096 · 3306, 3307, 3312 = 0.6 · 2861 = 255 (`TCS Enable ECT`) · 23609 = 3 · 26461 = 100 · 9653 = 1170 · 9654 = 780 · 3316 = 1000 · 3317 = 70 · 3308/3309/3310 = 5/98/0 · 25015/25016 = 150/15 · 25017 = 99.59999918937683 (`Maximum MAP`) |
+| Enumerations | 289 Enable (`BTM disabled by TCS`) · 295 Disabled (`Powerhop Master`) · 247 Enable · 27388 Disabled · 20218/20219 Disable · 26590 Engine Torque (`Use Axle Torque`) · 9508 Enabled · 215 None · 216 Turbo WG · 189 DC Motor · 190/191 Vacuum · 219 Disable |
+| Scalars | 2807, 2808, 2811–2815 = 131072 · 2850, 2851, 2869 = 8191 (2850 `Fast Torque Exit Enable`, 2869 `Delivered Torque Max`) · 23570, 23594, 23595 = 4096 · 3306, 3307, 3312 = 0.6 · 2861 = 255 (`TCS Enable ECT`) · 23609 = 3 · 26461 = 100 · 9653 = 1170 · 9654 = 780 · 3316 = 1000 · 3317 = 70 · 3308/3309/3310 = 5/98/0 · 25015/25016 = 150/15 · 25017 = 99.59999918937683 (`Maximum MAP`) |
 
 Boost and supercharger entries (33460, enum 216) are part of a shared GM
 operating system; whether this naturally aspirated car uses them is not
