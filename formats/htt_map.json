@@ -16,6 +16,7 @@
   ],
   "name_binding": {
     "status": "unbound",
-    "reason": "VCM Editor's Export Parameter Names and Descriptions CSV contains Name and Description only, not the binary parameter ID. Positional binding is not asserted."
+    "reason": "VCM Editor's Export Parameter Names and Descriptions CSV contains Name and Description only, not the binary parameter ID. Positional binding is not asserted.",
+    "record_order": "Observed on one 309-record template: within each record type the records follow the names export's order, and the last 215 tables run in reverse. Eight IDs predicted from this were then confirmed by one-record templates. Evidence for a candidate only: a name is bound by a one-record template or VCM Editor."
   }
 }
