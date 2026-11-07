@@ -1,7 +1,7 @@
 # Wider comparison with stock
 
 The tune compared with the same selection from the stock file, by parameter ID.
-This record covers the 101 changed names outside the torque template. It is an
+This record covers the 101 parameter names selected in the wider template outside the torque template. It is an
 evidence record, not a tune recommendation, and nothing here supports changing a
 calibration value.
 
