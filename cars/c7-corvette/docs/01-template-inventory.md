@@ -23,8 +23,8 @@ only where the evidence says so.
 The template stores IDs and never names; the names export stores names and
 never IDs, so its rows are not joined to records by position. 15 IDs are
 directly confirmed, by VCM Editor and one-record templates on 3 Nov 2026.
-Descriptions are quoted from the names export. Sixteen further names are derived
-and kept separate in [`03-stock-comparison.md`](03-stock-comparison.md).
+Descriptions are quoted from the names export. Sixteen further names are
+downgraded candidates, not confirmed, and kept separate in [`03-stock-comparison.md`](03-stock-comparison.md).
 
 | ID | Name | Record |
 |---|---|---|
@@ -101,7 +101,7 @@ A label is text written inside the table. It is not the parameter's name.
 |---|---|---|---|
 | 19049 | `Torque Limit`, N m | 0–340 km/h | 0 at 0 km/h, rising to 2970 at 340 km/h |
 | 26460 | `Torque Limit`, N m | −100…100, no unit | 10324 → 0 at axis 0 → −1476 |
-| 12836 (derived: `Trans Default Torque Limit`) | `Torque Limit`, N m | 0–8192 rpm | 8191 in all 9 cells |
+| 12836 (candidate: `Trans Default Torque Limit`) | `Torque Limit`, N m | 0–8192 rpm | 8191 in all 9 cells |
 | 12872 (`Brake Torque Limit`) | `Wheel Torque Limit`, N m | 0–80 kPa | 131068 in all 17 cells |
 | 32924 (`Overboost Torque Limit`) | `Torque`, N m | 1–6250 rpm | 8191 in all cells |
 | 23618 | `Torque`, N m | 1000–5000, axis unit `rpm / 1000` | 4096 in all cells |
@@ -129,8 +129,8 @@ systems; how this car's 7th gear is indexed is not visible in the template.
 | 32923 | same axes | 8191.75 everywhere |
 | 27389 | N m × −40…180 °C × rpm | 4096 everywhere |
 | 12880 | N m × −30…130 °C × 0–6400 rpm | 0 everywhere |
-| 33050 (`Driver Demand - A`) = 33051 (`Driver Demand - B`) = 33052 (derived: `Driver Demand - C`) | 0–260, no unit × 0–100 % | −115.2 to 655.7 |
-| 33053 (derived: `Driver Demand - Reduced Power`) | same axes | −148.1 to 113.4; its 100 % row is 0.173 × the other three's |
+| 33050 (`Driver Demand - A`) = 33051 (`Driver Demand - B`) = 33052 (candidate: `Driver Demand - C`) | 0–260, no unit × 0–100 % | −115.2 to 655.7 |
+| 33053 (candidate: `Driver Demand - Reduced Power`) | same axes | −148.1 to 113.4; its 100 % row is 0.173 × the other three's |
 | 19532 | 575–6000 × 0–100, no units | −35 to 1070 |
 | 9509 = 9510, 9511 = 9512 | N m −50…710 × rows 0–7 | negative values; row 7 and the last column −8192 / −8191 |
 | 9513 = 9514 | N m −50…400 × rows 0–7 | 8191.75 everywhere |

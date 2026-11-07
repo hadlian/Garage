@@ -105,8 +105,8 @@
         {
           "id": 2851,
           "name": "Fast Torque Exit Disable",
-          "status": "derived, not independently confirmed",
-          "confidence": "High",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Elimination: the only changed scalar left and the only scalar-type name left. Order: sits between 2850 and 2861, as the name does in the catalog.",
           "anchors": [
             2850,
@@ -116,8 +116,8 @@
         {
           "id": 12836,
           "name": "Trans Default Torque Limit",
-          "status": "derived, not independently confirmed",
-          "confidence": "High",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Elimination: the only changed non-coefficient table left once Driver Demand is set aside. Order: falls before 12872 in the file, as the name falls before Brake Torque Limit in the catalog.",
           "anchors": [
             32920,
@@ -128,8 +128,8 @@
         {
           "id": 33052,
           "name": "Driver Demand - C",
-          "status": "derived, not independently confirmed",
-          "confidence": "High",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Elimination leaves 33052 and 33053 for C and Reduced Power. Order: follows 33051, as C follows B in the catalog.",
           "anchors": [
             33050,
@@ -139,8 +139,8 @@
         {
           "id": 33053,
           "name": "Driver Demand - Reduced Power",
-          "status": "derived, not independently confirmed",
-          "confidence": "High",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Elimination as for 33052. Order: last of the four, as in the catalog. Its contents are also much the smallest of the four.",
           "anchors": [
             33050,
@@ -150,8 +150,8 @@
         {
           "id": 32431,
           "name": "Engine Torque Coeff AirmassSq A",
-          "status": "derived, not independently confirmed",
-          "confidence": "High",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 7 of the reversed table tail, which is catalog row 10. Sits two IDs below confirmed 32433.",
           "anchors": [
             32460,
@@ -161,8 +161,8 @@
         {
           "id": 32464,
           "name": "Engine Torque Coeff RPM A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 11 of the reversed table tail, which is catalog row 14.",
           "anchors": [
             32460,
@@ -172,8 +172,8 @@
         {
           "id": 32452,
           "name": "Engine Torque Coeff Spark A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 15 of the reversed table tail, which is catalog row 18.",
           "anchors": [
             32460,
@@ -183,8 +183,8 @@
         {
           "id": 32456,
           "name": "Engine Torque Coeff SparkSq A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 19 of the reversed table tail, which is catalog row 22.",
           "anchors": [
             32460,
@@ -194,8 +194,8 @@
         {
           "id": 32468,
           "name": "Engine Torque Coeff Spark.Airmass A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 23 of the reversed table tail, which is catalog row 26.",
           "anchors": [
             32460,
@@ -205,8 +205,8 @@
         {
           "id": 32472,
           "name": "Engine Torque Coeff SparkSq.Airmass A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 27 of the reversed table tail, which is catalog row 30.",
           "anchors": [
             32460,
@@ -216,8 +216,8 @@
         {
           "id": 32484,
           "name": "Engine Torque Coeff MAP MAP A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 31 of the reversed table tail, which is catalog row 34.",
           "anchors": [
             32460,
@@ -227,8 +227,8 @@
         {
           "id": 32488,
           "name": "Engine Torque Coeff MAP RPM A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 35 of the reversed table tail, which is catalog row 38.",
           "anchors": [
             32460,
@@ -238,8 +238,8 @@
         {
           "id": 32476,
           "name": "Engine Torque Coeff MAP Spark A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 39 of the reversed table tail, which is catalog row 42.",
           "anchors": [
             32460,
@@ -249,8 +249,8 @@
         {
           "id": 32480,
           "name": "Engine Torque Coeff MAP SparkSq A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 43 of the reversed table tail, which is catalog row 46.",
           "anchors": [
             32460,
@@ -260,8 +260,8 @@
         {
           "id": 32492,
           "name": "Engine Torque Coeff MAP Spark.MAP A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 47 of the reversed table tail, which is catalog row 50.",
           "anchors": [
             32460,
@@ -271,8 +271,8 @@
         {
           "id": 32496,
           "name": "Engine Torque Coeff MAP SparkSq.MAP A",
-          "status": "derived, not independently confirmed",
-          "confidence": "Medium",
+          "status": "downgraded candidate: order-derived, not independently confirmed",
+          "confidence": "Low",
           "method": "Order: position 51 of the reversed table tail, which is catalog row 54.",
           "anchors": [
             32460,
@@ -282,7 +282,7 @@
       ]
     }
   },
-  "not_established": "Only the 309 parameters in this template are held; the rest of the calibration is in an encrypted .hpt the garage cannot read. 15 IDs are confirmed; 16 further names are derived from record order and not independently confirmed; every other record is identified by ID and the labels inside its own table. Whether these values are what is flashed on the car is not recorded. VCM Editor's displayed numbers for 2861, 2869 and 12872 equal the stored values converted to °F and lb-ft, but 2861 and 2869 display with °C and N m labels. The likely reading is that the template stores SI values (255 °C, 8191 N m, 131068 N m) and VCM Editor converted the numbers to imperial but left two scalar suffixes unchanged; that is an interpretation, not a confirmed setting. VCM Editor's units are mixed, not one imperial or metric setting. The stock file is believed to be the car's original untouched read; the files do not prove that. VCM Editor shows no output unit for Driver Demand - A.",
+  "not_established": "Only the 309 parameters in this template are held; the rest of the calibration is in an encrypted .hpt the garage cannot read. 15 IDs are confirmed; 16 further names are downgraded candidates, because record order varies between exports, and must not support a conclusion or recommendation without independent confirmation; every other record is identified by ID and the labels inside its own table. Whether these values are what is flashed on the car is not recorded. VCM Editor's displayed numbers for 2861, 2869 and 12872 equal the stored values converted to °F and lb-ft, but 2861 and 2869 display with °C and N m labels. The likely reading is that the template stores SI values (255 °C, 8191 N m, 131068 N m) and VCM Editor converted the numbers to imperial but left two scalar suffixes unchanged; that is an interpretation, not a confirmed setting. VCM Editor's units are mixed, not one imperial or metric setting. The stock file is believed to be the car's original untouched read; the files do not prove that. VCM Editor shows no output unit for Driver Demand - A.",
   "engine": {
     "stated": "2017 Corvette, LT1, 7-speed manual; cam, 95 mm MSD intake, tuned for 93 octane.",
     "by": "the name of the tune file the template was exported from",
@@ -298,6 +298,49 @@
     "scope": "the 309-record Torque Model and Torque Management selection",
     "result": "309 of 309 IDs match; no shape, axis or scalar trailing-byte differences; 25 records differ (1 enumeration, 4 scalars, 20 tables, 822 cells)",
     "details": "docs/03-stock-comparison.md",
+    "provenance": "parsed/confirmed",
+    "stock_source_provenance": "stated"
+  },
+  "wider_comparison": {
+    "stock_source": "believed to be the original untouched read of this car; the export is not held here",
+    "scope": "the wider selection: 100 decoded core records, 101 unbound catalog names and one unmapped post-table entry, none of them in the 309-record template",
+    "result": "100 of 100 IDs match with identical types and shapes; all 100 records differ (5 enumerations, 29 scalars, 66 tables, 8117 cells, 79 axis or label values)",
+    "bindings": [
+      {
+        "id": 12050,
+        "name": "Fuel Cutoff RPM (In Gear)",
+        "shows": "6600 rpm in every displayed row of the stock file",
+        "stored": {
+          "tune": 7200,
+          "stock": 6600
+        },
+        "evidence": "VCM Editor normal view of the stock file, 6 Nov 2026"
+      },
+      {
+        "id": 20090,
+        "name": "Trans Gear Ratios",
+        "shows": "2.9660, 2.0660, 1.4260, 1.0000, 0.7090, 0.5670, 0.4780 for gears 1 to 7 of the stock file",
+        "evidence": "VCM Editor normal view of the stock file, 6 Nov 2026",
+        "reference": "https://media.chevrolet.com/content/dam/Media/documents/INTL/chevrolet/2019/vehicles/corvette-grand-sport/Tech-Data-Chevrolet-Corvette-Grand-Sport.pdf"
+      }
+    ],
+    "unbound": {
+      "ids": [
+        20265,
+        2068,
+        2069,
+        20005
+      ],
+      "note": "Not named until independently confirmed. 2068 and 2069 match the displayed Extreme Cutoff and Extreme Resume by value only. 20265 holds ratio-like values. 20005 is not assumed to be an axle ratio."
+    },
+    "unresolved": "Why the tune's ratio-like values match none of the published sets found.",
+    "sha256": {
+      "tune_export": "c95b517767d39174a5aef0d8f95a1879a8e6c644836595d1eda6d2c3418aea33",
+      "stock_export": "3359d2fd198ba79761dd686251ea709bde95b37e4a880dd10464ce4276eceedc",
+      "names_export": "09d68025d57b3a16eff069efb3d3b06eca28378e5b8fc31d12994179df77a95f",
+      "change_list": "087e4b4c2785cca387dca922d5bbd22760fe3b1f5ee6eab069410144fca03e08"
+    },
+    "details": "docs/04-wider-comparison.md",
     "provenance": "parsed/confirmed",
     "stock_source_provenance": "stated"
   }
