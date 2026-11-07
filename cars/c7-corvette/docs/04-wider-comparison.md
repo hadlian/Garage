@@ -5,8 +5,9 @@ This record covers the 101 changed names outside the torque template. It is an
 evidence record, not a tune recommendation, and nothing here supports changing a
 calibration value.
 
-The three sections below are kept apart on purpose: what is confirmed, what is
-inferred, and what is unresolved.
+The first three sections are kept apart on purpose: what is confirmed, what is
+inferred, and what is unresolved. The last two list the names the template covers
+and how each is confirmed.
 
 The two exports, their names export and the full cell-by-cell change list are held
 outside this repository. They are identified by SHA-256:
@@ -28,7 +29,7 @@ outside this repository. They are identified by SHA-256:
 | Core IDs | Identical sets, with no missing, extra or duplicate IDs |
 | Record types | Identical for all 100 |
 | Table shapes | Identical for all 66 |
-| Names export | 101 unbound names against 100 core records and one unmapped post-table entry, in both files |
+| Names export | 101 names against 100 core records and one unmapped post-table entry, in both files |
 | Post-table bytes | `000001003200000000000000` in both, accepted and unmapped; no name is tied to it |
 | Record order | Differs between the two files, so records are matched by ID only |
 
@@ -215,6 +216,134 @@ None of these is confirmed.
 - **Stock-file history.** The stock file is believed to be the original untouched
   read of this car. The files do not prove that.
 - **Everything else.** Apart from 12050 and 20090, the 100 records have no confirmed
-  name. The 101 names in the names export stay unbound and are not joined by position.
+  name. The other 99 names in the names export stay unbound and are not joined by position.
 - **The 16 downgraded candidates.** Record order varies between exports. See
   [`03-stock-comparison.md`](03-stock-comparison.md).
+
+## Parameters included in the wider template
+
+These are the 101 names in the wider template's names export. They describe the
+template's scope. Except for IDs 12050 and 20090, they are not yet joined to
+individual records, so the ID-based change tables above carry no names.
+
+The names export has no IDs, and record order changes between exports, so names
+are never assigned to IDs by position. The list is alphabetical so that its order
+implies nothing.
+
+The template holds 100 core records and one unmapped post-table entry. That leaves
+99 unbound names against 98 unnamed records, so one name may have no core record.
+Which one is not established.
+
+| Name | Status |
+|---|---|
+| `Burst Knock Retard vs. Cylair Delta` | Unbound |
+| `C.A.G.S. Disable Speed` | Unbound |
+| `C.A.G.S. Disable TPS` | Unbound |
+| `C.A.G.S. Min Coolant Temp` | Unbound |
+| `Cat O2 Storage Feature` | Unbound |
+| `CFCO Enable RPM` | Unbound |
+| `Crank Mode Airflow, Base` | Unbound |
+| `Desired ECT` | Unbound |
+| `Desired Throttle Pressure Drop` | Unbound |
+| `DoD Disable RPM` | Unbound |
+| `DoD Enable` | Unbound |
+| `DoD Enable ECT` | Unbound |
+| `Dynamic Airflow High RPM Disable` | Unbound |
+| `Dynamic Airflow High RPM Re-Enable` | Unbound |
+| `Dynamic Airflow Zone - RPM Boundaries` | Unbound |
+| `Dynamic Airflow Zone DoD - PRatio Boundaries` | Unbound |
+| `Fan Desired % vs. ECT vs. Desired ECT` | Unbound |
+| `Fuel Cutoff RPM (In Gear)` | Confirmed: ID 12050 |
+| `Fuel Cutoff RPM Hysteresis` | Unbound |
+| `Fuel Cutoff RPM vs. ERT vs. ECT` | Unbound |
+| `Fuel Pump Leading Edge Angle` | Unbound |
+| `Fuel Pump Trailing Edge Angle` | Unbound |
+| `Fuel System Minimum Voltage` | Unbound |
+| `IAT Spark Advance Correction - Add` | Unbound |
+| `Idle External Load` | Unbound |
+| `Idle Immediate Prop` | Unbound |
+| `Idle Speed Control Reserve` | Unbound |
+| `Injector SOI Base` | Unbound |
+| `Knock Retard Amount` | Unbound |
+| `Knock Retard Recovery Rate` | Unbound |
+| `Knock Sensor Threshold Mult Cyl1` | Unbound |
+| `Knock Sensor Threshold Mult Cyl2` | Unbound |
+| `Knock Sensor Threshold Mult Cyl3` | Unbound |
+| `Knock Sensor Threshold Mult Cyl4` | Unbound |
+| `Knock Sensor Threshold Mult Cyl5` | Unbound |
+| `Knock Sensor Threshold Mult Cyl6` | Unbound |
+| `Knock Sensor Threshold Mult Cyl7` | Unbound |
+| `Knock Sensor Threshold Mult Cyl8` | Unbound |
+| `Launch Assist Idle RPM` | Unbound |
+| `MAF Airflow vs. Output Frequency` | Unbound |
+| `MAF Freq Test ERT Min` | Unbound |
+| `Main Spark vs. Airmass vs. RPM Open Throttle, High Octane` | Unbound |
+| `Main Spark vs. Airmass vs. RPM Open Throttle, Low Octane` | Unbound |
+| `Manual Trans Spark Smoothing (RDSC) Master Enable` | Unbound |
+| `Master DTC List` | Unbound |
+| `Max Desired Pressure` | Unbound |
+| `Maximum Airflow Delta vs. TPS` | Unbound |
+| `Maximum Airflow vs. IGNV` | Unbound |
+| `Maximum Airflow vs. RPM` | Unbound |
+| `Maximum Idle Speed` | Unbound |
+| `Maximum MAP Delta vs. TPS` | Unbound |
+| `Maximum RPM to Disable DFCO` | Unbound |
+| `Maximum RPM to Disable DFCO w/TCC Unlocked` | Unbound |
+| `Minimum Final Spark Reduced Power Mode` | Unbound |
+| `Minimum Idle Speed Security` | Unbound |
+| `Minimum RPM to Allow DFCO` | Unbound |
+| `Minimum RPM to Allow DFCO w/TCC Unlocked` | Unbound |
+| `Misfire Cylinder Mode Event Time - Idle (Not Moving)` | Unbound |
+| `Misfire Cylinder Mode Event Time - Idle 2nd Order` | Unbound |
+| `Misfire Cylinder Mode Event Time - Normal` | Unbound |
+| `Misfire Cylinder Mode Event Time - Normal 2nd Order` | Unbound |
+| `Misfire Revolution Mode Event Time - Normal` | Unbound |
+| `Number of Variable Camshafts` | Unbound |
+| `P0068 Test - Enable RPM` | Unbound |
+| `P0101, P0106, P0121 Perf Test - Max ECT` | Unbound |
+| `P0101, P0106, P0121 Perf Test - Min ECT` | Unbound |
+| `PE/COT Spark Advance Correction (Alcohol) vs. RPM vs. EQ Ratio` | Unbound |
+| `Power Enrich Delay RPM` | Unbound |
+| `Power Enrich Enable Pedal` | Unbound |
+| `Power Enrich EQ Ratio` | Unbound |
+| `Power Enrich EQ Ratio (Alcohol)` | Unbound |
+| `Power Enrichment Enable Torque %` | Unbound |
+| `Pressure Ratio Max - Fault A` | Unbound |
+| `Pressure Ratio Max - Fault B` | Unbound |
+| `Reverse Lockout Disable VSS` | Unbound |
+| `Reverse Lockout Enable VSS` | Unbound |
+| `Rolling Idle Speed` | Unbound |
+| `RPM Limit Accel Thresh vs. Accel` | Unbound |
+| `RPM Limit Extreme Cutoff` | Unbound |
+| `RPM Limit Extreme Resume` | Unbound |
+| `RPM Limit Oil Temperature` | Unbound |
+| `Speed Limiter` | Unbound |
+| `Startup Idle Speed Gear` | Unbound |
+| `Startup Idle Speed PN` | Unbound |
+| `Target Idle Speed vs. Coolant Temp` | Unbound |
+| `Throttle Area % Max vs. RPM` | Unbound |
+| `Throttle Area Max` | Unbound |
+| `Throttle Max Area vs Throttle Inlet Air Pressure` | Unbound |
+| `Trans Gear Ratios` | Confirmed: ID 20090 |
+| `Trans Gear Ratios For Speed Matching` | Unbound |
+| `Trans Gear Ratios Max` | Unbound |
+| `Trans Gear Ratios Min` | Unbound |
+| `Trans Reverse Gear Ratio` | Unbound |
+| `Upper N/V Ratio Limit Per Gear For Clutch Slip Diagnostics` | Unbound |
+| `Variable Cam use Oil Pressure` | Unbound |
+| `VE Normal - Constant Coeff` | Unbound |
+| `VE Normal - MAP Coeff` | Unbound |
+| `VE Normal - MAP.RPM Coeff` | Unbound |
+| `VE Normal - MAP² Coeff` | Unbound |
+| `VE Normal - RPM Coeff` | Unbound |
+| `VE Normal - RPM² Coeff` | Unbound |
+
+## Completing the mapping
+
+A binding becomes confirmed when either of these is true:
+
+1. VCM Editor displays the parameter name and `[ECM] ID` together.
+2. A single-parameter `.htt` export parses to exactly one ID.
+
+A single-parameter export holding no records confirms nothing, and the name stays
+unbound. Neither method changes a calibration value.
