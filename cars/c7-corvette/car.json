@@ -303,9 +303,180 @@
   },
   "wider_comparison": {
     "stock_source": "believed to be the original untouched read of this car; the export is not held here",
-    "scope": "the wider selection: 100 decoded core records, 101 unbound catalog names and one unmapped post-table entry, none of them in the 309-record template",
+    "scope": "the wider selection: 100 decoded core records and one structurally unmapped post-table entry, with 101 catalog names all bound by VCM Editor (100 to the core records, Master DTC List to ID 50); none of them is in the 309-record template",
     "result": "100 of 100 IDs match with identical types and shapes; all 100 records differ (5 enumerations, 29 scalars, 66 tables, 8117 cells, 79 axis or label values)",
     "bindings": [
+      {
+        "id": 50,
+        "name": "Master DTC List",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026",
+        "note": "Not one of the 100 core records. The template's post-table entry stays structurally unmapped; this binding does not decode it."
+      },
+      {
+        "id": 246,
+        "name": "DoD Enable",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 270,
+        "name": "Manual Trans Spark Smoothing (RDSC) Master Enable",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 277,
+        "name": "Number of Variable Camshafts",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 281,
+        "name": "Variable Cam use Oil Pressure",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2062,
+        "name": "Fuel Cutoff RPM Hysteresis",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2068,
+        "name": "RPM Limit Extreme Cutoff",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2069,
+        "name": "RPM Limit Extreme Resume",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2214,
+        "name": "Maximum Idle Speed",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2290,
+        "name": "Minimum RPM to Allow DFCO",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2291,
+        "name": "Maximum RPM to Disable DFCO",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2298,
+        "name": "CFCO Enable RPM",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2317,
+        "name": "Minimum RPM to Allow DFCO w/TCC Unlocked",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2318,
+        "name": "Maximum RPM to Disable DFCO w/TCC Unlocked",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2405,
+        "name": "Power Enrich Delay RPM",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2436,
+        "name": "DoD Enable ECT",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 2438,
+        "name": "DoD Disable RPM",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 3003,
+        "name": "Dynamic Airflow High RPM Disable",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 3033,
+        "name": "Dynamic Airflow High RPM Re-Enable",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 3211,
+        "name": "Throttle Area Max",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 3230,
+        "name": "Pressure Ratio Max - Fault A",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 3231,
+        "name": "Pressure Ratio Max - Fault B",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 4002,
+        "name": "MAF Freq Test ERT Min",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 4040,
+        "name": "P0101, P0106, P0121 Perf Test - Min ECT",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 4041,
+        "name": "P0101, P0106, P0121 Perf Test - Max ECT",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 4042,
+        "name": "P0068 Test - Enable RPM",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 5300,
+        "name": "C.A.G.S. Disable TPS",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 5310,
+        "name": "C.A.G.S. Min Coolant Temp",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 5321,
+        "name": "C.A.G.S. Disable Speed",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 5340,
+        "name": "Reverse Lockout Enable VSS",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 5341,
+        "name": "Reverse Lockout Disable VSS",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 6975,
+        "name": "Max Desired Pressure",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 7298,
+        "name": "Minimum Idle Speed Security",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 9010,
+        "name": "Speed Limiter",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
       {
         "id": 12050,
         "name": "Fuel Cutoff RPM (In Gear)",
@@ -317,21 +488,341 @@
         "evidence": "VCM Editor normal view of the stock file, 6 Nov 2026"
       },
       {
+        "id": 12063,
+        "name": "Fuel Cutoff RPM vs. ERT vs. ECT",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12067,
+        "name": "RPM Limit Accel Thresh vs. Accel",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12072,
+        "name": "RPM Limit Oil Temperature",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12081,
+        "name": "Target Idle Speed vs. Coolant Temp",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12098,
+        "name": "Rolling Idle Speed",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12160,
+        "name": "MAF Airflow vs. Output Frequency",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12171,
+        "name": "Dynamic Airflow Zone - RPM Boundaries",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12400,
+        "name": "Power Enrich EQ Ratio",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12403,
+        "name": "Power Enrich EQ Ratio (Alcohol)",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12418,
+        "name": "Power Enrichment Enable Torque %",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12419,
+        "name": "Power Enrich Enable Pedal",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12600,
+        "name": "Main Spark vs. Airmass vs. RPM Open Throttle, High Octane",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12601,
+        "name": "Main Spark vs. Airmass vs. RPM Open Throttle, Low Octane",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12621,
+        "name": "IAT Spark Advance Correction - Add",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12635,
+        "name": "PE/COT Spark Advance Correction (Alcohol) vs. RPM vs. EQ Ratio",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12703,
+        "name": "Minimum Final Spark Reduced Power Mode",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12742,
+        "name": "Knock Retard Amount",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12744,
+        "name": "Knock Retard Recovery Rate",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12765,
+        "name": "Burst Knock Retard vs. Cylair Delta",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12960,
+        "name": "Knock Sensor Threshold Mult Cyl1",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12961,
+        "name": "Knock Sensor Threshold Mult Cyl2",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12962,
+        "name": "Knock Sensor Threshold Mult Cyl3",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12963,
+        "name": "Knock Sensor Threshold Mult Cyl4",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12964,
+        "name": "Knock Sensor Threshold Mult Cyl5",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12965,
+        "name": "Knock Sensor Threshold Mult Cyl6",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12966,
+        "name": "Knock Sensor Threshold Mult Cyl7",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 12967,
+        "name": "Knock Sensor Threshold Mult Cyl8",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 13400,
+        "name": "VE Normal - Constant Coeff",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 13407,
+        "name": "VE Normal - MAP Coeff",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 13409,
+        "name": "VE Normal - MAP.RPM Coeff",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 13410,
+        "name": "VE Normal - MAP² Coeff",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 13412,
+        "name": "VE Normal - RPM Coeff",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 13414,
+        "name": "VE Normal - RPM² Coeff",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14001,
+        "name": "Misfire Cylinder Mode Event Time - Idle (Not Moving)",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14005,
+        "name": "Misfire Cylinder Mode Event Time - Normal",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14008,
+        "name": "Misfire Cylinder Mode Event Time - Normal 2nd Order",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14014,
+        "name": "Misfire Revolution Mode Event Time - Normal",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14029,
+        "name": "Misfire Cylinder Mode Event Time - Idle 2nd Order",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14042,
+        "name": "Maximum Airflow vs. RPM",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14043,
+        "name": "Maximum Airflow vs. IGNV",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14044,
+        "name": "Maximum Airflow Delta vs. TPS",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 14045,
+        "name": "Maximum MAP Delta vs. TPS",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 17062,
+        "name": "Fuel Pump Leading Edge Angle",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 17063,
+        "name": "Fuel Pump Trailing Edge Angle",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 18060,
+        "name": "Fan Desired % vs. ECT vs. Desired ECT",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 18102,
+        "name": "Fuel System Minimum Voltage",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 18170,
+        "name": "Desired ECT",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 20005,
+        "name": "Trans Reverse Gear Ratio",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
         "id": 20090,
         "name": "Trans Gear Ratios",
         "shows": "2.9660, 2.0660, 1.4260, 1.0000, 0.7090, 0.5670, 0.4780 for gears 1 to 7 of the stock file",
         "evidence": "VCM Editor normal view of the stock file, 6 Nov 2026",
         "reference": "https://media.chevrolet.com/content/dam/Media/documents/INTL/chevrolet/2019/vehicles/corvette-grand-sport/Tech-Data-Chevrolet-Corvette-Grand-Sport.pdf"
+      },
+      {
+        "id": 20261,
+        "name": "Trans Gear Ratios Min",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 20262,
+        "name": "Trans Gear Ratios Max",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 20265,
+        "name": "Trans Gear Ratios For Speed Matching",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 20855,
+        "name": "Upper N/V Ratio Limit Per Gear For Clutch Slip Diagnostics",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 26416,
+        "name": "Throttle Max Area vs Throttle Inlet Air Pressure",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 26462,
+        "name": "Cat O2 Storage Feature",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 32841,
+        "name": "Dynamic Airflow Zone DoD - PRatio Boundaries",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33014,
+        "name": "Throttle Area % Max vs. RPM",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33209,
+        "name": "Crank Mode Airflow, Base",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33462,
+        "name": "Desired Throttle Pressure Drop",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33600,
+        "name": "Startup Idle Speed Gear",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33601,
+        "name": "Startup Idle Speed PN",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33610,
+        "name": "Launch Assist Idle RPM",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33617,
+        "name": "Idle Immediate Prop",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33720,
+        "name": "Idle Speed Control Reserve",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33740,
+        "name": "Idle External Load",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
+      },
+      {
+        "id": 33913,
+        "name": "Injector SOI Base",
+        "evidence": "VCM Editor Template Editor, name and [ECM] ID displayed together, 7 Nov 2026"
       }
     ],
     "unbound": {
-      "ids": [
-        20265,
-        2068,
-        2069,
-        20005
-      ],
-      "note": "Not named until independently confirmed. 2068 and 2069 match the displayed Extreme Cutoff and Extreme Resume by value only. 20265 holds ratio-like values. 20005 is not assumed to be an axle ratio."
+      "ids": [],
+      "note": "None since 7 Nov 2026, when VCM Editor named 20265, 2068, 2069 and 20005 with the rest. A confirmed name does not establish why a value differs from stock, the tuner's intent, or whether the parameter is active in this application."
     },
     "unresolved": "Why the tune's ratio-like values match none of the published sets found.",
     "sha256": {
