@@ -14,7 +14,7 @@
       "reflects": "as-exported",
       "origin": "parsed",
       "catalog": "c7-corvette-torque-management-names.csv",
-      "note": "A VCM Editor template: a 309-parameter selection exported from the car's tune, not the whole calibration. The tune itself is an encrypted .hpt and is not held here.",
+      "note": "A VCM Editor template: a 309-parameter selection exported from the car's tune, not the whole calibration. The tune itself is an encrypted .hpt and is not held here. A separate, wider 100-record selection is compared with stock in docs/04-wider-comparison.md, where all 101 of its names are confirmed by VCM Editor; those exports are not held here.",
       "bindings": [
         {
           "id": 32433,
