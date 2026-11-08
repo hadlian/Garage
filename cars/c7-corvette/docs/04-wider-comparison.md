@@ -41,16 +41,25 @@ under export artefacts below.
 
 ### Confirmed bindings
 
-| ID | Name | Evidence | Stock | Tune |
-|---|---|---|---|---|
-| 12050 | `Fuel Cutoff RPM (In Gear)` | VCM Editor normal view of the stock file, 6 Nov 2026 | 6600 rpm in every displayed row; 6600 in all 13 parsed rows | 7200 in all 13 parsed rows |
-| 20090 | `Trans Gear Ratios` | VCM Editor normal view of the stock file, 6 Nov 2026 | 2.9660, 2.0660, 1.4260, 1.0000, 0.7090, 0.5670, 0.4780 for gears 1 to 7 | 2.289, 1.611, 1.208, 1, 0.813, 0.672, 0.454 for gears 1 to 7 |
+All 101 names are confirmed by VCM Editor, which displayed each name with its
+`[ECM] ID`. None comes from record order or a value match. The names appear in the
+change tables below and in the parameter list at the end.
 
-The other 99 names were confirmed on 7 Nov 2026 in VCM Editor's Template Editor,
-which displayed each name with its ID. They appear in the Name columns below and
-in the parameter list at the end. A confirmed name identifies a parameter. It does
-not establish why the tune differs from stock, what the tuner intended, or whether
-the parameter is active in this application.
+| Confirmed | IDs | Where |
+|---|---|---|
+| 6 Nov 2026 | 12050, 20090 | VCM Editor normal view of the stock file |
+| 7 Nov 2026 | The other 98 core records, and `Master DTC List` as ID 50 | VCM Editor Template Editor |
+
+A confirmed name identifies a parameter. It does not establish why the tune differs
+from stock, what the tuner intended, or whether the parameter is active in this
+application.
+
+The normal views on 6 Nov also recorded what VCM Editor displays for two of them:
+
+| ID | Name | Stock | Tune |
+|---|---|---|---|
+| 12050 | `Fuel Cutoff RPM (In Gear)` | Displays 6600 rpm in every row; 6600 in all 13 parsed rows | 7200 in all 13 parsed rows |
+| 20090 | `Trans Gear Ratios` | Displays 2.9660, 2.0660, 1.4260, 1.0000, 0.7090, 0.5670, 0.4780 for gears 1 to 7 | 2.289, 1.611, 1.208, 1, 0.813, 0.672, 0.454 for gears 1 to 7 |
 
 **12050 is a confirmed +600 rpm change.** It is separate from
 `RPM Limit Extreme Cutoff` (2068), which VCM Editor displays as 6700 rpm in the
@@ -76,10 +85,6 @@ calibration differences:
 - table 12171's row label, ` Boundary RPM DoD` with or without a leading space
 
 ### Enumerations
-
-Every record in the three change tables has a VCM Editor-confirmed name. Each was
-added only after VCM Editor showed the name with its `[ECM] ID`; none comes from
-record order or a value match.
 
 | ID | Name | Tune | Stock |
 |---|---|---|---|
@@ -353,6 +358,5 @@ A binding is confirmed when either of these is true:
 2. A single-parameter `.htt` export parses to exactly one ID.
 
 A single-parameter export holding no records confirms nothing. Every binding here
-used method 1: 12050 and 20090 in VCM Editor's normal view on 6 Nov 2026, and the
-other 99 in its Template Editor on 7 Nov 2026. Neither method changes a calibration
-value.
+used method 1, as listed under Confirmed bindings. Neither method changes a
+calibration value.
