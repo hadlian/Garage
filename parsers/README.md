@@ -18,7 +18,7 @@ and lists, and what to draw with them is somebody else's problem.
 | `maxxecu_log.py` | MaxxECU logged data (`.MaxxECU-Zip-log`) | zip of tab-separated text + the running tune |
 | `hp_tuners_hpt.py` | HP Tuners VCM Editor tune (`.hpt`) | proprietary opaque container |
 | `hp_tuners_htt.py` | HP Tuners VCM Editor template (`.htt`) | counted binary records + length-prefixed UTF-8 TSV tables |
-| `haltech_nsp.py` | Haltech NSP map (`.nexmap`) and tables copied out of NSP (`.nsptables`) | the map is an AES-256 zip: envelope and plaintext CRC only; the tables are NSP's tab-separated clipboard copies, with axes written in the manifest |
+| `haltech_nsp.py` | Haltech NSP map (`.nexmap`) and tables copied out of NSP (`.nsptables`) | the map is an AES-256 zip: envelope and plaintext CRC only; read in order: the F4 function list first (what the map has switched on, transcribed per car), then the pins each enabled function's page names, then the tables - NSP's tab-separated clipboard copies, with axes written in the manifest |
 | `hp_tuners_htt_compare.py` | Two `.htt` templates | compares by parameter ID: missing and extra IDs, changed records, table axes and cells; a tool, not a registered format |
 | `binary.py` | helpers the binary formats share | — |
 

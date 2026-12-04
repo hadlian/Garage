@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Haltech NSP: the map file (.nexmap) and the tables copied out of NSP.
+"""Haltech NSP: the map file (.nexmap) and what is read out of NSP.
+
+ORDER, for every Haltech car: the F4 function list first (read_functions -
+what the map has switched on), then the pins each enabled function's page
+names (pin_assignments), then the tables. See "functions (F4)" below.
 
 TWO FORMATS, because the first one cannot be read.
 
@@ -114,6 +118,79 @@ def same_tune(a, b):
     return None if ka is None or kb is None else ka == kb
 
 
+# ----------------------------------------------------------- functions (F4)
+# READ FIRST, for every Haltech car. NSP's Enable/Disable Functions list (F4)
+# is the map's own statement of what is switched on, and everything after it
+# hangs off it: a function's page names the pin it uses, so the pinout's
+# "This car" column is filled from enabled functions and from nothing else.
+# A pin no enabled function claims is unassigned by the map; a function the
+# list has not been seen far enough to cover is UNKNOWN, never off.
+#
+# The list cannot be copied out of NSP as text (it is a page of radio
+# buttons), so it is transcribed into a JSON file per car and this reader is
+# strict about it rather than trusting the transcription.
+
+#: How NSP draws a function in the F4 list. "flagged" is the red, half-filled
+#: button; NSP's meaning for it is not established in this repo - see
+#: formats/haltech_nsp_map.json.
+FUNCTION_STATES = ("enabled", "off", "flagged")
+
+
+def read_functions(path):
+    """A car's transcribed F4 list. Returns enabled / flagged / off names,
+    the pins any function page has been read for, and how much of the list
+    has been seen. Refuses a duplicate name, an unknown state, a pin on a
+    function that is not enabled, or a list that claims to be complete while
+    naming what it has not seen."""
+    path = pathlib.Path(path)
+    d = json.loads(path.read_text(encoding="utf-8-sig"))
+    if d.get("format") != "haltech_nsp_functions":
+        raise ValueError(f"{path.name}: not a haltech_nsp_functions list")
+    entries = [f for col in d["columns"].values() for f in col]
+    seen = set()
+    for f in entries:
+        if f["name"] in seen:
+            raise ValueError(f"{path.name}: {f['name']!r} listed twice")
+        seen.add(f["name"])
+        if f["state"] not in FUNCTION_STATES:
+            raise ValueError(f"{path.name}: {f['name']!r} has state {f['state']!r}; "
+                             f"expected one of {FUNCTION_STATES}")
+        if f.get("pin") and f["state"] != "enabled":
+            raise ValueError(f"{path.name}: {f['name']!r} names pin {f['pin']!r} "
+                             f"but is {f['state']}")
+    cov = d.get("coverage") or {}
+    if cov.get("complete") and cov.get("not_seen"):
+        raise ValueError(f"{path.name}: marked complete but names a part not seen")
+    by_state = {s: [f["name"] for f in entries if f["state"] == s]
+                for s in FUNCTION_STATES}
+    enabled = [f for f in entries if f["state"] == "enabled"]
+    return {
+        "file": path.name,
+        "sha256": _sha256(path),
+        "source": d.get("source", ""),
+        "complete": bool(cov.get("complete")),
+        "not_seen": cov.get("not_seen", ""),
+        "count": len(entries),
+        "enabled": by_state["enabled"],
+        "flagged": by_state["flagged"],
+        "off": by_state["off"],
+        # function -> the pin its page names; None until that page is read
+        "pins": {f["name"]: f.get("pin") for f in enabled},
+    }
+
+
+def pin_assignments(functions):
+    """ECU pin function (e.g. 'DPO 3', 'AVI 1') -> the enabled functions whose
+    pages name it. More than one function on a pin is returned as is, not
+    resolved: NSP may allow it (a switch shared by two functions) or it may be
+    a transcription error, and only the page can say which."""
+    out = {}
+    for fn, pin in functions["pins"].items():
+        if pin:
+            out.setdefault(pin, []).append(fn)
+    return out
+
+
 # ------------------------------------------------------------- the exports
 
 def read_cells(text):
@@ -172,17 +249,22 @@ def _read_table(base, t):
 
 
 def parse_tables(path):
-    """A `.nsptables` manifest and every table file it names."""
+    """A `.nsptables` manifest and every file it names. The F4 function list
+    is read FIRST: what the map has switched on frames everything after it.
+    A manifest without one still parses, and says so (functions is None)."""
     path = pathlib.Path(path)
     m = json.loads(path.read_text(encoding="utf-8-sig"))
     if m.get("format") != "haltech_nsp_tables":
         raise ValueError(f"{path.name}: not a haltech_nsp_tables manifest")
+    functions = (read_functions(path.parent / m["functions"])
+                 if m.get("functions") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
     return {
         "format": "Haltech NSP table exports",
         "file": path.name,
         "ecu": m.get("ecu"),
         "map": m.get("map"),
+        "functions": functions,
         "tables": tables,
     }
 

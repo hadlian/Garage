@@ -6,22 +6,59 @@
     "source": "NSP's tree, screenshot 3 Dec 2026"
   },
   "map": "dyno run.e750-3-07-1.nexmap",
+  "functions": "nsp-functions.json",
   "tables": [
     {
       "name": "Target Lambda",
       "path": "Fuel Tuning / Target Lambda",
       "file": "target-lambda.txt",
       "unit": "lambda",
-      "limits": [0.48, 1.36],
+      "limits": [
+        0.48,
+        1.36
+      ],
       "rows": {
         "name": "RPM",
         "unit": "RPM",
-        "values": [10000, 8000, 7000, 6000, 5000, 4500, 4000, 3500, 3000, 2500, 2000, 1500, 1000, 500, 0]
+        "values": [
+          10000,
+          8000,
+          7000,
+          6000,
+          5000,
+          4500,
+          4000,
+          3500,
+          3000,
+          2500,
+          2000,
+          1500,
+          1000,
+          500,
+          0
+        ]
       },
       "cols": {
         "name": "Manifold Pressure",
         "unit": "psi",
-        "values": [-14.5, -11.6, -8.7, -5.8, -2.9, 0.0, 2.9, 5.8, 8.7, 11.6, 14.5, 17.4, 20.3, 23.2, 26.1, 29.0]
+        "values": [
+          -14.5,
+          -11.6,
+          -8.7,
+          -5.8,
+          -2.9,
+          0.0,
+          2.9,
+          5.8,
+          8.7,
+          11.6,
+          14.5,
+          17.4,
+          20.3,
+          23.2,
+          26.1,
+          29.0
+        ]
       },
       "axes_provenance": "read off two NSP screenshots of this table, 3 Dec 2026; both show the same breakpoints. The copy does not carry them.",
       "limits_provenance": "NSP's help pane for the table: 'Minimum: 0.48, Maximum: 1.36'"

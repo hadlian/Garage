@@ -58,6 +58,31 @@
       "what_would_change_this": "Haltech documenting the container, or an NSP export that carries what the clipboard does not (axes, setup pages)."
     }
   },
+  "functions_f4": {
+    "read_first": "parsers.haltech_nsp reads a car's F4 list before anything else, for every Haltech car: what the map has switched on frames the pinout and the tables. The pinout's 'This car' column is filled only from enabled functions whose own page has been read.",
+    "how": "NSP, Enable/Disable Functions (F4), 'Show All Functions'. Screenshot the whole list, scrolling to the bottom; transcribe into the car's source/nsp-functions.json (format haltech_nsp_functions), named by the .nsptables manifest's 'functions' key.",
+    "not_copyable": {
+      "status": "probable",
+      "finding": "The list is a page of radio buttons, not a grid; no text copy of it has been found. Not tried: Ctrl+A/Ctrl+C on it."
+    },
+    "states": {
+      "enabled": {
+        "status": "confirmed",
+        "drawn": "radio filled blue, name underlined as a link"
+      },
+      "off": {
+        "status": "confirmed",
+        "drawn": "radio empty, name grey"
+      },
+      "flagged": {
+        "status": "candidate",
+        "drawn": "radio half-filled red, name in red",
+        "meaning": "not established - one function on the first car (Reverse Switch). Read NSP's own explanation before naming it."
+      }
+    },
+    "coverage_rule": "A list that has not been seen to the bottom is marked incomplete, and whatever it has not seen is UNKNOWN, not off. read_functions refuses a list marked complete that still names a part not seen.",
+    "pins": "A function gains a 'pin' (e.g. 'DPO 3', 'AVI 1') only from its own NSP page. read_functions refuses a pin on a function that is not enabled; pin_assignments returns every function claiming a pin and does not resolve a pin claimed twice."
+  },
   "table_copy": {
     "how": "In NSP, click a cell of the table's grid, Ctrl+A, Ctrl+C, paste into Notepad, save as UTF-8 text.",
     "layout": {

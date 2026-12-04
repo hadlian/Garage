@@ -1,0 +1,384 @@
+{
+  "format": "haltech_nsp_functions",
+  "about": "NSP's Enable/Disable Functions list (F4) for this map, transcribed from screenshots. Read first by parsers.haltech_nsp. A function's 'pin' is added only once its own NSP page has been read.",
+  "source": "Two NSP screenshots of the F4 list, 'Show All Functions', 3 Dec 2026, with dyno run.e750-3-07-1.nexmap open.",
+  "coverage": {
+    "complete": false,
+    "seen": "Left column from _GENERIC_SWITCHES_FUNCTION to Flat Shift; right column from Line Pressure Control to Transfer Case Control.",
+    "not_seen": "Left column after Flat Shift (alphabetically Fl... to Li...) and right column after Transfer Case Control (Tr... to Z). Functions there - for example anything named Fuel..., Idle..., Intake Air..., Launch... or Vehicle Speed... - are UNKNOWN, not off."
+  },
+  "columns": {
+    "left": [
+      {
+        "name": "_GENERIC_SWITCHES_FUNCTION",
+        "state": "off"
+      },
+      {
+        "name": "Accumulator Back-Pressure Control",
+        "state": "off"
+      },
+      {
+        "name": "Air Conditioner Control",
+        "state": "off"
+      },
+      {
+        "name": "Air Conditioner Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Air Conditioner Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Air Pump",
+        "state": "off"
+      },
+      {
+        "name": "Alternator Control",
+        "state": "off"
+      },
+      {
+        "name": "Ambient Air Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Auxiliary RPM Limiter",
+        "state": "off"
+      },
+      {
+        "name": "Barometric Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Battery Voltage",
+        "state": "off"
+      },
+      {
+        "name": "Boost Control",
+        "state": "off"
+      },
+      {
+        "name": "Boost Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Brake light Control",
+        "state": "off"
+      },
+      {
+        "name": "Brake Pedal Switch",
+        "state": "off"
+      },
+      {
+        "name": "Brake Pressure Sensor Front",
+        "state": "off"
+      },
+      {
+        "name": "Brake Pressure Sensor Rear",
+        "state": "off"
+      },
+      {
+        "name": "Cam Control",
+        "state": "off"
+      },
+      {
+        "name": "Cam Control Switched",
+        "state": "off"
+      },
+      {
+        "name": "Check Engine Light",
+        "state": "off"
+      },
+      {
+        "name": "Clutch Switch",
+        "state": "off"
+      },
+      {
+        "name": "Coolant Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Coolant Temperature Sensor",
+        "state": "enabled"
+      },
+      {
+        "name": "Crank Case Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Datalogging Switch",
+        "state": "off"
+      },
+      {
+        "name": "Differential Oil Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Dual Fuel Tank Transfer",
+        "state": "off"
+      },
+      {
+        "name": "Dual Intake Runner",
+        "state": "off"
+      },
+      {
+        "name": "Electric Water Pump",
+        "state": "off"
+      },
+      {
+        "name": "Electrical Load Switch",
+        "state": "off"
+      },
+      {
+        "name": "Engine Control Relay",
+        "state": "off"
+      },
+      {
+        "name": "Engine Pressure Ratio",
+        "state": "off"
+      },
+      {
+        "name": "Engine Protection",
+        "state": "off"
+      },
+      {
+        "name": "Engine Starter Control Function",
+        "state": "off"
+      },
+      {
+        "name": "Evaporative Emissions Control",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 1 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 2 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 3 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 4 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 5 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 6 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 7 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature 8 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Gas Temperature",
+        "state": "off"
+      },
+      {
+        "name": "Exhaust Manifold Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Flat Shift",
+        "state": "enabled"
+      }
+    ],
+    "right": [
+      {
+        "name": "Line Pressure Control",
+        "state": "off"
+      },
+      {
+        "name": "Longitudinal G Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Manifold Pressure Sensor",
+        "state": "enabled"
+      },
+      {
+        "name": "Mass Air Flow Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Narrowband O2 1 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Neutral Switch",
+        "state": "off"
+      },
+      {
+        "name": "Nitrous Enable 1",
+        "state": "off"
+      },
+      {
+        "name": "Nitrous Override 1",
+        "state": "off"
+      },
+      {
+        "name": "Nitrous Pressure Sensor 1",
+        "state": "off"
+      },
+      {
+        "name": "Nitrous Stage 1",
+        "state": "off"
+      },
+      {
+        "name": "O2 Control",
+        "state": "enabled"
+      },
+      {
+        "name": "O2 Heater",
+        "state": "off"
+      },
+      {
+        "name": "Oil Pressure Light",
+        "state": "off"
+      },
+      {
+        "name": "Oil Pressure Sensor",
+        "state": "enabled"
+      },
+      {
+        "name": "Oil Pressure Switch",
+        "state": "off"
+      },
+      {
+        "name": "Oil Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Overboost Cut",
+        "state": "off"
+      },
+      {
+        "name": "Paddle Shift Inputs",
+        "state": "off"
+      },
+      {
+        "name": "Pit Lane Speed Limiter",
+        "state": "off"
+      },
+      {
+        "name": "Power Steering Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Power Steering Switch",
+        "state": "off"
+      },
+      {
+        "name": "Recirculation Valve",
+        "state": "off"
+      },
+      {
+        "name": "Reverse Lights",
+        "state": "off"
+      },
+      {
+        "name": "Reverse Lockout",
+        "state": "off"
+      },
+      {
+        "name": "Reverse Switch",
+        "state": "flagged"
+      },
+      {
+        "name": "Rotary Trim Module 1",
+        "state": "off"
+      },
+      {
+        "name": "Rotary Trim Module 2",
+        "state": "off"
+      },
+      {
+        "name": "Rotary Trim Module 3",
+        "state": "off"
+      },
+      {
+        "name": "Rotary Trim Module 4",
+        "state": "off"
+      },
+      {
+        "name": "Rotary Trim Module 5",
+        "state": "off"
+      },
+      {
+        "name": "Rotary Trim Module 6",
+        "state": "off"
+      },
+      {
+        "name": "RPM Limiter",
+        "state": "enabled"
+      },
+      {
+        "name": "Selector Position",
+        "state": "off"
+      },
+      {
+        "name": "Shift Lights",
+        "state": "off"
+      },
+      {
+        "name": "Staging Indicator",
+        "state": "off"
+      },
+      {
+        "name": "Stall Saver",
+        "state": "off"
+      },
+      {
+        "name": "Steering Angle Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Tachometer",
+        "state": "off"
+      },
+      {
+        "name": "Thermofan 1",
+        "state": "off"
+      },
+      {
+        "name": "Thermofan 2",
+        "state": "off"
+      },
+      {
+        "name": "Thermofan 3",
+        "state": "off"
+      },
+      {
+        "name": "Thermofan 4",
+        "state": "off"
+      },
+      {
+        "name": "Throttle Position Sensor",
+        "state": "enabled"
+      },
+      {
+        "name": "Torque Converter Control",
+        "state": "off"
+      },
+      {
+        "name": "Torque Converter Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Transfer Case Control",
+        "state": "off"
+      }
+    ]
+  }
+}

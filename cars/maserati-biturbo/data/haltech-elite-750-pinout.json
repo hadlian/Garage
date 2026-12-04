@@ -1,0 +1,259 @@
+{
+  "about": "Haltech Elite 550/750 main connector pinout, transcribed by hand from Haltech's own quick start guide and checked against the rendered page image, pin for pin (3 Dec 2026). The pin, wire colour and function are the ECU's and its flying-lead harness's; the 'This car' column is what this map assigns, and stays blank until it is read off NSP.",
+  "device": "Haltech Elite 750 - 34-pin main connector",
+  "source": "Haltech HT-150402 'Elite 550 / 750 Quick Start Guide', REV 1 (PDF dated 26 Jul 2016), page 14 'ECU PINOUT'. Fetched from https://vpw.com.au/assets/brochures/HT-150402.pdf, 6,483,216 bytes, sha256 3243ec52d0bf942a1a9467763afa21c01efc3c3b8173bf6c0bf4eb0d549af426. Not committed: it is Haltech's document.",
+  "caveat": "The 'This car' column is empty because this map's pin assignments are inside the encrypted .nexmap. They have to be read off NSP's setup pages, as the Z4's were read off ECU Manager, and nothing on this page claims one until they are. Wire colours are Haltech's harness colours as printed. The owner states the car uses Haltech wiring (3 Dec 2026), so they are expected to match the car; no photo of the loom has checked it. Abbreviations are printed as Haltech prints them; <SHD> marks a shielded wire and 4C a four-core cable, per the sheet.",
+  "applies_to": {
+    "status": "confirmed",
+    "evidence": "NSP shows 'Elite 750 ECU V3.07.1 - Release' with this map open (screenshot, 3 Dec 2026), and the sheet covers the Elite 550 and 750 with the 750-only pins marked."
+  },
+  "connectors": [
+    {
+      "title": "Main connector - 34 position",
+      "sub": "Looking into the ECU connector: pins 1-9 top row, 10-17, 18-25, 26-34 bottom row. '*' = allocated to, but not limited to, that function (Haltech's own footnote).",
+      "pins": [
+        {
+          "pin": 1,
+          "wire": "V/BR",
+          "function": "DPO 2",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 2,
+          "wire": "GY/Y <SHD>",
+          "function": "AVI 1",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 3,
+          "wire": "Y/B",
+          "function": "IGN 1",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 4,
+          "wire": "Y/R",
+          "function": "IGN 2",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 5,
+          "wire": "Y/O",
+          "function": "IGN 3",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 6,
+          "wire": "Y/G",
+          "function": "IGN 4",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 7,
+          "wire": "Y/BR",
+          "function": "IGN 5",
+          "assigned": "",
+          "note": "Elite 750 only"
+        },
+        {
+          "pin": 8,
+          "wire": "Y/L",
+          "function": "IGN 6",
+          "assigned": "",
+          "note": "Elite 750 only"
+        },
+        {
+          "pin": 9,
+          "wire": "O",
+          "function": "+5V DC",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 10,
+          "wire": "B",
+          "function": "BATTERY GROUND",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 11,
+          "wire": "B/W",
+          "function": "SIGNAL GROUND",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 12,
+          "wire": "GY <SHD>",
+          "function": "DPI 1",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 13,
+          "wire": "GY/B <SHD>",
+          "function": "DPI 2",
+          "assigned": "",
+          "note": "Elite 750 only"
+        },
+        {
+          "pin": 14,
+          "wire": "W",
+          "function": "THROTTLE POSITION SENSOR",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 15,
+          "wire": "Y",
+          "function": "AVI 3",
+          "assigned": "",
+          "note": "* MAP - allocated to, but not limited to"
+        },
+        {
+          "pin": 16,
+          "wire": "W",
+          "function": "CAN H",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 17,
+          "wire": "L",
+          "function": "CAN L",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 18,
+          "wire": "V/B",
+          "function": "DPO 1",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 19,
+          "wire": "L",
+          "function": "INJ 1",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 20,
+          "wire": "L/B",
+          "function": "INJ 2",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 21,
+          "wire": "L/BR",
+          "function": "INJ 3",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 22,
+          "wire": "L/R",
+          "function": "INJ 4",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 23,
+          "wire": "V/R",
+          "function": "DPO 3",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 24,
+          "wire": "B/Y",
+          "function": "DPO 5",
+          "assigned": "",
+          "note": "* Fuel Pump Relay - allocated to, but not limited to"
+        },
+        {
+          "pin": 25,
+          "wire": "V/O",
+          "function": "DPO 4",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 26,
+          "wire": "R/L",
+          "function": "+12V ECU / INJECTOR PWR",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 27,
+          "wire": "L/O",
+          "function": "INJ 5",
+          "assigned": "",
+          "note": "Elite 750 only"
+        },
+        {
+          "pin": 28,
+          "wire": "L/Y",
+          "function": "INJ 6",
+          "assigned": "",
+          "note": "Elite 750 only"
+        },
+        {
+          "pin": 29,
+          "wire": "GY",
+          "function": "AIR TEMPERATURE",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 30,
+          "wire": "V",
+          "function": "COOLANT TEMPERATURE",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 31,
+          "wire": "Y (GY 4C)",
+          "function": "TRIGGER +",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 32,
+          "wire": "Y (GY/B 4C)",
+          "function": "HOME +",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 33,
+          "wire": "G (GY 4C)",
+          "function": "TRIGGER -",
+          "assigned": "",
+          "note": ""
+        },
+        {
+          "pin": 34,
+          "wire": "G (GY/B 4C)",
+          "function": "HOME -",
+          "assigned": "",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "not_wired_here": [
+    "The Elite 750 has no second connector on this sheet. The internal 3 bar MAP sensor and the USB port are on the case, not on a pin."
+  ]
+}

@@ -26,6 +26,7 @@ import sys
 ROOT = pathlib.Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 
+import model
 import parsers
 import sections as sections_pkg
 from render import palette
@@ -127,6 +128,23 @@ def _render(sec):
     return body
 
 
+def car_devices(car_dir):
+    return json.loads((pathlib.Path(car_dir) / "car.json")
+                      .read_text(encoding="utf-8"))["devices"]
+
+
+def _relabel_all(o, devices):
+    if isinstance(o, str):
+        return model.relabel(o, devices)
+    if isinstance(o, list):
+        return [_relabel_all(x, devices) for x in o]
+    if isinstance(o, tuple):
+        return tuple(_relabel_all(x, devices) for x in o)
+    if isinstance(o, dict):
+        return {k: _relabel_all(v, devices) for k, v in o.items()}
+    return o
+
+
 def device_block(role, dev, car_dir):
     """One device's heading, its car.json facts, and its sections."""
     f = car_dir / "source" / dev["file"]
@@ -165,6 +183,9 @@ def device_block(role, dev, car_dir):
 
     parsed = parsers.parse(f, fmt=fmt, car_dir=car_dir, device=dev)
     secs = sections_pkg.device_sections(fmt, f, parsed, dev)
+    # car.json's display overrides reach text read out of the file, not only
+    # the filenames car.json itself names (model.relabel).
+    secs = _relabel_all(secs, car_devices(car_dir))
     parts.extend(_render(s) for s in secs)
     parts.extend(pinout_block(dev, car_dir))
     return parts

@@ -85,6 +85,10 @@ def relabel(text, devices):
         if dev.get("file") and dev.get("display"):
             pairs.append((dev["file"], dev["display"]))
         pairs += list((dev.get("display_files") or {}).items())
+        # Names that are not filenames but live INSIDE a file - a dash
+        # configuration titled after its owner, say. Same rule: the file keeps
+        # them, the page prints the label.
+        pairs += list((dev.get("display_names") or {}).items())
     for raw, shown in sorted(pairs, key=lambda kv: -len(kv[0])):
         text = text.replace(raw, shown)
     return text

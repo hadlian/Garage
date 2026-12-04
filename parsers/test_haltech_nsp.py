@@ -147,6 +147,48 @@ with tempfile.TemporaryDirectory() as td:
     check("controlled edit reads back as exactly one cell",
           h.diff_cells(t["cells"], b, ROWS, COLS), [(8000, 14.5, 0.83, 0.84)])
 
+
+    # ------------------------------------------------- F4 functions, read first
+    def fl(cols, complete=False, not_seen="the rest"):
+        return {"format": "haltech_nsp_functions", "source": "synthetic",
+                "coverage": {"complete": complete, "not_seen": not_seen},
+                "columns": cols}
+    good = fl({"left": [{"name": "Fuel Pump", "state": "enabled", "pin": "DPO 5"},
+                        {"name": "Thermofan 1", "state": "enabled", "pin": "dpo 3"},
+                        {"name": "Boost Control", "state": "off"},
+                        {"name": "Reverse Switch", "state": "flagged"}],
+               "right": [{"name": "Idle Control", "state": "enabled"}]})
+    ff = td / "nsp-functions.json"
+    ff.write_text(json.dumps(good), encoding="utf-8")
+    fx = h.read_functions(ff)
+    check("functions: enabled", fx["enabled"], ["Fuel Pump", "Thermofan 1", "Idle Control"])
+    check("functions: flagged kept apart from enabled", fx["flagged"], ["Reverse Switch"])
+    check("functions: a page not read yet has no pin", fx["pins"]["Idle Control"], None)
+    check("functions: pins claimed", h.pin_assignments(fx),
+          {"DPO 5": ["Fuel Pump"], "dpo 3": ["Thermofan 1"]})
+    check("functions: incomplete list says so", fx["complete"], False)
+
+    manifest["functions"] = ff.name
+    mf.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    check("manifest reads the F4 list first",
+          parsers.parse(mf)["functions"]["enabled"], fx["enabled"])
+    del manifest["functions"]
+    mf.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    check("a manifest without an F4 list says so", parsers.parse(mf)["functions"], None)
+
+    def refuse(label, d, needle):
+        ff.write_text(json.dumps(d), encoding="utf-8")
+        raises(label, lambda: h.read_functions(ff), needle)
+    refuse("functions: duplicate name",
+           fl({"left": [{"name": "A", "state": "off"}], "right": [{"name": "A", "state": "off"}]}),
+           "twice")
+    refuse("functions: unknown state",
+           fl({"left": [{"name": "A", "state": "on"}]}), "state")
+    refuse("functions: a pin on a function that is off",
+           fl({"left": [{"name": "A", "state": "off", "pin": "DPO 1"}]}), "names pin")
+    refuse("functions: complete but naming what was not seen",
+           fl({"left": [{"name": "A", "state": "off"}]}, complete=True), "complete")
+
     # ---------------------------------------------------- refusals, not guesses
     raises("ragged grid", lambda: h.read_cells("1.00\t1.00\r\n1.00"), "ragged")
     raises("text in a cell", lambda: h.read_cells("1.00\tRPM"), "not a number")
@@ -186,5 +228,29 @@ if CAR.exists():
     nm = parsers.parse(CAR / real["map"])
     check("real: the map's tune CRC", nm["members"][0]["plain_crc32"], "b6b275b7")
     check("real: the map's tune size", nm["members"][0]["size"], 571639)
+
+    # The vendored connector sheet (Haltech HT-150402 p.14): every pin once,
+    # and the fixed ones the page relies on.
+    po = json.loads((CAR.parent / "data/haltech-elite-750-pinout.json")
+                    .read_text(encoding="utf-8"))
+    pins = {p["pin"]: p for p in po["connectors"][0]["pins"]}
+    check("pinout: 34 pins, 1-34, each once", sorted(pins), list(range(1, 35)))
+    for n, fn in {3: "IGN 1", 19: "INJ 1", 26: "+12V ECU / INJECTOR PWR",
+                  31: "TRIGGER +", 32: "HOME +", 24: "DPO 5"}.items():
+        check(f"pinout: pin {n}", pins[n]["function"], fn)
+
+    # NSP's F4 function list, read first through the manifest.
+    fx = real["functions"]
+    check("F4: read through the manifest", fx is not None, True)
+    check("F4: 92 functions seen", fx["count"], 92)
+    check("F4: enabled, as the screenshots show them", sorted(fx["enabled"]),
+          ["Coolant Temperature Sensor", "Flat Shift", "Manifold Pressure Sensor",
+           "O2 Control", "Oil Pressure Sensor", "RPM Limiter",
+           "Throttle Position Sensor"])
+    check("F4: Reverse Switch is the one flagged red", fx["flagged"], ["Reverse Switch"])
+    for n in ("Boost Control", "Thermofan 1", "Tachometer", "Battery Voltage"):
+        check(f"F4: {n} is off", n in fx["off"], True)
+    check("F4: the list is marked incomplete until the rest is seen",
+          fx["complete"], False)
 
 print(f"{ok} checks passed")
