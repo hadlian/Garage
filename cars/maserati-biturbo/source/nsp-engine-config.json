@@ -1,0 +1,137 @@
+{
+  "format": "haltech_nsp_engine_config",
+  "about": "NSP's Engine Configuration pages for this map (the page and every child page in the tree), read on screen. Tables were copied out with Ctrl+A, Ctrl+C where the grid allowed it; settings were read off the screen. Greyed settings are recorded as greyed: NSP shows them but the current choices make them inactive. Nothing was changed.",
+  "source": "NSP with the original map open (title bar: ...\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Engine Configuration and its children; read on screen 3 Dec 2026. Elite 750 ECU V3.07.1.",
+  "pages": [
+    {
+      "nsp_path": "Engine Configuration",
+      "settings": {
+        "Engine Capacity": "2495 cc",
+        "Engine Type": "Piston 4 Stroke",
+        "Number of Cylinders": "6",
+        "Max Cranking RPM": "380",
+        "VIN": "(blank)",
+        "User demand (as shown)": "0.5 % / 85.0 %",
+        "Odd Fire Engine": "On"
+      },
+      "cylinders": [
+        {"fire": 1, "cyl": 1, "tdc": 0, "bank": 1},
+        {"fire": 2, "cyl": 6, "tdc": 90, "bank": 2},
+        {"fire": 3, "cyl": 2, "tdc": 240, "bank": 1},
+        {"fire": 4, "cyl": 5, "tdc": 330, "bank": 2},
+        {"fire": 5, "cyl": 3, "tdc": 480, "bank": 1},
+        {"fire": 6, "cyl": 4, "tdc": 570, "bank": 2}
+      ]
+    },
+    {
+      "nsp_path": "Engine Configuration / Trigger System",
+      "settings": {
+        "Trigger Type": "Generic - Multi-tooth - Single Tooth Home",
+        "Trigger Location": "On Crank",
+        "Number of Teeth": "3",
+        "Tooth Count Til Start": "0",
+        "TDC Angle": "609.0 (copied)",
+        "TDC offset table": "Off",
+        "RPM Filter": "0",
+        "Quick Start": "Disable",
+        "Trigger sensor type": "Reluctor",
+        "Trigger edge": "Rising Edge",
+        "Trigger filter": "0",
+        "Trigger ground reference": "Disable",
+        "Home sensor type": "Reluctor",
+        "Home edge": "Rising Edge",
+        "Home filter": "0",
+        "Home ground reference": "Disable",
+        "Home sync mode": "Always",
+        "Home sync min RPM": "500 (greyed)",
+        "Home sync max RPM": "greyed, not legible (1000 or 2000)",
+        "Home sync max TPS": "0.5 (greyed)"
+      }
+    },
+    {
+      "nsp_path": "Engine Configuration / Trigger System / Trigger Arming Voltage",
+      "settings": {},
+      "tables": [
+        {"name": "Trigger Arming Voltage", "unit": "V", "copied": false,
+         "cols": {"name": "RPM", "unit": "RPM", "values": [200, 500, 1000, 2000, 4000, 6000]},
+         "cells": [[0.30, 0.50, 1.20, 2.40, 3.70, 4.30]]}
+      ]
+    },
+    {
+      "nsp_path": "Engine Configuration / Trigger System / Home Arming Voltage",
+      "settings": {},
+      "tables": [
+        {"name": "Home Arming Voltage", "unit": "V", "copied": false,
+         "cols": {"name": "RPM", "unit": "RPM", "values": [250, 500, 1000, 2000, 4000]},
+         "cells": [[0.30, 0.70, 1.50, 2.70, 3.80]]}
+      ]
+    },
+    {
+      "nsp_path": "Engine Configuration / Trigger System / Derivative Filter",
+      "settings": {"Derivative Filter": "4"}
+    },
+    {
+      "nsp_path": "Engine Configuration / Fuel System",
+      "settings": {
+        "Injection timing reference": "End of Injection",
+        "Number of stages": "1",
+        "Number of outputs": "6",
+        "Injection mode": "Sequential",
+        "Correction stages": "All Active Stages",
+        "Disable Injectors": "Off",
+        "Per-injector setup": "Off",
+        "Short pulse adder": "Off"
+      }
+    },
+    {
+      "nsp_path": "Engine Configuration / Fuel System / Injector Diagnostics",
+      "settings": {"Enable Injector 90% Duty Cycle Exceeded DTCs": "Off"}
+    },
+    {
+      "nsp_path": "Engine Configuration / Fuel System / Wiring",
+      "settings": {"Injector Power Output": "Off"},
+      "wiring": [
+        {"output": "Injector Output for Cylinder 1", "resource": "INJ1", "wire": "L", "pin": "A19"},
+        {"output": "Injector Output for Cylinder 2", "resource": "INJ2", "wire": "L/B", "pin": "A20"},
+        {"output": "Injector Output for Cylinder 3", "resource": "INJ3", "wire": "L/BR", "pin": "A21"},
+        {"output": "Injector Output for Cylinder 4", "resource": "INJ4", "wire": "L/R", "pin": "A22"},
+        {"output": "Injector Output for Cylinder 5", "resource": "INJ5", "wire": "L/O", "pin": "A27"},
+        {"output": "Injector Output for Cylinder 6", "resource": "INJ6", "wire": "L/Y", "pin": "A28"}
+      ]
+    },
+    {
+      "nsp_path": "Engine Configuration / Ignition System",
+      "settings": {
+        "Ignition Mode": "Direct fire",
+        "Edge": "Falling Edge",
+        "Trailing Edge": "Falling Edge (greyed)",
+        "Dwell Mode": "Constant Charge",
+        "Trailing Dwell Mode": "Constant Charge (greyed)",
+        "Dwell Duty": "30.0 % (greyed)"
+      }
+    },
+    {
+      "nsp_path": "Engine Configuration / Ignition System / Dwell Time",
+      "settings": {},
+      "tables": [
+        {"name": "Dwell Time", "unit": "", "copied": true,
+         "unit_note": "NSP's help pane says only 'The dwell time of the ignition pulses', Minimum 0.000, Maximum 16.000; the page shows no unit.",
+         "limits": [0, 16],
+         "cols": {"name": "Battery Voltage", "unit": "V", "values": [6, 8, 10, 12, 14, 16]},
+         "cells": [[3.000, 2.500, 2.200, 2.000, 1.900, 1.800]]}
+      ]
+    },
+    {
+      "nsp_path": "Engine Configuration / Ignition System / Wiring",
+      "settings": {"Ignition Coil Power Output": "Off"},
+      "wiring": [
+        {"output": "Ignition Output for Cylinder 1", "resource": "IGN1", "wire": "Y/B", "pin": "A3"},
+        {"output": "Ignition Output for Cylinder 2", "resource": "IGN2", "wire": "Y/R", "pin": "A4"},
+        {"output": "Ignition Output for Cylinder 3", "resource": "IGN3", "wire": "Y/O", "pin": "A5"},
+        {"output": "Ignition Output for Cylinder 4", "resource": "IGN4", "wire": "Y/G", "pin": "A6"},
+        {"output": "Ignition Output for Cylinder 5", "resource": "IGN5", "wire": "Y/BR", "pin": "A7"},
+        {"output": "Ignition Output for Cylinder 6", "resource": "IGN6", "wire": "Y/L", "pin": "A8"}
+      ]
+    }
+  ]
+}

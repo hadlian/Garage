@@ -382,4 +382,40 @@ if CAR.exists():
         check(f"IO report: pin A{n} wire agrees with Haltech's sheet",
               pins[n]["wire"].split(" ")[0], w)
 
+    # NSP's Engine Configuration pages, read off the original map 3 Dec 2026.
+    eng = real["engine_config"]
+    check("engine: read through the manifest", eng is not None, True)
+    pg = {x["nsp_path"]: x for x in eng["pages"]}
+    main = pg["Engine Configuration"]
+    check("engine: 2495 cc, 6 cylinders", (main["settings"]["Engine Capacity"],
+          main["settings"]["Number of Cylinders"]), ("2495 cc", "6"))
+    order = [c["cyl"] for c in sorted(main["cylinders"], key=lambda c: c["fire"])]
+    check("engine: firing order 1-6-2-5-3-4", order, [1, 6, 2, 5, 3, 4])
+    check("engine: odd-fire TDC gaps 90/150", h.tdc_gaps(main["cylinders"]),
+          [90, 150, 90, 150, 90, 150])
+    check("engine: gaps close the 720-degree cycle", sum(h.tdc_gaps(main["cylinders"])), 720)
+    check("engine: banks alternate", [c["bank"] for c in sorted(main["cylinders"],
+          key=lambda c: c["fire"])], [1, 2, 1, 2, 1, 2])
+    check("tdc_gaps: wraps an even-fire four", h.tdc_gaps(
+        [{"fire": i + 1, "tdc": 180 * i} for i in range(4)]), [180, 180, 180, 180])
+    dw = pg["Engine Configuration / Ignition System / Dwell Time"]["tables"][0]
+    check("engine: dwell copied, falls with voltage", dw["cells"][0],
+          [3.0, 2.5, 2.2, 2.0, 1.9, 1.8])
+    check("engine: dwell inside NSP's 0-16", all(0 <= v <= 16 for v in dw["cells"][0]), True)
+    by_res = {r["resource"]: (r["pin"], r["wire"]) for r in io["assigned"]}
+    for sub in ("Fuel System", "Ignition System"):
+        w = pg[f"Engine Configuration / {sub} / Wiring"]["wiring"]
+        check(f"engine: {sub} wiring page agrees with the IO Report",
+              [(x["pin"], x["wire"]) for x in w], [by_res[x["resource"]] for x in w])
+    with tempfile.TemporaryDirectory() as td2:
+        bad = pathlib.Path(td2) / "bad-engine.json"
+        bad.write_text(json.dumps({"format": "haltech_nsp_engine_config", "pages": [
+            {"nsp_path": "x", "tables": [{"name": "t", "cols": {"values": [1, 2]},
+                                          "cells": [[1]]}]}]}), encoding="utf-8")
+        try:
+            h.read_engine_config(bad)
+            check("engine: short row refused", "read", "refused")
+        except ValueError:
+            check("engine: short row refused", "refused", "refused")
+
 print(f"{ok} checks passed")

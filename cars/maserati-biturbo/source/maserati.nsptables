@@ -9,6 +9,7 @@
   "functions": "nsp-functions.json",
   "io_report": "nsp-io-report.json",
   "can_system": "nsp-can-system.json",
+  "engine_config": "nsp-engine-config.json",
   "tables": [
     {
       "name": "Target Lambda",

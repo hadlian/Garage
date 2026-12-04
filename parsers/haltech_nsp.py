@@ -237,6 +237,28 @@ def apply_io_report(functions, io):
     return functions
 
 
+def read_engine_config(path):
+    """NSP's Engine Configuration pages as transcribed: each page's settings,
+    its tables (cells, axes) and its wiring rows, plus the firing order."""
+    path = pathlib.Path(path)
+    d = json.loads(path.read_text(encoding="utf-8-sig"))
+    if d.get("format") != "haltech_nsp_engine_config":
+        raise ValueError(f"{path.name}: not a haltech_nsp_engine_config")
+    for pg in d["pages"]:
+        for t in pg.get("tables", []):
+            n = len(t["cols"]["values"])
+            if any(len(r) != n for r in t["cells"]):
+                raise ValueError(f'{path.name}: {t["name"]} cells do not match its axis')
+    return {"file": path.name, "sha256": _sha256(path), **d}
+
+
+def tdc_gaps(cylinders):
+    """Degrees from each cylinder's TDC to the next in firing order, the last
+    wrapping round the 720-degree cycle."""
+    t = [c["tdc"] for c in sorted(cylinders, key=lambda c: c["fire"])]
+    return [(t[(i + 1) % len(t)] - t[i]) % 720 for i in range(len(t))]
+
+
 def read_can_system(path):
     """NSP's Haltech CAN System page as transcribed: the port and every CAN
     device NSP offers, on or off."""
@@ -428,6 +450,8 @@ def parse_tables(path):
     apply_io_report(functions, io)
     can = (read_can_system(path.parent / m["can_system"])
            if m.get("can_system") else None)
+    eng = (read_engine_config(path.parent / m["engine_config"])
+           if m.get("engine_config") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
     return {
         "format": "Haltech NSP table exports",
@@ -437,6 +461,7 @@ def parse_tables(path):
         "functions": functions,
         "io_report": io,
         "can_system": can,
+        "engine_config": eng,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,
