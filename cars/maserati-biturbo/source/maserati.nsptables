@@ -8,6 +8,7 @@
   "map": "dyno run.e750-3-07-1.nexmap",
   "functions": "nsp-functions.json",
   "io_report": "nsp-io-report.json",
+  "can_system": "nsp-can-system.json",
   "tables": [
     {
       "name": "Target Lambda",

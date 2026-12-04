@@ -289,6 +289,32 @@ if CAR.exists():
     for (r, c), v in {(10000, -14.5): 34.0, (10000, 31.9): 10.1,
                       (0, 31.9): -5.0, (4000, -11.6): 42.4}.items():
         check(f"real: base ignition {r} RPM / {c} psi (screen and copy)", h.cell(bi, r, c), v)
+    # NSP's Haltech CAN System page, and the dash's CAN1 stream against
+    # Haltech's broadcast spec (the car's data file).
+    can = real["can_system"]
+    check("CAN: port is the main connector", can["haltech_can"]["port"]["value"],
+          "Main Connectors")
+    check("CAN: only WBC-1 is on", [x["device"] for x in can["haltech_can"]["devices"]
+                                    if x["enabled"]], ["WBC-1 (Box A)"])
+    check("CAN: OBDII CAN port off", can["obdii_can"]["port"], "None")
+    check("unit: K to C", h._to_unit("K", 0.1, 0, "C"), (0.1, -273.15))
+    g, o = h._to_unit("K", 0.1, 0, "F")
+    check("unit: K to F", (round(g, 6), round(o, 6)), (0.18, -459.67))
+    check("unit: unrelated units refused", h._to_unit("kPa", 0.1, 0, "F"), None)
+    spec = json.loads((CAR.parent / "data/haltech-can-broadcast-v2.json")
+                      .read_text(encoding="utf-8"))
+    zc = parsers.parse(CAR / "MXS 1.2 Strada 2024-06-26.zconfig")
+    st = [x for x in zc["streams"] if x["name"] == "CAN1 Stream"][0]["decoded"]
+    cmp_ = h.compare_stream(spec, st["channels"], st["bitrate"])
+    check("CAN: dash bit rate matches Haltech's", cmp_["bitrate_matches"], True)
+    verdict = {r["channel"]: r["verdict"] for r in cmp_["rows"]}
+    check("CAN: 11 dash channels compared", len(verdict), 11)
+    check("CAN: every channel but OAT matches",
+          sorted(k for k, v in verdict.items() if v != "matches"), ["OAT"])
+    check("CAN: OAT is scaled differently", verdict["OAT"], "scaling differs")
+    check("CAN: AFR reads Wideband Overall",
+          [r["spec"]["channel"] for r in cmp_["rows"] if r["channel"] == "AFR"],
+          ["Wideband Overall"])
     nm = parsers.parse(CAR / real["map"])
     check("real: the map's tune CRC", nm["members"][0]["plain_crc32"], "b6b275b7")
     check("real: the map's tune size", nm["members"][0]["size"], 571639)

@@ -1,0 +1,21 @@
+{
+  "format": "haltech_nsp_can_system",
+  "about": "NSP's Haltech CAN System and OBDII CAN System pages for this map, read on screen. Nothing was changed.",
+  "source": "NSP with the original map open (title bar: ...\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Haltech CAN System, OBDII CAN System, Single Wideband Box; read on screen 3 Dec 2026.",
+  "haltech_can": {
+    "port": {"value": "Main Connectors", "help": "NSP's help pane: this enables the Haltech bus through the ECU main connector, and the vehicle OBDII CAN System and Haltech CAN System cannot both be enabled at the same time."},
+    "devices": [
+      {"group": "Displays", "device": "Haltech CAN Supported Dash", "enabled": false},
+      {"group": "Wideband Controller Boxes", "device": "WBC-1 (Box A)", "enabled": true, "dtc_severity": "Level 1", "flag": "NSP shows a yellow warning triangle beside the severity; the warning panel's P1165 entry ('The current severity level is disabled. No engine protection will occur.') links to this page"},
+      {"group": "Wideband Controller Boxes", "device": "WBC-2 (Box A)", "enabled": false},
+      {"group": "Input/Output Expander Boxes", "device": "I/O Expander 12 (Box A)", "enabled": false},
+      {"group": "Tyre Monitoring", "device": "TMS-4", "enabled": false},
+      {"group": "Power Distribution", "device": "PD16 (Box A, B, C, D)", "enabled": false},
+      {"group": "Dynamometer", "device": "Dyno", "enabled": false, "value": "None"},
+      {"group": "Thermocouple Amplifier Boxes", "device": "TCA-2 (Box A, B), TCA-4 (Box A, B), TCA-8", "enabled": false},
+      {"group": "Keypads", "device": "Keypad-2x4 A/B, Keypad-3x5 A/B", "enabled": false}
+    ]
+  },
+  "obdii_can": {"port": "None"},
+  "single_wideband_box": "The tree lists 'Single Wideband Box' as its own device; its page is blank with no ECU connected."
+}

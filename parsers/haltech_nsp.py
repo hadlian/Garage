@@ -237,6 +237,71 @@ def apply_io_report(functions, io):
     return functions
 
 
+def read_can_system(path):
+    """NSP's Haltech CAN System page as transcribed: the port and every CAN
+    device NSP offers, on or off."""
+    path = pathlib.Path(path)
+    d = json.loads(path.read_text(encoding="utf-8-sig"))
+    if d.get("format") != "haltech_nsp_can_system":
+        raise ValueError(f"{path.name}: not a haltech_nsp_can_system")
+    return {"file": path.name, "sha256": _sha256(path), **d}
+
+
+def _to_unit(unit, gain, offset, want):
+    """A linear conversion re-expressed in another unit, or None when the
+    two units are not ones this knows how to relate."""
+    u, w = unit.casefold(), want.casefold()
+    alias = {"rpm": "rpm", "kpa": "kpa", "%": "%", "deg": "deg", "v": "v",
+             "lambda": "lambda", "k": "k", "c": "c", "f": "f"}
+    u, w = alias.get(u), alias.get(w)
+    if u is None or w is None:
+        return None
+    if u == w:
+        return gain, offset
+    if u == "k" and w == "c":
+        return gain, offset - 273.15
+    if u == "k" and w == "f":
+        return gain * 1.8, offset * 1.8 - 459.67
+    return None
+
+
+def compare_stream(spec, channels, bitrate=None):
+    """A receiving device's CAN channels against the ECU's broadcast spec.
+
+    Each enabled channel is placed by frame and byte (big-endian, AiM's start
+    bit being the signal's least significant bit, so a 16-bit signal at bit
+    8 is bytes 0-1), matched to the spec's signal there, and its scaling
+    compared with the spec's re-expressed in the channel's own unit. Returns
+    one row per channel; nothing is judged beyond the arithmetic."""
+    by_pos = {(int(s["frame"], 16), s["bytes"][0]): s for s in spec["signals"]}
+    rows = []
+    for c in channels:
+        if not c.get("enabled"):
+            continue
+        frame = int(str(c["frame"]), 16)
+        first = (c["start_bit"] // 8) - 1 if c.get("bit_length") == 16 else None
+        s = by_pos.get((frame, first))
+        row = {"channel": c["name"], "unit": c["unit"], "frame": f"0x{frame:03X}",
+               "bytes": f"{first}-{first + 1}" if first is not None else "?",
+               "gain": c["gain"], "offset": c["offset"], "spec": None,
+               "expected": None, "verdict": ""}
+        if s is None:
+            row["verdict"] = "no signal in the spec at this frame and byte"
+        else:
+            row["spec"] = s
+            exp = _to_unit(s["unit"], s["gain"], s["offset"], c["unit"])
+            if exp is None:
+                row["verdict"] = f'units not comparable ({s["unit"]} vs {c["unit"]})'
+            else:
+                row["expected"] = exp
+                ok = all(abs(a - b) <= 1e-6 * max(1, abs(b))
+                         for a, b in zip((c["gain"], c["offset"]), exp))
+                row["verdict"] = "matches" if ok else "scaling differs"
+        rows.append(row)
+    return {"bitrate_matches": (bitrate == spec["bus"]["bitrate"]) if bitrate else None,
+            "rows": rows}
+
+
 def reading_list(functions):
     """What to read next in NSP, derived from the F4 list and nothing else.
 
@@ -361,6 +426,8 @@ def parse_tables(path):
     io = (read_io_report(path.parent / m["io_report"])
           if m.get("io_report") else None)
     apply_io_report(functions, io)
+    can = (read_can_system(path.parent / m["can_system"])
+           if m.get("can_system") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
     return {
         "format": "Haltech NSP table exports",
@@ -369,6 +436,7 @@ def parse_tables(path):
         "map": m.get("map"),
         "functions": functions,
         "io_report": io,
+        "can_system": can,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,

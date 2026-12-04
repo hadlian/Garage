@@ -1,0 +1,26 @@
+{
+  "about": "The rows of Haltech's ECU broadcast CAN protocol that this car's dash reads, plus the wideband frames, transcribed from Haltech's own document (text extracted with pdftotext and read page by page, 3 Dec 2026). Only the rows the comparison needs; the document has many more.",
+  "device": "Haltech Elite / Nexus ECU broadcast on the Haltech CAN bus",
+  "source": "Haltech 'ECU Broadcast CAN Protocol', document version 2.0 (covers Nexus and Elite series ECUs and VCUs), from haltech.com Pinouts, Guides and Manuals > Dashes and Data Loggers ('Haltech ECU Broadcast CAN Protocol document version 2'). 1,166,871 bytes, sha256 3e4e764dbda370725ab9313a0c5bed246a8fcdaa9884a81b7b213cafd9931895. Not committed: it is Haltech's document.",
+  "bus": {"bitrate": 1000000, "ids": "11-bit", "byte_order": "big-endian", "says": "'The Haltech CAN bus operates at 1 MBit and uses 11-bit IDs' and 'Data is encoded as big-endian' (page 3)"},
+  "pressures": "All pressures are absolute; subtract 101.3 kPa for gauge (page 4). Rows whose conversion already subtracts 101.3 are gauge.",
+  "signals": [
+    {"frame": "0x360", "hz": 50, "bytes": [0, 1], "signed": false, "channel": "RPM", "unit": "RPM", "gain": 1, "offset": 0},
+    {"frame": "0x360", "hz": 50, "bytes": [2, 3], "signed": false, "channel": "Manifold Pressure", "unit": "kPa", "gain": 0.1, "offset": 0, "note": "absolute"},
+    {"frame": "0x360", "hz": 50, "bytes": [4, 5], "signed": false, "channel": "Throttle Position", "unit": "%", "gain": 0.1, "offset": 0},
+    {"frame": "0x360", "hz": 50, "bytes": [6, 7], "signed": false, "channel": "Coolant Pressure", "unit": "kPa", "gain": 0.1, "offset": -101.3},
+    {"frame": "0x361", "hz": 50, "bytes": [0, 1], "signed": false, "channel": "Fuel Pressure", "unit": "kPa", "gain": 0.1, "offset": -101.3},
+    {"frame": "0x361", "hz": 50, "bytes": [2, 3], "signed": false, "channel": "Oil Pressure", "unit": "kPa", "gain": 0.1, "offset": -101.3},
+    {"frame": "0x361", "hz": 50, "bytes": [4, 5], "signed": false, "channel": "Engine Demand", "unit": "%", "gain": 0.1, "offset": 0},
+    {"frame": "0x361", "hz": 50, "bytes": [6, 7], "signed": false, "channel": "Wastegate Pressure", "unit": "kPa", "gain": 0.1, "offset": -101.3},
+    {"frame": "0x362", "hz": 50, "bytes": [0, 1], "signed": false, "channel": "Injection Stage 1 Duty Cycle", "unit": "%", "gain": 0.1, "offset": 0},
+    {"frame": "0x362", "hz": 50, "bytes": [2, 3], "signed": false, "channel": "Injection Stage 2 Duty Cycle", "unit": "%", "gain": 0.1, "offset": 0},
+    {"frame": "0x362", "hz": 50, "bytes": [4, 5], "signed": true, "channel": "Ignition Angle (Leading)", "unit": "deg", "gain": 0.1, "offset": 0},
+    {"frame": "0x368", "hz": 20, "bytes": [0, 1], "signed": false, "channel": "Wideband Sensor 1", "unit": "lambda", "gain": 0.001, "offset": 0, "note": "unit column not legible in the text extraction; lambda by the x/1000 scale and NSP's wideband"},
+    {"frame": "0x372", "hz": 10, "bytes": [0, 1], "signed": false, "channel": "Battery Voltage", "unit": "V", "gain": 0.1, "offset": 0},
+    {"frame": "0x3E0", "hz": 5, "bytes": [0, 1], "signed": false, "channel": "Coolant Temperature", "unit": "K", "gain": 0.1, "offset": 0},
+    {"frame": "0x3E0", "hz": 5, "bytes": [2, 3], "signed": false, "channel": "Air Temperature", "unit": "K", "gain": 0.1, "offset": 0},
+    {"frame": "0x470", "hz": 20, "bytes": [0, 1], "signed": false, "channel": "Wideband Overall", "unit": "lambda", "gain": 0.001, "offset": 0, "note": "unit column empty for this row in the document; lambda by the x/1000 scale"},
+    {"frame": "0x470", "hz": 20, "bytes": [2, 3], "signed": false, "channel": "Wideband Bank 1", "unit": "lambda", "gain": 0.001, "offset": 0, "note": "as above"}
+  ]
+}

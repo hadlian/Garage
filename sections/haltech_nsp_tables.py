@@ -7,7 +7,7 @@ copied out of NSP; nothing is interpolated or judged.
 import json
 import pathlib
 
-from parsers.haltech_nsp import pin_assignments
+from parsers.haltech_nsp import pin_assignments, compare_stream
 from . import kv, table, note
 
 
@@ -161,6 +161,72 @@ def _pages(fx):
     return out
 
 
+def _dash_streams(car):
+    """Every decoded CAN stream of a dash configuration on this car."""
+    import parsers
+    cfg = json.loads((car / "car.json").read_text(encoding="utf-8"))
+    out = []
+    for dev in cfg.get("devices", {}).values():
+        f = dev.get("file", "")
+        if not f.lower().endswith(".zconfig"):
+            continue
+        d = parsers.parse(car / "source" / f)
+        for s in d.get("streams", []):
+            dec = s.get("decoded") or {}
+            if dec.get("channels") and dec.get("driver") == "CAN":
+                out.append((dev, dec))
+    return out
+
+
+def _g(v):
+    return f"{v:.6g}"
+
+
+def _can(can, path, device):
+    """NSP's CAN settings, then each dash CAN channel against the ECU's
+    broadcast spec (the car's file, named on the device as "broadcast")."""
+    if not can:
+        return []
+    h = can["haltech_can"]
+    out = [kv("Haltech CAN System (NSP)", [
+        ("Port", h["port"]["value"]),
+        ("What the port does", h["port"]["help"]),
+        ("OBDII CAN System port", can["obdii_can"]["port"]),
+        ("Single Wideband Box", can.get("single_wideband_box", "")),
+    ], note=can["source"])]
+    out.append(table("CAN devices NSP offers",
+                     ["Group", "Device", "On", "DTC severity", "Note"],
+                     [[x["group"], x["device"], "on" if x["enabled"] else "off",
+                       x.get("dtc_severity", ""), x.get("flag", "")] for x in h["devices"]]))
+    name, car = device.get("broadcast"), _car_dir(path)
+    if not name or car is None:
+        return out
+    spec = json.loads((car / name).read_text(encoding="utf-8"))
+    for dev, st in _dash_streams(car):
+        cmp_ = compare_stream(spec, st["channels"], st.get("bitrate"))
+        rows = []
+        for r in cmp_["rows"]:
+            s = r["spec"] or {}
+            exp = r["expected"]
+            rows.append([r["channel"], r["unit"], r["frame"], r["bytes"],
+                         f'x*{_g(r["gain"])} + {_g(r["offset"])}',
+                         s.get("channel", ""),
+                         f'x*{_g(exp[0])} + {_g(exp[1])}' if exp else "",
+                         r["verdict"]])
+        bus = ("matches" if cmp_["bitrate_matches"] else "differs") \
+            if cmp_["bitrate_matches"] is not None else "not given"
+        out.append(table(f'Dash {st["name"]} ("{st["ecu"]}") against Haltech\'s broadcast',
+                         ["Dash channel", "Unit", "Frame", "Bytes", "Dash scaling",
+                          "Haltech signal there", "Haltech scaling, in the dash's unit",
+                          "Verdict"], rows,
+                         note=f'Bit rate {st.get("bitrate")} - {bus} the spec\'s '
+                              f'{spec["bus"]["bitrate"]}. Spec: {spec["source"]} '
+                              f'Bytes assume big-endian, as the spec says; the dash '
+                              f'parser does not read AiM\'s byte-order or sign flags, '
+                              f'so a signed signal (Ignition Angle) is not checked for sign.'))
+    return out
+
+
 def sections(path, d, device):
     ecu = d.get("ecu") or {}
     out = [kv("Table exports", [
@@ -180,6 +246,7 @@ def sections(path, d, device):
                               "enabled and flagged functions. It shrinks as pages are read."))
     out += _connectors(d.get("functions"), path, device, d.get("io_report"))
     out += _pages(d.get("functions"))
+    out += _can(d.get("can_system"), path, device)
     for t in d["tables"]:
         rows, cols = t["rows"], t["cols"]
         corner = f'{rows["name"]} ({rows["unit"]}) \\ {cols["name"]} ({cols["unit"]})'
