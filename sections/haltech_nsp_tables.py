@@ -273,6 +273,45 @@ def _engine(eng, io):
     return out
 
 
+def _sensors(sn, io):
+    """NSP's Sensors overview, then each sensor's Wiring page against the IO
+    Report."""
+    if not sn:
+        return []
+    ov = sn["overview"]
+    rows = []
+    for g in ov["groups"]:
+        flags = g.get("flagged", {})
+        for x in g["on"]:
+            rows.append([g["group"], x, "on", flags.get(x, "")])
+        for x in g["off"]:
+            rows.append([g["group"], x, "off", flags.get(x, "")])
+    n_on = sum(len(g["on"]) for g in ov["groups"])
+    out = [table(f'{ov["nsp_path"]} (NSP overview)', ["Group", "Sensor", "State", "Note"], rows,
+                 note=f"{n_on} on, of {len(rows)} NSP offers. {ov.get('tree', '')} {sn['source']}")]
+    by_res = {r["resource"]: r for r in (io or {}).get("assigned", [])}
+    wrows = []
+    for w in sn["wiring"]:
+        r = by_res.get(w["resource"])
+        if r is None:
+            said = "not in the IO Report" if io else "no IO Report"
+        elif (r["pin"], r["wire"]) == (w["pin"], w["wire"]):
+            said = "agrees"
+        else:
+            said = f'IO Report says {r["wire"] or "no wire"}, {r["pin"] or "no pin"}'
+        how = "; ".join(f"{k} {v}" for k, v in w.get("settings", {}).items())
+        if w.get("note"):
+            how = (how + "; " if how else "") + w["note"]
+        wrows.append([w["input"], w["resource"], w["wire"], w["pin"], how, said])
+    out.append(table("Sensors - Wiring pages", ["Input", "Resource", "Wire", "Pin",
+                                                 "Settings on the page", "Against the IO Report"], wrows))
+    if sn.get("coolant_temp_bias"):
+        out.append(note(sn["coolant_temp_bias"]))
+    for line in sn.get("oddities", []):
+        out.append(note(line, tone="w"))
+    return out
+
+
 def sections(path, d, device):
     ecu = d.get("ecu") or {}
     out = [kv("Table exports", [
@@ -292,6 +331,7 @@ def sections(path, d, device):
                               "enabled and flagged functions. It shrinks as pages are read."))
     out += _connectors(d.get("functions"), path, device, d.get("io_report"))
     out += _engine(d.get("engine_config"), d.get("io_report"))
+    out += _sensors(d.get("sensors"), d.get("io_report"))
     out += _pages(d.get("functions"))
     out += _can(d.get("can_system"), path, device)
     for t in d["tables"]:

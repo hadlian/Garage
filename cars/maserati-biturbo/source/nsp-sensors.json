@@ -1,0 +1,42 @@
+{
+  "format": "haltech_nsp_sensors",
+  "about": "NSP's Sensors pages for this map: the Sensors overview (every sensor NSP offers, switched on or not) and each enabled sensor's Wiring page. The sensors' calibration, filter, diagnostics and minimum pages were read earlier with the F4 list (nsp-functions.json) and are not repeated here. Nothing was changed: no Assign or Clear pressed, no field typed into.",
+  "source": "NSP with the original map open (title bar: ...\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Sensors and its children; read on screen 3 Dec 2026. Elite 750 ECU V3.07.1.",
+  "overview": {
+    "nsp_path": "Sensors",
+    "groups": [
+      {"group": "Engine", "on": ["Throttle Position", "Manifold Pressure", "Oil Pressure", "Air Temperature", "Coolant Temperature"],
+       "off": ["Oil Pressure Switch", "Coolant Pressure", "Fuel Pressure", "Exhaust Manifold Pressure", "Crank Case Pressure", "Oil Temperature", "Fuel Temperature", "Flex Fuel Composition/Temperature", "Flex Fuel Composition", "Mass Air Flow", "Fuel Flow", "Fuel Return Flow", "Exhaust Gas Temperature"]},
+      {"group": "Vehicle Speed", "on": [], "off": ["Vehicle Speed Sensor"]},
+      {"group": "O2", "on": ["Wideband O2"], "off": ["Narrowband 1", "O2 Heater"]},
+      {"group": "Transmission", "on": [],
+       "off": ["Transmission Line Pressure Sensor", "Torque Converter Pressure", "Differential Oil Temperature", "Transmission Oil Temperature", "Clutch Pedal Switch", "Reverse Switch", "Neutral Switch"],
+       "flagged": {"Reverse Switch": "label in red with NSP's red error marker beside it"}},
+      {"group": "Air Con", "on": [], "off": ["Air Conditioner Pressure", "Air Conditioner Temperature"]},
+      {"group": "Chassis", "on": [], "off": ["Brake Pressure Front", "Brake Pressure Rear", "Brake Pedal Switch", "Power Steering Pressure", "Power Steering Switch", "Steering Angle", "Lateral G", "Longitudinal G", "Yaw Rate"]},
+      {"group": "Boost/Turbo", "on": [], "off": ["Boost Pressure", "Wastegate Pressure", "Turbo Speed 1", "Wastegate 1 Temperature Sensor", "Wastegate 2 Temperature Sensor"]},
+      {"group": "Nitrous", "on": [], "off": ["Nitrous Pressure 1"]},
+      {"group": "Atmospheric", "on": [], "off": ["Barometric Pressure", "Ambient Air Temperature"]},
+      {"group": "Other", "on": [], "off": ["Fuel Tank Pressure", "Fuel Level", "Electrical Load Switch", "Rotary Trim Module 1", "Rotary Trim Module 2", "Rotary Trim Module 3", "Rotary Trim Module 4", "Rotary Trim Module 5", "Rotary Trim Module 6"]}
+    ],
+    "tree": "Under Sensors the tree lists Throttle Position, Manifold Pressure, Oil Pressure, Intake Air Temperature, Coolant Temp Bias, Coolant Temperature and Wideband O2 (Sensor 1). It lists no Vehicle Speed entry."
+  },
+  "wiring": [
+    {"nsp_path": "Sensors / Throttle Position / Wiring", "input": "Throttle Position Input", "resource": "AVI2", "wire": "W", "pin": "A14",
+     "settings": {"Switch On Voltage": "2.00 V", "Switch Off Voltage": "1.00 V"}},
+    {"nsp_path": "Sensors / Manifold Pressure / Wiring", "input": "Manifold Pressure Input", "resource": "AVI3", "wire": "Y", "pin": "A15",
+     "settings": {"Input Type": "Analogue - Voltage"}},
+    {"nsp_path": "Sensors / Oil Pressure / Wiring", "input": "Oil Pressure Input", "resource": "AVI1", "wire": "GY/Y", "pin": "A2",
+     "settings": {}},
+    {"nsp_path": "Sensors / Intake Air Temperature / Wiring", "input": "Intake Air Temperature Input", "resource": "AVI4", "wire": "GY", "pin": "A29",
+     "settings": {"Input Type": "Analogue - Voltage", "Switch On Voltage": "2.00 V", "Switch Off Voltage": "1.00 V", "Pull Up Enable": "Enable"}},
+    {"nsp_path": "Sensors / Coolant Temperature / Wiring", "input": "Coolant Temperature Input", "resource": "AVI5", "wire": "V", "pin": "A30",
+     "settings": {"Input Type": "Analogue - Voltage", "Switch On Voltage": "2.00 V", "Switch Off Voltage": "1.00 V", "Pull Up Enable": "Enable"}},
+    {"nsp_path": "Sensors / Wideband O2 / Sensor 1 / Wiring", "input": "Wideband O2 1 Input", "resource": "WB1", "wire": "", "pin": "",
+     "settings": {}, "note": "drawn as a sensor on WB1, with no wire or pin: the wideband box, not an ECU pin"}
+  ],
+  "coolant_temp_bias": "Sensors / Coolant Temp Bias shows the same 8 x 8 table (RPM by manifold pressure, 0-100) already copied as 'Calculated Air Temperature Coolant Temperature Bias' under Intake Air Temperature; checked cell by cell on screen, not copied again. NSP's help: 0% makes the calculated air temperature equal the air temperature sensor, 100% equal the coolant sensor.",
+  "oddities": [
+    "Vehicle Speed: the F4 list shows Vehicle Speed Drive Train Sensor enabled and its page (Main Source Drive Train) was read earlier, but the Sensors overview shows Vehicle Speed Sensor off, the tree has no Vehicle Speed entry, and NSP's warning panel says the Vehicle Speed Drive Train Sensor 'is disabled, but it's being used for a table axis' (Idle Control target RPM). Transcribed as shown; which of NSP's two views wins in the ECU is not established."
+  ]
+}

@@ -418,4 +418,29 @@ if CAR.exists():
         except ValueError:
             check("engine: short row refused", "refused", "refused")
 
+    # NSP's Sensors overview and Wiring pages, read off the original map 3 Dec 2026.
+    sn = real["sensors"]
+    check("sensors: read through the manifest", sn is not None, True)
+    on = [x for g in sn["overview"]["groups"] for x in g["on"]]
+    check("sensors: the six on", sorted(on), ["Air Temperature", "Coolant Temperature",
+          "Manifold Pressure", "Oil Pressure", "Throttle Position", "Wideband O2"])
+    vs = [g for g in sn["overview"]["groups"] if g["group"] == "Vehicle Speed"][0]
+    check("sensors: overview has Vehicle Speed off", vs["off"], ["Vehicle Speed Sensor"])
+    check("sensors: F4 still says the drive-train speed sensor is enabled (the conflict kept)",
+          "Vehicle Speed Drive Train Sensor" in fx["enabled"], True)
+    for w in sn["wiring"]:
+        r = by_res.get(w["resource"])
+        check(f'sensors: {w["input"]} wiring agrees with the IO Report',
+              (w["pin"], w["wire"]), r)
+    dup = json.loads((CAR / "nsp-sensors.json").read_text(encoding="utf-8"))
+    dup["overview"]["groups"][0]["off"].append("Throttle Position")
+    with tempfile.TemporaryDirectory() as td3:
+        bad = pathlib.Path(td3) / "dup.json"
+        bad.write_text(json.dumps(dup), encoding="utf-8")
+        try:
+            h.read_sensors(bad)
+            check("sensors: a sensor both on and off refused", "read", "refused")
+        except ValueError:
+            check("sensors: a sensor both on and off refused", "refused", "refused")
+
 print(f"{ok} checks passed")

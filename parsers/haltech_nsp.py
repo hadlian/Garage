@@ -252,6 +252,23 @@ def read_engine_config(path):
     return {"file": path.name, "sha256": _sha256(path), **d}
 
 
+def read_sensors(path):
+    """NSP's Sensors overview (every sensor, on or off, by group) and each
+    enabled sensor's Wiring page, as transcribed. A sensor listed both on and
+    off, or twice, is refused."""
+    path = pathlib.Path(path)
+    d = json.loads(path.read_text(encoding="utf-8-sig"))
+    if d.get("format") != "haltech_nsp_sensors":
+        raise ValueError(f"{path.name}: not a haltech_nsp_sensors")
+    seen = []
+    for g in d["overview"]["groups"]:
+        seen += g["on"] + g["off"]
+    dup = sorted({x for x in seen if seen.count(x) > 1})
+    if dup:
+        raise ValueError(f"{path.name}: listed more than once: {', '.join(dup)}")
+    return {"file": path.name, "sha256": _sha256(path), **d}
+
+
 def tdc_gaps(cylinders):
     """Degrees from each cylinder's TDC to the next in firing order, the last
     wrapping round the 720-degree cycle."""
@@ -452,6 +469,8 @@ def parse_tables(path):
            if m.get("can_system") else None)
     eng = (read_engine_config(path.parent / m["engine_config"])
            if m.get("engine_config") else None)
+    sensors = (read_sensors(path.parent / m["sensors"])
+               if m.get("sensors") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
     return {
         "format": "Haltech NSP table exports",
@@ -462,6 +481,7 @@ def parse_tables(path):
         "io_report": io,
         "can_system": can,
         "engine_config": eng,
+        "sensors": sensors,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,
