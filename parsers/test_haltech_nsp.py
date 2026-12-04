@@ -176,6 +176,12 @@ with tempfile.TemporaryDirectory() as td:
           "Fuel Pump" in [t["what"] for t in todo], False)
     check("reading list: pin read, page not - asks for the page only",
           todo[1]["bring"], "screenshots of its page (settings)")
+    noted = json.loads(ff.read_text(encoding="utf-8"))
+    noted["columns"]["left"][3]["page_note"] = "synthetic: read, red marker on Input Mode"
+    nf = td / "noted.json"
+    nf.write_text(json.dumps(noted), encoding="utf-8")
+    check("reading list: a flagged function whose page is noted drops off",
+          "Reverse Switch" in [t["what"] for t in h.reading_list(h.read_functions(nf))], False)
 
     # NSP's IO Report fills every pin at once.
     io_doc = {"format": "haltech_nsp_io_report", "source": "synthetic", "connector": "A",
@@ -297,13 +303,25 @@ if CAR.exists():
     for n in ("Boost Control", "Thermofan 1", "Tachometer", "Battery Voltage"):
         check(f"F4: {n} is off", n in fx["off"], True)
     check("F4: seen to the bottom, so marked complete", fx["complete"], True)
-    check("real: reading list - pins all read, pages still to read",
-          [t["what"] for t in real["to_read"]],
-          ["Coolant Temperature Sensor", "Flat Shift", "Fuel Pump", "Idle Control",
-           "Intake Air Temperature Sensor", "Manifold Pressure Sensor", "O2 Control",
-           "Oil Pressure Sensor", "RPM Limiter", "Throttle Position Sensor",
-           "Transient Throttle", "Wideband O2 1 Sensor", "Wideband O2 Sensors",
-           "Reverse Switch"])
+    check("real: reading list - every pin and page read, nothing left",
+          [t["what"] for t in real["to_read"]], [])
+    check("real: every enabled function has its page", sorted(fx["page_data"]),
+          sorted(fx["enabled"]))
+    check("real: Reverse Switch's page is noted", "Input Mode is blank"
+          in fx["notes"]["Reverse Switch"], True)
+    tabs = {t["name"]: t for pg in fx["page_data"].values() for t in pg.get("tables", [])}
+    for name, t in tabs.items():
+        n = len(t["cols"]["values"])
+        check(f"real page table {name}: every row as wide as its axis",
+              {len(r) for r in t["cells"]}, {n})
+        check(f"real page table {name}: as many rows as its row axis",
+              len(t["cells"]), len(t["rows"]["values"]) if t.get("rows") else 1)
+    check("real: rev limit at 104 F (copied)",
+          tabs["Main RPM Limiter End RPM"]["cells"][0][3], 7000)
+    check("real: learned fuel trim at 1000 RPM, -8.7 psi (copied)",
+          tabs["O2 Control Bank 1 Long Term Fuel Trim (learned)"]["cells"][10][2], -23.8)
+    check("real: idle target RPM rows on the unwired speed sensor",
+          tabs["Idle Control target RPM"]["rows"]["name"], "Vehicle Speed Drive Train Sensor")
 
     # NSP's IO Report, read off the original map 3 Dec 2026.
     io = real["io_report"]

@@ -179,6 +179,10 @@ def read_functions(path):
         "pins": {f["name"]: f.get("pin") for f in enabled},
         # enabled functions whose own settings page has been transcribed
         "pages": [f["name"] for f in enabled if f.get("page")],
+        # the pages themselves: settings as NSP shows them, and any tables
+        "page_data": {f["name"]: f["page"] for f in enabled if f.get("page")},
+        # what a flagged function's page was seen to say
+        "notes": {f["name"]: f["page_note"] for f in entries if f.get("page_note")},
     }
 
 
@@ -267,6 +271,8 @@ def reading_list(functions):
                                 + ("its pin fills the pinout" if pin is None
                                    else "its settings are not on the page yet")})
     for name in functions["flagged"]:
+        if name in functions.get("notes", {}):
+            continue
         todo.append({"what": name, "where": f"NSP: F4, '{name}' (shown red)",
                      "bring": "what NSP says about it (hover or open it), and its page",
                      "why": "flagged red; the meaning is not established"})

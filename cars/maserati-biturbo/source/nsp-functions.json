@@ -1,6 +1,6 @@
 {
   "format": "haltech_nsp_functions",
-  "about": "NSP's Enable/Disable Functions list (F4) for this map, transcribed from screenshots. Read first by parsers.haltech_nsp. A function's 'pin' is added only once its own NSP page has been read.",
+  "about": "NSP's Enable/Disable Functions list (F4) for this map, transcribed from screenshots. Read first by parsers.haltech_nsp. A function's 'page' holds its NSP settings and tables once read; its pin comes from the IO Report (nsp-io-report.json).",
   "source": "NSP F4 list with the original map open (title bar: ...\\maserati\\dyno run.e750-3-07-1.nexmap, screenshot 3 Dec 2026), 'Show All Functions', 3 Dec 2026: two screenshots of a narrow window (to Flat Shift / Transfer Case Control), then two of a taller window covering the whole list in order, _GENERIC_SWITCHES_FUNCTION to Yaw Rate Sensor. The two later shots overlap at Honda AP1 S2000 Coolant Gauge. Every name and state the earlier shots recorded agrees with the later ones.",
   "coverage": {
     "complete": true,
@@ -98,7 +98,16 @@
       },
       {
         "name": "Coolant Temperature Sensor",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Coolant Temperature",
+          "settings": {
+            "Calibration": "0.45 V 248 °F, 0.75 V 212, 0.97 V 194, 1.58 V 158, 2.45 V 122, 3.43 V 86, 4.21 V 50, 4.66 V 14 (the same curve as the IAT)",
+            "Diagnostics": "Raw Min (P0117) ON at 0.05 V; Raw Max (P0118) ON at 4.95 V; Operating Max (P0116) ON at 244 °F; DTC severity None on every row"
+          },
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid",
+          "tables": []
+        }
       },
       {
         "name": "Crank Case Pressure Sensor",
@@ -190,7 +199,71 @@
       },
       {
         "name": "Flat Shift",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Transmission / Flat Shift",
+          "settings": {
+            "Mode": "Timed",
+            "Max Shift Time": "2000 ms",
+            "Blockout": "600 ms",
+            "Trigger Options": "Conditional Trigger off; Flat Shift Input Enable off (Input Select 'Flat Shift Switch', greyed)",
+            "Torque Reduction": "Fuel Cut & Ignition Retard; Recovery 'Ramp Out Cut and Retard Together'; Up Shifts; Min TPS 75.0 %; Min RPM 4000",
+            "Cut Percentage": "100.0 %",
+            "Ignition Retard": "0.0 ° (one cell, Manifold Pressure axis unset)",
+            "Recovery Time": "0 ms"
+          },
+          "tables": [
+            {
+              "name": "Flat Shift Torque Reduction Time",
+              "unit": "ms",
+              "cols": {
+                "name": "Manifold Pressure",
+                "unit": "psi",
+                "values": [
+                  -7.3,
+                  -3.6,
+                  0.0,
+                  3.6,
+                  7.3
+                ]
+              },
+              "rows": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  7000,
+                  6000,
+                  5000
+                ]
+              },
+              "cells": [
+                [
+                  500,
+                  500,
+                  500,
+                  500,
+                  500
+                ],
+                [
+                  500,
+                  500,
+                  500,
+                  500,
+                  500
+                ],
+                [
+                  500,
+                  500,
+                  500,
+                  500,
+                  500
+                ]
+              ],
+              "copied": false
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "Flex Fuel Composition Sensor",
@@ -214,7 +287,17 @@
       },
       {
         "name": "Fuel Pump",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Engine Functions / Fuel Pump / Primary Output",
+          "settings": {
+            "Prime Time": "4.000 s",
+            "PWM Signal Frequency": "1000 Hz (greyed)",
+            "Override Duty Cycle": "100.0 % (greyed)"
+          },
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid",
+          "tables": []
+        }
       },
       {
         "name": "Fuel Return Flow Sensor",
@@ -278,7 +361,421 @@
       },
       {
         "name": "Idle Control",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Engine Functions / Idle Control",
+          "settings": {
+            "Control Method": "BAC Two Wire",
+            "Output Max": "100.0 %",
+            "Frequency": "300 Hz",
+            "Mode": "Closed Loop",
+            "PID Scaler": "100.0 %",
+            "RPM Rate Limits": "-300 / 300 RPM/sec",
+            "Decel Fuel Cut Restore": "200 RPM",
+            "Decel Offset": "10.0 %",
+            "Decel Offset Decay Time": "0.500 s",
+            "Stall Offset": "400 RPM",
+            "Close Idle Valve On Boost": "off",
+            "Throttle Follower (Dashpot)": "off",
+            "Idle Up": "Air conditioning, power steering, electrical load, air pump and Generic Idle Up 1-4 all off/greyed",
+            "Long Term Trim": "ON"
+          },
+          "tables": [
+            {
+              "name": "Idle Control target RPM",
+              "unit": "RPM",
+              "cols": {
+                "name": "Coolant Temperature",
+                "unit": "°F",
+                "values": [
+                  14,
+                  32,
+                  68,
+                  104,
+                  140,
+                  158,
+                  176,
+                  212
+                ]
+              },
+              "rows": {
+                "name": "Vehicle Speed Drive Train Sensor",
+                "unit": "mph",
+                "values": [
+                  12.4,
+                  3.1
+                ]
+              },
+              "cells": [
+                [
+                  1500,
+                  1450,
+                  1300,
+                  1100,
+                  1000,
+                  1000,
+                  1000,
+                  1000
+                ],
+                [
+                  1400,
+                  1350,
+                  1200,
+                  1000,
+                  900,
+                  850,
+                  850,
+                  850
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Base Output (Base - Closed Loop)",
+              "unit": "%",
+              "cols": {
+                "name": "Coolant Temperature",
+                "unit": "°F",
+                "values": [
+                  -4,
+                  14,
+                  32,
+                  50,
+                  68,
+                  86,
+                  104,
+                  122,
+                  140,
+                  158,
+                  167,
+                  176,
+                  185,
+                  194,
+                  203,
+                  212
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  95.0,
+                  89.5,
+                  83.0,
+                  76.7,
+                  71.3,
+                  66.0,
+                  60.5,
+                  56.0,
+                  50.5,
+                  47.0,
+                  46.0,
+                  45.0,
+                  39.1,
+                  39.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Long Term Trim Gain",
+              "unit": "",
+              "cols": {
+                "name": "Engine Running Time",
+                "unit": "s",
+                "values": [
+                  20.0,
+                  30.0
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  0,
+                  30
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Long Term Trim",
+              "unit": "%",
+              "cols": {
+                "name": "Coolant Temperature",
+                "unit": "°F",
+                "values": [
+                  -4,
+                  32,
+                  68,
+                  104,
+                  140,
+                  158,
+                  176,
+                  194
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  0.0,
+                  -0.3,
+                  -1.1,
+                  1.7,
+                  46.9,
+                  28.9,
+                  -32.8,
+                  -15.1
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "Idle Control Start Target Offset",
+              "unit": "RPM",
+              "cols": {
+                "name": "Engine Running Time",
+                "unit": "s",
+                "values": [
+                  0,
+                  2,
+                  4,
+                  6,
+                  8,
+                  10
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  400,
+                  400,
+                  350,
+                  100,
+                  50,
+                  0
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Start Base Offset",
+              "unit": "%",
+              "cols": {
+                "name": "Engine Running Time",
+                "unit": "s",
+                "values": [
+                  0,
+                  2,
+                  4,
+                  6,
+                  8,
+                  10
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  7.0,
+                  7.0,
+                  5.0,
+                  3.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Min Output",
+              "unit": "%",
+              "cols": {
+                "name": "Coolant Temperature",
+                "unit": "°F",
+                "values": [
+                  14,
+                  32,
+                  68,
+                  104,
+                  140,
+                  176,
+                  194,
+                  212
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  50.0,
+                  44.4,
+                  33.3,
+                  22.2,
+                  11.1,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Proportional Gain",
+              "unit": "% / 100 RPM",
+              "cols": {
+                "name": "Idle Control RPM error",
+                "unit": "RPM",
+                "values": [
+                  -250,
+                  -50,
+                  -20,
+                  20,
+                  50,
+                  250
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Integral Gain",
+              "unit": "% / (100 RPM·s)",
+              "cols": {
+                "name": "Idle Control RPM error",
+                "unit": "RPM",
+                "values": [
+                  -250,
+                  -50,
+                  -20,
+                  20,
+                  50,
+                  250
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  5.0,
+                  2.0,
+                  1.0,
+                  0.8,
+                  0.5,
+                  0.5
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "Idle Control Derivative Gain",
+              "unit": "% / (100 RPM/s)",
+              "cols": {
+                "name": "Idle Control RPM error",
+                "unit": "RPM",
+                "values": [
+                  -250,
+                  -50,
+                  -20,
+                  20,
+                  50,
+                  250
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "Idle Control Ignition Correction",
+              "unit": "°",
+              "cols": {
+                "name": "Idle Control RPM error",
+                "unit": "RPM",
+                "values": [
+                  -300,
+                  -200,
+                  -100,
+                  -25,
+                  25,
+                  100,
+                  200,
+                  300
+                ]
+              },
+              "rows": {
+                "name": "RPM Derivative",
+                "unit": "RPM/sec",
+                "values": [
+                  400,
+                  150,
+                  -150,
+                  -400
+                ]
+              },
+              "cells": [
+                [
+                  2.0,
+                  1.0,
+                  0.0,
+                  -1.0,
+                  -2.0,
+                  -3.0,
+                  -4.0,
+                  0.0
+                ],
+                [
+                  5.0,
+                  3.0,
+                  1.0,
+                  0.0,
+                  -1.0,
+                  -2.0,
+                  -3.0,
+                  0.0
+                ],
+                [
+                  10.0,
+                  7.0,
+                  4.0,
+                  1.0,
+                  0.0,
+                  -1.0,
+                  -2.0,
+                  0.0
+                ],
+                [
+                  15.0,
+                  11.0,
+                  8.0,
+                  5.0,
+                  1.0,
+                  0.0,
+                  -1.0,
+                  0.0
+                ]
+              ],
+              "copied": true
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "Ignition Bypass",
@@ -294,7 +791,132 @@
       },
       {
         "name": "Intake Air Temperature Sensor",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Intake Air Temperature",
+          "settings": {
+            "Calibration": "0.45 V 248 °F, 0.75 V 212, 0.97 V 194, 1.58 V 158, 2.45 V 122, 3.43 V 86, 4.21 V 50, 4.66 V 14",
+            "Diagnostics": "Raw Min (P0112) ON at 0.05 V; Raw Max (P0113) ON at 4.95 V; Operating Min (P0110, -40 °F) off; Operating Max (P0111, 248 °F) off; DTC severity None on every row"
+          },
+          "tables": [
+            {
+              "name": "Calculated Air Temperature Coolant Temperature Bias",
+              "unit": "%",
+              "cols": {
+                "name": "Manifold Pressure",
+                "unit": "psi",
+                "values": [
+                  -14.5,
+                  -11.6,
+                  -8.7,
+                  -5.8,
+                  -2.9,
+                  0.0,
+                  7.3,
+                  14.5
+                ]
+              },
+              "rows": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  4000,
+                  3500,
+                  3000,
+                  2500,
+                  2000,
+                  1500,
+                  1000,
+                  500
+                ]
+              },
+              "cells": [
+                [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  5,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  10,
+                  5,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  30,
+                  20,
+                  10,
+                  5,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  50,
+                  40,
+                  30,
+                  20,
+                  10,
+                  5,
+                  0,
+                  0
+                ],
+                [
+                  70,
+                  60,
+                  50,
+                  30,
+                  20,
+                  10,
+                  5,
+                  0
+                ],
+                [
+                  80,
+                  70,
+                  60,
+                  40,
+                  30,
+                  20,
+                  10,
+                  0
+                ],
+                [
+                  90,
+                  80,
+                  70,
+                  50,
+                  40,
+                  30,
+                  20,
+                  10
+                ]
+              ],
+              "copied": true
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "Kill Switch",
@@ -318,7 +940,42 @@
       },
       {
         "name": "Manifold Pressure Sensor",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Manifold Pressure",
+          "settings": {
+            "Calibration": "0.00 V = -14.5 psi, 4.90 V = 28.8 psi",
+            "Derivative Filter": "4",
+            "Diagnostics": "Raw Min (P0107, 0.00 V), Raw Max (P0108, 5.00 V), Operating Min (P0105, -14.5 psi), Operating Max (P0106, 43.5 psi) all off; DTC severity None on every row"
+          },
+          "tables": [
+            {
+              "name": "MAP Filter Scale",
+              "unit": "",
+              "cols": {
+                "name": "Throttle Position",
+                "unit": "%",
+                "values": [
+                  20.0,
+                  40.0,
+                  60.0,
+                  80.0
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  2,
+                  2,
+                  2,
+                  3
+                ]
+              ],
+              "copied": false
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "Mass Air Flow Sensor",
@@ -350,7 +1007,523 @@
       },
       {
         "name": "O2 Control",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Fuel Tuning / O2 Control",
+          "settings": {
+            "Unbanked/Bank 1": "Wideband 1",
+            "Bank 2": "Disabled",
+            "STFT Max Enrich / Disenrich": "25.0 % / 25.0 %",
+            "Target Oscillation Amplitude": "0.00 λ",
+            "Initial Engine Running Time": "0 s",
+            "Min Coolant Temp": "32 °F",
+            "RPM window": "450 to 10000 RPM",
+            "Transient Throttle Rate Limit": "40.0 %/sec",
+            "Max TPS / Max MAP limits": "both off (30.0 %, -1.5 psi greyed)",
+            "Long Term Fuel Trim": "ON: Max Enrich 25.0 %, Max Disenrich 25.0 %, Rich Bias 3.0 %, Min Temperature 158 °F; not disabled during post-start or coolant correction"
+          },
+          "tables": [
+            {
+              "name": "O2 Control Delay",
+              "unit": "s",
+              "cols": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  1000,
+                  1500,
+                  2000,
+                  3000,
+                  4000,
+                  5000,
+                  6000
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  3.0,
+                  2.5,
+                  2.2,
+                  1.8,
+                  1.3,
+                  1.0,
+                  0.7
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "O2 Control Proportional Gain",
+              "unit": "% / λ",
+              "cols": {
+                "name": "Manifold Pressure",
+                "unit": "psi",
+                "values": [
+                  -14.5,
+                  -7.3,
+                  -3.6,
+                  0.0,
+                  14.5
+                ]
+              },
+              "rows": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  8000,
+                  6000,
+                  4000,
+                  2000,
+                  1000,
+                  750
+                ]
+              },
+              "cells": [
+                [
+                  21.0,
+                  25.0,
+                  27.0,
+                  28.0,
+                  30.0
+                ],
+                [
+                  21.0,
+                  25.0,
+                  27.0,
+                  28.0,
+                  30.0
+                ],
+                [
+                  21.0,
+                  25.0,
+                  27.0,
+                  28.0,
+                  30.0
+                ],
+                [
+                  18.0,
+                  20.0,
+                  22.0,
+                  24.0,
+                  27.0
+                ],
+                [
+                  17.0,
+                  18.0,
+                  19.0,
+                  20.0,
+                  22.0
+                ],
+                [
+                  15.0,
+                  15.0,
+                  16.0,
+                  17.0,
+                  19.0
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "O2 Control Integral Gain",
+              "unit": "% / (λ·s)",
+              "cols": {
+                "name": "Manifold Pressure",
+                "unit": "psi",
+                "values": [
+                  -14.5,
+                  -7.3,
+                  -3.6,
+                  0.0,
+                  14.5
+                ]
+              },
+              "rows": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  8000,
+                  6000,
+                  4000,
+                  2000,
+                  1000,
+                  750
+                ]
+              },
+              "cells": [
+                [
+                  25.0,
+                  35.0,
+                  46.0,
+                  53.0,
+                  55.0
+                ],
+                [
+                  25.0,
+                  33.0,
+                  41.0,
+                  48.0,
+                  50.0
+                ],
+                [
+                  25.0,
+                  30.0,
+                  34.0,
+                  38.0,
+                  40.0
+                ],
+                [
+                  23.0,
+                  25.0,
+                  28.0,
+                  32.0,
+                  35.0
+                ],
+                [
+                  20.0,
+                  21.0,
+                  24.0,
+                  28.0,
+                  30.0
+                ],
+                [
+                  18.0,
+                  19.0,
+                  21.0,
+                  23.0,
+                  25.0
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "O2 Control Derivative Gain",
+              "unit": "% / (λ/s)",
+              "cols": {
+                "name": "Manifold Pressure",
+                "unit": "psi",
+                "values": [
+                  -14.5,
+                  -7.3,
+                  -3.6,
+                  0.0,
+                  14.5
+                ]
+              },
+              "rows": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  8000,
+                  6000,
+                  4000,
+                  2000,
+                  1000,
+                  750
+                ]
+              },
+              "cells": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "O2 Control Long Term Fuel Trim Gain",
+              "unit": "",
+              "cols": {
+                "name": "Manifold Pressure",
+                "unit": "psi",
+                "values": [
+                  -10.9,
+                  -7.3,
+                  -3.6,
+                  0.0,
+                  7.3,
+                  14.5
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  5,
+                  20,
+                  30,
+                  40,
+                  50,
+                  60
+                ]
+              ],
+              "copied": false
+            },
+            {
+              "name": "O2 Control Bank 1 Long Term Fuel Trim (learned)",
+              "unit": "%",
+              "cols": {
+                "name": "Fuel - Load",
+                "unit": "psi",
+                "values": [
+                  -14.5,
+                  -11.6,
+                  -8.7,
+                  -5.8,
+                  -2.9,
+                  0.0,
+                  2.9,
+                  5.8,
+                  8.7,
+                  11.6,
+                  14.5,
+                  21.8,
+                  29.0
+                ]
+              },
+              "rows": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  10000,
+                  9000,
+                  8000,
+                  7000,
+                  6000,
+                  5000,
+                  4000,
+                  3000,
+                  2000,
+                  1500,
+                  1000,
+                  500
+                ]
+              },
+              "cells": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  -0.6,
+                  -1.7,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  -3.4,
+                  -13.2,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  -0.1,
+                  -0.3,
+                  -0.4,
+                  -0.1,
+                  -0.1,
+                  -0.1,
+                  -0.1,
+                  -3.8,
+                  -9.9,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  -0.1,
+                  -3.9,
+                  -4.5,
+                  -2.4,
+                  -0.3,
+                  -0.2,
+                  -0.1,
+                  -0.1,
+                  -3.6,
+                  -3.7,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  -0.6,
+                  -10.9,
+                  -11.8,
+                  -4.6,
+                  -0.2,
+                  0.0,
+                  -0.1,
+                  0.0,
+                  -0.5,
+                  -0.4,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  -0.3,
+                  -9.2,
+                  -8.4,
+                  -1.2,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  -5.3,
+                  -1.3,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  -23.8,
+                  -23.5,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  -8.3,
+                  -7.6,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "copied": true
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "O2 Heater",
@@ -362,7 +1535,49 @@
       },
       {
         "name": "Oil Pressure Sensor",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Oil Pressure",
+          "settings": {
+            "Calibration": "0.50 V = 0.0 psi, 4.50 V = 145.0 psi",
+            "Diagnostics": "Raw Min (P0522, 0.00 V) off; Raw Max (P0523, 5.00 V) off; Operating Minimum (P0521) ON: Minimum RPM 500, DTC Delay 500 ms, Precondition Both, Minimum MAP -14.5 psi, Minimum TPS 0.0 %, Post Start Delay 0 s; DTC severity None on every row"
+          },
+          "tables": [
+            {
+              "name": "Oil Pressure Minimum",
+              "unit": "psi",
+              "cols": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  500,
+                  1000,
+                  1500,
+                  2000,
+                  3000,
+                  4000,
+                  6000,
+                  8000
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  4.4,
+                  10.2,
+                  14.5,
+                  20.3,
+                  29.0,
+                  43.5,
+                  43.5,
+                  43.5
+                ]
+              ],
+              "copied": false
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "Oil Pressure Switch",
@@ -406,7 +1621,8 @@
       },
       {
         "name": "Reverse Switch",
-        "state": "flagged"
+        "state": "flagged",
+        "page_note": "Read 3 Dec 2026 (Sensors / Reverse Switch): the page's own enable is off, Input Mode is blank, and NSP puts its red error marker beside both the title and Input Mode; Connections is empty. That is what the red in F4 coincides with. No tooltip or warning-panel entry names it, so what NSP means by it is not established beyond that."
       },
       {
         "name": "Rotary Trim Module 1",
@@ -434,7 +1650,51 @@
       },
       {
         "name": "RPM Limiter",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Engine Functions / Main Limiter",
+          "settings": {
+            "Cut Method": "Ignition",
+            "Cut Type": "Soft Cut",
+            "Hysteresis / Cut Off RPM Range / Cut Off Adder": "200 RPM / 500 RPM / 0 (all greyed)",
+            "Decel (Engine Functions / Decel)": "Detection Mode TPS (Max MAP -11.6 psi greyed); Decel Cut ON: Ignition Retard 10.0 °, Fuel Enrichment 25.0 %, Cut Activation Offset 400 RPM, Post Start Delay 5 s, Min Coolant Temp 104 °F, Arming TPS 1.0 %, Clutch Switch Override Disable (A/C Offset, Min Gear, Min Vehicle Speed greyed)"
+          },
+          "tables": [
+            {
+              "name": "Main RPM Limiter End RPM",
+              "unit": "RPM",
+              "cols": {
+                "name": "Coolant Temperature",
+                "unit": "°F",
+                "values": [
+                  -4,
+                  32,
+                  68,
+                  104,
+                  140,
+                  176,
+                  230,
+                  248
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  5500,
+                  6000,
+                  6500,
+                  7000,
+                  7000,
+                  7000,
+                  7000,
+                  6000
+                ]
+              ],
+              "copied": true
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "Selector Position",
@@ -478,7 +1738,18 @@
       },
       {
         "name": "Throttle Position Sensor",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Throttle Position",
+          "settings": {
+            "Calibration": "1.00 V = 0.0 %, 4.00 V = 100.0 %",
+            "TPS Filter Scale": "2",
+            "Derivative Filter": "2",
+            "Diagnostics": "Raw Min (P0122, 0.00 V) off; Raw Max (P0123, 5.00 V) off; DTC severity None on every row"
+          },
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid",
+          "tables": []
+        }
       },
       {
         "name": "Torque Converter Control",
@@ -494,7 +1765,269 @@
       },
       {
         "name": "Transient Throttle",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Fuel Tuning / Transient Throttle",
+          "settings": {
+            "Load Type": "Throttle Position",
+            "Enable Disenrich": "off",
+            "Enable Overall Corr": "on (Overall Correction 0.0 %)",
+            "Enrich": "Load Rate Dead Band 25.0 %/sec, Load Acceleration Dead Band 500.0 %/sec², Detect Duration 1 ms, Ign Corr Decay Time 300 ms",
+            "Async": "on, Max Async Injector Pulses 2, Async Holdoff Time 0 ms",
+            "Disenrich (greyed)": "Load Rate Dead Band -50.0 %/sec, Load Deceleration Dead Band 0.0 %/sec², Detect Duration 1 ms"
+          },
+          "tables": [
+            {
+              "name": "Transient Throttle Fuel Enrichment Rate",
+              "unit": "%",
+              "cols": {
+                "name": "Transient Throttle Enrichment Load Derivative",
+                "unit": "%/sec",
+                "values": [
+                  0.0,
+                  25.0,
+                  50.0,
+                  100.0,
+                  200.0,
+                  300.0,
+                  500.0,
+                  1000.0
+                ]
+              },
+              "rows": {
+                "name": "Transient Throttle Enrichment Start Load",
+                "unit": "%",
+                "values": [
+                  75.0,
+                  50.0,
+                  25.0,
+                  10.0,
+                  5.0,
+                  0.0
+                ]
+              },
+              "cells": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  2.0,
+                  5.0,
+                  8.0,
+                  10.0,
+                  12.0,
+                  14.0,
+                  15.0
+                ],
+                [
+                  0.0,
+                  10.0,
+                  15.0,
+                  25.0,
+                  30.0,
+                  35.0,
+                  40.0,
+                  45.0
+                ],
+                [
+                  0.0,
+                  15.0,
+                  35.0,
+                  45.0,
+                  50.0,
+                  55.0,
+                  60.0,
+                  75.0
+                ],
+                [
+                  0.0,
+                  20.0,
+                  45.0,
+                  60.0,
+                  70.0,
+                  75.0,
+                  80.0,
+                  90.0
+                ],
+                [
+                  0.0,
+                  25.0,
+                  50.0,
+                  70.0,
+                  80.0,
+                  85.0,
+                  95.0,
+                  100.0
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "Transient Throttle Fuel Enrichment Sync Amount",
+              "unit": "%",
+              "cols": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  750,
+                  1000,
+                  1500,
+                  2000,
+                  3000,
+                  4000,
+                  6000,
+                  8000
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  25.0,
+                  40.0,
+                  65.0,
+                  105.0,
+                  145.0,
+                  160.0,
+                  160.0,
+                  160.0
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "Transient Throttle Fuel Enrichment Async Amount",
+              "unit": "%",
+              "cols": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  750,
+                  1000,
+                  1500,
+                  2000,
+                  3000,
+                  4000,
+                  6000,
+                  8000
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  170.0,
+                  160.0,
+                  140.0,
+                  130.0,
+                  110.0,
+                  100.0,
+                  100.0,
+                  100.0
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "Transient Throttle Ignition Correction",
+              "unit": "°",
+              "cols": {
+                "name": "Transient Throttle Enrichment Start Load",
+                "unit": "%",
+                "values": [
+                  0.0,
+                  5.0,
+                  10.0,
+                  25.0,
+                  50.0,
+                  75.0
+                ]
+              },
+              "rows": {
+                "name": "RPM",
+                "unit": "RPM",
+                "values": [
+                  5000,
+                  3000,
+                  1500,
+                  1000
+                ]
+              },
+              "cells": [
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ],
+              "copied": true
+            },
+            {
+              "name": "Transient Throttle Coolant Temperature Fuel Correction",
+              "unit": "%",
+              "cols": {
+                "name": "Coolant Temperature",
+                "unit": "°F",
+                "values": [
+                  -40,
+                  -4,
+                  32,
+                  68,
+                  104,
+                  140,
+                  176
+                ]
+              },
+              "rows": null,
+              "cells": [
+                [
+                  300.0,
+                  250.0,
+                  200.0,
+                  150.0,
+                  80.0,
+                  10.0,
+                  0.0
+                ]
+              ],
+              "copied": true
+            }
+          ],
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+        }
       },
       {
         "name": "Transmission Control",
@@ -592,7 +2125,17 @@
       },
       {
         "name": "Wideband O2 1 Sensor",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Wideband O2 / Sensor 1",
+          "settings": {
+            "Calibration": "'No Calibration Required'",
+            "Diagnostics": "Raw Min (P0131) and Raw Max (P0132) off and greyed; Sensor Failure (P2A00) ON; DTC severity None on every row",
+            "Engine Protection": "OFF (greyed values: Minimum RPM 3500, Precondition TPS, Minimum MAP 6.5 psi, Minimum TPS 50.0 %, Delay 700 ms, Severity None)"
+          },
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid",
+          "tables": []
+        }
       },
       {
         "name": "Wideband O2 2 Sensor",
@@ -604,7 +2147,17 @@
       },
       {
         "name": "Wideband O2 Sensors",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Wideband O2",
+          "settings": {
+            "Sensor 1": "Enabled, Position Bank 1, Input Type CAN Controller",
+            "Sensor 2": "Disabled",
+            "Sensor 3": "Disabled"
+          },
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid",
+          "tables": []
+        }
       },
       {
         "name": "Windscreen Washer",
