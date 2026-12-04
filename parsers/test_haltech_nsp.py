@@ -275,6 +275,20 @@ if CAR.exists():
     check("real: controlled edit 1 is exactly one cell",
           h.diff_cells(t["cells"], ev, t["rows"]["values"], t["cols"]["values"]),
           [(8000, 14.5, 0.83, 0.84)])
+    by = {t["name"]: t for t in real["tables"]}
+    check("real: base fuel and ignition read", sorted(by),
+          ["Base Fuel", "Base Ignition Angle", "Target Lambda"])
+    bf, bi = by["Base Fuel"], by["Base Ignition Angle"]
+    check("real: Base Fuel is 19 x 16", bf["shape"], [19, 16])
+    check("real: Base Ignition is 19 x 22", bi["shape"], [19, 22])
+    for t in (bf, bi):
+        check(f'real: {t["name"]} inside NSP\'s limits', t["outside_limits"], [])
+    for (r, c), v in {(10000, -14.5): 62.7, (10000, 14.5): 77.5,
+                      (0, 14.5): 66.3, (1500, -11.6): 49.9}.items():
+        check(f"real: base fuel {r} RPM / {c} psi (screen and copy)", h.cell(bf, r, c), v)
+    for (r, c), v in {(10000, -14.5): 34.0, (10000, 31.9): 10.1,
+                      (0, 31.9): -5.0, (4000, -11.6): 42.4}.items():
+        check(f"real: base ignition {r} RPM / {c} psi (screen and copy)", h.cell(bi, r, c), v)
     nm = parsers.parse(CAR / real["map"])
     check("real: the map's tune CRC", nm["members"][0]["plain_crc32"], "b6b275b7")
     check("real: the map's tune size", nm["members"][0]["size"], 571639)

@@ -63,6 +63,130 @@
       },
       "axes_provenance": "read off two NSP screenshots of this table, 3 Dec 2026; both show the same breakpoints. The copy does not carry them.",
       "limits_provenance": "NSP's help pane for the table: 'Minimum: 0.48, Maximum: 1.36'"
+    },
+    {
+      "name": "Base Fuel",
+      "path": "Fuel Tuning / Base",
+      "file": "base-fuel.txt",
+      "unit": "%",
+      "limits": [
+        0.0,
+        200.0
+      ],
+      "rows": {
+        "name": "RPM",
+        "unit": "RPM",
+        "values": [
+          10000,
+          9000,
+          8000,
+          7500,
+          7000,
+          6500,
+          6000,
+          5500,
+          5000,
+          4500,
+          4000,
+          3500,
+          3000,
+          2500,
+          2000,
+          1500,
+          1000,
+          500,
+          0
+        ]
+      },
+      "cols": {
+        "name": "Fuel - Load",
+        "unit": "psi",
+        "values": [
+          -14.5,
+          -13.1,
+          -11.6,
+          -10.2,
+          -8.7,
+          -7.3,
+          -5.8,
+          -4.4,
+          -2.9,
+          -1.5,
+          0.0,
+          2.9,
+          5.8,
+          8.7,
+          11.6,
+          14.5
+        ]
+      },
+      "axes_provenance": "read off an NSP screenshot of this table with the original map open, 3 Dec 2026, zoomed on each axis; cells copied with Ctrl+A / Ctrl+C from the grid. The copy does not carry the axes.",
+      "limits_provenance": "NSP's help pane for the table: 'Minimum: 0.0, Maximum: 200.0'"
+    },
+    {
+      "name": "Base Ignition Angle",
+      "path": "Ignition Tuning / Base",
+      "file": "base-ignition.txt",
+      "unit": "° BTDC",
+      "limits": [
+        -60.0,
+        60.0
+      ],
+      "rows": {
+        "name": "RPM",
+        "unit": "RPM",
+        "values": [
+          10000,
+          9000,
+          8000,
+          7500,
+          7000,
+          6500,
+          6000,
+          5500,
+          5000,
+          4500,
+          4000,
+          3500,
+          3000,
+          2500,
+          2000,
+          1500,
+          1000,
+          500,
+          0
+        ]
+      },
+      "cols": {
+        "name": "Ignition - Load",
+        "unit": "psi",
+        "values": [
+          -14.5,
+          -11.6,
+          -10.2,
+          -8.7,
+          -7.3,
+          -5.8,
+          -4.4,
+          -2.9,
+          -1.5,
+          0.0,
+          2.9,
+          5.8,
+          8.7,
+          11.6,
+          14.5,
+          17.4,
+          18.9,
+          20.3,
+          23.2,
+          26.1,
+          29.0,
+          31.9
+        ]
+      },
+      "axes_provenance": "read off an NSP screenshot of this table with the original map open, 3 Dec 2026, zoomed on each axis; cells copied with Ctrl+A / Ctrl+C from the grid. The copy does not carry the axes.",
+      "limits_provenance": "NSP's help pane for the table: 'Minimum: -60.0, Maximum: 60.0'; it describes the table as ignition angle in degrees BTDC, excluding all corrections"
     }
   ]
 }
