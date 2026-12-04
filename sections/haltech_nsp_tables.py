@@ -27,7 +27,28 @@ def _car_dir(path):
     return None
 
 
-def _connectors(fx, path, device):
+def _io_claims(io, con):
+    """Pin number -> what NSP's IO Report says this map puts on it, for one
+    connector. Assigned rows name their function; available rows say spare."""
+    pre = io.get("connector", "")
+    out = {}
+    for r in io["available"]:
+        if r.get("pin", "").startswith(pre) and r["pin"][len(pre):].isdigit():
+            out[int(r["pin"][len(pre):])] = (f'spare ({r["resource"]} available)', r.get("wire", ""))
+    for r in io["assigned"]:
+        if r.get("pin", "").startswith(pre) and r["pin"][len(pre):].isdigit():
+            what = r["function"] or r["as_shown"]
+            if r["group"] in ("Injection", "Ignition"):
+                what = f'{r["group"]} {r["as_shown"]}'
+            out[int(r["pin"][len(pre):])] = (f'{what} ({r["resource"]})', r.get("wire", ""))
+    return out
+
+
+def _wire_agrees(sheet_wire, io_wire):
+    return not io_wire or sheet_wire.split(" ")[0] == io_wire
+
+
+def _connectors(fx, path, device, io=None):
     """The ECU's connector sheet (the car's file, named on the device as
     "connectors"), with "This car" filled from the enabled functions' pins and
     from nothing else. A pin no read function claims says why it is blank."""
@@ -41,25 +62,47 @@ def _connectors(fx, path, device):
     claims = {k.casefold(): v for k, v in
               (pin_assignments(fx) if fx else {}).items()}
     unread = bool(fx) and any(p is None for p in fx["pins"].values())
-    if fx is None:
+    if io is not None:
+        blank = "not in the IO Report"
+    elif fx is None:
         blank = "no F4 list"
     elif unread or not fx["complete"]:
         blank = "not known yet"
     else:
         blank = "not used by this map"
-    out = [note(f'Connector pinout - {sheet["device"]}. {sheet["source"]}'),
-           note(sheet["caveat"], tone="w")] if sheet.get("caveat") else \
-          [note(f'Connector pinout - {sheet["device"]}. {sheet["source"]}')]
+    out = [note(f'Connector pinout - {sheet["device"]}. {sheet["source"]}')]
+    if io is not None:
+        out.append(note('"This car" is NSP\'s IO Report for this map: ' + io["source"]))
+    elif sheet.get("caveat"):
+        out.append(note(sheet["caveat"], tone="w"))
     for con in sheet["connectors"]:
         rows = []
+        by_pin = _io_claims(io, con) if io is not None else {}
         for p in con["pins"]:
-            used = claims.get(p["function"].casefold())
-            rows.append([p["pin"], p.get("wire", ""), p["function"],
-                         ", ".join(used) if used else blank, p.get("note", "")])
+            pin_note = p.get("note", "")
+            if io is not None:
+                said = by_pin.get(p["pin"])
+                here = said[0] if said else blank
+                if said and not _wire_agrees(p.get("wire", ""), said[1]):
+                    pin_note = (pin_note + "; " if pin_note else "") + \
+                        f'NSP gives the wire as {said[1]}'
+            else:
+                used = claims.get(p["function"].casefold())
+                here = ", ".join(used) if used else blank
+            rows.append([p["pin"], p.get("wire", ""), p["function"], here, pin_note])
         out.append(table(con["title"], ["Pin", "Wire", "Function", "This car", "Note"],
                          rows, note=con.get("sub", "")))
     for line in sheet.get("not_wired_here", []):
         out.append(note(line))
+    if io is not None:
+        off = [r for r in io["assigned"] if not r.get("pin")] +               [r for r in io["available"] if not r.get("pin")]
+        if off:
+            out.append(table("Resources with no connector pin (IO Report)",
+                             ["Resource", "Where", "Used for"],
+                             [[r["resource"], r.get("group") or r.get("note", ""),
+                               r.get("as_shown") or "available, not used"] for r in off]))
+        for line in io["oddities"]:
+            out.append(note(line, tone="w"))
     return out
 
 
@@ -70,11 +113,13 @@ def _functions(fx):
         return [note("No F4 function list in this manifest, so nothing here says "
                      "what the map has switched on. Transcribe NSP's Enable/Disable "
                      "Functions list first (see parsers/haltech_nsp.py).", tone="w")]
-    rows = [[n, "enabled", fx["pins"].get(n) or "page not read yet"]
-            for n in fx["enabled"]]
+    def pin(n):
+        v = fx["pins"].get(n)
+        return "not read yet" if v is None else (v or "none (IO Report assigns it nothing)")
+    rows = [[n, "enabled", pin(n)] for n in fx["enabled"]]
     rows += [[n, "flagged (red in NSP)", ""] for n in fx["flagged"]]
     out = [table("Functions switched on in NSP (F4)",
-                 ["Function", "State", "Pin, from its NSP page"], rows,
+                 ["Function", "State", "Pin (NSP)"], rows,
                  note=f'{len(fx["enabled"])} enabled, {len(fx["flagged"])} flagged, '
                       f'{len(fx["off"])} off, of {fx["count"]} seen. Source: {fx["source"]}')]
     if not fx["complete"]:
@@ -101,7 +146,7 @@ def sections(path, d, device):
                           for i, t in enumerate(todo, 1)],
                          note="Generated by parsers.haltech_nsp.reading_list from the "
                               "enabled and flagged functions. It shrinks as pages are read."))
-    out += _connectors(d.get("functions"), path, device)
+    out += _connectors(d.get("functions"), path, device, d.get("io_report"))
     for t in d["tables"]:
         rows, cols = t["rows"], t["cols"]
         corner = f'{rows["name"]} ({rows["unit"]}) \\ {cols["name"]} ({cols["unit"]})'

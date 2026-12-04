@@ -518,7 +518,23 @@
       },
       {
         "name": "Vehicle Speed Drive Train Sensor",
-        "state": "enabled"
+        "state": "enabled",
+        "page": {
+          "nsp_path": "Sensors / Vehicle Speed",
+          "source": "NSP screenshot, 3 Dec 2026",
+          "settings": {
+            "Main Source": "Drive Train",
+            "Enables": "Drive Train Sensor on; Front Left, Front Right, Rear Left, Rear Right Wheel Sensor and GPS Speed Input off",
+            "Calibration Speed": "37.3 mph",
+            "Front Left Sensor": "1609 Pulses/mi",
+            "Front Right Sensor": "1609 Pulses/mi",
+            "Rear Left Sensor": "1609 Pulses/mi",
+            "Rear Right Sensor": "1609 Pulses/mi",
+            "Drive Train Sensor": "1609 Pulses/mi",
+            "GPS Input": "8047 Pulses/mi"
+          },
+          "pin": "not on this page: the tree lists Sensors / Vehicle Speed / Wiring beneath it"
+        }
       },
       {
         "name": "Vehicle Speed Front Left Sensor",
@@ -604,5 +620,5 @@
       }
     ]
   },
-  "open_question": "With the edit1 copy open, NSP's warning panel said the Vehicle Speed Drive Train Sensor is disabled while the Idle Control Target RPM table uses it as an axis. This list, from the original map, shows it enabled. edit1 differs from the original by one Target Lambda cell, so the two should agree; read the sensor's own page before saying which is right."
+  "open_question": "Resolved in part, 3 Dec 2026: the Sensors / Vehicle Speed page shows Drive Train Sensor enabled and Main Source = Drive Train, agreeing with F4. NSP's earlier warning (edit1 open) said it was disabled; what that warning referred to is not established."
 }

@@ -81,7 +81,12 @@
       }
     },
     "coverage_rule": "A list that has not been seen to the bottom is marked incomplete, and whatever it has not seen is UNKNOWN, not off. read_functions refuses a list marked complete that still names a part not seen.",
-    "pins": "A function gains a 'pin' (e.g. 'DPO 3', 'AVI 1') only from its own NSP page. read_functions refuses a pin on a function that is not enabled; pin_assignments returns every function claiming a pin and does not resolve a pin claimed twice."
+    "pins": "A function gains a 'pin' (e.g. 'DPO 3', 'AVI 1') only from its own NSP page. read_functions refuses a pin on a function that is not enabled; pin_assignments returns every function claiming a pin and does not resolve a pin claimed twice.",
+    "wiring_page": {
+      "status": "candidate",
+      "finding": "A function's settings page does not show its pin. NSP's tree lists a 'Wiring' page beneath it (seen under Sensors / Vehicle Speed, 3 Dec 2026), which is where the pin is expected.",
+      "limit": "One function seen, and its Wiring page not yet opened."
+    }
   },
   "table_copy": {
     "how": "In NSP, click a cell of the table's grid, Ctrl+A, Ctrl+C, paste into Notepad, save as UTF-8 text.",

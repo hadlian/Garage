@@ -153,7 +153,8 @@ with tempfile.TemporaryDirectory() as td:
         return {"format": "haltech_nsp_functions", "source": "synthetic",
                 "coverage": {"complete": complete, "not_seen": not_seen},
                 "columns": cols}
-    good = fl({"left": [{"name": "Fuel Pump", "state": "enabled", "pin": "DPO 5"},
+    good = fl({"left": [{"name": "Fuel Pump", "state": "enabled", "pin": "DPO 5",
+                         "page": {"Prime Time": "synthetic"}},
                         {"name": "Thermofan 1", "state": "enabled", "pin": "dpo 3"},
                         {"name": "Boost Control", "state": "off"},
                         {"name": "Reverse Switch", "state": "flagged"}],
@@ -170,9 +171,44 @@ with tempfile.TemporaryDirectory() as td:
     todo = h.reading_list(fx)
     check("reading list: finish F4 first, then unread enabled, then flagged",
           [t["what"] for t in todo],
-          ["rest of the F4 list", "Idle Control", "Reverse Switch"])
-    check("reading list: a function whose pin is read drops off",
+          ["rest of the F4 list", "Thermofan 1", "Idle Control", "Reverse Switch"])
+    check("reading list: a function whose pin and page are read drops off",
           "Fuel Pump" in [t["what"] for t in todo], False)
+    check("reading list: pin read, page not - asks for the page only",
+          todo[1]["bring"], "screenshots of its page (settings)")
+
+    # NSP's IO Report fills every pin at once.
+    io_doc = {"format": "haltech_nsp_io_report", "source": "synthetic", "connector": "A",
+              "assigned": [{"group": "Digital Pulsed Outputs", "resource": "DPO 2",
+                            "pin": "A1", "wire": "V/BR", "function": "Idle Control",
+                            "as_shown": "Main Output for Idle Control"},
+                           {"group": "Injection", "resource": "INJ1", "pin": "A19",
+                            "wire": "L", "function": "", "as_shown": "Cyl 1"}],
+              "available": [{"resource": "DPO 1", "pin": "A18", "wire": "V/B"}]}
+    iof = td / "io.json"
+    iof.write_text(json.dumps(io_doc), encoding="utf-8")
+    io = h.read_io_report(iof)
+    fx2 = h.apply_io_report(h.read_functions(ff), io)
+    check("IO report: fills an unread pin", fx2["pins"]["Idle Control"], "A1 (DPO 2)")
+    check("IO report: keeps a pin already read", fx2["pins"]["Fuel Pump"], "DPO 5")
+    check("IO report: Idle Control now wants its page only",
+          [t["bring"] for t in h.reading_list(fx2) if t["what"] == "Idle Control"],
+          ["screenshots of its page (settings)"])
+    io_doc["assigned"][0]["function"] = "Boost Control"
+    iof.write_text(json.dumps(io_doc), encoding="utf-8")
+    try:
+        h.apply_io_report(h.read_functions(ff), h.read_io_report(iof))
+        check("IO report: refuses a function F4 has off", "accepted", "refused")
+    except ValueError:
+        check("IO report: refuses a function F4 has off", "refused", "refused")
+    io_doc["assigned"][0]["function"] = "Idle Control"
+    io_doc["assigned"][1]["pin"] = "A1"
+    iof.write_text(json.dumps(io_doc), encoding="utf-8")
+    try:
+        h.read_io_report(iof)
+        check("IO report: refuses one pin assigned twice", "accepted", "refused")
+    except ValueError:
+        check("IO report: refuses one pin assigned twice", "refused", "refused")
     check("reading list: with no F4 list, read F4 first",
           [t["what"] for t in h.reading_list(None)], ["F4 function list"])
 
@@ -261,12 +297,31 @@ if CAR.exists():
     for n in ("Boost Control", "Thermofan 1", "Tachometer", "Battery Voltage"):
         check(f"F4: {n} is off", n in fx["off"], True)
     check("F4: seen to the bottom, so marked complete", fx["complete"], True)
-    check("real: reading list from the enabled functions",
+    check("real: reading list - pins all read, pages still to read",
           [t["what"] for t in real["to_read"]],
           ["Coolant Temperature Sensor", "Flat Shift", "Fuel Pump", "Idle Control",
            "Intake Air Temperature Sensor", "Manifold Pressure Sensor", "O2 Control",
            "Oil Pressure Sensor", "RPM Limiter", "Throttle Position Sensor",
-           "Transient Throttle", "Vehicle Speed Drive Train Sensor",
-           "Wideband O2 1 Sensor", "Wideband O2 Sensors", "Reverse Switch"])
+           "Transient Throttle", "Wideband O2 1 Sensor", "Wideband O2 Sensors",
+           "Reverse Switch"])
+
+    # NSP's IO Report, read off the original map 3 Dec 2026.
+    io = real["io_report"]
+    check("IO report: read through the manifest", io is not None, True)
+    check("IO report: pins from it", {k: v for k, v in fx["pins"].items() if v},
+          {"Coolant Temperature Sensor": "A30 (AVI5)", "Fuel Pump": "A24 (DPO 5)",
+           "Idle Control": "A1 (DPO 2)", "Intake Air Temperature Sensor": "A29 (AVI4)",
+           "Manifold Pressure Sensor": "A15 (AVI3)", "Oil Pressure Sensor": "A2 (AVI1)",
+           "Throttle Position Sensor": "A14 (AVI2)",
+           "Wideband O2 1 Sensor": "WB1, no ECU pin (Wideband Inputs on Single Wideband Box)"})
+    check("IO report: Vehicle Speed is enabled but has no pin",
+          fx["pins"]["Vehicle Speed Drive Train Sensor"], "")
+    wired = {int(r["pin"][1:]): r["wire"] for r in io["assigned"] + io["available"]
+             if r.get("pin")}
+    check("IO report: every one of the 34 pins accounted for", sorted(wired),
+          list(range(1, 35)))
+    for n, w in wired.items():
+        check(f"IO report: pin A{n} wire agrees with Haltech's sheet",
+              pins[n]["wire"].split(" ")[0], w)
 
 print(f"{ok} checks passed")

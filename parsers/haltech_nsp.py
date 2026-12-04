@@ -174,9 +174,63 @@ def read_functions(path):
         "enabled": by_state["enabled"],
         "flagged": by_state["flagged"],
         "off": by_state["off"],
-        # function -> the pin its page names; None until that page is read
+        # function -> the pin its page names; None until that page is read,
+        # "" once a complete wiring source shows it has none
         "pins": {f["name"]: f.get("pin") for f in enabled},
+        # enabled functions whose own settings page has been transcribed
+        "pages": [f["name"] for f in enabled if f.get("page")],
     }
+
+
+def read_io_report(path):
+    """NSP's IO Report (Setup > IO Report): every resource, its pin and wire,
+    and what the map assigns to it. Refuses a pin given twice among the
+    assigned rows, or a row naming no resource."""
+    path = pathlib.Path(path)
+    d = json.loads(path.read_text(encoding="utf-8-sig"))
+    if d.get("format") != "haltech_nsp_io_report":
+        raise ValueError(f"{path.name}: not a haltech_nsp_io_report")
+    seen = {}
+    for r in d["assigned"]:
+        if not r.get("resource"):
+            raise ValueError(f"{path.name}: an assigned row names no resource")
+        if r.get("pin"):
+            if r["pin"] in seen:
+                raise ValueError(f"{path.name}: pin {r['pin']} assigned twice "
+                                 f"({seen[r['pin']]}, {r['resource']})")
+            seen[r["pin"]] = r["resource"]
+    return {
+        "file": path.name,
+        "sha256": _sha256(path),
+        "source": d.get("source", ""),
+        "connector": d.get("connector", ""),
+        "assigned": d["assigned"],
+        "available": d.get("available", []),
+        "oddities": d.get("oddities", []),
+    }
+
+
+def apply_io_report(functions, io):
+    """Fill the F4 functions' pins from the IO Report, which lists every
+    allocation at once. A function the report assigns must be enabled in F4
+    (refused otherwise: the two sources disagree). An enabled function the
+    report assigns nothing to gets "" - read, and no pin - not None."""
+    if functions is None or io is None:
+        return functions
+    by_fn = {}
+    for r in io["assigned"]:
+        fn = r.get("function")
+        if not fn:
+            continue
+        if fn not in functions["pins"]:
+            raise ValueError(f"{io['file']}: assigns {r['resource']} to {fn!r}, "
+                             f"which F4 does not show enabled")
+        by_fn[fn] = (f"{r['pin']} ({r['resource']})" if r.get("pin")
+                     else f"{r['resource']}, no ECU pin ({r['group']})")
+    for fn, pin in list(functions["pins"].items()):
+        if pin is None:
+            functions["pins"][fn] = by_fn.get(fn, "")
+    return functions
 
 
 def reading_list(functions):
@@ -199,12 +253,19 @@ def reading_list(functions):
                      "where": "NSP: F4, scroll to the bottom",
                      "bring": "screenshots of every row not yet seen",
                      "why": "not seen yet: " + (functions["not_seen"] or "the rest")})
+    pages = set(functions.get("pages", []))
     for name, pin in functions["pins"].items():
+        want = []
+        if name not in pages:
+            want.append("screenshots of its page (settings)")
         if pin is None:
+            want.append("the 'Wiring' page under it in the tree (the pin it uses)")
+        if want:
             todo.append({"what": name, "where": f"NSP: F4, click '{name}' (enabled, a link)",
-                         "bring": "a screenshot of its whole page: the pin or input it uses, "
-                                  "and its settings",
-                         "why": "enabled in this map; its pin fills the pinout"})
+                         "bring": " and ".join(want),
+                         "why": "enabled in this map; "
+                                + ("its pin fills the pinout" if pin is None
+                                   else "its settings are not on the page yet")})
     for name in functions["flagged"]:
         todo.append({"what": name, "where": f"NSP: F4, '{name}' (shown red)",
                      "bring": "what NSP says about it (hover or open it), and its page",
@@ -291,6 +352,9 @@ def parse_tables(path):
         raise ValueError(f"{path.name}: not a haltech_nsp_tables manifest")
     functions = (read_functions(path.parent / m["functions"])
                  if m.get("functions") else None)
+    io = (read_io_report(path.parent / m["io_report"])
+          if m.get("io_report") else None)
+    apply_io_report(functions, io)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
     return {
         "format": "Haltech NSP table exports",
@@ -298,6 +362,7 @@ def parse_tables(path):
         "ecu": m.get("ecu"),
         "map": m.get("map"),
         "functions": functions,
+        "io_report": io,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,

@@ -1,0 +1,50 @@
+{
+  "format": "haltech_nsp_io_report",
+  "about": "NSP's IO Report (Setup > IO Report, 'list of wiring allocations') for this map: every ECU resource, the pin and wire NSP gives it, and the function the map assigns to it. Transcribed row by row from the window on screen; nothing in the map was changed (no Assign or Clear pressed).",
+  "source": "NSP with the original map open (title bar: ...\\maserati\\dyno run.e750-3-07-1.nexmap), Setup > IO Report, maximised and read on screen, 3 Dec 2026. Elite 750 ECU V3.07.1.",
+  "connector": "A",
+  "assigned": [
+    {"group": "Analogue Voltage Inputs", "resource": "AVI1", "pin": "A2", "wire": "GY/Y", "function": "Oil Pressure Sensor", "as_shown": "Oil Pressure Input for Oil Pressure Sensor"},
+    {"group": "Analogue Voltage Inputs", "resource": "AVI2", "pin": "A14", "wire": "W", "function": "Throttle Position Sensor", "as_shown": "Throttle Position Input for TPS"},
+    {"group": "Analogue Voltage Inputs", "resource": "AVI3", "pin": "A15", "wire": "Y", "function": "Manifold Pressure Sensor", "as_shown": "Manifold Pressure Input for MAP Sensor (Input Type Analogue - Voltage)"},
+    {"group": "Analogue Voltage Inputs", "resource": "AVI4", "pin": "A29", "wire": "GY", "function": "Intake Air Temperature Sensor", "as_shown": "Intake Air Temperature Input for IAT Sensor (pull-up Enable)"},
+    {"group": "Analogue Voltage Inputs", "resource": "AVI5", "pin": "A30", "wire": "V", "function": "Coolant Temperature Sensor", "as_shown": "Coolant Temperature Input for CTS (pull-up Enable)"},
+    {"group": "Digital Pulsed Outputs", "resource": "DPO 2", "pin": "A1", "wire": "V/BR", "function": "Idle Control", "as_shown": "Main Output for Idle Control"},
+    {"group": "Digital Pulsed Outputs", "resource": "DPO 5", "pin": "A24", "wire": "B/Y", "function": "Fuel Pump", "as_shown": "Fuel Pump Relay Output for Fuel Pump"},
+    {"group": "Injection", "resource": "INJ1", "pin": "A19", "wire": "L", "function": "", "as_shown": "Cyl 1"},
+    {"group": "Injection", "resource": "INJ2", "pin": "A20", "wire": "L/B", "function": "", "as_shown": "Cyl 2"},
+    {"group": "Injection", "resource": "INJ3", "pin": "A21", "wire": "L/BR", "function": "", "as_shown": "Cyl 3"},
+    {"group": "Injection", "resource": "INJ4", "pin": "A22", "wire": "L/R", "function": "", "as_shown": "Cyl 4"},
+    {"group": "Injection", "resource": "INJ5", "pin": "A27", "wire": "L/O", "function": "", "as_shown": "Cyl 5"},
+    {"group": "Injection", "resource": "INJ6", "pin": "A28", "wire": "L/Y", "function": "", "as_shown": "Cyl 6"},
+    {"group": "Ignition", "resource": "IGN1", "pin": "A3", "wire": "Y/B", "function": "", "as_shown": "Cyl 1"},
+    {"group": "Ignition", "resource": "IGN2", "pin": "A4", "wire": "Y/R", "function": "", "as_shown": "Cyl 2"},
+    {"group": "Ignition", "resource": "IGN3", "pin": "A5", "wire": "Y/O", "function": "", "as_shown": "Cyl 3"},
+    {"group": "Ignition", "resource": "IGN4", "pin": "A6", "wire": "Y/G", "function": "", "as_shown": "Cyl 4"},
+    {"group": "Ignition", "resource": "IGN5", "pin": "A7", "wire": "Y/BR", "function": "", "as_shown": "Cyl 5"},
+    {"group": "Ignition", "resource": "IGN6", "pin": "A8", "wire": "Y/L", "function": "", "as_shown": "Cyl 6"},
+    {"group": "System References", "resource": "Trigger(+ve)", "pin": "A31", "wire": "Y", "function": "", "as_shown": "Trigger System (+)"},
+    {"group": "System References", "resource": "Trigger(-ve)", "pin": "A33", "wire": "G", "function": "", "as_shown": "Trigger System (-)"},
+    {"group": "System References", "resource": "Home(+ve)", "pin": "A32", "wire": "Y", "function": "", "as_shown": "Home System (+)"},
+    {"group": "System References", "resource": "Home(-ve)", "pin": "A34", "wire": "G", "function": "", "as_shown": "Home System (-)"},
+    {"group": "System References", "resource": "CAN High", "pin": "A16", "wire": "W", "function": "", "as_shown": "Haltech CAN System"},
+    {"group": "System References", "resource": "CAN Low", "pin": "A17", "wire": "L", "function": "", "as_shown": "Haltech CAN System"},
+    {"group": "System References", "resource": "+5V DC", "pin": "A9", "wire": "O", "function": "", "as_shown": "5V Sensors"},
+    {"group": "System References", "resource": "+12V ECU Power", "pin": "A26", "wire": "R/L", "function": "", "as_shown": "Fused Power from ECR"},
+    {"group": "System References", "resource": "Battery Ground", "pin": "A10", "wire": "B", "function": "", "as_shown": "Battery (-ve)"},
+    {"group": "System References", "resource": "Signal Ground", "pin": "A11", "wire": "B/W", "function": "", "as_shown": "0V Sensors"},
+    {"group": "Wideband Inputs on Single Wideband Box", "resource": "WB1", "pin": "", "wire": "", "function": "Wideband O2 1 Sensor", "as_shown": "Wideband O2 1 Input for Wideband O2 1 Sensor"}
+  ],
+  "available": [
+    {"resource": "DPI1", "pin": "A12", "wire": "GY"},
+    {"resource": "DPI2", "pin": "A13", "wire": "GY/B"},
+    {"resource": "DPO 1", "pin": "A18", "wire": "V/B"},
+    {"resource": "DPO 3", "pin": "A23", "wire": "V/R"},
+    {"resource": "DPO 4", "pin": "A25", "wire": "V/O"},
+    {"resource": "OBPS 1", "pin": "", "wire": "", "note": "on-board pressure sensor, inside the case"}
+  ],
+  "oddities": [
+    "Home input (Y, A32) is listed under Available as well as assigned to Home System (+) under System References. Transcribed as shown; what NSP means by listing it twice is not established.",
+    "Vehicle Speed Drive Train Sensor is enabled in F4 and on its Sensors page, but no resource in this report is assigned to it: it has no pin. NSP's warning panel says the same thing in other words ('disabled, but it's being used for a table axis', Idle Control Target RPM)."
+  ]
+}
