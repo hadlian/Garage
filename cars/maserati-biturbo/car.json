@@ -15,7 +15,9 @@
       "origin": "parsed",
       "note": "Tables copied out of NSP with this map open. The copies carry cells only; each table's axes are written in the manifest with where they were read. source/evidence/edit1-target-lambda.txt is controlled edit 1 (8000 RPM / 14.5 psi, 0.83 -> 0.84), kept as the evidence for the copy's orientation - it is not a tune.",
       "connectors": "data/haltech-elite-750-pinout.json",
-      "broadcast": "data/haltech-can-broadcast-v2.json"
+      "broadcast": "data/haltech-can-broadcast-v2.json",
+  "dash_protocol": "source/evidence/AIM_Maserati Halteck_@20230309_025856_001418.xc1",
+  "dash_protocol_screenshot": "source/evidence/racestudio-can-protocol-aim-maserati-halteck.webp"
     },
     "ecu": {
       "device": "Haltech Elite 750",

@@ -182,6 +182,50 @@ def _g(v):
     return f"{v:.6g}"
 
 
+def _protocol(path, device):
+    """The dash's receive protocol as a standalone Race Studio file (.xc1),
+    against the copy of it inside the dash configuration, slot by slot."""
+    name, car = device.get("dash_protocol"), _car_dir(path)
+    if not name or car is None:
+        return []
+    import parsers
+    f = car / name
+    if not f.exists():
+        raise SystemExit(f"car.json names a dash protocol that does not exist: {name}")
+    x = parsers.parse(f)
+    dash = {}
+    for _, st in _dash_streams(car):
+        if st.get("ecu") == x.get("ecu"):
+            dash = {c["long_name"]: c for c in st["channels"]}
+    rows, same = [], 0
+    for c in x["channels"]:
+        z = dash.get(c["long_name"])
+        lsb = int(c["start_bit"])
+        first = lsb // 8 - (int(c["bit_length"]) // 8 - 1)
+        byts = f"{first}-{lsb // 8}"
+        if z is None:
+            said = "not in the dash's copy"
+        else:
+            diff = [k for k in ("frame", "start_bit", "bit_length", "gain", "offset", "unit")
+                    if c.get(k) != z.get(k)]
+            said = "differs: " + ", ".join(diff) if diff else "agrees"
+            same += not diff
+        rows.append([c["long_name"], c["frame"], str(c["start_bit"]), byts,
+                     "High to Low (big-endian)" if c.get("cflg") == 0 else f'CFlg {c.get("cflg")}',
+                     f'{c["hz"]:g}' if c.get("hz") else "",
+                     f'{z["hz"]:g}' if z and z.get("hz") else "", said])
+    shot = device.get("dash_protocol_screenshot", "")
+    return [table(f'Dash receive protocol "{x["ecu"]}" (.xc1) against the dash\'s own copy',
+                  ["Channel", "Frame", "Start bit (LSB)", "Bytes", "Byte order",
+                   "Rate in .xc1 (Hz)", "Rate in dash (Hz)", "Frame, bits, scaling, unit"], rows,
+                  note=f'{same} of {len(rows)} slots agree on frame, bits, scaling and unit; '
+                       f'only the logging rates differ. {x["bitrate"]} bit/s. The file is '
+                       f'{name}. Byte order: every slot has CFlg 0, and Race Studio\'s CAN '
+                       f'protocol editor shows these same slots as "High to Low" with each '
+                       f'signal\'s LSB at its sBit ({shot}), so CFlg 0 is big-endian and '
+                       f'RPM at sBit 8 is bytes 0-1, high byte first - as Haltech\'s spec says.')]
+
+
 def _can(can, path, device):
     """NSP's CAN settings, then each dash CAN channel against the ECU's
     broadcast spec (the car's file, named on the device as "broadcast")."""
@@ -221,9 +265,10 @@ def _can(can, path, device):
                           "Verdict"], rows,
                          note=f'Bit rate {st.get("bitrate")} - {bus} the spec\'s '
                               f'{spec["bus"]["bitrate"]}. Spec: {spec["source"]} '
-                              f'Bytes assume big-endian, as the spec says; the dash '
-                              f'parser does not read AiM\'s byte-order or sign flags, '
-                              f'so a signed signal (Ignition Angle) is not checked for sign.'))
+                              f'Bytes are big-endian: the spec says so, and the dash\'s '
+                              f'own protocol has CFlg 0 on every slot, shown as "High to '
+                              f'Low" in Race Studio (table below). Sign is not checked, so '
+                              f'a signed signal (Ignition Angle) may still be read unsigned.'))
     return out
 
 
@@ -347,6 +392,7 @@ def sections(path, d, device):
     out += _engine(d.get("fuel_tuning"), d.get("io_report"), "Fuel Tuning")
     out += _pages(d.get("functions"))
     out += _can(d.get("can_system"), path, device)
+    out += _protocol(path, device)
     for t in d["tables"]:
         rows, cols = t["rows"], t["cols"]
         corner = f'{rows["name"]} ({rows["unit"]}) \\ {cols["name"]} ({cols["unit"]})'

@@ -479,4 +479,34 @@ if CAR.exists():
         except ValueError:
             check("fuel tuning: a missing row refused", "refused", "refused")
 
+    # The dash's receive protocol as a standalone .xc1, and the dash's CAN output.
+    xc1 = parsers.parse(CAR / "evidence/AIM_Maserati Halteck_@20230309_025856_001418.xc1")
+    check("protocol: 11 slots, 1 Mbit/s", (len(xc1["channels"]), xc1["bitrate"]), (11, 1000000))
+    check("protocol: every slot CFlg 0 (High to Low in Race Studio)",
+          {c["cflg"] for c in xc1["channels"]}, {0})
+    zch = {c["long_name"]: c for c in st["channels"]}
+    for c in xc1["channels"]:
+        z = zch[c["long_name"]]
+        check(f'protocol: {c["long_name"]} same frame, bits and scaling as the dash copy',
+              [c[k] for k in ("frame", "start_bit", "bit_length", "gain", "offset", "unit")],
+              [z[k] for k in ("frame", "start_bit", "bit_length", "gain", "offset", "unit")])
+    check("protocol: agrees with Haltech's spec except OAT",
+          {r["channel"]: r["verdict"] for r in h.compare_stream(spec, xc1["channels"], xc1["bitrate"])["rows"]
+           if r["verdict"] != "matches"}, {"OAT": "scaling differs"})
+    tx = zc["can"]["transmitted"]
+    sent = [t for t in tx if t["sent"]]
+    check("dash output: 15 slots sent, all CAN Output1",
+          (len(sent), {t["feature"].split("_")[0] for t in sent}), (15, {"CAN Output1"}))
+    check("dash output: frames 0x600-0x603", sorted({t["id"] for t in sent}),
+          ["0x600", "0x601", "0x602", "0x603"])
+    check("dash output: 100 Hz", {t["hz"] for t in sent}, {100.0})
+    check("dash output: CAN Output2 slots all off and unsent",
+          {(t["enabled"], t["sent"]) for t in tx if t["feature"].startswith("CAN Output2")},
+          {(False, False)})
+    by_slot = {(t["id"], t["start_bit"]): t for t in sent}
+    check("dash output: 0x600 bits 16-31 is MAP, bar to psi",
+          (by_slot[("0x600", "16")]["channel"], by_slot[("0x600", "16")]["mult"]), ("MAP", 14.5038))
+    check("dash output: coolant sent in F (x1.8 + 32)",
+          (by_slot[("0x602", "0")]["mult"], by_slot[("0x602", "0")]["offs"]), (1.8, 32.0))
+
 print(f"{ok} checks passed")

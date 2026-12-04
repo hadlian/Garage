@@ -292,6 +292,9 @@ def parse_bytes(data, name=""):
             "frame": cd.get("CID", ""),
             "start_bit": _num(cd.get("sBit")),
             "bit_length": _num(cd.get("bLen")),
+            # byte-order/format flag; 0 is big-endian ("High to Low" in
+            # Race Studio), proven on the Maserati's own screenshot
+            "cflg": _num(cd.get("CFlg")),
             "decimals": _num(d.get("NumDec")),
             **_conversion(conv),
         })

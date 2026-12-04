@@ -723,6 +723,24 @@ def _can(a):
     # "CAN Output" missed the MXG's CanO_S3S_Build, a SmartyCam 3 CAN output
     # added the day of the Watkins Glen session, which is the one CAN output on
     # that car that matters.
+    # The firmware-side .cff beside each stream holds what is actually sent:
+    # per signal, its scaling (mult/offs), flags and the frame's interval (ius,
+    # microseconds). A slot the XML has but the .cff lacks is not sent.
+    fw = {}
+    for n in a.names:
+        if not n.endswith(".cff"):
+            continue
+        body = a.zip.read(n).decode("latin-1")
+        for fr in body.split("<hCFRM")[1:]:
+            m_cid = re.search(r"cid=(\d+)\|", fr)
+            if not m_cid:
+                continue
+            m_ius = re.search(r"ius=(\d+)\|", fr)
+            for sg in fr.split("<hCSIG")[1:]:
+                kv = dict(re.findall(r"(\w+)=([^|]*)\|", sg))
+                if "sbit" in kv:
+                    fw[(n.split("/")[-2], int(m_cid.group(1)), int(kv["sbit"]))] = dict(
+                        kv, ius=int(m_ius.group(1)) if m_ius else 0)
     ids, outputs = [], []
     for n in a.names:
         if not n.endswith(".ss.xml"):
@@ -745,11 +763,31 @@ def _can(a):
             "heading_package": g.get("USA_HEADING_PACKAGE") == "1",
             "frames": len(frames),
         })
-        for e in frames:
-            d = _p(e)
-            ids.append({"feature": n.split("/")[-2], "id": d.get("CID"),
-                        "dlc": d.get("DLC"), "start_bit": d.get("sBit"),
-                        "length": d.get("bLen")})
+        feat = n.split("/")[-2]
+        for mc in _each(root, "MetaCanale"):
+            on = _p(mc).get("Enabled") == "1"
+            for ch in mc.iter("e"):
+                if ch.get("c") != "Canale":
+                    continue
+                c = _p(ch)
+                cp = next((e for e in ch.iter("e") if e.get("c") == "CANP"), None)
+                if cp is None:
+                    continue
+                d = _p(cp)
+                try:
+                    key = (feat, int(d.get("CID") or "0", 16), int(d.get("sBit") or 0))
+                except ValueError:
+                    key = None
+                f = fw.get(key)
+                ius = f["ius"] if f else 0
+                ids.append({"feature": feat, "id": d.get("CID"),
+                            "dlc": d.get("DLC"), "start_bit": d.get("sBit"),
+                            "length": d.get("bLen"), "cflg": d.get("CFlg"),
+                            "channel": c.get("LongName", ""), "unit": c.get("UIV", ""),
+                            "enabled": on, "sent": f is not None,
+                            "mult": float(f["mult"]) if f else None,
+                            "offs": float(f["offs"]) if f else None,
+                            "hz": round(1e6 / ius, 1) if ius else None})
     return {"buses": buses, "transmitted": ids, "outputs": outputs}
 
 

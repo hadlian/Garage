@@ -233,9 +233,20 @@ def sections(path, d, device):
             note="Read from the firmware-side .cff, not the display XML."))
     if can["transmitted"]:
         out.append(table(
-            "CAN transmitted", ["Feature", "ID", "DLC", "Start bit", "Length"],
-            [[t["feature"], t["id"], t["dlc"], t["start_bit"], t["length"]]
-             for t in can["transmitted"]]))
+            "CAN transmitted",
+            ["Feature", "ID", "DLC", "Start bit", "Length", "Channel", "Unit",
+             "Scaling (.cff)", "Rate (Hz)", "CFlg", "State"],
+            [[t["feature"], t["id"], t["dlc"], t["start_bit"], t["length"],
+              t.get("channel", ""), t.get("unit", ""), _tx_scale(t),
+              f'{t["hz"]:g}' if t.get("hz") else "", t.get("cflg") or "",
+              _tx_state(t)] for t in can["transmitted"]],
+            note="Channel and unit from the stream's .ss.xml; scaling and rate from the "
+                 "firmware-side .cff, which holds only what is sent. Scaling converts the "
+                 "dash's internal value to the unit shown (bar to psi is x14.5038, C to F is "
+                 "x1.8 + 32); the resolution of the 16-bit raw value (dataFormatToTx) is not "
+                 "decoded. Start bit is AiM's sBit, the signal's LSB. CFlg is the byte-order/"
+                 "format flag: 0 is big-endian (proven where a car's own Race Studio "
+                 "screenshot shows it as 'High to Low'); other values are not established."))
     if can.get("outputs"):
         out.append(table(
             "CAN output streams",
@@ -286,6 +297,20 @@ def sections(path, d, device):
             [[p["name"] or p["source"], p["size"],
               ", ".join(f["channel"] for f in p["fields"])] for p in d["pages"]]))
     return out
+
+
+def _tx_scale(t):
+    """A transmitted slot's .cff scaling, as x*mult + offs."""
+    if t.get("mult") is None:
+        return ""
+    o = t["offs"] or 0
+    return f'x*{t["mult"]:g}' + (f' + {o:g}' if o else "")
+
+
+def _tx_state(t):
+    if t.get("sent"):
+        return "sent"
+    return "slot off, not sent" if not t.get("enabled", True) else "not in the .cff, not sent"
 
 
 def _scale(c):
