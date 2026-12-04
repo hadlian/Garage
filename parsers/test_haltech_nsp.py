@@ -443,4 +443,40 @@ if CAR.exists():
         except ValueError:
             check("sensors: a sensor both on and off refused", "refused", "refused")
 
+    # NSP's Fuel Tuning pages, copied off the original map 3 Dec 2026.
+    ft = real["fuel_tuning"]
+    check("fuel tuning: read through the manifest", ft is not None, True)
+    fp = {x["nsp_path"]: x for x in ft["pages"]}
+    check("fuel tuning: VE, MAP load, 37 psi base pressure",
+          [fp["Fuel Tuning"]["settings"][k] for k in ("Tuning Method", "Fuel Load Type", "Base Fuel Pressure")],
+          ["Volumetric Efficiency", "MAP Sensor", "37.0 psi"])
+    ftab = {t["name"]: t for x in ft["pages"] for t in x.get("tables", [])}
+    check("fuel tuning: nine tables", len(ftab), 9)
+    for name, t in ftab.items():
+        lo, hi = t["limits"]
+        check(f"fuel tuning: {name} inside NSP's limits",
+              all(lo <= v <= hi for row in t["cells"] for v in row), True)
+    check("fuel tuning: coolant correction at -4 F, -14.5 psi (copied)",
+          ftab["Coolant Temp Correction"]["cells"][-1][0], 45.1)
+    check("fuel tuning: coolant correction at 14 F, -3.6 psi (copy, not the blurred screen)",
+          ftab["Coolant Temp Correction"]["cells"][-2][2], 27.8)
+    check("fuel tuning: MAP correction all zero",
+          {v for row in ftab["MAP Correction"]["cells"] for v in row}, {0.0})
+    check("fuel tuning: prime pulse falls as the engine warms",
+          ftab["Fuel Prime Pulse"]["cells"][0] == sorted(ftab["Fuel Prime Pulse"]["cells"][0], reverse=True), True)
+    check("fuel tuning: firing angle at 12000 RPM, -14.5 psi",
+          ftab["Firing Angle BTDC"]["cells"][3][12], 462.0)
+    check("fuel tuning: dead time copied", ftab["Dead Time"]["cells"][0],
+          [2.0, 1.5, 1.2, 1.0, 0.8, 0.6])
+    short = json.loads((CAR / "nsp-fuel-tuning.json").read_text(encoding="utf-8"))
+    [t for x in short["pages"] for t in x.get("tables", []) if t.get("rows")][0]["cells"].pop()
+    with tempfile.TemporaryDirectory() as td4:
+        bad = pathlib.Path(td4) / "short.json"
+        bad.write_text(json.dumps(short), encoding="utf-8")
+        try:
+            h.read_engine_config(bad)
+            check("fuel tuning: a missing row refused", "read", "refused")
+        except ValueError:
+            check("fuel tuning: a missing row refused", "refused", "refused")
+
 print(f"{ok} checks passed")

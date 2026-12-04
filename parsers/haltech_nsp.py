@@ -247,8 +247,9 @@ def read_engine_config(path):
     for pg in d["pages"]:
         for t in pg.get("tables", []):
             n = len(t["cols"]["values"])
-            if any(len(r) != n for r in t["cells"]):
-                raise ValueError(f'{path.name}: {t["name"]} cells do not match its axis')
+            rows = len(t["rows"]["values"]) if t.get("rows") else 1
+            if len(t["cells"]) != rows or any(len(r) != n for r in t["cells"]):
+                raise ValueError(f'{path.name}: {t["name"]} cells do not match its axes')
     return {"file": path.name, "sha256": _sha256(path), **d}
 
 
@@ -469,6 +470,8 @@ def parse_tables(path):
            if m.get("can_system") else None)
     eng = (read_engine_config(path.parent / m["engine_config"])
            if m.get("engine_config") else None)
+    fuel = (read_engine_config(path.parent / m["fuel_tuning"])
+            if m.get("fuel_tuning") else None)
     sensors = (read_sensors(path.parent / m["sensors"])
                if m.get("sensors") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
@@ -482,6 +485,7 @@ def parse_tables(path):
         "can_system": can,
         "engine_config": eng,
         "sensors": sensors,
+        "fuel_tuning": fuel,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,

@@ -11,6 +11,7 @@
   "can_system": "nsp-can-system.json",
   "engine_config": "nsp-engine-config.json",
   "sensors": "nsp-sensors.json",
+  "fuel_tuning": "nsp-fuel-tuning.json",
   "tables": [
     {
       "name": "Target Lambda",

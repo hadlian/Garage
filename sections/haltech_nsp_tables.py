@@ -227,13 +227,13 @@ def _can(can, path, device):
     return out
 
 
-def _engine(eng, io):
-    """NSP's Engine Configuration pages: settings, the firing order with its
-    TDC gaps, the small tables, and the wiring rows checked against the IO
-    Report."""
+def _engine(eng, io, title="Engine Configuration"):
+    """A set of NSP pages (Engine Configuration, Fuel Tuning, ...): settings,
+    the firing order with its TDC gaps, the tables drawn whole, and the wiring
+    rows checked against the IO Report."""
     if not eng:
         return []
-    out = [note("Engine Configuration, as NSP shows it. " + eng["source"])]
+    out = [note(f"{title}, as NSP shows it. " + eng["source"])]
     by_res = {r["resource"]: r for r in (io or {}).get("assigned", [])}
     for pg in eng["pages"]:
         path = pg["nsp_path"]
@@ -248,14 +248,26 @@ def _engine(eng, io):
                               for c, g in zip(sorted(cyl, key=lambda c: c["fire"]), gaps)],
                              note="Gaps computed here from NSP's TDC column, round the 720-degree cycle."))
         for t in pg.get("tables", []):
-            cols = t["cols"]
+            cols, rws = t["cols"], t.get("rows")
             unit = f' ({t["unit"]})' if t.get("unit") else ""
             how = ["Copied out of NSP." if t.get("copied") else "Read off the screen."]
+            if t.get("limits"):
+                lo, hi = t["limits"]
+                cs = [v for row in t["cells"] for v in row]
+                inside = all(lo <= v <= hi for v in cs)
+                how.append(f"NSP limits {_num(lo)} to {_num(hi)}"
+                           + (", every cell inside them." if inside else ", some cells outside them."))
             if t.get("unit_note"):
                 how.append(t["unit_note"])
+            if rws:
+                corner = f'{rws["name"]} ({rws["unit"]}) \\ {cols["name"]} ({cols["unit"]})'
+                body = [[_num(r)] + [_num(v) for v in t["cells"][i]]
+                        for i, r in enumerate(rws["values"])]
+            else:
+                corner = f'{cols["name"]} ({cols["unit"]})'
+                body = [[t["unit"] or "value"] + [_num(v) for v in row] for row in t["cells"]]
             out.append(table(f'{path} - {t["name"]}{unit}',
-                             [f'{cols["name"]} ({cols["unit"]})'] + [_num(c) for c in cols["values"]],
-                             [[t["unit"] or "value"] + [_num(v) for v in row] for row in t["cells"]],
+                             [corner] + [_num(c) for c in cols["values"]], body,
                              note=" ".join(how)))
         if pg.get("wiring"):
             rows = []
@@ -332,6 +344,7 @@ def sections(path, d, device):
     out += _connectors(d.get("functions"), path, device, d.get("io_report"))
     out += _engine(d.get("engine_config"), d.get("io_report"))
     out += _sensors(d.get("sensors"), d.get("io_report"))
+    out += _engine(d.get("fuel_tuning"), d.get("io_report"), "Fuel Tuning")
     out += _pages(d.get("functions"))
     out += _can(d.get("can_system"), path, device)
     for t in d["tables"]:
