@@ -179,6 +179,39 @@ def read_functions(path):
     }
 
 
+def reading_list(functions):
+    """What to read next in NSP, derived from the F4 list and nothing else.
+
+    In order: finish the F4 list if it was not seen to the bottom (anything
+    past that point may be another enabled function); then every enabled
+    function whose page has not been read; then every flagged function, whose
+    red state NSP has to explain. Each item says where to click and what to
+    bring back. In the F4 list an enabled function's name is a link to its
+    page - that is how each item is reached.
+    """
+    if functions is None:
+        return [{"what": "F4 function list", "where": "NSP: Enable/Disable Functions (F4), "
+                 "Show All Functions", "bring": "screenshots of the whole list, to the bottom",
+                 "why": "nothing else can be read in order until the map's functions are known"}]
+    todo = []
+    if not functions["complete"]:
+        todo.append({"what": "rest of the F4 list",
+                     "where": "NSP: F4, scroll to the bottom",
+                     "bring": "screenshots of every row not yet seen",
+                     "why": "not seen yet: " + (functions["not_seen"] or "the rest")})
+    for name, pin in functions["pins"].items():
+        if pin is None:
+            todo.append({"what": name, "where": f"NSP: F4, click '{name}' (enabled, a link)",
+                         "bring": "a screenshot of its whole page: the pin or input it uses, "
+                                  "and its settings",
+                         "why": "enabled in this map; its pin fills the pinout"})
+    for name in functions["flagged"]:
+        todo.append({"what": name, "where": f"NSP: F4, '{name}' (shown red)",
+                     "bring": "what NSP says about it (hover or open it), and its page",
+                     "why": "flagged red; the meaning is not established"})
+    return todo
+
+
 def pin_assignments(functions):
     """ECU pin function (e.g. 'DPO 3', 'AVI 1') -> the enabled functions whose
     pages name it. More than one function on a pin is returned as is, not
@@ -265,6 +298,8 @@ def parse_tables(path):
         "ecu": m.get("ecu"),
         "map": m.get("map"),
         "functions": functions,
+        # what the F4 list says to read next, in order (reading_list)
+        "to_read": reading_list(functions),
         "tables": tables,
     }
 
@@ -298,6 +333,9 @@ if __name__ == "__main__":
             print(json.dumps(describe_nexmap(p), indent=1))
         else:
             d = parse_tables(p)
+            print(f"to read in NSP ({len(d['to_read'])}):")
+            for i, t in enumerate(d["to_read"], 1):
+                print(f"  {i}. {t['what']} - {t['where']} - bring {t['bring']}")
             for t in d["tables"]:
                 print(f"{t['name']}: {t['shape'][0]} x {t['shape'][1]} {t['unit']}, "
                       f"{t['decimals']} dp, {len(t['outside_limits'])} outside limits")

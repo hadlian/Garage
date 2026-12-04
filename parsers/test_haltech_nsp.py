@@ -167,6 +167,14 @@ with tempfile.TemporaryDirectory() as td:
     check("functions: pins claimed", h.pin_assignments(fx),
           {"DPO 5": ["Fuel Pump"], "dpo 3": ["Thermofan 1"]})
     check("functions: incomplete list says so", fx["complete"], False)
+    todo = h.reading_list(fx)
+    check("reading list: finish F4 first, then unread enabled, then flagged",
+          [t["what"] for t in todo],
+          ["rest of the F4 list", "Idle Control", "Reverse Switch"])
+    check("reading list: a function whose pin is read drops off",
+          "Fuel Pump" in [t["what"] for t in todo], False)
+    check("reading list: with no F4 list, read F4 first",
+          [t["what"] for t in h.reading_list(None)], ["F4 function list"])
 
     manifest["functions"] = ff.name
     mf.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -252,5 +260,10 @@ if CAR.exists():
         check(f"F4: {n} is off", n in fx["off"], True)
     check("F4: the list is marked incomplete until the rest is seen",
           fx["complete"], False)
+    check("real: reading list from the enabled functions",
+          [t["what"] for t in real["to_read"]],
+          ["rest of the F4 list", "Coolant Temperature Sensor", "Flat Shift",
+           "Manifold Pressure Sensor", "O2 Control", "Oil Pressure Sensor", "RPM Limiter",
+           "Throttle Position Sensor", "Reverse Switch"])
 
 print(f"{ok} checks passed")
