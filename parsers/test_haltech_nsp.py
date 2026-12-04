@@ -250,20 +250,23 @@ if CAR.exists():
     # NSP's F4 function list, read first through the manifest.
     fx = real["functions"]
     check("F4: read through the manifest", fx is not None, True)
-    check("F4: 92 functions seen", fx["count"], 92)
+    check("F4: 148 functions, the whole list", fx["count"], 148)
     check("F4: enabled, as the screenshots show them", sorted(fx["enabled"]),
-          ["Coolant Temperature Sensor", "Flat Shift", "Manifold Pressure Sensor",
-           "O2 Control", "Oil Pressure Sensor", "RPM Limiter",
-           "Throttle Position Sensor"])
+          ["Coolant Temperature Sensor", "Flat Shift", "Fuel Pump", "Idle Control",
+           "Intake Air Temperature Sensor", "Manifold Pressure Sensor", "O2 Control",
+           "Oil Pressure Sensor", "RPM Limiter", "Throttle Position Sensor",
+           "Transient Throttle", "Vehicle Speed Drive Train Sensor",
+           "Wideband O2 1 Sensor", "Wideband O2 Sensors"])
     check("F4: Reverse Switch is the one flagged red", fx["flagged"], ["Reverse Switch"])
     for n in ("Boost Control", "Thermofan 1", "Tachometer", "Battery Voltage"):
         check(f"F4: {n} is off", n in fx["off"], True)
-    check("F4: the list is marked incomplete until the rest is seen",
-          fx["complete"], False)
+    check("F4: seen to the bottom, so marked complete", fx["complete"], True)
     check("real: reading list from the enabled functions",
           [t["what"] for t in real["to_read"]],
-          ["rest of the F4 list", "Coolant Temperature Sensor", "Flat Shift",
-           "Manifold Pressure Sensor", "O2 Control", "Oil Pressure Sensor", "RPM Limiter",
-           "Throttle Position Sensor", "Reverse Switch"])
+          ["Coolant Temperature Sensor", "Flat Shift", "Fuel Pump", "Idle Control",
+           "Intake Air Temperature Sensor", "Manifold Pressure Sensor", "O2 Control",
+           "Oil Pressure Sensor", "RPM Limiter", "Throttle Position Sensor",
+           "Transient Throttle", "Vehicle Speed Drive Train Sensor",
+           "Wideband O2 1 Sensor", "Wideband O2 Sensors", "Reverse Switch"])
 
 print(f"{ok} checks passed")

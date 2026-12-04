@@ -1,14 +1,13 @@
 {
   "format": "haltech_nsp_functions",
   "about": "NSP's Enable/Disable Functions list (F4) for this map, transcribed from screenshots. Read first by parsers.haltech_nsp. A function's 'pin' is added only once its own NSP page has been read.",
-  "source": "Two NSP screenshots of the F4 list, 'Show All Functions', 3 Dec 2026, with dyno run.e750-3-07-1.nexmap open.",
+  "source": "NSP F4 list with the original map open (title bar: ...\\maserati\\dyno run.e750-3-07-1.nexmap, screenshot 3 Dec 2026), 'Show All Functions', 3 Dec 2026: two screenshots of a narrow window (to Flat Shift / Transfer Case Control), then two of a taller window covering the whole list in order, _GENERIC_SWITCHES_FUNCTION to Yaw Rate Sensor. The two later shots overlap at Honda AP1 S2000 Coolant Gauge. Every name and state the earlier shots recorded agrees with the later ones.",
   "coverage": {
-    "complete": false,
-    "seen": "Left column from _GENERIC_SWITCHES_FUNCTION to Flat Shift; right column from Line Pressure Control to Transfer Case Control.",
-    "not_seen": "Left column after Flat Shift (alphabetically Fl... to Li...) and right column after Transfer Case Control (Tr... to Z). Functions there - for example anything named Fuel..., Idle..., Intake Air..., Launch... or Vehicle Speed... - are UNKNOWN, not off."
+    "complete": true,
+    "seen": "the whole list, top to bottom, in NSP's own order (two columns, the second starting at Vehicle Speed GPS Input)"
   },
   "columns": {
-    "left": [
+    "col1": [
       {
         "name": "_GENERIC_SWITCHES_FUNCTION",
         "state": "off"
@@ -192,9 +191,123 @@
       {
         "name": "Flat Shift",
         "state": "enabled"
-      }
-    ],
-    "right": [
+      },
+      {
+        "name": "Flex Fuel Composition Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Flex Fuel Composition/Temperature",
+        "state": "off"
+      },
+      {
+        "name": "Fuel Flow Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Fuel Level Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Fuel Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Fuel Pump",
+        "state": "enabled"
+      },
+      {
+        "name": "Fuel Return Flow Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Fuel Tank Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Fuel Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Fuel Trip Meter",
+        "state": "off"
+      },
+      {
+        "name": "Gear Ratios",
+        "state": "off"
+      },
+      {
+        "name": "Generic Condition 1",
+        "state": "off"
+      },
+      {
+        "name": "Generic Condition 2",
+        "state": "off"
+      },
+      {
+        "name": "Generic Condition 3",
+        "state": "off"
+      },
+      {
+        "name": "Generic Output 1",
+        "state": "off"
+      },
+      {
+        "name": "Generic Output 2",
+        "state": "off"
+      },
+      {
+        "name": "Generic Sensor 1",
+        "state": "off"
+      },
+      {
+        "name": "Generic Sensor 2",
+        "state": "off"
+      },
+      {
+        "name": "Generic Timer 1",
+        "state": "off"
+      },
+      {
+        "name": "Headlight Control",
+        "state": "off"
+      },
+      {
+        "name": "Honda AP1 S2000 Coolant Gauge",
+        "state": "off"
+      },
+      {
+        "name": "Idle Control",
+        "state": "enabled"
+      },
+      {
+        "name": "Ignition Bypass",
+        "state": "off"
+      },
+      {
+        "name": "Ignition Switch",
+        "state": "off"
+      },
+      {
+        "name": "Indicator Control",
+        "state": "off"
+      },
+      {
+        "name": "Intake Air Temperature Sensor",
+        "state": "enabled"
+      },
+      {
+        "name": "Kill Switch",
+        "state": "off"
+      },
+      {
+        "name": "Lateral G Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Launch Control",
+        "state": "off"
+      },
       {
         "name": "Line Pressure Control",
         "state": "off"
@@ -378,7 +491,118 @@
       {
         "name": "Transfer Case Control",
         "state": "off"
+      },
+      {
+        "name": "Transient Throttle",
+        "state": "enabled"
+      },
+      {
+        "name": "Transmission Control",
+        "state": "off"
+      },
+      {
+        "name": "Transmission Line Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Transmission Oil Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Turbo Speed Sensor 1",
+        "state": "off"
+      },
+      {
+        "name": "Turbo Timer",
+        "state": "off"
+      },
+      {
+        "name": "Vehicle Speed Drive Train Sensor",
+        "state": "enabled"
+      },
+      {
+        "name": "Vehicle Speed Front Left Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Vehicle Speed Front Right Sensor",
+        "state": "off"
+      }
+    ],
+    "col2": [
+      {
+        "name": "Vehicle Speed GPS Input",
+        "state": "off"
+      },
+      {
+        "name": "Vehicle Speed Rear Left Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Vehicle Speed Rear Right Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Vehicle Speed Sensors",
+        "state": "off"
+      },
+      {
+        "name": "Wastegate 1 Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Wastegate 2 Temperature Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Wastegate Pressure Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Water Injection",
+        "state": "off"
+      },
+      {
+        "name": "Water Injection Advanced Optional",
+        "state": "off"
+      },
+      {
+        "name": "Water Injection Advanced Override",
+        "state": "off"
+      },
+      {
+        "name": "Water Injection Advanced",
+        "state": "off"
+      },
+      {
+        "name": "Wideband O2 1 Sensor",
+        "state": "enabled"
+      },
+      {
+        "name": "Wideband O2 2 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Wideband O2 3 Sensor",
+        "state": "off"
+      },
+      {
+        "name": "Wideband O2 Sensors",
+        "state": "enabled"
+      },
+      {
+        "name": "Windscreen Washer",
+        "state": "off"
+      },
+      {
+        "name": "Windscreen Wipers",
+        "state": "off"
+      },
+      {
+        "name": "Yaw Rate Sensor",
+        "state": "off"
       }
     ]
-  }
+  },
+  "open_question": "With the edit1 copy open, NSP's warning panel said the Vehicle Speed Drive Train Sensor is disabled while the Idle Control Target RPM table uses it as an axis. This list, from the original map, shows it enabled. edit1 differs from the original by one Target Lambda cell, so the two should agree; read the sensor's own page before saying which is right."
 }
