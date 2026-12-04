@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Self-contained tests for the Haltech NSP readers.
+
+    python3 parsers/test_haltech_nsp.py
+
+No Haltech file is committed yet. The .nexmap here is a synthetic WinZip-AES
+zip built byte by byte (a hash stream stands in for the ciphertext), shaped
+like the observed one: one member `_map`, flag bit 0, method 99, AE-1 extra.
+The table copies reproduce the shape and the controlled edit of 3 Dec 2026
+(formats/haltech_nsp_map.json), not the tune.
+"""
+import hashlib
+import json
+import pathlib
+import struct
+import sys
+import tempfile
+import zlib
+
+sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
+import parsers
+from parsers import haltech_nsp as h
+
+ok = 0
+
+
+def check(label, got, want):
+    global ok
+    if got != want:
+        raise AssertionError(f"{label}\n  got  {got!r}\n  want {want!r}")
+    ok += 1
+
+
+def raises(label, fn, needle):
+    global ok
+    try:
+        fn()
+    except ValueError as e:
+        if needle not in str(e):
+            raise AssertionError(f"{label}: wrong message {e}")
+        ok += 1
+        return
+    raise AssertionError(f"{label}: accepted")
+
+
+def fake_nexmap(plain_size, crc, seed, ae=1):
+    """A one-member WinZip-AES zip. The body is a hash stream, not ciphertext;
+    describe_nexmap reads only headers, which is the point."""
+    name = b"_map"
+    extra = struct.pack("<HHH2sBH", 0x9901, 7, ae, b"AE", 3, 8)
+    body = b"".join(hashlib.sha256(seed + bytes([i])).digest() for i in range(8))
+    crc = crc if ae == 1 else 0
+    local = struct.pack("<4sHHHHHIIIHH", b"PK\x03\x04", 51, 1, 99, 0, 0,
+                        crc, len(body), plain_size, len(name), len(extra))
+    local += name + extra + body
+    central = struct.pack("<4sHHHHHHIIIHHHHHII", b"PK\x01\x02", 51, 51, 1, 99, 0, 0,
+                          crc, len(body), plain_size, len(name), len(extra), 0, 0, 0,
+                          0, 0) + name + extra
+    end = struct.pack("<4sHHHHIIH", b"PK\x05\x06", 0, 0, 1, 1, len(central),
+                      len(local), 0)
+    return local + central + end
+
+
+ROWS = [10000, 8000, 7000, 6000, 5000, 4500, 4000, 3500, 3000, 2500, 2000, 1500,
+        1000, 500, 0]
+COLS = [-14.5, -11.6, -8.7, -5.8, -2.9, 0.0, 2.9, 5.8, 8.7, 11.6, 14.5, 17.4,
+        20.3, 23.2, 26.1, 29.0]
+
+
+def grid_text(cells):
+    return "\r\n".join("\t".join(f"{v:.2f}" for v in r) for r in cells)
+
+
+base = [[round(0.80 + 0.01 * ((i + j) % 15), 2) for j in range(16)] for i in range(15)]
+base[1][10] = 0.83                       # 8000 RPM / 14.5 psi, as on the car
+edited = [r[:] for r in base]
+edited[1][10] = 0.84                     # controlled edit 1
+
+with tempfile.TemporaryDirectory() as td:
+    td = pathlib.Path(td)
+
+    # ------------------------------------------------------------- .nexmap
+    orig = td / "orig.e750-3-07-1.nexmap"
+    same = td / "copy.e750-3-07-1.nexmap"
+    edit = td / "edit1.e750-3-07-1.nexmap"
+    ae2 = td / "ae2.nexmap"
+    orig.write_bytes(fake_nexmap(571639, 0xB6B275B7, b"a"))
+    same.write_bytes(fake_nexmap(571639, 0xB6B275B7, b"b"))   # other bytes, same tune
+    edit.write_bytes(fake_nexmap(571639, 0xBA7D703D, b"c"))
+    ae2.write_bytes(fake_nexmap(571639, 0xB6B275B7, b"d", ae=2))
+
+    check("nexmap detects", parsers.detect(orig), "haltech_nexmap")
+    check("nexmap passes its sniff", parsers.sniff(orig), True)
+    check("the AiM zip sniff no longer claims a nexmap",
+          parsers.sniff(orig, "aim_zconf"), False)
+    for fmt, entry in parsers.REGISTRY.items():
+        if entry["sniff"] and fmt != "haltech_nexmap":
+            check(f"{fmt} sniff rejects the nexmap", parsers.sniff(orig, fmt), False)
+
+    d = parsers.parse(orig)
+    m = d["members"][0]
+    check("one member, _map", [x["name"] for x in d["members"]], ["_map"])
+    check("encrypted", m["encrypted"], True)
+    check("AES envelope", m["aes"], {"version": "AE-1", "vendor": "AE",
+                                     "bits": 256, "inner_method": "deflate"})
+    check("plaintext CRC read in the clear", m["plain_crc32"], "b6b275b7")
+    check("nothing readable", d["readable_members"], [])
+    check("no calibration values returned", "tables" in d, False)
+
+    check("same tune in different bytes", h.same_tune(orig, same), True)
+    check("an edit changes the tune", h.same_tune(orig, edit), False)
+    check("AE-2 zeroes the CRC, so no verdict", h.same_tune(orig, ae2), None)
+
+    # --------------------------------------------------------- table copies
+    (td / "target-lambda.txt").write_text(grid_text(base), encoding="utf-8", newline="")
+    (td / "target-lambda1.txt").write_text(grid_text(edited), encoding="utf-8",
+                                           newline="")
+    manifest = {
+        "format": "haltech_nsp_tables",
+        "ecu": {"shows": "Elite 750 ECU V3.07.1 - Release"},
+        "map": orig.name,
+        "tables": [{
+            "name": "Target Lambda", "path": "Fuel Tuning / Target Lambda",
+            "file": "target-lambda.txt", "unit": "lambda", "limits": [0.48, 1.36],
+            "rows": {"name": "RPM", "unit": "RPM", "values": ROWS},
+            "cols": {"name": "Manifold Pressure", "unit": "psi", "values": COLS},
+            "axes_provenance": "synthetic"}],
+    }
+    mf = td / "car.nsptables"
+    mf.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    check("manifest detects", parsers.detect(mf), "haltech_nsp_tables")
+    check("manifest passes its sniff", parsers.sniff(mf), True)
+    for fmt, entry in parsers.REGISTRY.items():
+        if entry["sniff"] and fmt != "haltech_nsp_tables":
+            check(f"{fmt} sniff rejects the manifest", parsers.sniff(mf, fmt), False)
+
+    t = parsers.parse(mf)["tables"][0]
+    check("shape is rows x cols", t["shape"], [15, 16])
+    check("2 decimals", t["decimals"], [2])
+    check("nothing outside the limits", t["outside_limits"], [])
+    check("screen order: line 2 value 11 is 8000 RPM / 14.5 psi",
+          h.cell(t, 8000, 14.5), 0.83)
+    check("top-left is 10000 RPM / -14.5 psi", h.cell(t, 10000, -14.5), base[0][0])
+
+    b, _ = h.read_cells((td / "target-lambda1.txt").read_text(encoding="utf-8"))
+    check("controlled edit reads back as exactly one cell",
+          h.diff_cells(t["cells"], b, ROWS, COLS), [(8000, 14.5, 0.83, 0.84)])
+
+    # ---------------------------------------------------- refusals, not guesses
+    raises("ragged grid", lambda: h.read_cells("1.00\t1.00\r\n1.00"), "ragged")
+    raises("text in a cell", lambda: h.read_cells("1.00\tRPM"), "not a number")
+    raises("empty copy", lambda: h.read_cells("\r\n"), "no cells")
+    short = dict(manifest, tables=[dict(manifest["tables"][0],
+                                        rows=dict(manifest["tables"][0]["rows"],
+                                                  values=ROWS[:-1]))])
+    bad = td / "short.nsptables"
+    bad.write_text(json.dumps(short), encoding="utf-8")
+    raises("axes that do not fit the grid", lambda: h.parse_tables(bad), "breakpoints")
+    wild = [r[:] for r in base]
+    wild[14][0] = 1.50
+    (td / "target-lambda.txt").write_text(grid_text(wild), encoding="utf-8", newline="")
+    check("a cell past NSP's limit is reported",
+          parsers.parse(mf)["tables"][0]["outside_limits"], [(0, -14.5, 1.5)])
+
+# ------------------------------------------------- the committed car's files
+# Pinned to what was read off NSP on 3 Dec 2026 (formats/haltech_nsp_map.json).
+CAR = pathlib.Path(__file__).parents[1] / "cars/maserati-biturbo/source"
+if CAR.exists():
+    real = parsers.parse(CAR / "maserati.nsptables")
+    check("real: ECU as NSP shows it", real["ecu"]["shows"],
+          "Elite 750 ECU V3.07.1 - Release")
+    t = real["tables"][0]
+    check("real: Target Lambda is 15 x 16", t["shape"], [15, 16])
+    check("real: 2 decimals", t["decimals"], [2])
+    check("real: every cell inside NSP's limits", t["outside_limits"], [])
+    for (r, c), v in {(10000, -14.5): 0.86, (10000, 29.0): 0.74,
+                      (8000, 14.5): 0.83, (0, 29.0): 0.83,
+                      (0, -14.5): 1.00}.items():
+        check(f"real: {r} RPM / {c} psi (screenshot)", h.cell(t, r, c), v)
+    ev, _ = h.read_cells((CAR / "evidence/edit1-target-lambda.txt")
+                         .read_text(encoding="utf-8"))
+    check("real: controlled edit 1 is exactly one cell",
+          h.diff_cells(t["cells"], ev, t["rows"]["values"], t["cols"]["values"]),
+          [(8000, 14.5, 0.83, 0.84)])
+    nm = parsers.parse(CAR / real["map"])
+    check("real: the map's tune CRC", nm["members"][0]["plain_crc32"], "b6b275b7")
+    check("real: the map's tune size", nm["members"][0]["size"], 571639)
+
+print(f"{ok} checks passed")

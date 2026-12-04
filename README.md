@@ -159,7 +159,8 @@ which device is which file, and its source exports. If its devices
 are ones already read — AiM `.zconf2`, `.xrk` and `.xc1`; MoTeC `.pdm`,
 `.c1212v64`, `.e35`, `.m1pkg` and `.ld`; MaxxECU `.maxxecu-save` and
 `.maxxecu-zip-log`; HP Tuners `.htt`, and `.hpt` identified but not read, since
-it is encrypted — the parser already exists in `parsers/` and the format
+it is encrypted; Haltech NSP tables copied out of NSP (`.nsptables`), and
+`.nexmap` identified but not read, for the same reason — the parser already exists in `parsers/` and the format
 knowledge in `formats/` and travels to the new car, and
 `render/generic.py cars/<car>` draws the default page from them: every
 parseable device sectioned by `sections/`, every unreadable one named as such.

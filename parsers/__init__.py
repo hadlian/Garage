@@ -15,6 +15,8 @@ dicts and lists, and what to draw is somebody else's problem.
     maxxecu_log   MaxxECU logged data (.MaxxECU-Zip-log) — zip of tab-separated text
     hp_tuners_hpt HP Tuners VCM Editor tune (.hpt) — opaque vendor container
     hp_tuners_htt HP Tuners VCM Editor template (.htt) — structured values/tables
+    haltech_nsp   Haltech NSP map (.nexmap) — AES-encrypted zip, envelope only;
+                  and the tables copied out of NSP (.nsptables manifest + text)
     binary       low-level helpers the binary formats share
 
 The offset maps that say what has been located inside the undocumented formats,
@@ -51,7 +53,26 @@ import struct
 
 def _sniff_zconf(head, size):
     # Zip local-file-header magic. The archive is a zip of XML + compiled .cff.
-    return head[:4] == b"PK\x03\x04"
+    # A Haltech .nexmap is a zip too; its one member is refused by name.
+    return head[:4] == b"PK\x03\x04" and not _sniff_nexmap(head, size)
+
+
+def _sniff_nexmap(head, size):
+    # A zip whose first member is `_map` (name length 4 at byte 26, name at
+    # 30), encrypted (flag bit 0) with WinZip AES (method 99 at byte 8). One
+    # map observed, in three copies - advisory, see formats/haltech_nsp_map.json.
+    if len(head) < 34 or head[:4] != b"PK\x03\x04":
+        return False
+    flags, method = struct.unpack_from("<HH", head, 6)
+    namelen = struct.unpack_from("<H", head, 26)[0]
+    return namelen == 4 and head[30:34] == b"_map" and bool(flags & 1) and method == 99
+
+
+def _sniff_nsptables(head, size):
+    # Our own manifest, so the check is ours to define: a JSON object naming
+    # its format as "haltech_nsp_tables" inside the 64-byte head.
+    h = head[3:] if head[:3] == b"\xef\xbb\xbf" else head
+    return h.lstrip()[:1] == b"{" and b'"haltech_nsp_tables"' in h
 
 
 def _sniff_pdm(head, size):
@@ -215,6 +236,14 @@ def _parse_hp_tuners_htt(path, car_dir, device):
     return importlib.import_module("parsers.hp_tuners_htt").parse(path, names)
 
 
+def _parse_haltech_nexmap(path, car_dir, device):
+    return importlib.import_module("parsers.haltech_nsp").describe_nexmap(path)
+
+
+def _parse_haltech_nsp_tables(path, car_dir, device):
+    return importlib.import_module("parsers.haltech_nsp").parse_tables(path)
+
+
 # The format names are the ones car.json already uses in its "format" fields —
 # the registry keys and the manifests must agree, and test_registry.py checks
 # that they do. "map" names the formats/ file carrying the evidence for what
@@ -321,6 +350,24 @@ REGISTRY = {
         "map": "htt_map.json",
         "sniff": _sniff_htt,
         "parse": _parse_hp_tuners_htt,
+    },
+    "haltech_nexmap": {
+        "label": "Haltech NSP map",
+        "ext": (".nexmap",),
+        "kind": "opaque",
+        "map": "haltech_nsp_map.json",
+        "sniff": _sniff_nexmap,
+        "parse": _parse_haltech_nexmap,
+    },
+    # A manifest this repo defines: NSP's table copies carry no axes, so the
+    # car writes them down beside the text files. See parsers/haltech_nsp.py.
+    "haltech_nsp_tables": {
+        "label": "Haltech NSP table exports",
+        "ext": (".nsptables",),
+        "kind": "structured",
+        "map": "haltech_nsp_map.json",
+        "sniff": _sniff_nsptables,
+        "parse": _parse_haltech_nsp_tables,
     },
 }
 
