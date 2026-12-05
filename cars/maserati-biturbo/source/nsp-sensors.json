@@ -19,7 +19,7 @@
       {"group": "Atmospheric", "on": [], "off": ["Barometric Pressure", "Ambient Air Temperature"]},
       {"group": "Other", "on": [], "off": ["Fuel Tank Pressure", "Fuel Level", "Electrical Load Switch", "Rotary Trim Module 1", "Rotary Trim Module 2", "Rotary Trim Module 3", "Rotary Trim Module 4", "Rotary Trim Module 5", "Rotary Trim Module 6"]}
     ],
-    "tree": "Under Sensors the tree lists Throttle Position, Manifold Pressure, Oil Pressure, Intake Air Temperature, Coolant Temp Bias, Coolant Temperature and Wideband O2 (Sensor 1). It lists no Vehicle Speed entry."
+    "tree": "Under Sensors the tree lists Throttle Position, Manifold Pressure, Oil Pressure, Intake Air Temperature, Coolant Temp Bias, Coolant Temperature and Wideband O2 (Sensor 1). It lists no Vehicle Speed entry; typing Vehicle Speed in the F4 search box shows one, greyed, with Vehicle Speed Filter Scale and Wiring beneath it."
   },
   "wiring": [
     {"nsp_path": "Sensors / Throttle Position / Wiring", "input": "Throttle Position Input", "resource": "AVI2", "wire": "W", "pin": "A14",
@@ -37,6 +37,6 @@
   ],
   "coolant_temp_bias": "Sensors / Coolant Temp Bias shows the same 8 x 8 table (RPM by manifold pressure, 0-100) already copied as 'Calculated Air Temperature Coolant Temperature Bias' under Intake Air Temperature; checked cell by cell on screen, not copied again. NSP's help: 0% makes the calculated air temperature equal the air temperature sensor, 100% equal the coolant sensor.",
   "oddities": [
-    "Vehicle Speed: the F4 list shows Vehicle Speed Drive Train Sensor enabled and its page (Main Source Drive Train) was read earlier, but the Sensors overview shows Vehicle Speed Sensor off, the tree has no Vehicle Speed entry, and NSP's warning panel says the Vehicle Speed Drive Train Sensor 'is disabled, but it's being used for a table axis' (Idle Control target RPM). Transcribed as shown; which of NSP's two views wins in the ECU is not established."
+    "Vehicle Speed: the F4 list shows Vehicle Speed Drive Train Sensor enabled and its page (Main Source Drive Train) was read earlier, but the Sensors overview shows Vehicle Speed Sensor off, the tree has no Vehicle Speed entry, and NSP's warning panel says the Vehicle Speed Drive Train Sensor 'is disabled, but it's being used for a table axis' (Idle Control target RPM). Read again 5 Dec 2026 through the F4 search box: the Sensors / Vehicle Speed page's own enable is off and the page is greyed; Drive Train Sensor is only the option chosen inside it. So the views agree: the sensor is off, and F4's 'enabled' is that inner option. It has no input wired."
   ]
 }

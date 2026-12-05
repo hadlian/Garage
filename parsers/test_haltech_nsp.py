@@ -431,6 +431,9 @@ if CAR.exists():
     check("sensors: overview has Vehicle Speed off", vs["off"], ["Vehicle Speed Sensor"])
     check("sensors: F4 still says the drive-train speed sensor is enabled (the conflict kept)",
           "Vehicle Speed Drive Train Sensor" in fx["enabled"], True)
+    vsn = fx["notes"]["Vehicle Speed Drive Train Sensor"]
+    check("sensors: Vehicle Speed explained - the page's own enable is off, the option inside it on",
+          all(s in vsn for s in ("own enable beside the title is OFF", "inner option", "never saved")), True)
     for w in sn["wiring"]:
         r = by_res.get(w["resource"])
         check(f'sensors: {w["input"]} wiring agrees with the IO Report',
