@@ -544,6 +544,12 @@ if CAR.exists():
     check("transmission: Flat Shift the only function on, as the F4 list has it",
           ([k for k, v in tr.items() if k.startswith("Function:") and v == "On"],
            "Flat Shift" in real["functions"]["enabled"]), (["Function: Flat Shift"], True))
+    # NSP's Vehicle Functions page, 5 Dec 2026: all twelve off, as the F4 list has them.
+    vf = real["vehicle_functions"]["pages"][0]["settings"]
+    check("vehicle functions: all twelve off", (len(vf), set(vf.values())), (12, {"Off"}))
+    check("vehicle functions: none enabled in the F4 list either",
+          [n for n in ("Air Conditioner Control", "Tachometer", "Launch Control", "Shift Lights")
+           if n in real["functions"]["enabled"]], [])
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",

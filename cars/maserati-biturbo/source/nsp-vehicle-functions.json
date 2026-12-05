@@ -1,0 +1,25 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Vehicle Functions overview page for this map: road, dash and motorsport functions. Every one is off and the tree lists no pages under them. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Vehicle Functions; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "pages": [
+  {
+   "nsp_path": "Vehicle Functions",
+   "settings": {
+    "Road: Air Con": "Off",
+    "Dash: Battery Light": "Off",
+    "Dash: Check Engine Light": "Off",
+    "Dash: Oil Pressure Light": "Off",
+    "Dash: Tacho": "Off",
+    "Dash: Shift Lights": "Off",
+    "Dash: Staging Indicator": "Off",
+    "Dash: Honda AP1 S2000 Coolant Gauge": "Off",
+    "Dash: Fuel Trip Meter": "Off",
+    "Motorsport: Pit Lane Speed Limiter": "Off",
+    "Motorsport: Launch Control": "Off",
+    "Motorsport: Auxiliary RPM Limiter": "Off"
+   },
+   "note": "All agree with the F4 list, where Air Con is 'Air Conditioner Control' and Tacho 'Tachometer'. Battery Light has no entry of that name in the F4 list (its nearest, Battery Voltage, is off there too)."
+  }
+ ]
+}
