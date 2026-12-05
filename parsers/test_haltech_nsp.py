@@ -555,6 +555,13 @@ if CAR.exists():
     check("generics: all nine off", (len(gn), set(gn.values())), (9, {"Off"}))
     check("generics: none enabled in the F4 list either",
           [n for n in real["functions"]["enabled"] if n.startswith("Generic")], [])
+    # Haltech CAN System, read again 5 Dec 2026: only WBC-1 on; greyed values of the rest.
+    cd = real["can_system"]["haltech_can"]["devices"]
+    check("CAN system: WBC-1 the only device on, at Level 1",
+          [(x["device"], x.get("dtc_severity")) for x in cd if x["enabled"]], [("WBC-1 (Box A)", "Level 1")])
+    check("CAN system: every device that is off has its greyed values (bar those with none)",
+          [x["device"] for x in cd if not x["enabled"] and "greyed" not in x],
+          ["Haltech CAN Supported Dash", "TMS-4", "Dyno"])
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",

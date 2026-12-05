@@ -243,7 +243,9 @@ def _can(can, path, device):
     out.append(table("CAN devices NSP offers",
                      ["Group", "Device", "On", "DTC severity", "Note"],
                      [[x["group"], x["device"], "on" if x["enabled"] else "off",
-                       x.get("dtc_severity", ""), x.get("flag", "")] for x in h["devices"]]))
+                       x.get("dtc_severity", ""),
+                       "; ".join(v for v in (x.get("flag", ""), x.get("greyed", "")) if v)]
+                      for x in h["devices"]]))
     name, car = device.get("broadcast"), _car_dir(path)
     if not name or car is None:
         return out
