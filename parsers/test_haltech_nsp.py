@@ -550,6 +550,11 @@ if CAR.exists():
     check("vehicle functions: none enabled in the F4 list either",
           [n for n in ("Air Conditioner Control", "Tachometer", "Launch Control", "Shift Lights")
            if n in real["functions"]["enabled"]], [])
+    # NSP's Generics page, 5 Dec 2026: all nine off; none enabled in the F4 list.
+    gn = real["generics"]["pages"][0]["settings"]
+    check("generics: all nine off", (len(gn), set(gn.values())), (9, {"Off"}))
+    check("generics: none enabled in the F4 list either",
+          [n for n in real["functions"]["enabled"] if n.startswith("Generic")], [])
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",

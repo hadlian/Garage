@@ -1,0 +1,22 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Generics overview page for this map: generic sensors, outputs, conditions, timers and switches. Every one is off and the tree lists no pages under them. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Generics; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "pages": [
+  {
+   "nsp_path": "Generics",
+   "settings": {
+    "Sensors: Generic Sensor 1": "Off",
+    "Sensors: Generic Sensor 2": "Off",
+    "Outputs: Generic Output 1": "Off",
+    "Outputs: Generic Output 2": "Off",
+    "Timers: Generic Timer 1": "Off",
+    "Conditions: Generic Condition 1": "Off",
+    "Conditions: Generic Condition 2": "Off",
+    "Conditions: Generic Condition 3": "Off",
+    "Other: Generic Switches": "Off"
+   },
+   "note": "All agree with the F4 list. Generic Switches has no entry of that name in the F4 list."
+  }
+ ]
+}
