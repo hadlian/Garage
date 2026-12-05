@@ -119,6 +119,15 @@ if (CAR / "source/dyno run.e750-3-07-1.map.xml").exists():
     few = [t["name"] for t in ids["tables"]
            if len({round(v, 6) for r in hm.table(m, t) for v in r}) < 8 and not (t.get("axis_check") or {}).get("cols")]
     check("real: no low-information table kept without its axis", few, [])
+    # Idle Control Long Term Trim: its coolant axis exists in exactly one entry (2377), far from the
+    # table (3102), so it stays a candidate. If that ever stops being true, this should fail.
+    import struct
+    ax = [(i, o) for (i, a), b in m["entries"].items() for o in range(0, max(0, len(b) // 4 - 7))
+          if [struct.unpack_from(">i", b, (o + k) * 4)[0] for k in range(8)]
+          == [2531, 2731, 2931, 3131, 3331, 3431, 3531, 3631]]
+    ltt = [t for t in ids["tables"] if t["name"] == "Idle Control Long Term Trim"][0]
+    check("real: LTT coolant axis in one entry only, kept as a candidate, not confirmed",
+          (ax, ltt["axis_candidate"]["cols"]["entry"], ltt["axis_check"]), ([(2377, 0)], 2377, None))
     ign = hm.table(m, [t for t in ids["tables"] if t["name"] == "Base Ignition Angle"][0])
     check("real: base ignition 10000 RPM / -14.5 psi from the map", ign[0][0], 34.0)
     # Haltech's map password is known here only by its sha256; any 32-hex token
