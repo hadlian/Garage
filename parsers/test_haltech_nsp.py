@@ -556,6 +556,18 @@ if CAR.exists():
     check("vehicle functions: none enabled in the F4 list either",
           [n for n in ("Air Conditioner Control", "Tachometer", "Launch Control", "Shift Lights")
            if n in real["functions"]["enabled"]], [])
+    # Launch Control's own pages, 5 Dec 2026 (found via the F4 search box): off, two tables copied.
+    lc = {pg["nsp_path"]: pg for pg in real["vehicle_functions"]["pages"]
+          if pg["nsp_path"].startswith("Vehicle Functions / Launch Control")}
+    check("launch control: five pages, the page itself off",
+          (len(lc), lc["Vehicle Functions / Launch Control"]["settings"]["Page enable (radio beside the title)"].startswith("off")), (5, True))
+    lt = {t["name"]: t for pg in lc.values() for t in pg.get("tables", [])}
+    check("launch control: both tables copied, 7 x 8, inside NSP's limits",
+          [(n, t["copied"], len(t["cells"]), len(t["cells"][0]),
+            all(t["limits"][0] <= v <= t["limits"][1] for r in t["cells"] for v in r)) for n, t in sorted(lt.items())],
+          [("Launch Control Fuel Correction", True, 7, 8, True), ("Launch Control Ignition", True, 7, 8, True)])
+    check("launch control: ignition 25 deg retard at 5000+ RPM and boost, 20 deg advance in vacuum",
+          (lt["Launch Control Ignition"]["cells"][0][-1], lt["Launch Control Ignition"]["cells"][0][0]), (-25.0, 20.0))
     # NSP's Generics page, 5 Dec 2026: all nine off; none enabled in the F4 list.
     gn = real["generics"]["pages"][0]["settings"]
     check("generics: all nine off", (len(gn), set(gn.values())), (9, {"Off"}))

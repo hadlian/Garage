@@ -1,6 +1,6 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "NSP's Vehicle Functions overview page for this map: road, dash and motorsport functions. Every one is off and the tree lists no pages under them. Nothing was changed.",
+ "about": "NSP's Vehicle Functions overview page for this map: road, dash and motorsport functions. Every one is off. The tree hides the pages of functions that are off; typing a name in the F4 search box shows them, greyed. Launch Control's pages were read that way on 5 Dec 2026. Nothing was changed.",
  "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Vehicle Functions; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
@@ -20,6 +20,262 @@
     "Motorsport: Auxiliary RPM Limiter": "Off"
    },
    "note": "All agree with the F4 list, where Air Con is 'Air Conditioner Control' and Tacho 'Tachometer'. Battery Light has no entry of that name in the F4 list (its nearest, Battery Voltage, is off there too)."
+  },
+  {
+   "nsp_path": "Vehicle Functions / Launch Control",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Cut Method": "Ignition",
+    "Cut Type": "Soft Cut",
+    "Cut Off RPM Range": "500 RPM",
+    "Cut Off Adder": "0",
+    "Enable Coolant Validation": "off (Min Coolant Temp 140 °F)",
+    "Enable Throttle Pedal Validation": "off (Min Throttle Pedal Position 50.0 %)",
+    "Enable Vehicle Speed Validation": "off (Max Vehicle Speed 9.3 mph)",
+    "Enable Timeout": "off (Timeout 30 s)"
+   },
+   "note": "Launch Control is off (F4 list, Vehicle Functions overview and this page agree), so none of this acts. Values read off the greyed page; the tables and End RPM below were copied out."
+  },
+  {
+   "nsp_path": "Vehicle Functions / Launch Control / Fuel Correction",
+   "tables": [
+    {
+     "name": "Launch Control Fuel Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       8000,
+       7000,
+       6000,
+       5000,
+       4000,
+       3000,
+       2000
+      ]
+     },
+     "cols": {
+      "name": "Load",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -7.3,
+       -3.6,
+       0.0,
+       7.3,
+       14.5,
+       21.8,
+       29.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       5.0,
+       5.0,
+       5.0,
+       5.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP's help: the fuel correction used while Launch Control is active, mapped over RPM and load; it should be 0 % away from the actual launch RPM and load."
+  },
+  {
+   "nsp_path": "Vehicle Functions / Launch Control / Ignition Advance",
+   "tables": [
+    {
+     "name": "Launch Control Ignition",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      -50,
+      50
+     ],
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       8000,
+       7000,
+       6000,
+       5000,
+       4000,
+       3000,
+       2000
+      ]
+     },
+     "cols": {
+      "name": "Load",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -7.3,
+       -3.6,
+       0.0,
+       7.3,
+       14.5,
+       21.8,
+       29.0
+      ]
+     },
+     "cells": [
+      [
+       20.0,
+       20.0,
+       20.0,
+       0.0,
+       -25.0,
+       -25.0,
+       -25.0,
+       -25.0
+      ],
+      [
+       20.0,
+       20.0,
+       20.0,
+       0.0,
+       -25.0,
+       -25.0,
+       -25.0,
+       -25.0
+      ],
+      [
+       20.0,
+       20.0,
+       20.0,
+       0.0,
+       -25.0,
+       -25.0,
+       -25.0,
+       -25.0
+      ],
+      [
+       20.0,
+       20.0,
+       20.0,
+       0.0,
+       -25.0,
+       -25.0,
+       -25.0,
+       -25.0
+      ],
+      [
+       20.0,
+       20.0,
+       20.0,
+       0.0,
+       -5.0,
+       -5.0,
+       -5.0,
+       -5.0
+      ],
+      [
+       20.0,
+       20.0,
+       20.0,
+       10.0,
+       5.0,
+       5.0,
+       1.0,
+       0.0
+      ],
+      [
+       20.0,
+       20.0,
+       20.0,
+       10.0,
+       5.0,
+       2.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP's help: the actual ignition advance while Launch Control is active (not a correction on the base table); normal-looking values away from the launch RPM and load, retarded at them."
+  },
+  {
+   "nsp_path": "Vehicle Functions / Launch Control / End RPM",
+   "settings": {
+    "Launch Control End RPM": "5000 RPM (copied; NSP limits 500 to 20000; help: 'The RPM when all cylinders are cut')"
+   }
+  },
+  {
+   "nsp_path": "Vehicle Functions / Launch Control / Wiring",
+   "settings": {
+    "Input Type": "Always On (greyed)",
+    "Connections": "none"
+   }
   }
  ]
 }
