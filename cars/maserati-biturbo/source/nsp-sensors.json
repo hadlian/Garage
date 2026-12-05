@@ -11,7 +11,7 @@
       {"group": "O2", "on": ["Wideband O2"], "off": ["Narrowband 1", "O2 Heater"]},
       {"group": "Transmission", "on": [],
        "off": ["Transmission Line Pressure Sensor", "Torque Converter Pressure", "Differential Oil Temperature", "Transmission Oil Temperature", "Clutch Pedal Switch", "Reverse Switch", "Neutral Switch"],
-       "flagged": {"Reverse Switch": "label in red with NSP's red error marker beside it"}},
+       "flagged": {"Reverse Switch": "label in red with NSP's red error marker beside it; clicked, it reads 'This function has errors' (its Input Mode value matches none of the valid options)"}},
       {"group": "Air Con", "on": [], "off": ["Air Conditioner Pressure", "Air Conditioner Temperature"]},
       {"group": "Chassis", "on": [], "off": ["Brake Pressure Front", "Brake Pressure Rear", "Brake Pedal Switch", "Power Steering Pressure", "Power Steering Switch", "Steering Angle", "Lateral G", "Longitudinal G", "Yaw Rate"]},
       {"group": "Boost/Turbo", "on": [], "off": ["Boost Pressure", "Wastegate Pressure", "Turbo Speed 1", "Wastegate 1 Temperature Sensor", "Wastegate 2 Temperature Sensor"]},

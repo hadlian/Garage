@@ -349,6 +349,9 @@ if CAR.exists():
           sorted(fx["enabled"]))
     check("real: Reverse Switch's page is noted", "Input Mode is blank"
           in fx["notes"]["Reverse Switch"], True)
+    check("real: Reverse Switch's red is NSP's own error, quoted",
+          all(s in fx["notes"]["Reverse Switch"] for s in
+              ("This function has errors", "The value doesn't match any of the valid options")), True)
     tabs = {t["name"]: t for pg in fx["page_data"].values() for t in pg.get("tables", [])}
     for name, t in tabs.items():
         n = len(t["cols"]["values"])

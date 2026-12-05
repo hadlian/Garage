@@ -77,7 +77,7 @@
       "flagged": {
         "status": "candidate",
         "drawn": "radio half-filled red, name in red",
-        "meaning": "not established - one function on the first car (Reverse Switch). Read NSP's own explanation before naming it."
+        "meaning": "NSP's own error, seen on one function (Reverse Switch): clicking the red marker reads 'This function has errors', and on that page a setting's marker reads 'The value doesn't match any of the valid options'. Click the marker on each new case rather than assume the same cause."
       }
     },
     "coverage_rule": "A list that has not been seen to the bottom is marked incomplete, and whatever it has not seen is UNKNOWN, not off. read_functions refuses a list marked complete that still names a part not seen.",
