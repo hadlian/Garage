@@ -536,6 +536,14 @@ if CAR.exists():
            el["Electrical / Battery Voltage / Diagnostics"]["Operating Min: Enable"],
            el["Electrical / Battery Voltage / Diagnostics"]["Operating Max: Enable"]),
           ("6.50 V", "15.00 V", "Off", "Off"))
+    # NSP's Transmission page, 5 Dec 2026: manual, RWD, six gears; only Flat Shift on.
+    tr = real["transmission"]["pages"][0]["settings"]
+    check("transmission: manual, rear drive, six gears, no gear detection",
+          [tr[k] for k in ("Transmission Type", "Drive Type", "Number of Forward Gears", "Gear Detection Type")],
+          ["Manual", "Rear Wheel Drive", "6", "Disabled"])
+    check("transmission: Flat Shift the only function on, as the F4 list has it",
+          ([k for k, v in tr.items() if k.startswith("Function:") and v == "On"],
+           "Flat Shift" in real["functions"]["enabled"]), (["Function: Flat Shift"], True))
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",

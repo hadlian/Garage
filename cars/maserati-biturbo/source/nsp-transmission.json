@@ -1,0 +1,27 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Transmission overview page for this map. Its only enabled function, Flat Shift, was read with the F4 list (nsp-functions.json) and is not repeated here. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Transmission; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "pages": [
+  {
+   "nsp_path": "Transmission",
+   "settings": {
+    "Transmission Type": "Manual",
+    "Drive Type": "Rear Wheel Drive",
+    "Number of Forward Gears": "6",
+    "Gear Detection Type": "Disabled",
+    "Selector Position Enable": "Off (greyed)",
+    "Function: Gear Ratio": "Off",
+    "Function: Transmission Control": "Off",
+    "Function: Line Pressure Control": "Off",
+    "Function: Accumulator Back-Pressure Control": "Off",
+    "Function: Torque Converter": "Off",
+    "Function: Paddle Shift Inputs": "Off",
+    "Function: Reverse Lockout": "Off",
+    "Function: Transfer Case Control": "Off",
+    "Function: Flat Shift": "On"
+   },
+   "note": "NSP's help on Flat Shift: in Closed Loop mode a shift ends when Gear Detection sees the new gear; in Timed mode the Torque Reduction Time table sets how long full torque reduction lasts. This map has Gear Detection Disabled and Flat Shift in Timed mode."
+  }
+ ]
+}

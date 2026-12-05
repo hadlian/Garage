@@ -210,7 +210,8 @@
             "Torque Reduction": "Fuel Cut & Ignition Retard; Recovery 'Ramp Out Cut and Retard Together'; Up Shifts; Min TPS 75.0 %; Min RPM 4000",
             "Cut Percentage": "100.0 %",
             "Ignition Retard": "0.0 ° (one cell, Manifold Pressure axis unset)",
-            "Recovery Time": "0 ms"
+            "Recovery Time": "0 ms",
+            "Single-value limits (NSP help)": "Cut Percentage 0.0-100.0 %; Ignition Retard 0.0-60.0 °; Recovery Time 0-1000 ms"
           },
           "tables": [
             {
@@ -259,10 +260,14 @@
                   500
                 ]
               ],
-              "copied": false
+              "copied": true,
+              "limits": [
+                0,
+                3000
+              ]
             }
           ],
-          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid. Read again 5 Dec 2026 with the map opened fresh: every setting as before; the torque-reduction table and the three single values copied with Ctrl+A / Ctrl+C and agree; limits from NSP's help panel"
         }
       },
       {
