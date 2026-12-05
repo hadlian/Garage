@@ -527,6 +527,15 @@ if CAR.exists():
           itab["Zero Demand Ignition Angle"]["cells"][0][-1], 35.0)
     check("ignition tuning: hot coolant pulls 5 deg at boost",
           itab["Coolant Temperature Ignition Correction"]["cells"][0][-1], -5.0)
+    # NSP's Electrical pages, 5 Dec 2026: every function off; battery warnings only.
+    el = {x["nsp_path"]: x["settings"] for x in real["electrical"]["pages"]}
+    check("electrical: all twelve functions off",
+          (len(el["Electrical"]), set(el["Electrical"].values())), (12, {"Off"}))
+    check("electrical: battery warning 6.50-15.00 V, both DTCs off",
+          (el["Electrical / Battery Voltage"]["Warning Minimum"], el["Electrical / Battery Voltage"]["Warning Maximum"],
+           el["Electrical / Battery Voltage / Diagnostics"]["Operating Min: Enable"],
+           el["Electrical / Battery Voltage / Diagnostics"]["Operating Max: Enable"]),
+          ("6.50 V", "15.00 V", "Off", "Off"))
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",

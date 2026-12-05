@@ -285,7 +285,7 @@ def _engine(eng, io, title="Engine Configuration"):
     for pg in eng["pages"]:
         path = pg["nsp_path"]
         if pg.get("settings"):
-            out.append(kv(path, list(pg["settings"].items())))
+            out.append(kv(path, list(pg["settings"].items()), note=pg.get("note", "")))
         cyl = pg.get("cylinders")
         if cyl:
             gaps = tdc_gaps(cyl)
@@ -427,6 +427,7 @@ def sections(path, d, device):
     out += _sensors(d.get("sensors"), d.get("io_report"))
     out += _engine(d.get("fuel_tuning"), d.get("io_report"), "Fuel Tuning")
     out += _engine(d.get("ignition_tuning"), d.get("io_report"), "Ignition Tuning")
+    out += _engine(d.get("electrical"), d.get("io_report"), "Electrical")
     out += _pages(d.get("functions"))
     out += _can(d.get("can_system"), path, device)
     out += _protocol(path, device)

@@ -1,0 +1,45 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Electrical pages for this map: the Electrical overview (power, lights and body-control functions), Battery Voltage and its Diagnostics. There are no tables in this part of the tree. Nothing was changed: no field typed into, no switch or Enable pressed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Electrical and its children; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "pages": [
+  {
+   "nsp_path": "Electrical",
+   "settings": {
+    "Power: Ignition Switch": "Off",
+    "Power: Engine Control Relay": "Off",
+    "Power: Engine Starter Control": "Off",
+    "Power: Kill Switch": "Off",
+    "Power: Alternator Control": "Off",
+    "Power: Turbo Timer": "Off",
+    "Lights: Headlights": "Off",
+    "Lights: Indicators": "Off",
+    "Lights: Brake Lights": "Off",
+    "Lights: Reverse Lights": "Off",
+    "Body Control: Windscreen Washer": "Off",
+    "Body Control: Windscreen Wipers": "Off"
+   }
+  },
+  {
+   "nsp_path": "Electrical / Battery Voltage",
+   "settings": {
+    "Warning Minimum": "6.50 V",
+    "Warning Maximum": "15.00 V"
+   },
+   "note": "NSP's help gives the warning fields a range of 6.50 to 18.00 V. The F4 list shows Battery Voltage off, yet the tree still offers this page and its values; transcribed as shown."
+  },
+  {
+   "nsp_path": "Electrical / Battery Voltage / Diagnostics",
+   "settings": {
+    "Operating Min: Enable": "Off",
+    "Operating Min: Minimum": "7.00 V (greyed, faint on screen)",
+    "Operating Min: Associated DTC": "P0562",
+    "Operating Min: DTC Severity": "None",
+    "Operating Max: Enable": "Off",
+    "Operating Max: Maximum": "16.00 V (greyed)",
+    "Operating Max: Associated DTC": "P0563",
+    "Operating Max: DTC Severity": "None"
+   }
+  }
+ ]
+}

@@ -506,6 +506,8 @@ def parse_tables(path):
             if m.get("fuel_tuning") else None)
     ign = (read_engine_config(path.parent / m["ignition_tuning"])
            if m.get("ignition_tuning") else None)
+    elec = (read_engine_config(path.parent / m["electrical"])
+            if m.get("electrical") else None)
     sensors = (read_sensors(path.parent / m["sensors"])
                if m.get("sensors") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
@@ -521,6 +523,7 @@ def parse_tables(path):
         "sensors": sensors,
         "fuel_tuning": fuel,
         "ignition_tuning": ign,
+        "electrical": elec,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,
