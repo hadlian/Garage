@@ -238,6 +238,8 @@ def _can(can, path, device):
         ("Port", h["port"]["value"]),
         ("What the port does", h["port"]["help"]),
         ("OBDII CAN System port", can["obdii_can"]["port"]),
+        ("What the OBDII port does", can["obdii_can"].get("help", "")),
+        ("OBDII CAN System read again", can["obdii_can"].get("read_again", "")),
         ("Single Wideband Box", can.get("single_wideband_box", "")),
     ], note=can["source"])]
     out.append(table("CAN devices NSP offers",

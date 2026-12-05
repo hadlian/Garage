@@ -16,6 +16,6 @@
       {"group": "Keypads", "device": "Keypad-2x4 A/B, Keypad-3x5 A/B", "enabled": false, "greyed": "greyed, each keypad: Backlight Brightness 50.0 %, LED Brightness 70.0 %"}
     ]
   },
-  "obdii_can": {"port": "None"},
+  "obdii_can": {"port": "None", "help": "NSP's help pane: this enables the vehicle OBDII bus through the ECU main connector; the OBDII CAN System and Haltech CAN System cannot both be enabled at the same time.", "read_again": "5 Dec 2026, with the map opened fresh: Port None, as before; no pages under it."},
   "single_wideband_box": "The tree lists 'Single Wideband Box' as its own device; its page is blank with no ECU connected."
 }

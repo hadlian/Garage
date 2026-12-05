@@ -562,6 +562,9 @@ if CAR.exists():
     check("CAN system: every device that is off has its greyed values (bar those with none)",
           [x["device"] for x in cd if not x["enabled"] and "greyed" not in x],
           ["Haltech CAN Supported Dash", "TMS-4", "Dyno"])
+    check("CAN system: OBDII port None, with Haltech CAN on Main Connectors (NSP allows one or the other)",
+          (real["can_system"]["obdii_can"]["port"], real["can_system"]["haltech_can"]["port"]["value"]),
+          ("None", "Main Connectors"))
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",
