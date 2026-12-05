@@ -568,6 +568,16 @@ if CAR.exists():
           [("Launch Control Fuel Correction", True, 7, 8, True), ("Launch Control Ignition", True, 7, 8, True)])
     check("launch control: ignition 25 deg retard at 5000+ RPM and boost, 20 deg advance in vacuum",
           (lt["Launch Control Ignition"]["cells"][0][-1], lt["Launch Control Ignition"]["cells"][0][0]), (-25.0, 20.0))
+    # Thermo fans 1-4, 5 Dec 2026 (found via the F4 search box): all off, staged 185/194/203/212 F.
+    ef = {pg["nsp_path"]: pg for pg in real["engine_functions"]["pages"]}
+    check("thermofans: four fans, three pages each, every page enable off",
+          (len(ef), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
+                     for n in range(1, 5)]), (12, ["off"] * 4))
+    check("thermofans: off in the F4 list too", [n for n in ("Thermofan 1", "Thermofan 2", "Thermofan 3", "Thermofan 4")
+                                                  if n in real["functions"]["enabled"]], [])
+    check("thermofans: the four duty tables copied and identical",
+          {json.dumps(ef[f"Engine Functions / Thermo fan {n} / Duty Cycle"]["tables"][0]["cells"]) for n in range(1, 5)},
+          {"[[0.0, 10.0, 25.0, 75.0, 90.0, 100.0]]"})
     # NSP's Generics page, 5 Dec 2026: all nine off; none enabled in the F4 list.
     gn = real["generics"]["pages"][0]["settings"]
     check("generics: all nine off", (len(gn), set(gn.values())), (9, {"Off"}))

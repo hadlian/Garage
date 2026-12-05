@@ -15,6 +15,7 @@
   "ignition_tuning": "nsp-ignition-tuning.json",
   "electrical": "nsp-electrical.json",
   "transmission": "nsp-transmission.json",
+  "engine_functions": "nsp-engine-functions.json",
   "vehicle_functions": "nsp-vehicle-functions.json",
   "generics": "nsp-generics.json",
   "datalog": "nsp-datalog.json",

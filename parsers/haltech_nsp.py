@@ -510,6 +510,8 @@ def parse_tables(path):
             if m.get("electrical") else None)
     trans = (read_engine_config(path.parent / m["transmission"])
              if m.get("transmission") else None)
+    engfn = (read_engine_config(path.parent / m["engine_functions"])
+             if m.get("engine_functions") else None)
     vehicle = (read_engine_config(path.parent / m["vehicle_functions"])
                if m.get("vehicle_functions") else None)
     generics = (read_engine_config(path.parent / m["generics"])
@@ -535,6 +537,7 @@ def parse_tables(path):
         "ignition_tuning": ign,
         "electrical": elec,
         "transmission": trans,
+        "engine_functions": engfn,
         "vehicle_functions": vehicle,
         "generics": generics,
         "datalog": datalog,

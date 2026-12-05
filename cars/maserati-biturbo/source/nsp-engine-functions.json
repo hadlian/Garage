@@ -1,0 +1,259 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. All four Thermofans are off in the F4 list, so none of this acts. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "pages": [
+  {
+   "nsp_path": "Engine Functions / Thermo fan 1",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "185 °F (faint)",
+    "Disable Below": "181 °F",
+    "Idle Up Delay": "0.500 s",
+    "Idle RPM Offset": "50 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "off",
+    "Override Switch Enable": "off (Override Duty Cycle 100.0 %)",
+    "Enable with A/C": "off (Minimum Duty 0.0 %)",
+    "Vehicle Speed Control": "off (Enable Below 55.9 mph, Disable Above 62.1 mph)",
+    "A/C Pressure Control": "off (Enable Above 304.5 psi, Disable Below 261.0 psi)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 1 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 1 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0,
+      100
+     ],
+     "cols": {
+      "name": "Thermofan 1 Source Temperature",
+      "unit": "F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP draws a yellow warning triangle beside the axis label; clicking or hovering shows no message, so what it flags is not established."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 1 / Wiring",
+   "settings": {
+    "Fan 1 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 2",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "194 °F",
+    "Disable Below": "185 °F",
+    "Idle Up Delay": "0.000 s",
+    "Idle RPM Offset": "10 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "off",
+    "Override Switch Enable": "off (Override Duty Cycle 100.0 %)",
+    "Enable with A/C": "off (Minimum Duty 0.0 %)",
+    "Vehicle Speed Control": "off (Enable Below 55.9 mph, Disable Above 62.1 mph)",
+    "A/C Pressure Control": "off (Enable Above 304.5 psi, Disable Below 261.0 psi)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 2 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 2 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0,
+      100
+     ],
+     "cols": {
+      "name": "Thermofan 2 Source Temperature",
+      "unit": "F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP draws a yellow warning triangle beside the axis label; clicking or hovering shows no message, so what it flags is not established."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 2 / Wiring",
+   "settings": {
+    "Fan 2 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 3",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "203 °F",
+    "Disable Below": "194 °F",
+    "Idle Up Delay": "0.000 s",
+    "Idle RPM Offset": "0 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "off",
+    "Override Switch Enable": "off (Override Duty Cycle 100.0 %)",
+    "Enable with A/C": "off (Minimum Duty 0.0 %)",
+    "Vehicle Speed Control": "off (Enable Below 55.9 mph, Disable Above 62.1 mph)",
+    "A/C Pressure Control": "off (Enable Above 304.5 psi, Disable Below 261.0 psi)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 3 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 3 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0,
+      100
+     ],
+     "cols": {
+      "name": "Thermofan 3 Source Temperature",
+      "unit": "F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP draws a yellow warning triangle beside the axis label; clicking or hovering shows no message, so what it flags is not established."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 3 / Wiring",
+   "settings": {
+    "Fan 3 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 4",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "212 °F",
+    "Disable Below": "203 °F",
+    "Idle Up Delay": "0.000 s",
+    "Idle RPM Offset": "0 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "off",
+    "Override Switch Enable": "off (Override Duty Cycle 100.0 %)",
+    "Enable with A/C": "off (Minimum Duty 0.0 %)",
+    "Vehicle Speed Control": "off (Enable Below 55.9 mph, Disable Above 62.1 mph)",
+    "A/C Pressure Control": "off (Enable Above 304.5 psi, Disable Below 261.0 psi)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 4 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 4 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0,
+      100
+     ],
+     "cols": {
+      "name": "Thermofan 4 Source Temperature",
+      "unit": "F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP draws a yellow warning triangle beside the axis label; clicking or hovering shows no message, so what it flags is not established."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 4 / Wiring",
+   "settings": {
+    "Fan 4 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
+  }
+ ]
+}

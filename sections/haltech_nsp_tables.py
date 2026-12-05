@@ -434,6 +434,7 @@ def sections(path, d, device):
     out += _engine(d.get("ignition_tuning"), d.get("io_report"), "Ignition Tuning")
     out += _engine(d.get("electrical"), d.get("io_report"), "Electrical")
     out += _engine(d.get("transmission"), d.get("io_report"), "Transmission")
+    out += _engine(d.get("engine_functions"), d.get("io_report"), "Engine Functions that are off")
     out += _engine(d.get("vehicle_functions"), d.get("io_report"), "Vehicle Functions")
     out += _engine(d.get("generics"), d.get("io_report"), "Generics")
     out += _engine(d.get("datalog"), d.get("io_report"), "Datalog")
