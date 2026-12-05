@@ -516,6 +516,8 @@ def parse_tables(path):
                 if m.get("generics") else None)
     datalog = (read_engine_config(path.parent / m["datalog"])
                if m.get("datalog") else None)
+    vinfo = (read_engine_config(path.parent / m["vehicle_information"])
+             if m.get("vehicle_information") else None)
     sensors = (read_sensors(path.parent / m["sensors"])
                if m.get("sensors") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
@@ -536,6 +538,7 @@ def parse_tables(path):
         "vehicle_functions": vehicle,
         "generics": generics,
         "datalog": datalog,
+        "vehicle_information": vinfo,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,

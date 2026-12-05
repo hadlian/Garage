@@ -574,6 +574,14 @@ if CAR.exists():
           (dl["Datalog Switch Input"], "Datalogging Switch" in real["functions"]["enabled"]), ("Off", False))
     check("CAN system: Single Wideband Box page holds only a Disable Device button",
           "one button, 'Disable Device', and no settings" in real["can_system"]["single_wideband_box"], True)
+    # NSP's Vehicle Information page, 5 Dec 2026, against the unlocked map's own metadata.
+    vi = real["vehicle_information"]["pages"][0]["settings"]
+    check("vehicle information: name and description are the map's profile and description",
+          (vi["Vehicle Name"], vi["Vehicle Description"]),
+          (real["map_xml"]["profile"], real["map_xml"]["description"]) if real.get("map_xml")
+          else ("Maserati Turbo", "Elite 750 Default Map"))
+    check("vehicle information: VIN blank, as on Engine Configuration",
+          (vi["VIN"], real["engine_config"]["pages"][0]["settings"]["VIN"]), ("(blank)", "(blank)"))
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",
