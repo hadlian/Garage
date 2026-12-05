@@ -378,7 +378,8 @@
             "Close Idle Valve On Boost": "off",
             "Throttle Follower (Dashpot)": "off",
             "Idle Up": "Air conditioning, power steering, electrical load, air pump and Generic Idle Up 1-4 all off/greyed",
-            "Long Term Trim": "ON"
+            "Long Term Trim": "ON",
+            "Wiring: Main Output Active State": "Low"
           },
           "tables": [
             {
@@ -428,7 +429,7 @@
                   850
                 ]
               ],
-              "copied": false
+              "copied": true
             },
             {
               "name": "Idle Control Base Output (Base - Closed Loop)",
@@ -476,7 +477,11 @@
                   0.0
                 ]
               ],
-              "copied": false
+              "copied": true,
+              "limits": [
+                0,
+                100
+              ]
             },
             {
               "name": "Idle Control Long Term Trim Gain",
@@ -496,7 +501,11 @@
                   30
                 ]
               ],
-              "copied": false
+              "copied": false,
+              "limits": [
+                0,
+                3000
+              ]
             },
             {
               "name": "Idle Control Long Term Trim",
@@ -528,7 +537,11 @@
                   -15.1
                 ]
               ],
-              "copied": true
+              "copied": true,
+              "limits": [
+                -100,
+                100
+              ]
             },
             {
               "name": "Idle Control Start Target Offset",
@@ -556,7 +569,11 @@
                   0
                 ]
               ],
-              "copied": false
+              "copied": true,
+              "limits": [
+                0,
+                3000
+              ]
             },
             {
               "name": "Idle Control Start Base Offset",
@@ -584,7 +601,11 @@
                   0.0
                 ]
               ],
-              "copied": false
+              "copied": true,
+              "limits": [
+                0,
+                100
+              ]
             },
             {
               "name": "Idle Control Min Output",
@@ -616,7 +637,11 @@
                   0.0
                 ]
               ],
-              "copied": false
+              "copied": true,
+              "limits": [
+                0,
+                100
+              ]
             },
             {
               "name": "Idle Control Proportional Gain",
@@ -644,7 +669,11 @@
                   0.0
                 ]
               ],
-              "copied": false
+              "copied": true,
+              "limits": [
+                0,
+                30
+              ]
             },
             {
               "name": "Idle Control Integral Gain",
@@ -672,7 +701,11 @@
                   0.5
                 ]
               ],
-              "copied": true
+              "copied": true,
+              "limits": [
+                0,
+                30
+              ]
             },
             {
               "name": "Idle Control Derivative Gain",
@@ -700,7 +733,11 @@
                   0.0
                 ]
               ],
-              "copied": false
+              "copied": true,
+              "limits": [
+                0,
+                30
+              ]
             },
             {
               "name": "Idle Control Ignition Correction",
@@ -771,10 +808,14 @@
                   0.0
                 ]
               ],
-              "copied": true
+              "copied": true,
+              "limits": [
+                -60,
+                60
+              ]
             }
           ],
-          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid"
+          "source": "NSP, original map open, read on screen 3 Dec 2026; tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid. Read again 5 Dec 2026 with the map opened fresh: every table but Long Term Trim Gain copied with Ctrl+A / Ctrl+C, all agreeing with the 3 Dec reading cell for cell; limits from NSP's help panel; the Wiring page shows Main Output on DPO 2 (V/BR, A1), Active State Low"
         }
       },
       {

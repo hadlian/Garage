@@ -527,5 +527,14 @@ if CAR.exists():
           itab["Zero Demand Ignition Angle"]["cells"][0][-1], 35.0)
     check("ignition tuning: hot coolant pulls 5 deg at boost",
           itab["Coolant Temperature Ignition Correction"]["cells"][0][-1], -5.0)
+    # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
+    idle = real["functions"]["page_data"]["Idle Control"]
+    check("idle control: ten of eleven tables copied, all with limits inside them",
+          (sum(t["copied"] for t in idle["tables"]),
+           [t["name"] for t in idle["tables"] if t.get("limits")
+            and not all(t["limits"][0] <= v <= t["limits"][1] for r in t["cells"] for v in r)]), (10, []))
+    check("idle control: BAC two-wire, closed loop, output active low",
+          [idle["settings"][k] for k in ("Control Method", "Mode", "Wiring: Main Output Active State")],
+          ["BAC Two Wire", "Closed Loop", "Low"])
 
 print(f"{ok} checks passed")

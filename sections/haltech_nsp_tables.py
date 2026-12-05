@@ -146,6 +146,8 @@ def _pages(fx):
             cols, rows = t["cols"], t.get("rows")
             unit = f' ({t["unit"]})' if t.get("unit") else ""
             how = "Copied out of NSP." if t.get("copied") else "Read off the screen."
+            if t.get("limits"):
+                how += f' NSP limits {_num(t["limits"][0])} to {_num(t["limits"][1])}.'
             if rows:
                 corner = f'{rows["name"]} ({rows["unit"]}) \\ {cols["name"]} ({cols["unit"]})'
                 body = [[_num(r)] + [_num(v) for v in t["cells"][i]]
