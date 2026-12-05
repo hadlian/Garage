@@ -1,7 +1,7 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "NSP's Vehicle Information page for this map: the name, description and VIN stored in it. Nothing was changed.",
- "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Vehicle Information; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "about": "NSP's Vehicle Information page for this map (the name, description and VIN stored in it), and the Favourites entry below it in the tree. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Vehicle Information, Favourites; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
    "nsp_path": "Vehicle Information",
@@ -11,6 +11,13 @@
     "VIN": "(blank)"
    },
    "note": "Name and description are the same text as the profile name and description in the unlocked map's metadata. The description is Haltech's default text; the VIN is blank, as the Engine Configuration page also shows."
+  },
+  {
+   "nsp_path": "Favourites",
+   "settings": {
+    "Entries": "None"
+   },
+   "note": "Nothing is listed under Favourites and it has no expand arrow; selecting or double-clicking it opens no page (the page shown stays as it was)."
   }
  ]
 }

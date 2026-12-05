@@ -580,6 +580,8 @@ if CAR.exists():
           (vi["Vehicle Name"], vi["Vehicle Description"]),
           (real["map_xml"]["profile"], real["map_xml"]["description"]) if real.get("map_xml")
           else ("Maserati Turbo", "Elite 750 Default Map"))
+    check("favourites: none saved",
+          real["vehicle_information"]["pages"][1]["settings"], {"Entries": "None"})
     check("vehicle information: VIN blank, as on Engine Configuration",
           (vi["VIN"], real["engine_config"]["pages"][0]["settings"]["VIN"]), ("(blank)", "(blank)"))
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
