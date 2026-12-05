@@ -2,7 +2,7 @@
  "about": "Where the tables read off NSP sit in an unlocked Haltech Elite 750 V3.07.1 map. Each entry was found by searching the unlocked map for the NSP copy's cells and kept only when exactly one entry matched every cell and, for a table with fewer than 8 distinct values, its axis was also found beside it (half-up rounding to NSP's decimals). The map itself carries no names, scales or shapes: those are in Haltech's definition file for this firmware, which is encrypted and was not opened. So this list names only tables that have been read in NSP, and its shapes come from those reads.",
  "firmware": "Elite 750 V3.07.1 (map Version 03.07.01)",
  "hdef_md5": "EFA1D7FDFE061942F496667254E56637",
- "found_on": "cars/maserati-biturbo, 5 Dec 2026, against the NSP copies in source/ (manifest tables, nsp-engine-config.json, nsp-fuel-tuning.json, nsp-functions.json pages)",
+ "found_on": "cars/maserati-biturbo, 5 Dec 2026, against the NSP copies in source/ (manifest tables, nsp-engine-config.json, nsp-fuel-tuning.json, nsp-ignition-tuning.json, nsp-functions.json pages)",
  "layout": "Cells are big-endian signed integers (int16 unless said). Row r of the table as stored starts at r * row_stride cells; 'reversed' means the lowest axis row is stored first, the opposite of NSP's display. Value = stored / divide_by, then the conversion if one is named. Axes are int32 arrays in nearby entries: pressures are kPa absolute x10, temperatures kelvin x10, voltages millivolts.",
  "tables": [
   {
@@ -115,6 +115,108 @@
     "cols": {
      "entry": 1703,
      "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Post Start Ignition Correction",
+   "id": 1854,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 7,
+   "cols": 8,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 1856,
+     "units": "stored x1000"
+    },
+    "rows": {
+     "entry": 1860,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Coolant Temperature Ignition Correction",
+   "id": 1863,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 1865,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 1869,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Air Temperature Ignition Correction",
+   "id": 1872,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 1865,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 1869,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "RPM Limiter Ignition Correction",
+   "id": 1891,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 1893,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Cranking Ignition Angle",
+   "id": 1900,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 1902,
+     "units": "kelvin x10, shown in F"
     }
    }
   },
@@ -372,6 +474,24 @@
     }
    },
    "note": "Column axis confirmed beside it; the row axis was not found."
+  },
+  {
+   "name": "Zero Demand Ignition Angle",
+   "id": 3466,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "as shown",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3468,
+     "units": "as stored"
+    }
+   }
   },
   {
    "name": "O2 Control Proportional Gain",

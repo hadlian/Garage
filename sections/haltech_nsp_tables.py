@@ -424,6 +424,7 @@ def sections(path, d, device):
     out += _engine(d.get("engine_config"), d.get("io_report"))
     out += _sensors(d.get("sensors"), d.get("io_report"))
     out += _engine(d.get("fuel_tuning"), d.get("io_report"), "Fuel Tuning")
+    out += _engine(d.get("ignition_tuning"), d.get("io_report"), "Ignition Tuning")
     out += _pages(d.get("functions"))
     out += _can(d.get("can_system"), path, device)
     out += _protocol(path, device)

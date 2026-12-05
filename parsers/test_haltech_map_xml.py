@@ -98,7 +98,14 @@ if (CAR / "source/dyno run.e750-3-07-1.map.xml").exists():
     check("real: 5232 entries", mx["entries"], 5232)
     check("real: the serial number never leaves the parser",
           "150600141112" in json.dumps({k: v for k, v in mx.items()}), False)
-    check("real: 31 tables located", len(mx["check"]), 31)
+    check("real: 37 tables located", len(mx["check"]), 37)
+    check("real: all six Ignition Tuning tables located, axis confirmed",
+          {"Air Temperature Ignition Correction", "Coolant Temperature Ignition Correction",
+           "Cranking Ignition Angle", "Post Start Ignition Correction",
+           "RPM Limiter Ignition Correction", "Zero Demand Ignition Angle"}
+          - {t["name"] for t in hm.read_ids(CAR / "data/haltech-elite750-3.07.1-map-ids.json")["tables"]
+             if (t.get("axis_check") or {}).get("cols")},
+          set())
     check("real: every located table agrees with NSP on every cell",
           [r["name"] for r in mx["check"] if r["agree"] != r["cells"]], [])
     by = {r["name"]: r for r in mx["check"]}

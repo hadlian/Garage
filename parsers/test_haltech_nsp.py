@@ -509,4 +509,23 @@ if CAR.exists():
     check("dash output: coolant sent in F (x1.8 + 32)",
           (by_slot[("0x602", "0")]["mult"], by_slot[("0x602", "0")]["offs"]), (1.8, 32.0))
 
+    # NSP's Ignition Tuning pages, copied off the original map 5 Dec 2026.
+    it = real["ignition_tuning"]
+    ip = {x["nsp_path"]: x for x in it["pages"]}
+    check("ignition tuning: lock mode off, MAP load",
+          [ip["Ignition Tuning"]["settings"][k] for k in ("Lock Mode", "Ignition Load Type")],
+          ["Disabled", "MAP Sensor"])
+    itab = {t["name"]: t for x in it["pages"] for t in x.get("tables", [])}
+    check("ignition tuning: six tables, named apart from Fuel Tuning's",
+          (len(itab), set(itab) & set(ftab)), (6, set()))
+    for name, t in itab.items():
+        check(f"ignition tuning: {name} inside -60..60",
+              all(-60 <= v <= 60 for row in t["cells"] for v in row), True)
+    check("ignition tuning: cranking 4 deg cold, 2 deg hot",
+          (itab["Cranking Ignition Angle"]["cells"][0][0], itab["Cranking Ignition Angle"]["cells"][0][-1]), (4.0, 2.0))
+    check("ignition tuning: zero demand 35 deg at 5000 RPM",
+          itab["Zero Demand Ignition Angle"]["cells"][0][-1], 35.0)
+    check("ignition tuning: hot coolant pulls 5 deg at boost",
+          itab["Coolant Temperature Ignition Correction"]["cells"][0][-1], -5.0)
+
 print(f"{ok} checks passed")

@@ -457,7 +457,7 @@ def nsp_copies(d):
     """Every table copied out of NSP that this manifest holds, by name:
     the manifest's own tables, and the tables on the pages read."""
     out = {t["name"]: t["cells"] for t in d["tables"]}
-    for key in ("engine_config", "fuel_tuning"):
+    for key in ("engine_config", "fuel_tuning", "ignition_tuning"):
         for pg in (d.get(key) or {}).get("pages", []):
             for t in pg.get("tables", []):
                 out[t["name"]] = t["cells"]
@@ -504,6 +504,8 @@ def parse_tables(path):
            if m.get("engine_config") else None)
     fuel = (read_engine_config(path.parent / m["fuel_tuning"])
             if m.get("fuel_tuning") else None)
+    ign = (read_engine_config(path.parent / m["ignition_tuning"])
+           if m.get("ignition_tuning") else None)
     sensors = (read_sensors(path.parent / m["sensors"])
                if m.get("sensors") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
@@ -518,6 +520,7 @@ def parse_tables(path):
         "engine_config": eng,
         "sensors": sensors,
         "fuel_tuning": fuel,
+        "ignition_tuning": ign,
         # what the F4 list says to read next, in order (reading_list)
         "to_read": reading_list(functions),
         "tables": tables,
