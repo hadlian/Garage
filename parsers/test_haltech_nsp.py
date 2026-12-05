@@ -565,6 +565,13 @@ if CAR.exists():
     check("CAN system: OBDII port None, with Haltech CAN on Main Connectors (NSP allows one or the other)",
           (real["can_system"]["obdii_can"]["port"], real["can_system"]["haltech_can"]["port"]["value"]),
           ("None", "Main Connectors"))
+    # NSP's Datalog page, 5 Dec 2026.
+    dl = real["datalog"]["pages"][0]["settings"]
+    check("datalog: 20 Hz, seven channels, 3 s off delay, TPS > 50 % row enabled",
+          (dl["Sample Rate"], dl["Channels"].split(" ")[0], dl["Logger Off Delay"], dl["Condition"]),
+          ("20Hz (50ms)", "7", "3.000 s", "Enabled: Throttle Position is Greater Than 50.0 %"))
+    check("datalog: switch input off, as the F4 list's Datalogging Switch",
+          (dl["Datalog Switch Input"], "Datalogging Switch" in real["functions"]["enabled"]), ("Off", False))
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",

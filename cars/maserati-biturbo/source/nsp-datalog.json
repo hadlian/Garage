@@ -1,0 +1,19 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Datalog page for this map: how the ECU's internal logger is started and what it records. The tree lists no pages under it. Nothing was changed; the Logger Off Delay field was read by copying its text, as its first digit is clipped on screen.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Datalog; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "pages": [
+  {
+   "nsp_path": "Datalog",
+   "settings": {
+    "Always On": "Off (greyed)",
+    "Datalog Switch Input": "Off",
+    "Logger Off Delay": "3.000 s",
+    "Condition": "Enabled: Throttle Position is Greater Than 50.0 %",
+    "Sample Rate": "20Hz (50ms)",
+    "Channels": "7 selected: RPM, Throttle Position, Manifold Pressure, Coolant Temperature, Intake Air Temperature, Battery Voltage, Ignition Angle"
+   },
+   "note": "Transcribed as NSP shows the row: 'Enabled', a channel, 'is', a comparison and a value. The F4 list has Datalogging Switch off, which agrees with Datalog Switch Input off. No wideband lambda channel is among the seven."
+  }
+ ]
+}

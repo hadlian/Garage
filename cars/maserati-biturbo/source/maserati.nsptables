@@ -17,6 +17,7 @@
   "transmission": "nsp-transmission.json",
   "vehicle_functions": "nsp-vehicle-functions.json",
   "generics": "nsp-generics.json",
+  "datalog": "nsp-datalog.json",
   "map_xml": "dyno run.e750-3-07-1.map.xml",
   "map_ids": "../data/haltech-elite750-3.07.1-map-ids.json",
   "tables": [
