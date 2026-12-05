@@ -572,6 +572,8 @@ if CAR.exists():
           ("20Hz (50ms)", "7", "3.000 s", "Enabled: Throttle Position is Greater Than 50.0 %"))
     check("datalog: switch input off, as the F4 list's Datalogging Switch",
           (dl["Datalog Switch Input"], "Datalogging Switch" in real["functions"]["enabled"]), ("Off", False))
+    check("CAN system: Single Wideband Box page holds only a Disable Device button",
+          "one button, 'Disable Device', and no settings" in real["can_system"]["single_wideband_box"], True)
     # Idle Control, read again 5 Dec 2026: every table bar one copied, with NSP's limits.
     idle = real["functions"]["page_data"]["Idle Control"]
     check("idle control: ten of eleven tables copied, all with limits inside them",

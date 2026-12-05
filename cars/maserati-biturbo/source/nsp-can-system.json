@@ -17,5 +17,5 @@
     ]
   },
   "obdii_can": {"port": "None", "help": "NSP's help pane: this enables the vehicle OBDII bus through the ECU main connector; the OBDII CAN System and Haltech CAN System cannot both be enabled at the same time.", "read_again": "5 Dec 2026, with the map opened fresh: Port None, as before; no pages under it."},
-  "single_wideband_box": "The tree lists 'Single Wideband Box' as its own device; its page is blank with no ECU connected."
+  "single_wideband_box": "The tree lists 'Single Wideband Box' as its own device, outside the ECU's tree. Its page holds one button, 'Disable Device', and no settings; NSP's help pane gives only the page title. (Recorded on 3 Dec as blank; read again 5 Dec 2026 with the map opened fresh and no ECU connected. The button was not pressed.)"
 }
