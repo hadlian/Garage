@@ -369,6 +369,40 @@ def _sensors(sn, io):
     return out
 
 
+def _map_xml(mx):
+    """The unlocked map checked against the NSP copies, table by table."""
+    if not mx:
+        return []
+    ok = sum(1 for r in mx["check"] if r["agree"] is not None and r["agree"] == r["cells"])
+    out = [kv("Map file, unlocked (read as data)", [
+        ("File", mx["file"]),
+        ("Firmware in the map", mx["version"]),
+        ("Profile name", mx["profile"]),
+        ("Profile description", mx["description"]),
+        ("Entries", mx["entries"]),
+        ("Tables located", f'{len(mx["check"])}, {ok} agreeing with NSP on every cell'),
+        ("ECU serial number", "in the file; withheld"),
+    ], note="The .nexmap was unlocked outside this repo; this is the XML inside it. "
+            "Its entries are bare numbers with hex values: no names, scales or shapes, which "
+            "Haltech keeps in an encrypted definition file that was not opened. "
+            + mx["ids_about"])]
+    out.append(table("Map file against the NSP copies",
+                     ["Table (as named in NSP)", "Entry", "Cells", "Verdict",
+                      "Largest gap, stored to shown"],
+                     [[r["name"], str(r["id"]), str(r["cells"]), r["verdict"],
+                       "" if r["max_stored_extra"] is None else f'{r["max_stored_extra"]:.4g}']
+                      for r in mx["check"]],
+                     note="A cell agrees when the stored value, rounded half-up to the "
+                          "decimals NSP shows, equals the copy. The gap column is how much "
+                          "finer the stored value is than the screen (0.005 is a value "
+                          "sitting exactly on a half, which NSP rounds up). Ids are in "
+                          + mx["ids_file"] + "."))
+    if mx["not_located"]:
+        out.append(table("NSP tables not located in the map", ["Table", "Why"],
+                         [[x["name"], x["why"]] for x in mx["not_located"]]))
+    return out
+
+
 def sections(path, d, device):
     ecu = d.get("ecu") or {}
     out = [kv("Table exports", [
@@ -393,6 +427,7 @@ def sections(path, d, device):
     out += _pages(d.get("functions"))
     out += _can(d.get("can_system"), path, device)
     out += _protocol(path, device)
+    out += _map_xml(d.get("map_xml"))
     for t in d["tables"]:
         rows, cols = t["rows"], t["cols"]
         corner = f'{rows["name"]} ({rows["unit"]}) \\ {cols["name"]} ({cols["unit"]})'

@@ -453,6 +453,38 @@ def _read_table(base, t):
     }
 
 
+def nsp_copies(d):
+    """Every table copied out of NSP that this manifest holds, by name:
+    the manifest's own tables, and the tables on the pages read."""
+    out = {t["name"]: t["cells"] for t in d["tables"]}
+    for key in ("engine_config", "fuel_tuning"):
+        for pg in (d.get(key) or {}).get("pages", []):
+            for t in pg.get("tables", []):
+                out[t["name"]] = t["cells"]
+    for pg in ((d.get("functions") or {}).get("page_data") or {}).values():
+        for t in pg.get("tables", []):
+            out[t["name"]] = t["cells"]
+    return out
+
+
+def read_map_xml(path, ids_path, d):
+    """The unlocked map (read outside this repo) checked table by table
+    against the NSP copies. Entries themselves are not returned."""
+    from . import haltech_map_xml as hm
+    m = hm.read(path)
+    ids = hm.read_ids(ids_path)
+    if ids["hdef_md5"].upper() != m["hdef_md5"].upper():
+        raise ValueError(f"{m['file']}: firmware definition {m['hdef_md5']} is not the one "
+                         f"the id list was built for ({ids['hdef_md5']})")
+    return {k: v for k, v in m.items() if k != "entries"} | {
+        "entries": len(m["entries"]),
+        "ids_file": pathlib.Path(ids_path).name,
+        "ids_about": ids["about"],
+        "check": hm.compare(m, ids, nsp_copies(d)),
+        "not_located": ids["not_located"],
+    }
+
+
 def parse_tables(path):
     """A `.nsptables` manifest and every file it names. The F4 function list
     is read FIRST: what the map has switched on frames everything after it.
@@ -475,7 +507,7 @@ def parse_tables(path):
     sensors = (read_sensors(path.parent / m["sensors"])
                if m.get("sensors") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
-    return {
+    out = {
         "format": "Haltech NSP table exports",
         "file": path.name,
         "ecu": m.get("ecu"),
@@ -490,6 +522,9 @@ def parse_tables(path):
         "to_read": reading_list(functions),
         "tables": tables,
     }
+    out["map_xml"] = (read_map_xml(path.parent / m["map_xml"], path.parent / m["map_ids"], out)
+                      if m.get("map_xml") else None)
+    return out
 
 
 def cell(table, row, col):

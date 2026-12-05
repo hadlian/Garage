@@ -1,0 +1,659 @@
+{
+ "about": "Where the tables read off NSP sit in an unlocked Haltech Elite 750 V3.07.1 map. Each entry was found by searching the unlocked map for the NSP copy's cells and kept only when exactly one entry matched every cell and, for a table with fewer than 8 distinct values, its axis was also found beside it (half-up rounding to NSP's decimals). The map itself carries no names, scales or shapes: those are in Haltech's definition file for this firmware, which is encrypted and was not opened. So this list names only tables that have been read in NSP, and its shapes come from those reads.",
+ "firmware": "Elite 750 V3.07.1 (map Version 03.07.01)",
+ "hdef_md5": "EFA1D7FDFE061942F496667254E56637",
+ "found_on": "cars/maserati-biturbo, 5 Dec 2026, against the NSP copies in source/ (manifest tables, nsp-engine-config.json, nsp-fuel-tuning.json, nsp-functions.json pages)",
+ "layout": "Cells are big-endian signed integers (int16 unless said). Row r of the table as stored starts at r * row_stride cells; 'reversed' means the lowest axis row is stored first, the opposite of NSP's display. Value = stored / divide_by, then the conversion if one is named. Axes are int32 arrays in nearby entries: pressures are kPa absolute x10, temperatures kelvin x10, voltages millivolts.",
+ "tables": [
+  {
+   "name": "Base Ignition Angle",
+   "id": 38,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 19,
+   "cols": 22,
+   "row_stride": 32,
+   "rows_stored": "reversed",
+   "entry_bytes": 16384,
+   "axis_check": {
+    "cols": {
+     "entry": 41,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 45,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Main RPM Limiter End RPM",
+   "id": 83,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 256,
+   "axis_check": {
+    "cols": {
+     "entry": 84,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Trigger Arming Voltage",
+   "id": 498,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 500,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Fuel Prime Pulse",
+   "id": 614,
+   "type": "int32",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 14,
+   "row_stride": 14,
+   "rows_stored": "as shown",
+   "entry_bytes": 1024,
+   "axis_check": {
+    "cols": {
+     "entry": 617,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Dwell Time",
+   "id": 1356,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 1358,
+     "units": "stored x1000"
+    }
+   }
+  },
+  {
+   "name": "Firing Angle BTDC",
+   "id": 1700,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 4,
+   "cols": 13,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 256,
+   "note": "Entry 1706 holds identical cells (likely a second injector stage); NSP's Stage 1 page is taken to be the first. Not proven which is which. Column axis confirmed beside it; the row axis was not found.",
+   "axis_check": {
+    "cols": {
+     "entry": 1703,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Base Fuel",
+   "id": 2677,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 19,
+   "cols": 16,
+   "row_stride": 32,
+   "rows_stored": "reversed",
+   "entry_bytes": 16384,
+   "axis_check": {
+    "cols": {
+     "entry": 2680,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 2684,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Target Lambda",
+   "id": 2697,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 15,
+   "cols": 16,
+   "row_stride": 32,
+   "rows_stored": "reversed",
+   "entry_bytes": 16384,
+   "axis_check": {
+    "cols": {
+     "entry": 2700,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 2704,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Calculated Air Temperature Coolant Temperature Bias",
+   "id": 2839,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 8,
+   "cols": 8,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 2842,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 2846,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Home Arming Voltage",
+   "id": 2964,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 1,
+   "cols": 5,
+   "row_stride": 5,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 2966,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Idle Control Integral Gain",
+   "id": 3031,
+   "type": "int16",
+   "divide_by": 100,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3025,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Coolant Temp Correction",
+   "id": 3062,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3064,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3068,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Air Temp Correction",
+   "id": 3072,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3064,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3068,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Post Start Correction",
+   "id": 3082,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 7,
+   "cols": 8,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3084,
+     "units": "stored x1000"
+    },
+    "rows": {
+     "entry": 3088,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Cranking",
+   "id": 3092,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 14,
+   "row_stride": 14,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3094,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Idle Control Long Term Trim",
+   "id": 3102,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": null,
+   "note": "Its axis was not found beside it; kept because its 8 distinct values matched one entry only."
+  },
+  {
+   "name": "Idle Control Start Target Offset",
+   "id": 3105,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3107,
+     "units": "stored x1000"
+    }
+   }
+  },
+  {
+   "name": "Idle Control Start Base Offset",
+   "id": 3286,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3288,
+     "units": "stored x1000"
+    }
+   }
+  },
+  {
+   "name": "Idle Control target RPM",
+   "id": 3451,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 2,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3454,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "note": "Column axis confirmed beside it; the row axis was not found."
+  },
+  {
+   "name": "O2 Control Proportional Gain",
+   "id": 3775,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 6,
+   "cols": 5,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3778,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3782,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "O2 Control Integral Gain",
+   "id": 3784,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 6,
+   "cols": 5,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3778,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3782,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "O2 Control Bank 1 Long Term Fuel Trim (learned)",
+   "id": 3815,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 12,
+   "cols": 13,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 4096,
+   "axis_check": {
+    "cols": {
+     "entry": 3817,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3820,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Idle Control Base Output (Base - Closed Loop)",
+   "id": 3906,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "as shown",
+   "entry_bytes": 256,
+   "axis_check": {
+    "cols": {
+     "entry": 3909,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Idle Control Ignition Correction",
+   "id": 3953,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 4,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3956,
+     "units": "as stored"
+    },
+    "rows": {
+     "entry": 3960,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Fuel Enrichment Async Amount",
+   "id": 3963,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3966,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Fuel Enrichment Rate",
+   "id": 3981,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 6,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3984,
+     "units": "stored x10"
+    },
+    "rows": {
+     "entry": 3988,
+     "units": "stored x10"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Fuel Enrichment Sync Amount",
+   "id": 3990,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3993,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Coolant Temperature Fuel Correction",
+   "id": 3995,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 7,
+   "row_stride": 7,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 3998,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "O2 Control Long Term Fuel Trim Gain",
+   "id": 4029,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 4032,
+     "units": "kPa absolute x10, shown in psi gauge"
+    }
+   }
+  },
+  {
+   "name": "O2 Control Delay",
+   "id": 4095,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 1,
+   "cols": 7,
+   "row_stride": 7,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 4098,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Idle Control Min Output",
+   "id": 5887,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 5890,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  }
+ ],
+ "not_located": [
+  {
+   "name": "MAP Correction",
+   "why": "its values match 71 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Dead Time",
+   "why": "its values match 8 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Flat Shift Torque Reduction Time",
+   "why": "its values match 3 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Idle Control Long Term Trim Gain",
+   "why": "its values match 12 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Idle Control Proportional Gain",
+   "why": "its values match 829 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Idle Control Derivative Gain",
+   "why": "its values match 829 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "O2 Control Derivative Gain",
+   "why": "its values match 393 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Oil Pressure Minimum",
+   "why": "no entry matches its values in the units tried (raw, kPa gauge to psi); probably stored in another unit"
+  },
+  {
+   "name": "Transient Throttle Ignition Correction",
+   "why": "its values match 400 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "RPM Limiter Correction",
+   "why": "one entry (438) matched, but the cells hold only 4 distinct values and no matching axis sits beside it, so the match may be coincidence"
+  },
+  {
+   "name": "MAP Filter Scale",
+   "why": "one entry (5924) matched, but the cells hold only 4 distinct values and no matching axis sits beside it, so the match may be coincidence"
+  }
+ ]
+}

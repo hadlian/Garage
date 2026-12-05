@@ -12,6 +12,8 @@
   "engine_config": "nsp-engine-config.json",
   "sensors": "nsp-sensors.json",
   "fuel_tuning": "nsp-fuel-tuning.json",
+  "map_xml": "dyno run.e750-3-07-1.map.xml",
+  "map_ids": "../data/haltech-elite750-3.07.1-map-ids.json",
   "tables": [
     {
       "name": "Target Lambda",
