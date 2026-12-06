@@ -346,6 +346,20 @@ with tempfile.TemporaryDirectory() as td:
     page.write_text("<p>a</p>", encoding="utf-8")
     check("very short tokens are not enforced", leaks(), [])
 
+    # A name INSIDE a file (display_names) is held to the same rule: relabel
+    # swaps it on the page, and the scan catches any page where that slipped.
+    (car / "car.json").write_text(json.dumps({"car": "E90", "devices": {"dash": {
+        "file": "e90.zconfig",
+        "display_names": {"Jo Bloggs - E90 Stream": "E90 Stream", "Jo Bloggs": "(name withheld)"}}}},
+        indent=2), encoding="utf-8")
+    page.write_text("<p>CAN stream: E90 Stream, by (name withheld)</p>", encoding="utf-8")
+    check("a display_names label on the page is not a leak", leaks(), [])
+    page.write_text("<p>CAN stream: Jo Bloggs - E90 Stream</p>", encoding="utf-8")
+    check("a name inside a file reaching a page is caught (display_names)",
+          sorted(n for _, n, _, _ in leaks()), ["bloggs"])
+    (car / "car.json").write_text(json.dumps({"car": "E90", "devices": dev}, indent=2),
+                                  encoding="utf-8")
+
     # Both kinds at once, from one scan, each with its own remedy to print.
     cat["logs"][0]["file"] = "Someone Else_track.ld"
     (car / "logs" / "index.json").write_text(json.dumps(cat, indent=2) + chr(10),

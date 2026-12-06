@@ -779,8 +779,10 @@ def site_leaks(root=None, cars=None):
     - a cataloged log whose filename does not name the car (log_name_warning's
       rule, applied at the boundary rather than at the door, because a log
       cataloged before that check existed walks straight past it), and
-    - a word a `display` override removes, which is the override's whole reason
-      for existing and holds only while every renderer asks model.display_name.
+    - a word a `display` override removes (display, display_files, or a
+      display_names label for a name inside a file), which is the override's
+      whole reason for existing and holds only while every renderer asks
+      model.display_name / model.relabel.
 
     Both needles are DERIVED, from the catalogs and the manifests. No list of
     anyone's name is stored anywhere to protect them, which is the point: a
@@ -815,6 +817,11 @@ def site_leaks(root=None, cars=None):
             if dev.get("file") and dev.get("display"):
                 pairs.append((dev["file"], dev["display"]))
             pairs += list((dev.get("display_files") or {}).items())
+            # Names that live INSIDE a file (a dash stream credited to a
+            # person, a configuration titled after its owner): model.relabel
+            # replaces them on the page, so the same rule must hold here, or
+            # a renderer that skips relabel publishes the name unnoticed.
+            pairs += list((dev.get("display_names") or {}).items())
             for raw, shown in pairs:
                 for w in words(raw) - words(shown):
                     if len(w) >= 3:
