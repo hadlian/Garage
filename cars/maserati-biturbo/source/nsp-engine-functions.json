@@ -1,7 +1,7 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer, Dual Intake Runner, Cam Control Switched, Boost Control) is off in the F4 list, so none of this acts. Nothing was changed.",
- "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel', then 'Dual Intake', then 'Cam Control Switched', then 'Boost'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer, Dual Intake Runner, Cam Control Switched, Boost Control, Overboost Cut) is off in the F4 list, so none of this acts. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel', then 'Dual Intake', then 'Cam Control Switched', then 'Boost', then 'Overboost'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
    "nsp_path": "Engine Functions / Thermo fan 1",
@@ -1755,6 +1755,23 @@
     }
    ],
    "note": "The off function still names a pin: Boost Control Solenoid on DPO 1 (V/B, A18). NSP's IO Report lists DPO 1 under available, not assigned, because it counts only functions that are on, so this is a leftover setting, not a pin in use. Nothing was clicked here (Assign/Clear change the map)."
+  },
+  {
+   "nsp_path": "Engine Functions / Overboost Cut",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Cut Method": "Fuel",
+    "Delay": "0.500 s",
+    "Hysteresis": "1.5 psi (Abs.)"
+   },
+   "note": "No Wiring page. Off in the F4 list too, so the engine has no overboost fuel cut from this function."
+  },
+  {
+   "nsp_path": "Engine Functions / Overboost Cut / Cut Pressure",
+   "settings": {
+    "Overboost Cut Max Pressure": "21.8 psi (one cell; copied; limits 0.0 to 145.0)"
+   },
+   "note": "NSP's help: 'Fuel is cut when boost exceeds this pressure.'"
   }
  ]
 }

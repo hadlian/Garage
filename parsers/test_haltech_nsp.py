@@ -604,6 +604,12 @@ if CAR.exists():
     check("boost control: the off function still names DPO 1 (A18), which the IO Report lists as available",
           (bc["Engine Functions / Boost Control / Wiring"]["wiring"][0]["resource"],
            [a["pin"] for a in real["io_report"]["available"] if a["resource"] == "DPO 1"]), ("DPO 1", ["A18"]))
+    check("overboost cut: off in F4 and on its page, fuel cut at 21.8 psi",
+          ("Overboost Cut" in real["functions"]["enabled"],
+           ef["Engine Functions / Overboost Cut"]["settings"]["Page enable (radio beside the title)"][:3],
+           ef["Engine Functions / Overboost Cut"]["settings"]["Cut Method"],
+           ef["Engine Functions / Overboost Cut / Cut Pressure"]["settings"]["Overboost Cut Max Pressure"][:8]),
+          (False, "off", "Fuel", "21.8 psi"))
     check("thermofans: four fans, three pages each, every page enable off",
           (len([k for k in ef if "Thermo fan" in k]), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
                      for n in range(1, 5)]), (12, ["off"] * 4))
