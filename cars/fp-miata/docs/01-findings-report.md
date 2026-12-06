@@ -6,10 +6,12 @@ the NSP and AiM reads recorded in `cars/fp-miata/source/` and checked by
 
 ## Summary
 
-This map reads as a base map that has barely run, if at all, with almost every control and safety function switched off. Its description is still Haltech's "Elite 1000 Default Map", the vehicle name and VIN are blank, and every learned trim (O2, idle, knock) is zero.
+The FP Miata races in SCCA F Production on a Haltech Elite 1000 ECU, with an AiM Solo 2 DL logger and a SmartyCam camera.
+
+This map reads as close to Haltech's base map, with almost every control and safety function switched off. Its description is still Haltech's "Elite 1000 Default Map", the vehicle name and VIN are blank, and every learned trim (O2, idle, knock) is zero.
 
 - **Off:** rev limiter, engine protection, idle control, fuel pump control, knock control, closed-loop O2 control and all four thermo fans.
-- **Defaults:** many tables are cell-for-cell identical to the Maserati's Elite 750 map, most likely Haltech defaults in both.
+- **Defaults:** 27 of the 33 tables that also exist on the Maserati's Elite 750 map (another car on this site) are cell-for-cell identical to it, most likely Haltech defaults in both.
 - **Not established:** whether this is the map the car runs now, or when it was flashed.
 
 ## Sources
@@ -24,7 +26,7 @@ The car runs in SCCA's F Production class (FP), which is what "F Prod" in the fi
 | F Prod Car 01 01.zconfig | AiM Solo 2 DL logger config (modified 5 Aug 2024) | Parsed directly |
 | F Prod Car.zconfig | AiM SmartyCam GP HD 2.2 camera config (modified 27 Jul 2023) | Parsed directly |
 
-37 of the NSP tables were also matched cell for cell against the map file itself, using a temporary decrypted copy that was deleted afterwards.
+37 of the 50 tables copied out of NSP were also matched cell for cell against the map file itself, using a temporary decrypted copy that was deleted afterwards.
 
 ## How the engine is set up
 
@@ -61,6 +63,19 @@ The first two items leave the engine with no rev limit and no protection on this
 | 7 | CAN port setting | Haltech CAN port None, OBDII on the main connectors (the Maserati is the reverse), yet the wideband box, I/O expander and tyre sensors are CAN devices | Unexplained; WBC-1 and the I/O expander are off but alert at Level 1 (NSP's U1828 and P1165 warnings) |
 | 8 | No lambda in the ECU log | Internal datalog: starts at throttle above 50 %, 8 channels at 20 Hz | Lambda is only on the AiM logger |
 
+## What to check at the car
+
+One check per finding above, in the same order; tick each off as it is settled.
+
+- [ ] Decide on a rev limit: enable the Main RPM Limiter, or confirm another limit is in place.
+- [ ] Decide on engine protection for low oil pressure and lean running, with fault severities above None.
+- [ ] Confirm how the fuel pump is powered, then use or clear the DPO 5 assignment.
+- [ ] Decide whether to run knock control on the wired KNOCK 1 sensor.
+- [ ] Confirm how the radiator fans are switched.
+- [ ] Find which port the CAN devices sit on, and match the Haltech CAN port setting to it.
+- [ ] Add lambda to the ECU's internal log, or rely on the AiM log.
+- [ ] Set AiM alarms for oil pressure, coolant temperature, lambda and battery.
+
 ## Dash (AiM)
 
 Neither AiM config sets any alarm: not oil pressure, coolant, lambda or battery.
@@ -68,7 +83,7 @@ Neither AiM config sets any alarm: not oil pressure, coolant, lambda or battery.
 - The two configs belong to two devices, a Solo 2 DL logger and a SmartyCam camera, both reading the same custom Haltech CAN stream (1 Mbit/s).
 - The wideband channel is labelled A/F but scaled as lambda.
 - The camera overlay takes several readings from unlikely channels: water and oil temperature from EGT, brake and throttle from manifold pressure, steering from ignition angle.
-- Logging starts at RPM above 3000 and GPS speed above 50.
+- Logging starts at RPM above 3000 and GPS speed above 50 mph.
 - All 11 ECU signals that could be checked against Haltech's broadcast spec match. EGT, oil temperature, gear oil, steering, tyres and the brake/analog frames could not be checked.
 
 ## Smaller points
