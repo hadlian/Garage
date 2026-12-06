@@ -617,6 +617,14 @@ if CAR.exists():
            [so["Sensors / Boost Pressure / Diagnostics"][k][:3] for k in ("Raw Min: Enable", "Raw Max: Enable")],
            so["Sensors / Boost Pressure / Wiring"]["Connections"]),
           (False, "off", ["off", "off"], "none"))
+    ev = {k: v for k, v in ef.items() if k.startswith("Engine Functions / EVAP")}
+    check("evap: off in F4 and on its page, 7 pages, O2-active duty peaks 20 % at 3500 RPM / -1.5 psi, nothing wired",
+          ("Evaporative Emissions Control" not in real["functions"]["off"],
+           ev["Engine Functions / EVAP"]["settings"]["Page enable (radio beside the title)"][:3], len(ev),
+           max(v for r in ev["Engine Functions / EVAP / Duty Cycle (O2 Active)"]["tables"][0]["cells"] for v in r),
+           ev["Engine Functions / EVAP / Duty Cycle (O2 Active)"]["tables"][0]["cells"][1][5],
+           ev["Engine Functions / EVAP / Wiring"]["settings"]["Connections"]),
+          (False, "off", 7, 20.0, 20.0, "none"))
     check("thermofans: four fans, three pages each, every page enable off",
           (len([k for k in ef if "Thermo fan" in k]), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
                      for n in range(1, 5)]), (12, ["off"] * 4))

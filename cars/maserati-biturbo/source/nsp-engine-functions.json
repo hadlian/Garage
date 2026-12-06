@@ -1,7 +1,7 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer, Dual Intake Runner, Cam Control Switched, Boost Control, Overboost Cut) is off in the F4 list, so none of this acts. Nothing was changed.",
- "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel', then 'Dual Intake', then 'Cam Control Switched', then 'Boost', then 'Overboost'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer, Dual Intake Runner, Cam Control Switched, Boost Control, Overboost Cut, EVAP) is off in the F4 list, so none of this acts. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel', then 'Dual Intake', then 'Cam Control Switched', then 'Boost', then 'Overboost', then 'EVAP'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
    "nsp_path": "Engine Functions / Thermo fan 1",
@@ -1772,6 +1772,352 @@
     "Overboost Cut Max Pressure": "21.8 psi (one cell; copied; limits 0.0 to 145.0)"
    },
    "note": "NSP's help: 'Fuel is cut when boost exceeds this pressure.'"
+  },
+  {
+   "nsp_path": "Engine Functions / EVAP",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "5 Hz (faint)"
+   },
+   "note": "Off in the F4 list too, where it is named Evaporative Emissions Control. NSP's help (Wiring page): controls a purge solenoid so fuel-tank vapour is fed to the intake instead of vented."
+  },
+  {
+   "nsp_path": "Engine Functions / EVAP / Duty Cycle (O2 Active)",
+   "tables": [
+    {
+     "name": "Evap O2 Active Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0,
+      100
+     ],
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       4000,
+       3500,
+       3000,
+       2500,
+       2000,
+       1500,
+       750,
+       500
+      ]
+     },
+     "cols": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -11.6,
+       -8.7,
+       -5.8,
+       -2.9,
+       -1.5,
+       0.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       3.0,
+       5.0,
+       8.0,
+       15.0,
+       20.0,
+       0.0
+      ],
+      [
+       0.0,
+       2.8,
+       4.5,
+       6.5,
+       10.0,
+       15.0,
+       0.0
+      ],
+      [
+       0.0,
+       2.5,
+       4.0,
+       5.0,
+       7.0,
+       10.0,
+       0.0
+      ],
+      [
+       0.0,
+       2.2,
+       3.0,
+       4.0,
+       5.5,
+       7.5,
+       0.0
+      ],
+      [
+       0.0,
+       2.0,
+       2.0,
+       3.0,
+       4.0,
+       5.0,
+       0.0
+      ],
+      [
+       0.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       3.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / EVAP / Duty Cycle (O2 Inactive)",
+   "tables": [
+    {
+     "name": "Evap O2 Inactive Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0,
+      100
+     ],
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       4000,
+       3500,
+       3000,
+       2500,
+       2000,
+       1500,
+       750,
+       500
+      ]
+     },
+     "cols": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -11.6,
+       -8.7,
+       -5.8,
+       -2.9,
+       -1.5,
+       0.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.5,
+       2.5,
+       4.0,
+       7.5,
+       10.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.4,
+       2.2,
+       3.2,
+       5.0,
+       7.5,
+       0.0
+      ],
+      [
+       0.0,
+       1.2,
+       2.0,
+       2.5,
+       3.5,
+       5.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.1,
+       1.5,
+       2.0,
+       2.7,
+       3.7,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       1.0,
+       1.5,
+       2.0,
+       2.5,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.5,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "About half the O2 Active table, on the same axes; 0 at -14.5 and 0.0 psi and at 4000 and 500 RPM in both."
+  },
+  {
+   "nsp_path": "Engine Functions / EVAP / Generic Correction",
+   "tables": [
+    {
+     "name": "Evap Generic Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Throttle Position",
+      "unit": "%",
+      "values": [
+       0.0,
+       2.0
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / EVAP / Coolant Temp Correction",
+   "tables": [
+    {
+     "name": "Evap Coolant Temp Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       68,
+       104,
+       140,
+       158,
+       176
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / EVAP / Fuel Tank Pressure Correction",
+   "tables": [
+    {
+     "name": "Evap Fuel Tank Pressure Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Fuel Tank Pressure",
+      "unit": "psi",
+      "values": [
+       0.0,
+       2.9,
+       5.8,
+       8.7,
+       11.6
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Yellow warning triangle beside the axis name, no message."
+  },
+  {
+   "nsp_path": "Engine Functions / EVAP / Wiring",
+   "settings": {
+    "Connections": "none"
+   },
+   "note": "The page has no options, only Connections, and it is empty."
   }
  ]
 }
