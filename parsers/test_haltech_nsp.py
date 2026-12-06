@@ -589,6 +589,21 @@ if CAR.exists():
            all(ccs[k].split(" (")[0] == ccs["Exhaust" + k[6:]].split(" (")[0] for k in ccs if k.startswith("Intake ")),
            ef["Engine Functions / Cam Control Switched / Wiring"]["settings"]["Connections"]),
           (False, "off", ["-5.1 psi", "6000 RPM", "-1.5 psi", "5000 RPM"], True, "none"))
+    bc = {k: v for k, v in ef.items() if k.startswith("Engine Functions / Boost Control")}
+    bct = {t["name"]: t for pg in bc.values() for t in pg.get("tables", [])}
+    check("boost control: off in F4 and on its page, open loop, 29 pages, 18 tables copied",
+          ("Boost Control" in real["functions"]["enabled"],
+           bc["Engine Functions / Boost Control"]["settings"]["Page enable (radio beside the title)"][:3],
+           bc["Engine Functions / Boost Control"]["settings"]["Mode"], len(bc), len(bct),
+           all(t["copied"] and len(t["cells"]) == (len(t["rows"]["values"]) if t["rows"] else 1)
+               and all(len(r) == len(t["cols"]["values"]) for r in t["cells"]) for t in bct.values())),
+          (False, "off", "Open Loop", 29, 18, True))
+    check("boost control: open-loop base all 0.0 (the mode in use), closed-loop target 10.2 psi everywhere",
+          ({v for r in bct["Boost Control Open Loop Base Output"]["cells"] for v in r},
+           bct["Boost Control Target Pressure"]["cells"]), ({0.0}, [[10.2] * 7]))
+    check("boost control: the off function still names DPO 1 (A18), which the IO Report lists as available",
+          (bc["Engine Functions / Boost Control / Wiring"]["wiring"][0]["resource"],
+           [a["pin"] for a in real["io_report"]["available"] if a["resource"] == "DPO 1"]), ("DPO 1", ["A18"]))
     check("thermofans: four fans, three pages each, every page enable off",
           (len([k for k in ef if "Thermo fan" in k]), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
                      for n in range(1, 5)]), (12, ["off"] * 4))

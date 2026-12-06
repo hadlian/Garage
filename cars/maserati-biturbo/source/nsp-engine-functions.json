@@ -1,7 +1,7 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer, Dual Intake Runner, Cam Control Switched) is off in the F4 list, so none of this acts. Nothing was changed.",
- "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel', then 'Dual Intake', then 'Cam Control Switched'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer, Dual Intake Runner, Cam Control Switched, Boost Control) is off in the F4 list, so none of this acts. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel', then 'Dual Intake', then 'Cam Control Switched', then 'Boost'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
    "nsp_path": "Engine Functions / Thermo fan 1",
@@ -332,6 +332,1429 @@
     "Connections": "none"
    },
    "note": "NSP's help for the function: 'Used to control a variable cam control system that only relies on being switched on or off (e.g. Honda VTEC, Nissan N-VCT, Toyota VVT).'"
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Mode": "Open Loop",
+    "Output Frequency": "33 Hz (faint)",
+    "Minimum Duty Cycle": "0.0 %",
+    "Maximum Duty Cycle": "100.0 %",
+    "PID Integrator Max": "100.0 %",
+    "Max Derivative": "14.5 psi (Abs.)/sec",
+    "Overboost Offset": "7.3 psi (Abs.)",
+    "Enable Spool Assist": "off",
+    "Closed Loop Min TPS": "75.0 %",
+    "Arm Switch Enable": "off",
+    "Boost Trim Enable": "off (Trim Max -100.0 %)",
+    "Scramble Boost Enable": "off (Target Offset 1.5 psi (Abs.), Base Offset 0.0 %, Hold Time 5 s, Max Time 10 s, Rest Time 0 s)"
+   },
+   "note": "Boost Control is off in the F4 list and on this page, so none of its pages acts. Mode is Open Loop, so of the base tables only Open Loop Base Duty Cycle would be used, and it is all 0.0. The closed-loop tables hold values all the same (a 10.2 psi target, gains, a base duty map)."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Open Loop Base Duty Cycle",
+   "tables": [
+    {
+     "name": "Boost Control Open Loop Base Output",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       7.3,
+       8.7,
+       10.2,
+       11.6,
+       13.1,
+       14.5,
+       16.0,
+       17.4,
+       18.9,
+       20.3,
+       21.8,
+       23.2,
+       24.7,
+       26.1,
+       27.6,
+       29.0
+      ]
+     },
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       10000,
+       9500,
+       8500,
+       8000,
+       7500,
+       7000,
+       6500,
+       6000,
+       5500,
+       5000,
+       4500,
+       4000,
+       3500,
+       3000,
+       2500,
+       2000
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Every cell 0.0. The RPM axis has no 9000 row: 10000, 9500, then 8500."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Closed Loop Base Duty Cycle",
+   "tables": [
+    {
+     "name": "Boost Control Closed Loop Base Output",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Boost Control Target Pressure (Corrected)",
+      "unit": "psi",
+      "values": [
+       10.2,
+       11.6,
+       13.1,
+       14.5,
+       16.0,
+       17.4,
+       18.9,
+       20.3,
+       21.8,
+       23.2,
+       24.7,
+       26.1,
+       27.6,
+       29.0,
+       36.3,
+       43.5
+      ]
+     },
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       8000,
+       7000,
+       6000,
+       5000,
+       4000,
+       3000,
+       2000
+      ]
+     },
+     "cells": [
+      [
+       5.0,
+       6.3,
+       7.6,
+       8.9,
+       10.2,
+       11.5,
+       12.8,
+       14.1,
+       15.4,
+       16.7,
+       18.0,
+       19.3,
+       20.7,
+       22.0,
+       28.5,
+       35.0
+      ],
+      [
+       5.0,
+       6.2,
+       7.5,
+       8.7,
+       9.9,
+       11.1,
+       12.4,
+       13.6,
+       14.8,
+       16.1,
+       17.3,
+       18.5,
+       19.8,
+       21.0,
+       27.2,
+       33.3
+      ],
+      [
+       5.0,
+       6.2,
+       7.3,
+       8.5,
+       9.6,
+       10.8,
+       11.9,
+       13.1,
+       14.3,
+       15.4,
+       16.6,
+       17.8,
+       18.9,
+       20.1,
+       25.9,
+       31.7
+      ],
+      [
+       5.0,
+       6.1,
+       7.2,
+       8.3,
+       9.3,
+       10.4,
+       11.5,
+       12.6,
+       13.7,
+       14.8,
+       15.9,
+       17.0,
+       18.0,
+       19.1,
+       24.6,
+       30.0
+      ],
+      [
+       5.0,
+       6.1,
+       7.2,
+       8.3,
+       9.3,
+       10.4,
+       11.5,
+       12.6,
+       13.7,
+       14.8,
+       15.9,
+       17.0,
+       18.0,
+       19.1,
+       24.6,
+       30.0
+      ],
+      [
+       5.0,
+       6.1,
+       7.2,
+       8.3,
+       9.3,
+       10.4,
+       11.5,
+       12.6,
+       13.7,
+       14.8,
+       15.9,
+       17.0,
+       18.0,
+       19.1,
+       24.6,
+       30.0
+      ],
+      [
+       5.0,
+       6.1,
+       7.2,
+       8.3,
+       9.3,
+       10.4,
+       11.5,
+       12.6,
+       13.7,
+       14.8,
+       15.9,
+       17.0,
+       18.0,
+       19.1,
+       24.6,
+       30.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP draws a yellow warning triangle beside the axis name; it shows no message on hover (as on the Thermofan pages)."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Closed Loop Target Pressure",
+   "tables": [
+    {
+     "name": "Boost Control Target Pressure",
+     "unit": "psi",
+     "copied": true,
+     "limits": [
+      0,
+      203
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       2000,
+       3000,
+       4000,
+       5000,
+       6000,
+       7000,
+       8000
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       10.2,
+       10.2,
+       10.2,
+       10.2,
+       10.2,
+       10.2,
+       10.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Controller Start Delay",
+   "tables": [
+    {
+     "name": "Boost Control Delay",
+     "unit": "s",
+     "copied": true,
+     "limits": [
+      0,
+      5
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       2000,
+       3000,
+       4000,
+       5000,
+       6000,
+       7000,
+       8000
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       3.0,
+       2.5,
+       2.0,
+       1.5,
+       1.0,
+       1.0,
+       1.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP's table title: Boost Control Delay."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Closed Loop Proportional Gain",
+   "settings": {
+    "Proportional Gain": "Boost Control Proportional Gain: 0.14 %/psi (one cell; copied; limits 0.00 to 34.48)"
+   },
+   "note": "NSP's help: typical starting point values are around 10 to 30."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Closed Loop Integral Gain",
+   "tables": [
+    {
+     "name": "Boost Control Integral Gain",
+     "unit": "%/(psi*s)",
+     "copied": true,
+     "limits": [
+      0,
+      34.48
+     ],
+     "cols": {
+      "name": "Boost Pressure Error",
+      "unit": "psi (Abs.)",
+      "values": [
+       -7.3,
+       -1.5,
+       1.5,
+       7.3
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       1.38,
+       0.69,
+       0.69,
+       3.45
+      ]
+     ]
+    }
+   ],
+   "note": "Yellow warning triangle beside the axis name, no message. NSP's help: typical starting point values are around 50 to 200."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Closed Loop Derivative Gain",
+   "settings": {
+    "Derivative Gain": "Boost Control Derivative Gain: 0.00 %/(psi/s) (one cell; copied; limits 0.00 to 34.48)"
+   },
+   "note": "NSP's help: typically not used, or very low values are used for general boost control use."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Closed Loop Manifold Pressure Expected",
+   "tables": [
+    {
+     "name": "Boost Control Manifold Pressure Expected",
+     "unit": "psi",
+     "copied": true,
+     "limits": null,
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       2000,
+       3000,
+       4000,
+       5000,
+       6000,
+       7000,
+       8000
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       10.2,
+       10.2,
+       10.2,
+       10.2,
+       10.2,
+       10.2,
+       10.2
+      ]
+     ]
+    }
+   ],
+   "note": "NSP's help gives the limits, but the maximum is too blurred to read reliably, so none is recorded."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Control Point Offset",
+   "settings": {
+    "Target Offset Pressure": "Boost Control Target Offset Pressure: 7.3 psi (Abs.) (one cell; copied; limits 0.0 to 203.0)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Long Term Trim",
+   "settings": {
+    "Enable Long Term Trim": "off",
+    "LTT Min TPS": "80.0 % (faint)",
+    "LTT Min RPM": "2500 RPM",
+    "LTT Max RPM": "10000 RPM",
+    "LTT Min Gear": "3 (faint)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Long Term Trim / Long Term Trim Gain",
+   "tables": [
+    {
+     "name": "Boost Control Long Term Trim Gain",
+     "unit": "",
+     "copied": true,
+     "limits": [
+      0,
+      5000
+     ],
+     "cols": {
+      "name": "Boost Pressure Error",
+      "unit": "psi (Abs.)",
+      "values": [
+       -7.3,
+       -1.5,
+       1.5,
+       7.3
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       100,
+       50,
+       80,
+       200
+      ]
+     ]
+    }
+   ],
+   "note": "No unit shown. Yellow warning triangle beside the axis name, no message."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Long Term Trim / Long Term Trim",
+   "tables": [
+    {
+     "name": "Boost Control Long Term Trim",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Boost Control Target Pressure (Corrected)",
+      "unit": "psi",
+      "values": [
+       8.7,
+       11.6,
+       14.5,
+       17.4,
+       20.3,
+       23.2,
+       26.1,
+       29.0
+      ]
+     },
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       10000,
+       9000,
+       8000,
+       7000,
+       6000,
+       5000,
+       4000,
+       3000
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Nothing learned: every cell 0.0. Yellow warning triangle beside the axis name, no message."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections",
+   "settings": {
+    "Duty Cycle Overall Correction": "off",
+    "Duty Cycle Air Temp Correction": "off",
+    "Duty Cycle Coolant Temp Correction": "off",
+    "Duty Cycle Gear Correction": "off",
+    "Duty Cycle TPS Correction": "off",
+    "Duty Cycle Flex Fuel Composition Correction": "off",
+    "Duty Cycle Generic Correction": "off",
+    "Target Pressure Overall Correction": "off",
+    "Target Pressure Air Temp Correction": "off",
+    "Target Pressure Coolant Temp Correction": "off",
+    "Target Pressure Gear Correction": "off",
+    "Target Pressure TPS Correction": "off",
+    "Target Pressure Flex Fuel Composition Correction": "off",
+    "Target Pressure Generic Correction": "off",
+    "Overall Duty Cycle Correction": "0.0 %",
+    "Overall Target Pressure Correction": "0.0 psi (Abs.)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Target Pressure Air Temp Correction",
+   "tables": [
+    {
+     "name": "Boost Control Target Pressure Air Temperature Correction",
+     "unit": "psi (Abs.)",
+     "copied": true,
+     "limits": [
+      -43.5,
+      43.5
+     ],
+     "cols": {
+      "name": "Calculated Air Temperature",
+      "unit": "F",
+      "values": [
+       -4,
+       14,
+       32,
+       50,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       176,
+       194,
+       212,
+       230,
+       248
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.3,
+       -0.6,
+       -0.9,
+       -1.2,
+       -1.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Duty Cycle Air Temp Correction",
+   "tables": [
+    {
+     "name": "Boost Control Output Air Temperature Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Intake Air Temperature",
+      "unit": "F",
+      "values": [
+       -4,
+       14,
+       32,
+       50,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       176,
+       194,
+       212,
+       230,
+       248
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       -5.0,
+       -4.0,
+       -3.0,
+       -2.0,
+       -1.0,
+       0.0,
+       0.6,
+       1.1,
+       1.7,
+       2.2,
+       2.8,
+       3.3,
+       3.9,
+       4.4,
+       5.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Target Pressure Coolant Temp Correction",
+   "tables": [
+    {
+     "name": "Boost Control Target Pressure Coolant Temperature Correction",
+     "unit": "psi (Abs.)",
+     "copied": true,
+     "limits": [
+      -43.5,
+      43.5
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       -4,
+       14,
+       32,
+       50,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       176,
+       194,
+       212,
+       230,
+       248
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       -1.5,
+       -1.1,
+       -0.7,
+       -0.4,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -1.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Duty Cycle Coolant Temp Correction",
+   "tables": [
+    {
+     "name": "Boost Control Output Coolant Temperature Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       -4,
+       14,
+       32,
+       50,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       176,
+       194,
+       212,
+       230,
+       248
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Target Pressure Gear Correction",
+   "tables": [
+    {
+     "name": "Boost Control Target Pressure Gear Correction",
+     "unit": "psi (Abs.)",
+     "copied": true,
+     "limits": [
+      -43.5,
+      43.5
+     ],
+     "cols": {
+      "name": "Gear",
+      "unit": "gear",
+      "values": [
+       "N",
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Yellow warning triangle beside the axis name, no message."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Duty Cycle Gear Correction",
+   "tables": [
+    {
+     "name": "Boost Control Output Gear Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Gear",
+      "unit": "gear",
+      "values": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Yellow warning triangle beside the axis name, no message."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Target Pressure TPS Correction",
+   "tables": [
+    {
+     "name": "Boost Control Target Pressure Throttle Position Correction",
+     "unit": "psi (Abs.)",
+     "copied": true,
+     "limits": [
+      -43.5,
+      43.5
+     ],
+     "cols": {
+      "name": "Throttle Position",
+      "unit": "%",
+      "values": [
+       0.0,
+       25.0,
+       50.0,
+       75.0,
+       100.0
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Duty Cycle TPS Correction",
+   "tables": [
+    {
+     "name": "Boost Control Output Throttle Position Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Throttle Position",
+      "unit": "%",
+      "values": [
+       0.0,
+       25.0,
+       50.0,
+       75.0,
+       100.0
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Target Pressure Flex Fuel Composition Correction",
+   "tables": [
+    {
+     "name": "Boost Control Target Pressure Flex Fuel Composition Correction",
+     "unit": "psi (Abs.)",
+     "copied": true,
+     "limits": [
+      -43.5,
+      43.5
+     ],
+     "cols": {
+      "name": "Fuel Composition",
+      "unit": "%",
+      "values": [
+       0.0,
+       10.0,
+       20.0,
+       30.0,
+       40.0,
+       50.0,
+       60.0,
+       70.0,
+       80.0,
+       90.0,
+       100.0
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.3,
+       0.6,
+       0.9,
+       1.2,
+       1.5,
+       1.5,
+       1.5,
+       1.5,
+       1.5,
+       1.5
+      ]
+     ]
+    }
+   ],
+   "note": "Yellow warning triangle beside the axis name, no message."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Duty Cycle Flex Fuel Composition Correction",
+   "tables": [
+    {
+     "name": "Boost Control Output Flex Fuel Composition Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100,
+      100
+     ],
+     "cols": {
+      "name": "Fuel Composition",
+      "unit": "%",
+      "values": [
+       0.0,
+       10.0,
+       20.0,
+       30.0,
+       40.0,
+       50.0,
+       60.0,
+       70.0,
+       80.0,
+       90.0,
+       100.0
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Yellow warning triangle beside the axis name, no message."
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Target Pressure Generic Correction",
+   "settings": {
+    "Target Pressure Generic Correction": "0.0 psi (Abs.) (one cell; copied; limits -43.5 to 43.5)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Target Pressure Generic Correction / Conditions",
+   "settings": {
+    "Conditions Enable": "off",
+    "Number Of Conditions": "1",
+    "Condition 1": "RPM Greater Than 1000 RPM",
+    "Join 1-2": "And",
+    "Condition 2": "Throttle Position Greater Than 50.0 %",
+    "Join 2-3": "And",
+    "Condition 3": "Manifold Pressure Greater Than 0.0 psi"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Duty Cycle Generic Correction",
+   "settings": {
+    "Duty Cycle Generic Correction": "0.0 % (one cell; copied; limits -100.0 to 100.0)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Corrections / Duty Cycle Generic Correction / Conditions",
+   "settings": {
+    "Conditions Enable": "off",
+    "Number Of Conditions": "1",
+    "Condition 1": "RPM Greater Than 1000 RPM",
+    "Join 1-2": "And",
+    "Condition 2": "Throttle Position Greater Than 50.0 %",
+    "Join 2-3": "And",
+    "Condition 3": "Manifold Pressure Greater Than 0.0 psi"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Boost Control / Wiring",
+   "settings": {
+    "Output Type": "(blank, greyed)",
+    "Wastegate 1 Drive Type": "DCMD - DC Motor Driver (greyed)",
+    "Wastegate 2 Drive Type": "DCMD - DC Motor Driver (greyed)"
+   },
+   "wiring": [
+    {
+     "output": "Boost Control Solenoid",
+     "resource": "DPO 1",
+     "wire": "V/B",
+     "pin": "A18"
+    }
+   ],
+   "note": "The off function still names a pin: Boost Control Solenoid on DPO 1 (V/B, A18). NSP's IO Report lists DPO 1 under available, not assigned, because it counts only functions that are on, so this is a leftover setting, not a pin in use. Nothing was clicked here (Assign/Clear change the map)."
   }
  ]
 }

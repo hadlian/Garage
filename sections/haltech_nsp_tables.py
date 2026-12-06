@@ -12,7 +12,8 @@ from . import kv, table, note
 
 
 def _num(v):
-    return f"{v:g}"
+    # Axis labels can be text (a gear axis starts at "N").
+    return v if isinstance(v, str) else f"{v:g}"
 
 
 def _cell(v, decimals):
