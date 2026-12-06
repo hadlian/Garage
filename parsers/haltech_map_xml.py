@@ -68,6 +68,16 @@ CONVERT = {
     None: lambda v: v,
     "kPa gauge to psi": lambda v: v / 6.89476,
     "per kPa to per psi": lambda v: v * 6.89476,
+    # Fuel Flow Rate tuning (Elite 1000 fw 3.01.2, the FP Miata): NSP shows
+    # Base Fuel, Fuel Cranking and the transient enrichment rate in US gal/hr,
+    # each the stored value times 600/3785.411784, i.e. read as cc/min x10
+    # (one US gallon is 3785.411784 cc). Proven on every cell of those copies;
+    # that the stored unit is cc/min is the arithmetic's reading, not Haltech's word.
+    "x10 cc/min to US gal/hr": lambda v: v * 600 / 3785.411784,
+    # Oil Pressure Minimum (FP Miata): stored kPa absolute x10, shown in psi
+    # gauge against 101.3 kPa, not 101.325: 1313 is 4.4 psi on screen, which
+    # 101.325 would round to 4.3. Proven on every cell of that copy.
+    "kPa absolute (101.3) to psi gauge": lambda v: (v - 101.3) / 6.89476,
 }
 
 

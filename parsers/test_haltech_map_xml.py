@@ -75,6 +75,15 @@ with tempfile.TemporaryDirectory() as td:
     v = hm.table(m, {"name": "K", "id": 30, "type": "int32", "divide_by": 100, "rows": 1, "cols": 2,
                      "row_stride": 2, "rows_stored": "as shown", "convert": "per kPa to per psi"})
     check("table: per kPa to per psi (a gain)", [round(x, 2) for x in v[0]], [475.39, 950.79])
+    # Fuel Flow Rate tuning (FP Miata, 3.01.2): stored x 600/3785.411784 is US gal/hr on screen.
+    check("table: x10 cc/min to US gal/hr (Base Fuel 657 is 104.14, Cranking 3000 is 475.51)",
+          [hm._half_up(hm.CONVERT["x10 cc/min to US gal/hr"](v), 2) for v in (657, 538, 3000, 500)],
+          [104.14, 85.27, 475.51, 79.25])
+    # Oil Pressure Minimum (FP Miata): kPa absolute x10 against 101.3, shown in psi gauge.
+    check("table: kPa absolute (101.3) to psi gauge; 101.325 would show 4.3, NSP shows 4.4",
+          ([hm._half_up(hm.CONVERT["kPa absolute (101.3) to psi gauge"](v / 10), 1) for v in (1313, 1713, 4013)],
+           hm._half_up((131.3 - 101.325) / 6.89476, 1)),
+          ([4.4, 10.2, 43.5], 4.3))
     raises("table: missing entry refused", lambda: hm.table(m, dict(t, id=99)), "is not in")
     raises("table: too short refused", lambda: hm.table(m, dict(t, rows=4)), "too short")
     ids = {"tables": [t, dict(t, name="U", id=10)], "not_located": []}
@@ -166,5 +175,79 @@ if (CAR / "source/dyno run.e750-3-07-1.map.xml").exists():
               and any(hashlib.sha256(tok.encode()).hexdigest() == PW_SHA
                       for tok in set(re.findall(r"[0-9A-Fa-f]{32}", p.read_text(encoding="utf-8", errors="ignore"))))]
     check("real: the repo never holds Haltech's map password", leaked, [])
+
+# The FP Miata (Elite 1000 V3.01.2): its unlocked map is NOT kept (temporary only),
+# so the ids file is checked here by shape and layout; the cell check re-runs
+# only when FP_MAP_XML names a fresh temporary unlock.
+FP = pathlib.Path(__file__).parents[1] / "cars/fp-miata"
+FPIDS = FP / "data/haltech-elite1000-3.01.2-map-ids.json"
+if FPIDS.exists():
+    import os
+    fids = hm.read_ids(FPIDS)
+    fp = parsers.parse(FP / "source/fp-miata.nsptables")
+    check("fp ids: definition is Elite 1000 3.01.2's, not the Maserati's",
+          (fids["hdef_md5"], fids["hdef_md5"] != "EFA1D7FDFE061942F496667254E56637"),
+          ("F84BCB9DB3E09A5C77111D102C099022", True))
+    check("fp ids: reviewed, not a draft", ("draft" in fids, fids["about"].startswith("DRAFT")), (False, False))
+    check("fp ids: 20 tables, 1462 cells and 31 axes verified against NSP on 6 Dec 2026",
+          (len(fids["tables"]), fids["verified"]["cells_agreeing"], fids["verified"]["axes_agreeing"],
+           sum(t["rows"] * t["cols"] for t in fids["tables"]),
+           sum(len(t.get("axis_check") or {}) for t in fids["tables"])),
+          (20, 1462, 31, 1462, 31))
+    check("fp ids: the unlocked map it was verified on is 3.01.2 and is not in the repo",
+          (fids["verified"]["map_version"].startswith("03.01.02"),
+           [p.name for p in FP.rglob("*") if p.name.endswith(".map.xml") or p.name.endswith(".xml") and "map" in p.name]),
+          (True, []))
+    fc = {}
+    from parsers import haltech_nsp as hn
+    fc = hn.nsp_copies(fp)
+    check("fp ids: every located table has an NSP copy of the same shape",
+          [t["name"] for t in fids["tables"]
+           if t["name"] not in fc or (len(fc[t["name"]]), len(fc[t["name"]][0])) != (t["rows"], t["cols"])], [])
+    check("fp ids: every NSP copy is either located or listed as not located, with a reason",
+          sorted(set(fc) - {t["name"] for t in fids["tables"]} - {x["name"] for x in fids["not_located"]}), [])
+    fclaims = {}
+    for t in fids["tables"]:
+        for a in (t.get("axis_check") or {}).values():
+            fclaims.setdefault(a["entry"], []).append(t["name"])
+    check("fp ids: every confirmed axis sits after its own table, within 10 entries",
+          [t["name"] for t in fids["tables"] for a in (t.get("axis_check") or {}).values()
+           if not 0 < a["entry"] - t["id"] <= 10], [])
+    check("fp ids: no axis claimed twice, none on another table's id, none marked shared",
+          ({k: v for k, v in fclaims.items() if len(v) > 1}, sorted(set(fclaims) & {t["id"] for t in fids["tables"]}),
+           [t["name"] for t in fids["tables"] for a in (t.get("axis_check") or {}).values() if a.get("shared_with")]),
+          ({}, [], []))
+    fby = {t["name"]: t for t in fids["tables"]}
+    check("fp ids: Base Fuel 2677 at 19 x 21 and Base Ignition 38 at 19 x 20 (the Maserati's 16 and 22)",
+          [(fby[n]["id"], fby[n]["rows"], fby[n]["cols"]) for n in ("Base Fuel", "Base Ignition Angle")],
+          [(2677, 19, 21), (38, 19, 20)])
+    check("fp ids: Fuel Flow Rate tables read in US gal/hr; oil pressure minimum against 101.3 kPa",
+          sorted((t["name"], t["convert"]) for t in fids["tables"] if t["convert"]),
+          [("Base Fuel", "x10 cc/min to US gal/hr"), ("Fuel Cranking", "x10 cc/min to US gal/hr"),
+           ("Oil Pressure Minimum", "kPa absolute (101.3) to psi gauge"),
+           ("Transient Throttle Fuel Enrichment Rate", "x10 cc/min to US gal/hr")])
+    check("fp ids: every axis unit is one the locator knows",
+          [a["units"] for t in fids["tables"] for a in (t.get("axis_check") or {}).values()
+           if a["units"] not in __import__("parsers.haltech_map_locator", fromlist=["x"]).AXIS_UNITS], [])
+    check("fp ids: the five cross-firmware tables, each resolved; none of the Maserati's carried without a copy",
+          [(x["name"], x["resolved"].split(":")[0]) for x in fids["cross_firmware"]["tables"]],
+          [("Base Fuel", "located here from the FP copy"), ("Base Ignition Angle", "located here from the FP copy"),
+           ("Trigger Arming Voltage", "not carried"), ("Idle Control Min Output", "not carried"),
+           ("Idle Control Long Term Trim", "not carried")])
+    check("fp ids: not located - prime pulse (fl oz), firing angle (4 entries), dead time, MAP filter, zero table",
+          sorted(x["name"] for x in fids["not_located"]),
+          ["Fuel Prime Pulse", "Injection Stage 1 Dead Time", "Injection Stage 1 Firing Angle BTDC",
+           "Manifold Pressure Filter Scale", "Transient Throttle Ignition Correction"])
+    check("fp ids: the parser's own check finds nothing out of place",
+          {k: fp["map_ids"][k] for k in ("no_copy", "axis_before_table", "axis_claimed_twice", "axis_on_a_table_id")},
+          {"no_copy": [], "axis_before_table": [], "axis_claimed_twice": {}, "axis_on_a_table_id": []})
+    x = os.environ.get("FP_MAP_XML")
+    if x:
+        fm = hm.read(x)
+        check("fp ids (FP_MAP_XML): the map is the one verified", fm["sha256"], fids["verified"]["map_xml_sha256"])
+        check("fp ids (FP_MAP_XML): every located table agrees with NSP on every cell",
+              [r["name"] for r in hm.compare(fm, fids, fc) if r["agree"] != r["cells"]], [])
+        check("fp ids (FP_MAP_XML): the serial never leaves the reader",
+              "SerialNumber" in json.dumps({k: v for k, v in fm.items() if k != "entries"}), False)
 
 print(f"{ok} checks passed")

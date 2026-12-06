@@ -65,6 +65,9 @@ AXIS_UNITS = {
     "kelvin x10, shown in F": lambda v: (v / 10 - 273.15) * 1.8 + 32,
     "kelvin x10, shown in C": lambda v: v / 10 - 273.15,
     "kPa absolute x10, shown in psi gauge": lambda v: (v / 10 - 101.325) / 6.89476,
+    # The same against 101.3 kPa, as the FP Miata's 3.01.2 map shows it: the
+    # coolant-bias axis's 1513 is 7.3 psi on screen, which 101.325 makes 7.2.
+    "kPa absolute x10, shown in psi gauge (101.3)": lambda v: (v / 10 - 101.3) / 6.89476,
     "kPa x10, shown in psi": lambda v: v / 10 / 6.89476,
 }
 

@@ -797,7 +797,9 @@ if (FP / "fp-miata.nsptables").exists():
     check("fp: no lambda channel in the internal log",
           any(w in dlog["Group 1"] for w in ("Lambda", "Wideband")), False)
     check("fp: reading list empty once the Sensors pass read every enabled page (13 after Pass 1)", len(fp["to_read"]), 0)
-    check("fp: no map XML or ids file attached (temporary unlock only)", fp["map_xml"], None)
+    check("fp: no map XML attached (temporary unlock only); the ids file is, checked without it",
+          (fp["map_xml"], fp["map_ids"]["ids_file"], len(fp["map_ids"]["tables"])),
+          (None, "haltech-elite1000-3.01.2-map-ids.json", 20))
     # The page: with no pinout sheet, the IO Report is shown as NSP gives it.
     sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
     from sections import haltech_nsp_tables as sec
@@ -992,6 +994,11 @@ if (FP / "fp-miata.nsptables").exists():
           [t for t in titles if t in ("Engine Functions that are off", "CAN devices NSP offers",
                                       "Haltech CAN System / Tyre Monitoring System - 4", "Haltech CAN System (NSP)")],
           ["Haltech CAN System (NSP)", "CAN devices NSP offers", "Haltech CAN System / Tyre Monitoring System - 4"])
+    check("fp page: map ids, their not-located list and the cross-firmware audit drawn",
+          [t for t in titles if t.startswith("Map ids") or t in ("NSP tables not located in the map",
+                                                                  "Another firmware's ids applied to this map")],
+          ["Map ids (unlocked map not kept)", "Map ids: where each NSP table sits",
+           "NSP tables not located in the map", "Another firmware's ids applied to this map"])
     check("fp: the map file the reads came from is the one in source/, untouched",
           hashlib.sha256((FP / "F Prod Miata.e1000-3-01-2.nexmap").read_bytes()).hexdigest(),
           "0d6d333dbf4763e69d639fe1323164b2c39ab879283d82fa937e63fb50e4a622")

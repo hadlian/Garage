@@ -492,6 +492,43 @@ def read_map_xml(path, ids_path, d):
     }
 
 
+def read_map_ids(ids_path, d):
+    """A map-ids file whose unlocked map is NOT kept in the repo (the FP
+    Miata's: unlocked once, checked, deleted). Its cell-for-cell check was
+    done then and is recorded in the file ("verified"); what can be checked
+    without the map is checked here: every located table has an NSP copy of
+    the same shape, and every confirmed axis sits after its own table,
+    claimed once, on no other table's id."""
+    from . import haltech_map_xml as hm
+    ids = hm.read_ids(ids_path)
+    copies = nsp_copies(d)
+    rows, claims = [], {}
+    for t in ids["tables"]:
+        c = copies.get(t["name"])
+        shape = (len(c), len(c[0])) if c else None
+        rows.append({"name": t["name"], "id": t["id"], "cells": t["rows"] * t["cols"],
+                     "copy_shape_agrees": shape == (t["rows"], t["cols"]),
+                     "axes": {s: a["entry"] for s, a in (t.get("axis_check") or {}).items()}})
+        for a in (t.get("axis_check") or {}).values():
+            claims.setdefault(a["entry"], []).append(t["name"])
+    table_ids = {t["id"] for t in ids["tables"]}
+    return {
+        "ids_file": pathlib.Path(ids_path).name,
+        "ids_about": ids["about"],
+        "firmware": ids["firmware"],
+        "hdef_md5": ids["hdef_md5"],
+        "verified": ids.get("verified"),
+        "tables": rows,
+        "no_copy": [r["name"] for r in rows if not r["copy_shape_agrees"]],
+        "axis_before_table": [t["name"] for t in ids["tables"]
+                              for a in (t.get("axis_check") or {}).values() if a["entry"] <= t["id"]],
+        "axis_claimed_twice": {k: v for k, v in claims.items() if len(v) > 1},
+        "axis_on_a_table_id": sorted(set(claims) & table_ids),
+        "not_located": ids["not_located"],
+        "cross_firmware": ids.get("cross_firmware"),
+    }
+
+
 def parse_tables(path):
     """A `.nsptables` manifest and every file it names. The F4 function list
     is read FIRST: what the map has switched on frames everything after it.
@@ -558,6 +595,9 @@ def parse_tables(path):
     }
     out["map_xml"] = (read_map_xml(path.parent / m["map_xml"], path.parent / m["map_ids"], out)
                       if m.get("map_xml") else None)
+    # an ids file whose map is not kept: checked by shape and layout only
+    out["map_ids"] = (read_map_ids(path.parent / m["map_ids"], out)
+                      if m.get("map_ids") and not m.get("map_xml") else None)
     return out
 
 

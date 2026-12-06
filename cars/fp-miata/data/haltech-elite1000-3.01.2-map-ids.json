@@ -1,0 +1,490 @@
+{
+ "about": "Where the tables read off NSP sit in an unlocked Haltech Elite 1000 V3.01.2 map (the FP Miata's). Each was found by searching the unlocked map for the NSP copy's cells and kept only when exactly one entry matched every cell and, for a table with fewer than 8 distinct values, its own axis was found after it (half-up rounding to NSP's decimals). The map carries no names, scales or shapes; those are in Haltech's encrypted definition file for this firmware, which was not opened. So this list names only tables read in NSP, with shapes from those reads. The unlocked map is not in this repo: it was made outside it for this check and deleted.",
+ "firmware": "Elite 1000 V3.01.2 (map Version 03.01.02.000)",
+ "hdef_md5": "F84BCB9DB3E09A5C77111D102C099022",
+ "found_on": "cars/fp-miata, 6 Dec 2026: F Prod Miata.e1000-3-01-2.nexmap (sha256 0d6d333d...50e4a622, unchanged) unlocked temporarily outside the repo; located with parsers/haltech_map_locator.py (locate, draft) against the NSP copies in source/ (manifest tables, nsp-fuel-tuning.json, nsp-ignition-tuning.json, nsp-engine-config.json, nsp-engine-functions.json, nsp-functions.json pages); reviewed by hand.",
+ "verified": {
+  "on": "6 Dec 2026",
+  "map_xml_sha256": "e462b2f02ad300acdb6cf97f671c399841992d2690ad07553e4430dde3fb6efc",
+  "map_version": "03.01.02.000:0000000000",
+  "tables": 20,
+  "cells_agreeing": 1462,
+  "axes_agreeing": 31,
+  "how": "haltech_map_xml.compare: every cell of every table equal to the NSP copy at NSP's rounding; every confirmed axis equal to the copy's axis at its rounding, after its own table, claimed by no other table and on no other table's id. The XML is not kept, so the repo's tests check this file against the NSP copies by shape and layout, and re-run the cell check only when FP_MAP_XML names a fresh temporary unlock."
+ },
+ "layout": "Cells are big-endian signed integers (int16 unless said). Row r of the table as stored starts at r * row_stride cells; 'reversed' means the lowest axis row is stored first, the opposite of NSP's display. Value = stored / divide_by, then the conversion if one is named. Axes are int32 arrays in nearby entries. 'x10 cc/min to US gal/hr' multiplies by 600/3785.411784 (Fuel Flow Rate tuning shows Base Fuel, Fuel Cranking and the transient enrichment rate in US gal/hr). 'kPa absolute (101.3) to psi gauge' subtracts 101.3 kPa, not 101.325, which is what NSP's rounding of Oil Pressure Minimum and the coolant-bias axis requires.",
+ "tables": [
+  {
+   "name": "Base Fuel",
+   "id": 2677,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": "x10 cc/min to US gal/hr",
+   "rows": 19,
+   "cols": 21,
+   "row_stride": 32,
+   "rows_stored": "reversed",
+   "entry_bytes": 16384,
+   "axis_check": {
+    "cols": {
+     "entry": 2680,
+     "units": "stored x10"
+    },
+    "rows": {
+     "entry": 2684,
+     "units": "as stored",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Base Ignition Angle",
+   "id": 38,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 19,
+   "cols": 20,
+   "row_stride": 32,
+   "rows_stored": "reversed",
+   "entry_bytes": 16384,
+   "axis_check": {
+    "cols": {
+     "entry": 41,
+     "units": "stored x10"
+    },
+    "rows": {
+     "entry": 45,
+     "units": "as stored",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Ignition Dwell Time",
+   "id": 1356,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 1358,
+     "units": "stored x1000"
+    }
+   }
+  },
+  {
+   "name": "Fuel Cranking",
+   "id": 3092,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": "x10 cc/min to US gal/hr",
+   "rows": 1,
+   "cols": 14,
+   "row_stride": 14,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3094,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Fuel Coolant Temperature Correction",
+   "id": 3062,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3064,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3068,
+     "units": "kelvin x10, shown in F",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Fuel Air Temperature Correction",
+   "id": 3072,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3074,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3078,
+     "units": "kelvin x10, shown in F",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Fuel Post Start Correction",
+   "id": 3082,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 7,
+   "cols": 8,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3084,
+     "units": "stored x1000"
+    },
+    "rows": {
+     "entry": 3088,
+     "units": "kelvin x10, shown in F",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Fuel Enrichment Rate",
+   "id": 3981,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": "x10 cc/min to US gal/hr",
+   "rows": 6,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3984,
+     "units": "stored x10"
+    },
+    "rows": {
+     "entry": 3988,
+     "units": "stored x10",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Fuel Enrichment Sync Amount",
+   "id": 3990,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3993,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Fuel Enrichment Async Amount",
+   "id": 3963,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3966,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Transient Throttle Coolant Temperature Fuel Correction",
+   "id": 3995,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 7,
+   "row_stride": 7,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 3998,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Cranking Ignition Angle",
+   "id": 1900,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 1902,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Zero Demand Ignition Angle",
+   "id": 3466,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "as shown",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 3468,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Coolant Temperature Ignition Correction",
+   "id": 1863,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 1865,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 1869,
+     "units": "kelvin x10, shown in F",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Air Temperature Ignition Correction",
+   "id": 1872,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 15,
+   "cols": 6,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 1874,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 1878,
+     "units": "kelvin x10, shown in F",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Post Start Ignition Correction",
+   "id": 1854,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 7,
+   "cols": 8,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 1856,
+     "units": "stored x1000"
+    },
+    "rows": {
+     "entry": 1860,
+     "units": "kelvin x10, shown in F",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Decel Min RPM",
+   "id": 3939,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 2,
+   "cols": 6,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3942,
+     "units": "kelvin x10, shown in F"
+    },
+    "rows": {
+     "entry": 3946,
+     "units": "as stored",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Decel Cut Delay Time",
+   "id": 3934,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 1,
+   "cols": 4,
+   "row_stride": 4,
+   "rows_stored": "as shown",
+   "entry_bytes": 8,
+   "axis_check": {
+    "cols": {
+     "entry": 3937,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Calculated Air Temperature Coolant Temperature Bias",
+   "id": 2839,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 8,
+   "cols": 8,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 2842,
+     "units": "kPa absolute x10, shown in psi gauge (101.3)"
+    },
+    "rows": {
+     "entry": 2846,
+     "units": "as stored",
+     "stored": "reversed"
+    }
+   }
+  },
+  {
+   "name": "Oil Pressure Minimum",
+   "id": 8020,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": "kPa absolute (101.3) to psi gauge",
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 8023,
+     "units": "as stored"
+    }
+   }
+  }
+ ],
+ "not_located": [
+  {
+   "name": "Fuel Prime Pulse",
+   "why": "NSP shows it in US fl oz, which no fixed factor in the search turns any entry into. Entry 614, the Maserati's Fuel Prime Pulse, holds stored cells identical to the Maserati's here (9000 ... 800, its coolant axis at 617 the same), and the FP copy is proportional to them, but the factor (about 3.38e-7 fl oz per stored unit) is not one this reader knows, so it is not claimed."
+  },
+  {
+   "name": "Transient Throttle Ignition Correction",
+   "why": "all zeros: its values match 649 entries, so value-matching cannot say which"
+  },
+  {
+   "name": "Injection Stage 1 Firing Angle BTDC",
+   "why": "its cells match four entries, 1700, 1706, 1712 and 1718, identically; which one NSP's Stage 1 page reads is not known (the Maserati's list keeps 1700 by hand, where only 1700 and 1706 matched)"
+  },
+  {
+   "name": "Injection Stage 1 Dead Time",
+   "why": "its values match 12 entries, so value-matching cannot say which"
+  },
+  {
+   "name": "Manifold Pressure Filter Scale",
+   "why": "three distinct values (2, 2, 2, 3) match 7 entries; nearly constant, so value-matching cannot say which"
+  }
+ ],
+ "cross_firmware": {
+  "about": "The Maserati's list (Elite 750 V3.07.1, a different definition) applied to this map with haltech_map_locator audit --ref: 46 of 50 tables read consistently; entries named 315 of 6595. These five needed a decision; none of the Maserati's ids is carried over without an FP copy.",
+  "tables": [
+   {
+    "name": "Base Fuel",
+    "id": 2677,
+    "audit": "cols: 21 points here, 16 on the Maserati",
+    "resolved": "located here from the FP copy: 19 x 21, TPS load axis (entry 2680, stored x10), RPM axis 2684, shown in US gal/hr"
+   },
+   {
+    "name": "Base Ignition Angle",
+    "id": 38,
+    "audit": "cols: 20 points here, 22 on the Maserati",
+    "resolved": "located here from the FP copy: 19 x 20, TPS load axis 41, RPM axis 45"
+   },
+   {
+    "name": "Trigger Arming Voltage",
+    "id": 498,
+    "audit": "axis not monotonic [200, 500, 1000, 2000, 4000, 0]: this map's axis (entry 500) has 5 points where the Maserati's has 6",
+    "resolved": "not carried: the FP map has no NSP copy of it (the trigger pages were not copied), so its 5-point reading is unproven"
+   },
+   {
+    "name": "Idle Control Min Output",
+    "id": 5887,
+    "audit": "entry is 128 B here, 512 B on the Maserati",
+    "resolved": "not carried: Idle Control is off in this map and there is no FP copy"
+   },
+   {
+    "name": "Idle Control Long Term Trim",
+    "id": 3102,
+    "audit": "no confirmed axis in the Maserati's list; the stored trims are zeros here where the Maserati holds learned values",
+    "resolved": "not carried: Idle Control is off in this map and there is no FP copy"
+   }
+  ]
+ }
+}

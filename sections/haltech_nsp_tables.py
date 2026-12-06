@@ -433,6 +433,37 @@ def _map_xml(mx):
     return out
 
 
+def _map_ids(mi):
+    """A map-ids file whose unlocked map is not kept: what it locates, how it
+    was verified when the map was unlocked, and what it leaves out."""
+    if not mi:
+        return []
+    v = mi.get("verified") or {}
+    out = [kv("Map ids (unlocked map not kept)", [
+        ("Ids file", mi["ids_file"]),
+        ("Firmware", mi["firmware"]),
+        ("Definition (HDEF MD5)", mi["hdef_md5"]),
+        ("Tables located", len(mi["tables"])),
+        ("Verified", f'{v.get("on", "")}: {v.get("cells_agreeing", "")} cells and '
+                     f'{v.get("axes_agreeing", "")} axes agreeing with NSP' if v else ""),
+        ("How", v.get("how", "")),
+    ], note=mi["ids_about"])]
+    out.append(table("Map ids: where each NSP table sits",
+                     ["Table (as named in NSP)", "Entry", "Cells", "Axis entries", "Shape agrees with the copy"],
+                     [[r["name"], str(r["id"]), str(r["cells"]),
+                       ", ".join(f"{s} {e}" for s, e in r["axes"].items()), "yes" if r["copy_shape_agrees"] else "NO"]
+                      for r in mi["tables"]]))
+    if mi["not_located"]:
+        out.append(table("NSP tables not located in the map", ["Table", "Why"],
+                         [[x["name"], x["why"]] for x in mi["not_located"]]))
+    cf = mi.get("cross_firmware")
+    if cf:
+        out.append(table("Another firmware's ids applied to this map", ["Table", "Entry", "Audit", "Resolved"],
+                         [[x["name"], str(x["id"]), x["audit"], x["resolved"]] for x in cf["tables"]],
+                         note=cf["about"]))
+    return out
+
+
 def sections(path, d, device):
     ecu = d.get("ecu") or {}
     out = [kv("Table exports", [
@@ -468,6 +499,7 @@ def sections(path, d, device):
     out += _can(d.get("can_system"), path, device)
     out += _protocol(path, device)
     out += _map_xml(d.get("map_xml"))
+    out += _map_ids(d.get("map_ids"))
     for t in d["tables"]:
         rows, cols = t["rows"], t["cols"]
         corner = f'{rows["name"]} ({rows["unit"]}) \\ {cols["name"]} ({cols["unit"]})'
