@@ -1,0 +1,103 @@
+{
+ "format": "haltech_nsp_can_system",
+ "about": "NSP's Haltech CAN System and OBDII CAN System pages for this map, the Tyre Monitoring System - 4 page under Haltech CAN, and the three CAN devices the tree lists outside the ECU. Nothing was changed: no field typed into, no switch, Enable or button pressed.",
+ "source": "NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; no unsaved changes, no save or upgrade prompt), tree: Haltech CAN System and its child, OBDII CAN System, I/O Expander Box A, Single Wideband Box, Tyre Monitoring System - 4; read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2.",
+ "haltech_can": {
+  "port": {
+   "value": "None",
+   "help": "NSP's help pane: this selects which port the Haltech bus is on - Aux CAN Bus Port (the CAN DTM-4 port on the ECU itself, inside the cover) or Main Connectors (the CAN pins in the main harness connector). The dropdown has focus when the page opens; read by zoom."
+  },
+  "devices": [
+   {
+    "group": "Displays",
+    "device": "Haltech CAN Supported Dash",
+    "enabled": false
+   },
+   {
+    "group": "Wideband Controller Boxes",
+    "device": "WBC-1 (Box A)",
+    "enabled": false,
+    "dtc_severity": "Level 1",
+    "flag": "toggle off and greyed, yet its DTC Severity is Level 1, drawn orange with a yellow warning triangle; the warning panel's two 'severity' entries (P1165, U1828: 'No engine protection will occur') link to this page"
+   },
+   {
+    "group": "Wideband Controller Boxes",
+    "device": "WBC-2 (Box A, B, C, D)",
+    "enabled": false,
+    "greyed": "greyed: DTC Severity None"
+   },
+   {
+    "group": "Input/Output Expander Boxes",
+    "device": "I/O Expander 12 (Box A)",
+    "enabled": false,
+    "dtc_severity": "Level 1",
+    "flag": "toggle off and greyed, DTC Severity Level 1 drawn orange with a yellow warning triangle, as WBC-1"
+   },
+   {
+    "group": "Input/Output Expander Boxes",
+    "device": "I/O Expander 12 (Box B)",
+    "enabled": false,
+    "greyed": "greyed: DTC Severity None"
+   },
+   {
+    "group": "Tyre Monitoring",
+    "device": "TMS-4",
+    "enabled": true
+   },
+   {
+    "group": "Dynamometer",
+    "device": "Dyno",
+    "enabled": false,
+    "value": "None"
+   },
+   {
+    "group": "Thermocouple Amplifier Boxes",
+    "device": "TCA-2 (Box A, B), TCA-4 (Box A, B), TCA-8",
+    "enabled": false,
+    "greyed": "greyed, each box: DTC Severity None"
+   }
+  ]
+ },
+ "obdii_can": {
+  "port": "Main Connectors",
+  "help": "NSP's help pane: this selects which port the vehicle (OBDII) bus is on - Aux CAN Bus Port or Main Connection, as for the Haltech bus. The dropdown has focus when the page opens; read by zoom. No page under it."
+ },
+ "single_wideband_box": "The tree lists 'Single Wideband Box' as its own device, outside the ECU's tree. Its page holds one button, 'Disable Device', and no settings (not pressed). The IO Report has its WBI 1 feeding Wideband O2 1 Sensor.",
+ "pages": [
+  {
+   "nsp_path": "Haltech CAN System / Tyre Monitoring System - 4",
+   "settings": {
+    "Page enable (radio beside the title)": "on",
+    "Front Left Tyre Sensor": "Sensor 1 (FL)",
+    "Front Right Tyre Sensor": "Sensor 2 (FR)",
+    "Rear Left Tyre Sensor": "Sensor 3 (RL)",
+    "Rear Right Tyre Sensor": "Sensor 4 (RR)",
+    "Recommended Front Tyre Pressure": "36.0 psi",
+    "Recommended Rear Tyre Pressure": "36.0 psi",
+    "Pressure Low DTC Enable": "Off (Front / Rear Minimum 29.9 / 29.9 psi, greyed)",
+    "Pressure High DTC Enable": "Off (Front / Rear Maximum 39.9 / 39.9 psi, greyed)",
+    "Over Temperature DTC Enable": "Off (Tyre Temperature Maximum 176 °F, greyed)",
+    "Air Leak Detection DTC Enable": "On (Detection Mode Sensor Logic; Pressure Drop 0.3 psi (Abs), greyed)",
+    "Low Battery Voltage Detection DTC Enable": "On",
+    "Sensor Signal Loss Detection DTC Enable": "Off"
+   },
+   "note": "The Front Left dropdown has focus when the page opens; read by zoom."
+  },
+  {
+   "nsp_path": "I/O Expander Box A (device)",
+   "settings": {
+    "Contents": "one button, 'Disable Device' (not pressed); no settings"
+   }
+  },
+  {
+   "nsp_path": "Tyre Monitoring System - 4 (device)",
+   "settings": {
+    "Contents": "one button, 'Disable Device' (not pressed); no settings"
+   }
+  }
+ ],
+ "oddities": [
+  "The Haltech CAN port is None while the OBDII port has the main connector. The tree still lists three Haltech CAN devices (I/O Expander Box A, Single Wideband Box, TMS-4) and the wideband sensor reads from the box's WBI 1. How those devices reach the ECU with the Haltech bus on no port is not established from the map; the Maserati's settings are the other way round (Haltech on Main Connectors, OBDII None).",
+  "WBC-1 and I/O Expander 12 (Box A) are off, yet each carries DTC Severity Level 1 - the only severities above None anywhere in this map - so NSP warns that with Engine Protection off they protect nothing."
+ ]
+}

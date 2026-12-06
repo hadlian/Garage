@@ -1,0 +1,483 @@
+{
+ "format": "haltech_nsp_io_report",
+ "about": "NSP's IO Report (Setup > IO Report, 'List of all Wiring Allocations') for this map: every ECU resource, the pin and wire NSP gives it, and the function the map assigns to it. Transcribed row by row from the window on screen; nothing in the map was changed (no Assign or Clear pressed).",
+ "source": "NSP with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap), Setup > IO Report, maximised, scrolled top to bottom and read on screen 6 Dec 2026; closed with the window's X. Elite 1000 ECU V3.01.2. Resource names are as NSP prints them (with a space: 'AVI 2', 'IGN 1').",
+ "connector": "",
+ "connectors_seen": "Pins A1-A34 and B1-B24 on the Elite 1000's two connectors; P9-P24 on I/O Expander Box A; AUX1-AUX4 on the CAN connector. No Elite 1000 pinout sheet is held in this repo, so the pins are not checked against one.",
+ "assigned": [
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 2",
+   "pin": "A16",
+   "wire": "O/B",
+   "function": "Oil Pressure Sensor",
+   "as_shown": "Oil Pressure Input, for Oil Pressure Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 3",
+   "pin": "A17",
+   "wire": "O/R",
+   "function": "Oil Temperature Sensor",
+   "as_shown": "Oil Temperature Input, for Oil Temperature Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 4",
+   "pin": "A2",
+   "wire": "O/Y",
+   "function": "Transmission Oil Temperature Sensor",
+   "as_shown": "Transmission Oil Temperature Input, for Transmission Oil Temperature Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 5",
+   "pin": "B20",
+   "wire": "O/G",
+   "function": "Exhaust Gas Temperature 1 Sensor",
+   "as_shown": "Exhaust Gas Temperature 1 Input, for Exhaust Gas Temperature 1 Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 6",
+   "pin": "B12",
+   "wire": "GY/O",
+   "function": "Manifold Pressure Sensor",
+   "as_shown": "Manifold Pressure Input, for Manifold Pressure Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 7",
+   "pin": "B3",
+   "wire": "GY",
+   "function": "Intake Air Temperature Sensor",
+   "as_shown": "Intake Air Temperature Input, for Intake Air Temperature Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 8",
+   "pin": "B4",
+   "wire": "V",
+   "function": "Coolant Temperature Sensor",
+   "as_shown": "Coolant Temperature Input, for Coolant Temperature Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 9",
+   "pin": "A15",
+   "wire": "Y",
+   "function": "Fuel Pressure Sensor",
+   "as_shown": "Fuel Pressure Input, for Fuel Pressure Sensor"
+  },
+  {
+   "group": "Analogue Voltage Inputs",
+   "resource": "AVI 10",
+   "pin": "A14",
+   "wire": "W",
+   "function": "Throttle Position Sensor",
+   "as_shown": "Throttle Position Input, for Throttle Position Sensor"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "IGN 1",
+   "pin": "A3",
+   "wire": "Y/B",
+   "function": "",
+   "as_shown": "Ignition Output 1"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "IGN 2",
+   "pin": "A4",
+   "wire": "Y/R",
+   "function": "",
+   "as_shown": "Ignition Output 2"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "IGN 3",
+   "pin": "A5",
+   "wire": "Y/O",
+   "function": "",
+   "as_shown": "Ignition Output 3"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "IGN 4",
+   "pin": "A6",
+   "wire": "Y/G",
+   "function": "",
+   "as_shown": "Ignition Output 4"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "INJ 4",
+   "pin": "A22",
+   "wire": "L/R",
+   "function": "",
+   "as_shown": "Stage 1 - Injection Output 4"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "INJ 3",
+   "pin": "A21",
+   "wire": "L/BR",
+   "function": "",
+   "as_shown": "Stage 1 - Injection Output 3"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "INJ 2",
+   "pin": "A20",
+   "wire": "L/B",
+   "function": "",
+   "as_shown": "Stage 1 - Injection Output 2"
+  },
+  {
+   "group": "Digital Pulsed Outputs",
+   "resource": "INJ 1",
+   "pin": "A19",
+   "wire": "L",
+   "function": "",
+   "as_shown": "Stage 1 - Injection Output 1"
+  },
+  {
+   "group": "Knock Inputs",
+   "resource": "KNOCK 1",
+   "pin": "B21",
+   "wire": "GY/G",
+   "function": "",
+   "as_shown": "Knock Sensor 1"
+  },
+  {
+   "group": "System References",
+   "resource": "Trigger (+ve)",
+   "pin": "B1",
+   "wire": "Y",
+   "function": "",
+   "as_shown": "Trigger System (+)"
+  },
+  {
+   "group": "System References",
+   "resource": "Home (+ve)",
+   "pin": "B2",
+   "wire": "Y",
+   "function": "",
+   "as_shown": "Home System (+)"
+  },
+  {
+   "group": "System References",
+   "resource": "CAN High - Main Connector",
+   "pin": "B23",
+   "wire": "W",
+   "function": "",
+   "as_shown": "CAN High (Vehicle Bus)"
+  },
+  {
+   "group": "System References",
+   "resource": "CAN Low - Main Connector",
+   "pin": "B24",
+   "wire": "L",
+   "function": "",
+   "as_shown": "CAN Low (Vehicle Bus)"
+  },
+  {
+   "group": "System References",
+   "resource": "+5V DC",
+   "pin": "A9",
+   "wire": "O",
+   "function": "",
+   "as_shown": "5V Sensors"
+  },
+  {
+   "group": "System References",
+   "resource": "+8V Sensor Supply",
+   "pin": "A12",
+   "wire": "O/W",
+   "function": "",
+   "as_shown": "8V Sensors"
+  },
+  {
+   "group": "System References",
+   "resource": "+12V ECU Power",
+   "pin": "B11",
+   "wire": "R/W",
+   "function": "",
+   "as_shown": "Fused Power from ECR"
+  },
+  {
+   "group": "System References",
+   "resource": "+12V Injector Power",
+   "pin": "A26",
+   "wire": "R/L",
+   "function": "",
+   "as_shown": "20A Fused Power"
+  },
+  {
+   "group": "System References",
+   "resource": "+12V Ign SW Input",
+   "pin": "A13",
+   "wire": "P",
+   "function": "",
+   "as_shown": "+12V Supply from Ignition Switch"
+  },
+  {
+   "group": "System References",
+   "resource": "Battery Ground",
+   "pin": "A10, A11",
+   "wire": "B",
+   "function": "",
+   "as_shown": "Battery (-ve)"
+  },
+  {
+   "group": "System References",
+   "resource": "Signal Ground",
+   "pin": "B14, B15, B16",
+   "wire": "B/W",
+   "function": "",
+   "as_shown": "0V Sensors"
+  },
+  {
+   "group": "Wideband Inputs on Single Wideband Box",
+   "resource": "WBI 1",
+   "pin": "",
+   "wire": "",
+   "function": "Wideband O2 1 Sensor",
+   "as_shown": "Wideband O2 1 Input, for Wideband O2 1 Sensor"
+  }
+ ],
+ "available": [
+  {
+   "resource": "AVI 1",
+   "pin": "B13",
+   "wire": "GY/Y",
+   "group": "Analogue Voltage Inputs"
+  },
+  {
+   "resource": "DPO 1",
+   "pin": "A18",
+   "wire": "V/B",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "DPO 2",
+   "pin": "A1",
+   "wire": "V/BR",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "DPO 3",
+   "pin": "A23",
+   "wire": "V/R",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "DPO 4",
+   "pin": "B19",
+   "wire": "V/O",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "DPO 5",
+   "pin": "A24",
+   "wire": "B/Y",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "STEP1 P 1",
+   "pin": "A31",
+   "wire": "G",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "STEP1 P 2",
+   "pin": "A32",
+   "wire": "G/B",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "STEP1 P 3",
+   "pin": "A33",
+   "wire": "G/BR",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "STEP1 P 4",
+   "pin": "A34",
+   "wire": "G/R",
+   "group": "Digital Pulsed Outputs"
+  },
+  {
+   "resource": "Stepper 1",
+   "pin": "",
+   "wire": "",
+   "group": "Stepper Outputs",
+   "note": "A31-A34 as STEPPER 1A-1D (G, G/B, G/BR, G/R): the same four pins as STEP1 P 1-4"
+  },
+  {
+   "resource": "SPI1",
+   "pin": "B8",
+   "wire": "GY",
+   "group": "Sync Pulsed Inputs"
+  },
+  {
+   "resource": "SPI2",
+   "pin": "B9",
+   "wire": "GY/B",
+   "group": "Sync Pulsed Inputs"
+  },
+  {
+   "resource": "SPI3",
+   "pin": "B10",
+   "wire": "GY/BR",
+   "group": "Sync Pulsed Inputs"
+  },
+  {
+   "resource": "SPI4",
+   "pin": "B7",
+   "wire": "GY/R",
+   "group": "Sync Pulsed Inputs"
+  },
+  {
+   "resource": "Home",
+   "pin": "B2",
+   "wire": "Y",
+   "group": "Home Inputs",
+   "note": "also assigned to Home System (+); see oddities"
+  },
+  {
+   "resource": "OBPS 1",
+   "pin": "",
+   "wire": "",
+   "group": "Pressure Inputs",
+   "note": "on-board pressure sensor, inside the case"
+  },
+  {
+   "resource": "Trigger (-ve)",
+   "pin": "B5",
+   "wire": "G",
+   "group": "System References"
+  },
+  {
+   "resource": "Home (-ve)",
+   "pin": "B6",
+   "wire": "G",
+   "group": "System References"
+  },
+  {
+   "resource": "CAN Power",
+   "pin": "AUX1",
+   "wire": "R",
+   "group": "System References"
+  },
+  {
+   "resource": "CAN Ground",
+   "pin": "AUX2",
+   "wire": "B",
+   "group": "System References"
+  },
+  {
+   "resource": "AUX CAN High",
+   "pin": "AUX3",
+   "wire": "W",
+   "group": "System References"
+  },
+  {
+   "resource": "AUX CAN Low",
+   "pin": "AUX4",
+   "wire": "L",
+   "group": "System References"
+  },
+  {
+   "resource": "ECR Output",
+   "pin": "A25",
+   "wire": "B/R",
+   "group": "System References"
+  },
+  {
+   "resource": "IOA AVI 1",
+   "pin": "P20",
+   "wire": "O/G",
+   "group": "Analogue Voltage Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA AVI 2",
+   "pin": "P19",
+   "wire": "O/B",
+   "group": "Analogue Voltage Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA AVI 3",
+   "pin": "P18",
+   "wire": "O/R",
+   "group": "Analogue Voltage Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA AVI 4",
+   "pin": "P17",
+   "wire": "O/Y",
+   "group": "Analogue Voltage Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPI 1",
+   "pin": "P24",
+   "wire": "GY",
+   "group": "Digital Pulsed Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPI 2",
+   "pin": "P23",
+   "wire": "GY/B",
+   "group": "Digital Pulsed Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPI 3",
+   "pin": "P22",
+   "wire": "GY/BR",
+   "group": "Digital Pulsed Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPI 4",
+   "pin": "P21",
+   "wire": "GY/O",
+   "group": "Digital Pulsed Inputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPO 1",
+   "pin": "P12",
+   "wire": "V/B",
+   "group": "Digital Pulsed Outputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPO 2",
+   "pin": "P11",
+   "wire": "V/BR",
+   "group": "Digital Pulsed Outputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPO 3",
+   "pin": "P10",
+   "wire": "V/R",
+   "group": "Digital Pulsed Outputs on I/O Expander Box A"
+  },
+  {
+   "resource": "IOA DPO 4",
+   "pin": "P9",
+   "wire": "V/O",
+   "group": "Digital Pulsed Outputs on I/O Expander Box A"
+  },
+  {
+   "resource": "Idle",
+   "pin": "",
+   "wire": "",
+   "group": "Other Connections on Drive By Wire"
+  }
+ ],
+ "oddities": [
+  "Home input (Y, B2) is listed under Available as well as assigned to Home System (+) under System References - the same double listing the Maserati's report shows.",
+  "Knock Sensor 1 is assigned to KNOCK 1 (GY/G, B21) although Knock Detection and Knock Control are both off in the F4 list.",
+  "Vehicle Speed Drive Train Sensor and Transient Throttle are on in F4 with no resource assigned (Transient Throttle needs none). The Sensors pass (6 Dec 2026) found the vehicle speed page off, as on the Maserati; its greyed Wiring page still names SPI 1 (B8), listed below as available.",
+  "Fuel Pump and Idle Control are off in F4 and no output is assigned to either: this map drives no fuel pump relay and no idle valve. Every DPO on the ECU and on I/O Expander Box A is available.",
+  "The tree also lists I/O Expander Box A, Single Wideband Box and 'Tyre Monitoring System - 4' (CAN devices). The expander's 12 resources are all available; the wideband box's WBI 1 feeds Wideband O2 1 Sensor."
+ ]
+}

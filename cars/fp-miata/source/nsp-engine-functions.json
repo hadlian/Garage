@@ -1,0 +1,188 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "heading": "Engine Functions",
+ "about": "NSP's Engine Functions for this map: the overview (all 31 functions off, Main RPM Limiter and Fuel Pump among them), Decel, the only page the tree shows under it, with its two tables copied, and the Engine Protection pages, which the tree hides because the function is off (read in Pass 1 through the F4 search box; every value on them greyed). Nothing was changed: no field typed into, no switch, Enable or button pressed.",
+ "source": "NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; no unsaved changes, no save or upgrade prompt), tree: Engine Functions, Engine Functions / Decel and its children; Engine Protection through F4 search 'Engine Protection' (Pass 1); read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2.",
+ "pages": [
+  {
+   "nsp_path": "Engine Functions",
+   "settings": {
+    "Fuel Tank: Fuel Pump": "Off",
+    "Fuel Tank: Dual Fuel Tank Transfer": "Off",
+    "Idle: Idle Control": "Off",
+    "Idle: Stall Saver": "Off",
+    "Boost: Boost Control": "Off",
+    "Boost: Sequential Twin Turbo - RX-7": "Off",
+    "Valves: Cam Control": "Off",
+    "Valves: Cam Control Switched": "Off",
+    "Emissions: Air Pump": "Off",
+    "Emissions: EVAP": "Off",
+    "Emissions: Recirculation Valve": "Off",
+    "Cooling: Thermo Fan 1": "Off",
+    "Cooling: Thermo Fan 2": "Off",
+    "Cooling: Thermo Fan 3": "Off",
+    "Cooling: Thermo Fan 4": "Off",
+    "Cooling: Intercooler System": "Off",
+    "Protection: Engine Protection": "Off",
+    "Protection: Main RPM Limiter": "Off",
+    "Protection: Overboost Cut": "Off",
+    "Nitrous: Controller Enable 1": "Off",
+    "Nitrous: Nitrous Enable 1": "Off",
+    "Nitrous: Nitrous Override 1": "Off",
+    "Other: DBW Throttle": "Off",
+    "Other: Dual Intake Runner": "Off",
+    "Other: Torque Model": "Off",
+    "Other: Oil Metering Pump": "Off",
+    "Other: Water Injection": "Off",
+    "Other: Water Injection Advanced": "Off",
+    "Other: Engine Pressure Ratio": "Off",
+    "Other: LPG": "Off",
+    "Other: GM Ignition Bypass": "Off"
+   },
+   "note": "All agree with the F4 list. The Fuel Pump toggle has keyboard focus when the page opens; no key was pressed. With Main RPM Limiter off, nothing in this map limits engine speed through the limiter function."
+  },
+  {
+   "nsp_path": "Engine Functions / Decel",
+   "settings": {
+    "Decel Detection: Mode": "TPS",
+    "Decel Detection: Max MAP": "-11.6 psi (greyed)",
+    "Decel Cut": "On",
+    "Ignition Retard": "10.0 °",
+    "Fuel Enrichment": "25.0 %",
+    "Cut Activation Offset": "400 RPM",
+    "Post Start Delay": "5 s",
+    "A/C Offset": "100 RPM (greyed)",
+    "Min Gear": "2 (greyed)",
+    "Min Vehicle Speed": "15.5 mph (greyed)",
+    "Min Coolant Temp": "104 °F",
+    "Arming TPS": "1.0 %",
+    "Clutch Switch Override": "Disable"
+   },
+   "note": "Decel has no entry in the F4 list; the tree shows it whatever the list says. The Mode dropdown has focus when the page opens, so it was read by zoom with no key pressed. Every setting is the same as the Maserati's Decel (recorded with its RPM Limiter page)."
+  },
+  {
+   "nsp_path": "Engine Functions / Decel / Min RPM",
+   "tables": [
+    {
+     "name": "Decel Min RPM",
+     "unit": "RPM",
+     "copied": true,
+     "limits": [
+      0,
+      20000
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "°F",
+      "values": [
+       -4,
+       32,
+       68,
+       104,
+       140,
+       176
+      ]
+     },
+     "rows": {
+      "name": "RPM Derivative",
+      "unit": "RPM/sec",
+      "values": [
+       -350,
+       -800
+      ]
+     },
+     "cells": [
+      [
+       1900,
+       1700,
+       1500,
+       1300,
+       1200,
+       1200
+      ],
+      [
+       2500,
+       2300,
+       2000,
+       1900,
+       1800,
+       1800
+      ]
+     ]
+    }
+   ],
+   "note": "NSP's help: the engine counts as decelerating when demand is zero and RPM is above this value; with Decel Cut on, fuel returns below it. Limits from the help pane (0 to 20000)."
+  },
+  {
+   "nsp_path": "Engine Functions / Decel / Cut Delay Time",
+   "tables": [
+    {
+     "name": "Decel Cut Delay Time",
+     "unit": "ms",
+     "copied": true,
+     "limits": [
+      0,
+      5000
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       2000,
+       3000,
+       4000,
+       5000
+      ]
+     },
+     "rows": null,
+     "cells": [
+      [
+       1400,
+       1800,
+       2200,
+       2500
+      ]
+     ]
+    }
+   ],
+   "note": "NSP's help: the time between meeting the decel cut conditions and the fuel actually being cut. Limits from the help pane (0 to 5000)."
+  },
+  {
+   "nsp_path": "Engine Functions / Engine Protection",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Enable": "Off (greyed)",
+    "Enrichment": "2.0 % (faint; could be 3.0)",
+    "Target Lambda Enrichment": "0.01 lambda",
+    "Boost Correction": "0.0 %",
+    "Retard": "not legible: 1.0 or 3.0 deg (faint)",
+    "Rev Limit Type": "Fuel",
+    "Rev Limit End": "not legible: 5000 or 1000 RPM (faint)",
+    "Max DBW Throttle Position": "100.0 %",
+    "DTC State Active Condition": "Current (This drive cycle)"
+   },
+   "note": "Zoomed three times; the faint digits on Enrichment, Retard and Rev Limit End read differently each time."
+  },
+  {
+   "nsp_path": "Engine Functions / Engine Protection / Wiring",
+   "settings": {
+    "Acknowledge Input Enable": "Off (greyed)",
+    "Override Input Enable": "Off (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Wideband O2 / Engine Protection",
+   "settings": {
+    "Enable Engine Protection": "Off",
+    "Minimum RPM": "3500 (greyed)",
+    "Precondition": "TPS (greyed)",
+    "Minimum MAP": "6.5 psi (greyed, faint)",
+    "Minimum TPS": "50.0 % (greyed)",
+    "Delay Time": "700 ms (greyed)",
+    "DTC Severity": "None (greyed)"
+   },
+   "note": "Found under Sensors by the same search. The wideband sensor is on, but its engine protection is off: a lean condition will not trigger protection. NSP's two warnings (U1828, P1165 severity disabled) say the same from the other side."
+  }
+ ]
+}

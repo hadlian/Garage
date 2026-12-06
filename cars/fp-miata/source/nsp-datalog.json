@@ -1,0 +1,20 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Datalog page for this map: how the ECU's internal logger is started and what it records. The tree lists no pages under it. Nothing was changed.",
+ "source": "Tree: Datalog. NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; opened in an NSP window that had no unsaved changes, no save or upgrade prompt), read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2.",
+ "pages": [
+  {
+   "nsp_path": "Datalog",
+   "settings": {
+    "Always On": "Off (greyed)",
+    "Datalog Switch Input": "Off",
+    "Logger Off Delay": "3.000 s",
+    "Condition": "Enabled: Throttle Position is Greater Than 50.0 %",
+    "Group 1": "20Hz (50ms), 8 channels: RPM, Throttle Position, Manifold Pressure, Coolant Temperature, Intake Air Temperature, Battery Voltage, Ignition 1 Angle, Injector Output 1 Duty Cycle",
+    "Group 2": "20Hz (50ms), empty",
+    "Group 3": "20Hz (50ms), empty"
+   },
+   "note": "Transcribed as NSP shows the row: 'Enabled', a channel, 'is', a comparison and a value. The F4 list has Datalogging Switch off, which agrees with Datalog Switch Input off. The third group was seen by scrolling the page sideways; nothing lies beyond it. No wideband lambda, oil, fuel pressure or EGT channel is in the internal log (the AiM logger receives those over CAN)."
+  }
+ ]
+}

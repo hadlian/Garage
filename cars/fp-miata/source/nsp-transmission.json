@@ -1,0 +1,27 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Transmission page for this map. Every function on it is off and the tree shows no page under it. Nothing was changed: no field typed into, no switch, Enable or button pressed.",
+ "source": "NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; no unsaved changes, no save or upgrade prompt), tree: Transmission; read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2.",
+ "pages": [
+  {
+   "nsp_path": "Transmission",
+   "settings": {
+    "Drive Type": "Rear Wheel Drive",
+    "Transmission Type": "Manual",
+    "Number of Forward Gears": "6",
+    "Gear Detection Type": "Disabled",
+    "Selector Position Type": "Disabled (greyed)",
+    "Function: Gear Ratio": "Off",
+    "Function: Transmission Control": "Off",
+    "Function: Line Pressure Control": "Off",
+    "Function: Accumulator Back-Pressure Control": "Off",
+    "Function: Torque Converter": "Off",
+    "Function: Paddle Shift Inputs": "Off",
+    "Function: Reverse Lockout": "Off",
+    "Function: Transfer Case Control": "Off",
+    "Function: Flat Shift": "Off"
+   },
+   "note": "The Drive Type dropdown has focus when the page opens; read by zoom, no key pressed. The F4 list flags Reverse Switch (red); Reverse Lockout, on this page, is off."
+  }
+ ]
+}

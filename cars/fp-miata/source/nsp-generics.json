@@ -1,0 +1,23 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Generics page for this map: four generic sensors, four outputs, one timer and one channel, all off; none is enabled in the F4 list and the tree shows no page under it. Nothing was changed: no field typed into, no switch, Enable or button pressed.",
+ "source": "NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; no unsaved changes, no save or upgrade prompt), tree: Generics; read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2.",
+ "pages": [
+  {
+   "nsp_path": "Generics",
+   "settings": {
+    "Sensors: Generic Sensor 1": "Off",
+    "Sensors: Generic Sensor 2": "Off",
+    "Sensors: Generic Sensor 3": "Off",
+    "Sensors: Generic Sensor 4": "Off",
+    "Outputs: Generic Output 1": "Off",
+    "Outputs: Generic Output 2": "Off",
+    "Outputs: Generic Output 3": "Off",
+    "Outputs: Generic Output 4": "Off",
+    "Timers: Generic Timer 1": "Off",
+    "Channels: Generic Channel 1": "Off"
+   },
+   "note": "This firmware's page has Channels where the Maserati's (3.07.1) has Conditions and Generic Switches."
+  }
+ ]
+}

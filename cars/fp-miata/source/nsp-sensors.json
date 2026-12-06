@@ -1,0 +1,283 @@
+{
+ "format": "haltech_nsp_sensors",
+ "about": "NSP's Sensors pages for the FP map: the Sensors overview (every sensor NSP offers, on or off) and each sensor's Wiring page, Vehicle Speed's included (reached through the F4 search box; its page is off). Each enabled sensor's own page (calibration, filters, diagnostics, tables) is on its entry in nsp-functions.json. Nothing was changed: no Assign, Clear, Calibrate, Reset, Start, Load or Save pressed, no field typed into; dropdowns that took focus on page open were read by zoom with no key pressed.",
+ "source": "NSP 1.48 with the FP map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap, no unsaved-change star before or after), read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2 - Release. Tree: Sensors and its children.",
+ "overview": {
+  "nsp_path": "Sensors",
+  "groups": [
+   {
+    "group": "Engine",
+    "on": [
+     "Throttle Position",
+     "Manifold Pressure",
+     "Oil Pressure",
+     "Fuel Pressure",
+     "Air Temperature",
+     "Oil Temperature",
+     "Coolant Temperature"
+    ],
+    "off": [
+     "Oil Pressure Switch",
+     "Coolant Pressure",
+     "Exhaust Manifold Pressure",
+     "Crank Case Pressure",
+     "Fuel Temperature",
+     "Flex Fuel Composition/Temperature",
+     "Flex Fuel Composition",
+     "Mass Air Flow",
+     "Fuel Flow",
+     "Fuel Return Flow",
+     "Knock Detection"
+    ]
+   },
+   {
+    "group": "Vehicle Speed",
+    "on": [],
+    "off": [
+     "Vehicle Speed Sensor"
+    ]
+   },
+   {
+    "group": "O2",
+    "on": [
+     "Wideband O2"
+    ],
+    "off": [
+     "Narrowband 1",
+     "Narrowband 2",
+     "O2 Heater"
+    ]
+   },
+   {
+    "group": "Transmission",
+    "on": [
+     "Transmission Oil Temperature"
+    ],
+    "off": [
+     "Transmission Line Pressure Sensor",
+     "Torque Converter Pressure",
+     "Differential Oil Temperature",
+     "Transmission Input RPM",
+     "Clutch Pedal Switch",
+     "Reverse Switch",
+     "Neutral Switch"
+    ],
+    "flagged": {
+     "Reverse Switch": "label in red with NSP's red error marker beside it, radio empty (Pass 1 has its F4 note)"
+    }
+   },
+   {
+    "group": "Air Con",
+    "on": [],
+    "off": [
+     "Air Conditioner Pressure",
+     "Air Conditioner Temperature"
+    ]
+   },
+   {
+    "group": "Exhaust Gas Temp",
+    "on": [
+     "EGT 1"
+    ],
+    "off": [
+     "EGT 2",
+     "EGT 3",
+     "EGT 4",
+     "EGT 5",
+     "EGT 6",
+     "EGT 7",
+     "EGT 8",
+     "EGT 9",
+     "EGT 10",
+     "EGT 11",
+     "EGT 12"
+    ]
+   },
+   {
+    "group": "Chassis",
+    "on": [],
+    "off": [
+     "Brake Pressure Front",
+     "Brake Pressure Rear",
+     "Brake Pedal Switch",
+     "Power Steering Pressure",
+     "Power Steering Switch",
+     "Steering Angle",
+     "Lateral G",
+     "Longitudinal G",
+     "Yaw Rate"
+    ]
+   },
+   {
+    "group": "Boost/Turbo",
+    "on": [],
+    "off": [
+     "Boost Pressure",
+     "Wastegate Pressure",
+     "Turbo Speed 1",
+     "Turbo Speed 2",
+     "Wastegate 1 Temperature Sensor",
+     "Wastegate 2 Temperature Sensor"
+    ]
+   },
+   {
+    "group": "Nitrous",
+    "on": [],
+    "off": [
+     "Nitrous Pressure 1"
+    ]
+   },
+   {
+    "group": "Atmospheric",
+    "on": [],
+    "off": [
+     "Barometric Pressure",
+     "Ambient Air Temperature"
+    ]
+   },
+   {
+    "group": "Other",
+    "on": [],
+    "off": [
+     "Fuel Tank Pressure",
+     "Fuel Level",
+     "Electrical Load Switch",
+     "Tumble Generator Valve 1",
+     "Tumble Generator Valve 2",
+     "Rotary Trim Module 1",
+     "Rotary Trim Module 2",
+     "Rotary Trim Module 3",
+     "Rotary Trim Module 4",
+     "Rotary Trim Module 5",
+     "Rotary Trim Module 6"
+    ]
+   }
+  ],
+  "tree": "The tree lists Throttle Position, Manifold Pressure, Oil Pressure, Fuel Pressure, Intake Air Temperature, Coolant Temp Bias, Oil Temperature, Coolant Temperature, Wideband O2, Exhaust Gas Temperature 1 and Transmission Oil Temperature; Vehicle Speed appears only through the F4 search box, greyed."
+ },
+ "wiring": [
+  {
+   "nsp_path": "Sensors / Throttle Position / Wiring",
+   "input": "Throttle Position Input",
+   "resource": "AVI 10",
+   "wire": "W",
+   "pin": "A14",
+   "settings": {
+    "Pull Up": "Disable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Manifold Pressure / Wiring",
+   "input": "Manifold Pressure Input",
+   "resource": "AVI 6",
+   "wire": "GY/O",
+   "pin": "B12",
+   "settings": {
+    "Input Type": "Analogue - Voltage"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Oil Pressure / Wiring",
+   "input": "Oil Pressure Input",
+   "resource": "AVI 2",
+   "wire": "O/B",
+   "pin": "A16",
+   "settings": {
+    "Pull Up": "Disable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Fuel Pressure / Wiring",
+   "input": "Fuel Pressure Input",
+   "resource": "AVI 9",
+   "wire": "Y",
+   "pin": "A15",
+   "settings": {
+    "Pull Up": "Disable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Intake Air Temperature / Wiring",
+   "input": "Intake Air Temperature Input",
+   "resource": "AVI 7",
+   "wire": "GY",
+   "pin": "B3",
+   "settings": {
+    "Input Type": "Analogue - Voltage",
+    "Pull Up": "Enable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Oil Temperature / Wiring",
+   "input": "Oil Temperature Input",
+   "resource": "AVI 3",
+   "wire": "O/R",
+   "pin": "A17",
+   "settings": {
+    "Input Type": "Analogue - Voltage",
+    "Pull Up": "Enable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Coolant Temperature / Wiring",
+   "input": "Coolant Temperature Input",
+   "resource": "AVI 8",
+   "wire": "V",
+   "pin": "B4",
+   "settings": {
+    "Input Type": "Analogue - Voltage",
+    "Pull Up": "Enable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Wideband O2 / Wiring",
+   "input": "Wideband O2 1 Input",
+   "resource": "WBI 1",
+   "wire": "",
+   "pin": "",
+   "settings": {},
+   "note": "drawn as a sensor icon with no wire or pin: the input arrives over CAN (Single Wideband Box)"
+  },
+  {
+   "nsp_path": "Sensors / Exhaust Gas Temperature 1 / Wiring",
+   "input": "Exhaust Gas Temperature 1 Input",
+   "resource": "AVI 5",
+   "wire": "O/G",
+   "pin": "B20",
+   "settings": {
+    "Position": "Cylinder 3 (read through the focus highlight; the digit is not certain)",
+    "Input Type": "Analogue - Voltage",
+    "Pull Up": "Disable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Transmission Oil Temperature / Wiring",
+   "input": "Transmission Oil Temperature Input",
+   "resource": "AVI 4",
+   "wire": "O/Y",
+   "pin": "A2",
+   "settings": {
+    "Input Type": "Analogue - Voltage",
+    "Pull Up": "Enable"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Vehicle Speed / Wiring (greyed; page off)",
+   "input": "Vehicle Speed Input",
+   "resource": "SPI1",
+   "wire": "GY",
+   "pin": "B8",
+   "settings": {
+    "Sensor Types": "Drive Train, Front Left, Front Right, Rear Left, Rear Right: Digital - Frequency (greyed)"
+   },
+   "note": "the page is greyed (Vehicle Speed off) yet still names SPI 1, drawn faint, with its Clear button in red"
+  }
+ ],
+ "coolant_temp_bias": "Sensors / Coolant Temp Bias: the 8 x 8 'Calculated Air Temperature Coolant Temperature Bias' table (RPM by manifold pressure, 0-100 %), copied; it is on the Intake Air Temperature Sensor's entry in nsp-functions.json. NSP's help: 0% makes the calculated air temperature equal the air temperature sensor, 100% equal the coolant sensor.",
+ "oddities": [
+  "Vehicle Speed: the F4 list shows Vehicle Speed Drive Train Sensor enabled, but the Sensors overview shows Vehicle Speed Sensor off, the tree has no Vehicle Speed entry, and the page (found through the F4 search box) has its own enable off and is greyed. Drive Train Sensor is the option chosen inside it - the same pattern as the Maserati. Its greyed Wiring page still names SPI 1 (GY, B8), while the IO Report lists SPI1 as available: the allocation survives only inside the disabled page.",
+  "No sensor diagnostic acts: every DTC Severity on every sensor's Diagnostics page is None. Some checks are enabled (IAT and coolant raw min/max, coolant operating max 244 F, oil pressure operating minimum, wideband sensor failure), but with severity None and engine protection off they raise nothing.",
+  "Oil temperature and coolant temperature use the same 16-point calibration (0.33 V 284 F to 4.89 V -40 F); IAT and transmission oil temperature each have their own 8-point curve.",
+  "Barometric Pressure is off on the overview, and Pass 2 found the barometric and MAP fuel corrections off: with fuel on throttle position there is no altitude or weather correction."
+ ]
+}

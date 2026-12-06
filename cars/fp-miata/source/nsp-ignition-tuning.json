@@ -1,0 +1,599 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Ignition Tuning pages for the FP map (Pass 2), other than Base (in the manifest's tables). Each table is named by the title NSP prints above its grid, which keeps them apart from the Fuel Tuning tables of the same tree names; copied out with Ctrl+A, Ctrl+C; axes and limits read off the screen and NSP's help pane. Nothing was changed.",
+ "source": "NSP 1.48 with the FP map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap, no unsaved-change star before or after), read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2 - Release. Tree: Ignition Tuning and its children.",
+ "pages": [
+  {
+   "nsp_path": "Ignition Tuning",
+   "settings": {
+    "Lock Mode": "On During Flood Clear Only",
+    "Firing Angle": "0.0 deg",
+    "Trailing Split Angle": "0.0 deg (greyed)",
+    "Ignition Load Type": "Throttle Position Sensor",
+    "Conditional base table: Cranking Ignition Angle": "On",
+    "Conditional base table: Zero Demand Ignition Angle": "On",
+    "Attack/Decay Correction": "Off",
+    "Knock Control": "off (greyed)"
+   }
+  },
+  {
+   "nsp_path": "Ignition Tuning / Cranking",
+   "tables": [
+    {
+     "name": "Cranking Ignition Angle",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       -40,
+       -4,
+       32,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       176,
+       185,
+       194,
+       203,
+       212,
+       230,
+       248
+      ]
+     },
+     "cells": [
+      [
+       4.0,
+       4.0,
+       4.0,
+       4.0,
+       4.0,
+       3.5,
+       3.0,
+       2.5,
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Ignition Tuning / Zero Demand",
+   "tables": [
+    {
+     "name": "Zero Demand Ignition Angle",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       0,
+       400,
+       500,
+       600,
+       700,
+       800,
+       900,
+       1000,
+       1100,
+       1200,
+       1300,
+       1500,
+       1750,
+       2000,
+       3000,
+       5000
+      ]
+     },
+     "cells": [
+      [
+       3.0,
+       5.0,
+       15.0,
+       12.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0,
+       10.0,
+       15.0,
+       20.0,
+       30.0,
+       35.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections",
+   "settings": {
+    "Overall Correction": "On (Correction 0.0 deg)",
+    "Coolant Temp Correction": "On",
+    "Air Temp Correction": "On",
+    "Post Start Correction": "On",
+    "Cylinder Correction": "Off",
+    "Gear Correction": "Off",
+    "Generic 1 Correction": "Off",
+    "Generic 2 Correction": "Off",
+    "Generic 3 Correction": "Off",
+    "Generic 4 Correction": "Off",
+    "Fuel Comp Correction": "Off"
+   }
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / Coolant Temp Correction",
+   "tables": [
+    {
+     "name": "Coolant Temperature Ignition Correction",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "rows": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       248,
+       230,
+       212,
+       194,
+       176,
+       158,
+       140,
+       122,
+       104,
+       86,
+       68,
+       50,
+       32,
+       14,
+       -4
+      ]
+     },
+     "cols": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -7.3,
+       -3.6,
+       0.0,
+       14.5,
+       29.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       -2.5,
+       -5.0,
+       -5.0,
+       -5.0
+      ],
+      [
+       0.0,
+       0.0,
+       -1.0,
+       -2.0,
+       -2.0,
+       -2.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       -0.4,
+       -0.4,
+       -0.4
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       1.2,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       2.5,
+       2.2,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       3.8,
+       3.2,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       5.0,
+       4.3,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       6.2,
+       5.4,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       7.5,
+       6.5,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       7.5,
+       6.5,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / Air Temp Correction",
+   "tables": [
+    {
+     "name": "Air Temperature Ignition Correction",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "rows": {
+      "name": "Intake Air Temperature",
+      "unit": "F",
+      "values": [
+       248,
+       230,
+       212,
+       194,
+       176,
+       158,
+       140,
+       122,
+       104,
+       86,
+       68,
+       50,
+       32,
+       14,
+       -4
+      ]
+     },
+     "cols": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -7.3,
+       -3.6,
+       0.0,
+       14.5,
+       29.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       -3.0,
+       -5.0,
+       -6.0,
+       -6.0
+      ],
+      [
+       0.0,
+       0.0,
+       -2.6,
+       -4.4,
+       -5.2,
+       -5.2
+      ],
+      [
+       0.0,
+       0.0,
+       -2.2,
+       -3.8,
+       -4.5,
+       -4.5
+      ],
+      [
+       0.0,
+       0.0,
+       -1.9,
+       -3.1,
+       -3.8,
+       -3.8
+      ],
+      [
+       0.0,
+       0.0,
+       -1.5,
+       -2.5,
+       -3.0,
+       -3.0
+      ],
+      [
+       0.0,
+       0.0,
+       -0.9,
+       -1.7,
+       -2.0,
+       -2.0
+      ],
+      [
+       0.0,
+       0.0,
+       -0.4,
+       -0.8,
+       -1.1,
+       -1.1
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       -0.2,
+       -0.4,
+       -0.4
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / Post Start Correction",
+   "tables": [
+    {
+     "name": "Post Start Ignition Correction",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "rows": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       212,
+       176,
+       140,
+       104,
+       68,
+       32,
+       -4
+      ]
+     },
+     "cols": {
+      "name": "Engine Running Time",
+      "unit": "s",
+      "values": [
+       0.001,
+       2.0,
+       4.0,
+       6.0,
+       10.0,
+       15.0,
+       20.0,
+       30.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0,
+       1.0,
+       0.7,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       2.0,
+       2.0,
+       2.0,
+       1.6,
+       0.4,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       3.0,
+       3.0,
+       3.0,
+       2.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       4.0,
+       4.0,
+       3.0,
+       2.6,
+       1.5,
+       0.5,
+       0.0,
+       0.0
+      ],
+      [
+       5.0,
+       5.0,
+       4.0,
+       3.0,
+       2.0,
+       1.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

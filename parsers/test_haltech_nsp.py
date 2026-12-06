@@ -699,4 +699,301 @@ if CAR.exists():
           [idle["settings"][k] for k in ("Control Method", "Mode", "Wiring: Main Output Active State")],
           ["BAC Two Wire", "Closed Loop", "Low"])
 
+# ------------------------------------------------- FP Miata, NSP Pass 1 (6 Dec 2026)
+# Read on screen with the FP map open, read-only: F4 list, IO Report, Engine
+# Configuration, engine protection, Datalog. Pinned to what was seen.
+FP = pathlib.Path(__file__).parents[1] / "cars/fp-miata/source"
+if (FP / "fp-miata.nsptables").exists():
+    fp = parsers.parse(FP / "fp-miata.nsptables")
+    fx = fp["functions"]
+    check("fp: ECU as NSP shows it", fp["ecu"]["shows"], "Elite 1000 ECU V3.01.2 - Release")
+    check("fp: the manifest names the map NSP had open", fp["map"], "F Prod Miata.e1000-3-01-2.nexmap")
+    check("fp: F4 list complete, 214 functions", (fx["complete"], fx["count"]), (True, 214))
+    check("fp: 13 enabled, 1 flagged, 200 off", (len(fx["enabled"]), fx["flagged"], len(fx["off"])),
+          (13, ["Reverse Switch"], 200))
+    check("fp: enabled functions", sorted(fx["enabled"]), sorted([
+        "Coolant Temperature Sensor", "Exhaust Gas Temperature 1 Sensor", "Fuel Pressure Sensor",
+        "Intake Air Temperature Sensor", "Manifold Pressure Sensor", "Oil Pressure Sensor", "Oil Temperature Sensor",
+        "Throttle Position Sensor", "Transient Throttle", "Transmission Oil Temperature Sensor",
+        "Vehicle Speed Drive Train Sensor", "Wideband O2 1 Sensor", "Wideband O2 Sensors"]))
+    check("fp: off in F4 - engine protection, fuel pump, idle, O2 control, knock, RPM limiter, datalog switch",
+          [n for n in ("Engine Protection", "Fuel Pump", "Idle Control", "O2 Control", "Knock Detection",
+                       "Knock Control", "RPM Limiter", "Datalogging Switch") if n not in fx["off"]], [])
+    check("fp: this firmware's list has no _GENERIC_SWITCHES_FUNCTION",
+          "_GENERIC_SWITCHES_FUNCTION" in fx["enabled"] + fx["flagged"] + fx["off"], False)
+    check("fp: every enabled sensor has its pin from the IO Report", {k: v for k, v in fx["pins"].items() if v}, {
+        "Coolant Temperature Sensor": "B4 (AVI 8)", "Exhaust Gas Temperature 1 Sensor": "B20 (AVI 5)",
+        "Fuel Pressure Sensor": "A15 (AVI 9)", "Intake Air Temperature Sensor": "B3 (AVI 7)",
+        "Manifold Pressure Sensor": "B12 (AVI 6)", "Oil Pressure Sensor": "A16 (AVI 2)",
+        "Oil Temperature Sensor": "A17 (AVI 3)", "Throttle Position Sensor": "A14 (AVI 10)",
+        "Transmission Oil Temperature Sensor": "A2 (AVI 4)",
+        "Wideband O2 1 Sensor": "WBI 1, no ECU pin (Wideband Inputs on Single Wideband Box)"})
+    check("fp: no pin for vehicle speed, transient throttle or the wideband group",
+          sorted(k for k, v in fx["pins"].items() if v == ""),
+          ["Transient Throttle", "Vehicle Speed Drive Train Sensor", "Wideband O2 Sensors"])
+    io = fp["io_report"]
+    check("fp: IO report - 30 assigned rows, 37 available", (len(io["assigned"]), len(io["available"])), (30, 37))
+    check("fp: no DPO assigned anywhere (no fuel pump relay, no idle valve)",
+          [r["resource"] for r in io["assigned"] if "DPO" in r["resource"]], [])
+    check("fp: every DPO on the ECU and the expander is available",
+          sorted(r["resource"] for r in io["available"] if "DPO" in r["resource"]),
+          ["DPO 1", "DPO 2", "DPO 3", "DPO 4", "DPO 5", "IOA DPO 1", "IOA DPO 2", "IOA DPO 3", "IOA DPO 4"])
+    check("fp: knock sensor 1 wired while knock detection is off",
+          ([(r["pin"], r["as_shown"]) for r in io["assigned"] if r["resource"] == "KNOCK 1"],
+           "Knock Detection" in fx["off"]), ([("B21", "Knock Sensor 1")], True))
+    eng = {p["nsp_path"]: p for p in fp["engine_config"]["pages"]}
+    ec = eng["Engine Configuration"]
+    check("fp: 2000 cc, piston 4-stroke, 4 cylinders, cranking 380 RPM",
+          [ec["settings"][k] for k in ("Engine Capacity", "Engine Type", "Number Of Cylinders/Rotors", "Max Cranking RPM")],
+          ["2000 cc (copied; limits 1-20000)", "Piston 4 Stroke", "4", "380"])
+    check("fp: firing order 1-3-4-2, even fire, 180 degrees apart",
+          ([c["cyl"] for c in sorted(ec["cylinders"], key=lambda c: c["fire"])], h.tdc_gaps(ec["cylinders"])),
+          ([1, 3, 4, 2], [180, 180, 180, 180]))
+    trig = eng["Engine Configuration / Trigger System"]["settings"]
+    check("fp: trigger - generic standard full cycle sync, hall effect both, TDC 70.0",
+          [trig[k] for k in ("Trigger Type", "Trigger Sensor Type", "Home Sensor Type", "TDC Angle (0 - 719.9 degrees)",
+                             "Synchronisation Mode")],
+          ["Generic - Standard - Full Cycle Sync", "Hall Effect", "Hall Effect", "70.0", "Always"])
+    check("fp: tooth count greyed (not used by this trigger type)",
+          (trig["Number Of Teeth"], trig["Number Of Missing Teeth"]), ("60 (greyed)", "2 (greyed)"))
+    fs = eng["Engine Configuration / Fuel System"]["settings"]
+    check("fp: fuel system - one stage, sequential, end of injection, 737.2 kg/m3",
+          (fs["Number Of Stages"], fs["1st Stage"].split(",")[1].strip(), fs["Injector Timing Method"],
+           fs["Primary Fuel Density (child page, one cell)"].split(" ")[0]),
+          ("1", "Sequential", "End of Injection", "737.2"))
+    check("fp: ignition - direct fire, constant charge",
+          [eng["Engine Configuration / Ignition System"]["settings"][k] for k in ("Ignition Mode", "Dwell Mode")],
+          ["Direct fire", "Constant Charge"])
+    dwell = eng["Engine Configuration / Ignition System / Dwell Time"]["tables"][0]
+    check("fp: dwell table copied, 3.0 ms at 6 V to 1.8 ms at 16 V, inside 0-16",
+          (dwell["copied"], dwell["cells"][0][0], dwell["cells"][0][-1], dwell["cols"]["values"][0],
+           dwell["cols"]["values"][-1], all(0 <= v <= 16 for v in dwell["cells"][0])),
+          (True, 3.0, 1.8, 6.0, 16.0, True))
+    by_res = {r["resource"]: r for r in io["assigned"]}
+    wiring = [w for p in fp["engine_config"]["pages"] for w in p.get("wiring", [])]
+    check("fp: every injector and coil wiring row agrees with the IO Report",
+          (len(wiring), [w["resource"] for w in wiring
+                         if (by_res[w["resource"]]["pin"], by_res[w["resource"]]["wire"]) != (w["pin"], w["wire"])]),
+          (8, []))
+    prot = {p["nsp_path"]: p.get("settings", {}) for p in fp["engine_functions"]["pages"]}
+    check("fp: engine protection off on its page and in F4",
+          (prot["Engine Functions / Engine Protection"]["Page enable (radio beside the title)"].split(";")[0],
+           "Engine Protection" in fx["off"]), ("off", True))
+    check("fp: wideband engine protection off too",
+          prot["Sensors / Wideband O2 / Engine Protection"]["Enable Engine Protection"], "Off")
+    check("fp: faint greyed values recorded as not legible, not guessed",
+          [k for k, v in prot["Engine Functions / Engine Protection"].items() if v.startswith("not legible")],
+          ["Retard", "Rev Limit End"])
+    panel = eng["NSP side panel (warnings and errors, as the map opened)"]["settings"]
+    check("fp: NSP warns both severities are disabled",
+          sorted(k for k, v in panel.items() if k.startswith("Warning") and "No engine protection" in v),
+          ["Warning P1165 Severity", "Warning U1828 Severity"])
+    dlog = fp["datalog"]["pages"][0]["settings"]
+    check("fp: datalog - TPS > 50 % trigger, 3 s off delay, 8 channels at 20 Hz, groups 2-3 empty",
+          (dlog["Condition"], dlog["Logger Off Delay"], dlog["Group 1"].split(",")[1].strip(), dlog["Group 2"],
+           dlog["Group 3"]),
+          ("Enabled: Throttle Position is Greater Than 50.0 %", "3.000 s", "8 channels: RPM", "20Hz (50ms), empty",
+           "20Hz (50ms), empty"))
+    check("fp: no lambda channel in the internal log",
+          any(w in dlog["Group 1"] for w in ("Lambda", "Wideband")), False)
+    check("fp: reading list empty once the Sensors pass read every enabled page (13 after Pass 1)", len(fp["to_read"]), 0)
+    check("fp: no map XML or ids file attached (temporary unlock only)", fp["map_xml"], None)
+    # The page: with no pinout sheet, the IO Report is shown as NSP gives it.
+    sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
+    from sections import haltech_nsp_tables as sec
+    car = json.loads((FP.parent / "car.json").read_text(encoding="utf-8"))
+    blocks = sec.sections(FP / "fp-miata.nsptables", fp, car["devices"]["tables"])
+    titles = [b.get("title", "") for b in blocks]
+    check("fp page: IO Report shown without a pinout sheet",
+          [t for t in titles if "NSP IO Report" in t],
+          ["Wiring allocations (NSP IO Report)", "Available resources (NSP IO Report)"])
+    check("fp page: IO oddities shown as warnings",
+          sum(1 for b in blocks if b["kind"] == "note" and b["tone"] == "w" and b["text"] in io["oddities"]),
+          len(io["oddities"]))
+    check("fp page: the Maserati still uses its pinout sheet, not the fallback",
+          any("NSP IO Report" in b.get("title", "") for b in sec.sections(
+              CAR / "maserati.nsptables", real,
+              json.loads((CAR.parent / "car.json").read_text(encoding="utf-8"))["devices"]["tables"])), False)
+    # ---- Pass 2 (6 Dec 2026): Fuel & Ignition Tuning
+    tb = {t["name"]: t for t in fp["tables"]}
+    check("fp2: Base Fuel 19 x 21, Base Ignition 19 x 20, both inside NSP's limits",
+          [(tb[n]["shape"], tb[n]["outside_limits"]) for n in ("Base Fuel", "Base Ignition Angle")],
+          [([19, 21], []), ([19, 20], [])])
+    check("fp2: Base Fuel corners (gal/hr): 10000 RPM / 1.3 %, 0 RPM / 301.3 %",
+          (tb["Base Fuel"]["cells"][0][0], tb["Base Fuel"]["cells"][-1][-1]), (104.14, 117.61))
+    check("fp2: Base Ignition corners (deg): 10000 RPM / 1.3 %, 0 RPM / 301.3 %",
+          (tb["Base Ignition Angle"]["cells"][0][0], tb["Base Ignition Angle"]["cells"][-1][-1]), (34.0, -5.0))
+    check("fp2: the ignition load axis has no 11.3 column; the fuel axis does",
+          (11.3 in tb["Base Fuel"]["cols"]["values"], 11.3 in tb["Base Ignition Angle"]["cols"]["values"]), (True, False))
+    ft = {p["nsp_path"]: p for p in fp["fuel_tuning"]["pages"]}
+    it = {p["nsp_path"]: p for p in fp["ignition_tuning"]["pages"]}
+    check("fp2: fuel and ignition both run on throttle position (alpha-N), fuel by flow rate",
+          (ft["Fuel Tuning"]["settings"]["Fuel Load Type"], it["Ignition Tuning"]["settings"]["Ignition Load Type"],
+           ft["Fuel Tuning"]["settings"]["Tuning Method"]),
+          ("Throttle Position Sensor", "Throttle Position Sensor", "Fuel Flow Rate"))
+    check("fp2: so 11 Base Fuel load columns (101.3-301.3 %) lie past full throttle",
+          sum(v > 100 for v in tb["Base Fuel"]["cols"]["values"]), 11)
+    check("fp2: no MAP or barometric fuel correction (alpha-N with no altitude compensation)",
+          [ft["Fuel Tuning / Corrections"]["settings"][k] for k in ("MAP Correction", "Barometric Pressure Correction")],
+          ["Off", "Off"])
+    check("fp2: fuel pressure 43.5 psi MAP-referenced; injectors 3.80 gal/hr each, high impedance",
+          (ft["Fuel Tuning"]["settings"]["Base Fuel Pressure"], ft["Fuel Tuning"]["settings"]["Fuel Pressure Input Type"],
+           ft["Fuel Tuning / Stage 1"]["settings"]["Flow (child page, one cell)"].split(" (")[0],
+           ft["Fuel Tuning / Stage 1"]["settings"]["Setup"]),
+          ("43.5 psi", "MAP Reference", "3.80 gal/hr", "High"))
+    check("fp2: lambda corrections off, O2 control off on the page as in F4",
+          (ft["Fuel Tuning / Lambda Corrections"]["settings"], "O2 Control" in fx["off"]),
+          ({"Generic Correction": "Off", "Fuel Comp Correction": "Off"}, True))
+    check("fp2: transient throttle on, by throttle position, with async pulses",
+          [ft["Fuel Tuning / Transient Throttle"]["settings"][k] for k in ("Load Type", "Enable Async", "Enable Disenrich")],
+          ["Throttle Position", "On", "Off"])
+    tt_ign = [t for t in ft["Fuel Tuning / Transient Throttle / Enrich / Ign Corr"]["tables"]][0]
+    check("fp2: the transient ignition correction is all zero", {v for r in tt_ign["cells"] for v in r}, {0.0})
+    check("fp2: dead time 2.000 ms at 6 V to 0.600 ms at 16 V",
+          ft["Fuel Tuning / Stage 1 / Dead Time"]["tables"][0]["cells"][0], [2.0, 1.5, 1.2, 1.0, 0.8, 0.6])
+    allt = [t for doc in (fp["fuel_tuning"], fp["ignition_tuning"]) for p in doc["pages"] for t in p.get("tables", [])]
+    check("fp2: 17 tables on the tuning pages, every one copied and inside its limits",
+          (len(allt), all(t["copied"] for t in allt),
+           [t["name"] for t in allt if not all(t["limits"][0] <= v <= t["limits"][1] for r in t["cells"] for v in r)]),
+          (17, True, []))
+    copies = h.nsp_copies(fp)
+    later = ("Manifold Pressure Filter Scale", "Oil Pressure Minimum",
+             "Calculated Air Temperature Coolant Temperature Bias", "Decel Min RPM", "Decel Cut Delay Time")
+    check("fp2: 20 NSP copies from Pass 1-2, no two under one name", len([k for k in copies if k not in later]), 20)
+    mas = h.nsp_copies(real)
+    check("fp2: eight tables are cell-for-cell the Maserati's (Haltech defaults in both, likely)",
+          sorted(k for k in copies if k in mas and copies[k] == mas[k] and k not in later),
+          ["Air Temperature Ignition Correction", "Coolant Temperature Ignition Correction", "Cranking Ignition Angle",
+           "Post Start Ignition Correction", "Transient Throttle Coolant Temperature Fuel Correction",
+           "Transient Throttle Fuel Enrichment Async Amount", "Transient Throttle Fuel Enrichment Sync Amount",
+           "Transient Throttle Ignition Correction"])
+    check("fp2: ignition lock only during flood clear; firing angle 0.0",
+          [it["Ignition Tuning"]["settings"][k] for k in ("Lock Mode", "Firing Angle")],
+          ["On During Flood Clear Only", "0.0 deg"])
+    check("fp2 page: Base Fuel and Base Ignition shown, plus a Fuel and an Ignition Tuning heading",
+          [t for t in titles if t in ("Fuel Tuning / Base - gal/hr", "Ignition Tuning / Base - deg", "Fuel Tuning",
+                                       "Ignition Tuning")],
+          ["Fuel Tuning", "Ignition Tuning", "Fuel Tuning / Base - gal/hr", "Ignition Tuning / Base - deg"])
+    # ---- Sensors pass (6 Dec 2026)
+    sn = fp["sensors"]
+    ov = {g["group"]: g for g in sn["overview"]["groups"]}
+    check("fps: overview - 10 sensors on, of 74 offered",
+          (sum(len(g["on"]) for g in ov.values()), sum(len(g["on"]) + len(g["off"]) for g in ov.values())), (10, 74))
+    check("fps: no vehicle speed, barometric or knock sensor on",
+          [x for x in ("Vehicle Speed Sensor", "Barometric Pressure", "Knock Detection")
+           if any(x in g["on"] for g in ov.values())], [])
+    check("fps: Reverse Switch flagged red on the overview too", list(ov["Transmission"]["flagged"]), ["Reverse Switch"])
+    io_by = {r["resource"]: r for r in io["assigned"]}
+    live = [w for w in sn["wiring"] if not w["nsp_path"].endswith("(greyed; page off)")]
+    check("fps: every live sensor Wiring page agrees with the IO Report (10 inputs)",
+          (len(live), [w["input"] for w in live
+                       if (io_by[w["resource"]]["pin"], io_by[w["resource"]]["wire"]) != (w["pin"], w["wire"])]),
+          (10, []))
+    vs = [w for w in sn["wiring"] if w["input"] == "Vehicle Speed Input"][0]
+    check("fps: the disabled vehicle speed page still holds SPI 1 (B8), which the IO Report calls available",
+          ((vs["resource"], vs["pin"]), "SPI1" in io_by,
+           [r["pin"] for r in io["available"] if r["resource"] == "SPI1"]), (("SPI1", "B8"), False, ["B8"]))
+    check("fps: every enabled function's page is read; nothing left to read", (len(fx["pages"]), fp["to_read"]), (13, []))
+    pd = fx["page_data"]
+    check("fps: vehicle speed page is off (drive train only the option inside it)",
+          pd["Vehicle Speed Drive Train Sensor"]["settings"]["Page enable (radio beside the title)"].split(";")[0], "off")
+    check("fps: TPS 1.00-4.00 V, MAP 0.00-4.80 V for -14.4 to 43.5 psi, oil and fuel pressure 0-150 psi",
+          [pd[n]["settings"]["Calibration"].split(" (")[0] for n in
+           ("Throttle Position Sensor", "Manifold Pressure Sensor", "Oil Pressure Sensor", "Fuel Pressure Sensor")],
+          ["1.00 V 0.0 %, 4.00 V 100.0 %", "0.00 V -14.4 psi, 4.80 V 43.5 psi",
+           "0.50 V 0.0 psi, 4.50 V 150.0 psi", "0.50 V 0.0 psi, 4.50 V 150.0 psi"])
+    check("fps: coolant and oil temperature share one 16-point curve",
+          pd["Coolant Temperature Sensor"]["settings"]["Calibration"].split(" (")[0],
+          pd["Oil Temperature Sensor"]["settings"]["Calibration"].split(" (")[0])
+    check("fps: no sensor diagnostic has a severity other than None",
+          [n for n, p in pd.items() if "Diagnostics" in p["settings"]
+           and "None" not in p["settings"]["Diagnostics"]], [])
+    oilmin = pd["Oil Pressure Sensor"]["tables"][0]
+    check("fps: oil pressure minimum 4.4 psi at 500 RPM up to 43.5 psi from 4000 RPM",
+          (oilmin["cells"][0][0], oilmin["cells"][0][-1], oilmin["cols"]["values"][5]), (4.4, 43.5, 4000))
+    check("fps: copies 23 after the Sensors pass (3 sensor tables added), still no two under one name",
+          len([k for k in h.nsp_copies(fp) if k not in ("Decel Min RPM", "Decel Cut Delay Time")]), 23)
+    check("fps: coolant temp bias and oil pressure minimum match the Maserati's; the MAP filter has no counterpart",
+          [(n, n in mas and h.nsp_copies(fp)[n] == mas[n]) for n in (
+              "Calculated Air Temperature Coolant Temperature Bias", "Oil Pressure Minimum", "Manifold Pressure Filter Scale")],
+          [("Calculated Air Temperature Coolant Temperature Bias", True), ("Oil Pressure Minimum", True),
+           ("Manifold Pressure Filter Scale", False)])
+    check("fps page: the Sensors overview and Wiring tables are drawn",
+          [t for t in titles if t in ("Sensors (NSP overview)", "Sensors - Wiring pages")],
+          ["Sensors (NSP overview)", "Sensors - Wiring pages"])
+    # ---- Last pass (6 Dec 2026): Electrical, Engine Functions, Transmission, Vehicle Functions,
+    #      Generics, CAN, Vehicle Information - every page the tree shows.
+    efp = {p["nsp_path"]: p for p in fp["engine_functions"]["pages"]}
+    ov = efp["Engine Functions"]["settings"]
+    check("fpr: Engine Functions overview - 31 functions, every one off, RPM limiter and fuel pump among them",
+          (len(ov), [k for k, v in ov.items() if v != "Off"], ov["Protection: Main RPM Limiter"], ov["Fuel Tank: Fuel Pump"]),
+          (31, [], "Off", "Off"))
+    dc = efp["Engine Functions / Decel"]["settings"]
+    check("fpr: Decel cut on, TPS-detected, 10 deg retard, 25 % enrichment, the same as the Maserati's",
+          (dc["Decel Cut"], dc["Decel Detection: Mode"], dc["Ignition Retard"], dc["Fuel Enrichment"]),
+          ("On", "TPS", "10.0 °", "25.0 %"))
+    check("fpr: Decel Min RPM and Cut Delay Time copied, inside their limits, new against the Maserati",
+          [(n, copies.get(n) is not None, n in mas) for n in ("Decel Min RPM", "Decel Cut Delay Time")],
+          [("Decel Min RPM", True, False), ("Decel Cut Delay Time", True, False)])
+    dm = efp["Engine Functions / Decel / Min RPM"]["tables"][0]
+    check("fpr: Decel Min RPM 1900-1200 at -350 RPM/s, 2500-1800 at -800, falling with coolant temp",
+          (dm["cells"][0][0], dm["cells"][0][-1], dm["cells"][1][0], dm["cells"][1][-1],
+           all(r[i] >= r[i + 1] for r in dm["cells"] for i in range(len(r) - 1))),
+          (1900, 1200, 2500, 1800, True))
+    check("fpr: engine protection pages kept, after Decel", [k for k in efp if "Protection" in k],
+          ["Engine Functions / Engine Protection", "Engine Functions / Engine Protection / Wiring",
+           "Sensors / Wideband O2 / Engine Protection"])
+    el = {p["nsp_path"]: p["settings"] for p in fp["electrical"]["pages"]}
+    check("fpr: Electrical - six power functions off; battery warning 6.50-15.00 V; diagnostics off, severity None",
+          (sorted(set(el["Electrical"].values())), len(el["Electrical"]),
+           el["Electrical / Battery Voltage"]["Warning Minimum"], el["Electrical / Battery Voltage"]["Warning Maximum"],
+           [v for k, v in el["Electrical / Battery Voltage / Diagnostics"].items() if k.endswith("Severity")]),
+          (["Off"], 6, "6.50 V", "15.00 V", ["None", "None"]))
+    tr = fp["transmission"]["pages"][0]["settings"]
+    check("fpr: Transmission - manual, RWD, six gears, gear detection off, all nine functions off",
+          (tr["Transmission Type"], tr["Drive Type"], tr["Number of Forward Gears"], tr["Gear Detection Type"],
+           [k for k, v in tr.items() if k.startswith("Function:") and v != "Off"],
+           len([k for k in tr if k.startswith("Function:")])),
+          ("Manual", "Rear Wheel Drive", "6", "Disabled", [], 9))
+    vf = fp["vehicle_functions"]["pages"][0]["settings"]
+    gn = fp["generics"]["pages"][0]["settings"]
+    check("fpr: Vehicle Functions 16 and Generics 10, every one off",
+          (len(vf), sorted(set(vf.values())), len(gn), sorted(set(gn.values()))), (16, ["Off"], 10, ["Off"]))
+    check("fpr: Vehicle Functions and Generics agree with the F4 list (all off there)",
+          [n for n in ("Air Conditioner Control", "Traction Control", "Tachometer", "Launch Control",
+                       "Pit Lane Speed Limiter", "Generic Sensor 1", "Generic Output 1", "Generic Timer 1",
+                       "Generic Channel 1") if n not in fx["off"]], [])
+    vi = fp["vehicle_information"]["pages"][0]["settings"]
+    check("fpr: Vehicle Information - no name, Haltech's default description, no VIN",
+          (vi["Vehicle Name"].startswith("(blank"), vi["Vehicle Description"], vi["VIN"]),
+          (True, "Elite 1000 Default Map", "(blank)"))
+    cn = fp["can_system"]
+    dv = {x["device"]: x for x in cn["haltech_can"]["devices"]}
+    check("fpr: CAN - Haltech port None, OBDII on the main connector (the Maserati's the other way round)",
+          (cn["haltech_can"]["port"]["value"], cn["obdii_can"]["port"],
+           real["can_system"]["haltech_can"]["port"]["value"], real["can_system"]["obdii_can"]["port"]),
+          ("None", "Main Connectors", "Main Connectors", "None"))
+    check("fpr: CAN - only TMS-4 on; WBC-1 and I/O Expander 12 (Box A) off yet at severity Level 1",
+          ([d for d, x in dv.items() if x["enabled"]],
+           sorted(d for d, x in dv.items() if x.get("dtc_severity") == "Level 1" and not x["enabled"])),
+          (["TMS-4"], ["I/O Expander 12 (Box A)", "WBC-1 (Box A)"]))
+    tms = {p["nsp_path"]: p["settings"] for p in cn["pages"]}["Haltech CAN System / Tyre Monitoring System - 4"]
+    check("fpr: TMS-4 - 36 psi front and rear, only air-leak and low-battery DTCs on",
+          (tms["Recommended Front Tyre Pressure"], tms["Recommended Rear Tyre Pressure"],
+           sorted(k for k, v in tms.items() if "DTC" in k and v.startswith("On"))),
+          ("36.0 psi", "36.0 psi", ["Air Leak Detection DTC Enable", "Low Battery Voltage Detection DTC Enable"]))
+    check("fpr: the old engine-protection file is gone; the manifest names every part of the tree",
+          ((FP / "nsp-engine-protection.json").exists(),
+           [k for k in ("functions", "io_report", "can_system", "engine_config", "sensors", "fuel_tuning",
+                        "ignition_tuning", "electrical", "transmission", "engine_functions", "vehicle_functions",
+                        "generics", "datalog", "vehicle_information") if fp.get(k) is None]),
+          (False, []))
+    check("fpr page: Engine Functions heading (Decel is on), the CAN tables and the TMS-4 page drawn",
+          [t for t in titles if t in ("Engine Functions that are off", "CAN devices NSP offers",
+                                      "Haltech CAN System / Tyre Monitoring System - 4", "Haltech CAN System (NSP)")],
+          ["Haltech CAN System (NSP)", "CAN devices NSP offers", "Haltech CAN System / Tyre Monitoring System - 4"])
+    check("fp: the map file the reads came from is the one in source/, untouched",
+          hashlib.sha256((FP / "F Prod Miata.e1000-3-01-2.nexmap").read_bytes()).hexdigest(),
+          "0d6d333dbf4763e69d639fe1323164b2c39ab879283d82fa937e63fb50e4a622")
+
 print(f"{ok} checks passed")

@@ -54,6 +54,8 @@ def _connectors(fx, path, device, io=None):
     "connectors"), with "This car" filled from the enabled functions' pins and
     from nothing else. A pin no read function claims says why it is blank."""
     name, car = device.get("connectors"), _car_dir(path)
+    if not name and io is not None:
+        return _io_report_only(io)
     if not name or car is None:
         return []
     f = car / name
@@ -104,6 +106,23 @@ def _connectors(fx, path, device, io=None):
                                r.get("as_shown") or "available, not used"] for r in off]))
         for line in io["oddities"]:
             out.append(note(line, tone="w"))
+    return out
+
+
+def _io_report_only(io):
+    """NSP's IO Report as it stands, for a car with no connector sheet to
+    check it against: what the map assigns, then what is free."""
+    out = [table("Wiring allocations (NSP IO Report)",
+                 ["Group", "Resource", "Pin", "Wire", "Assigned to"],
+                 [[r["group"], r["resource"], r.get("pin") or "no pin", r.get("wire", ""), r["as_shown"]]
+                  for r in io["assigned"]],
+                 note=f'No connector pinout is held for this ECU, so the pins are as NSP gives them, '
+                      f'unchecked. {io["source"]}'),
+           table("Available resources (NSP IO Report)", ["Group", "Resource", "Pin", "Wire", "Note"],
+                 [[r.get("group", ""), r["resource"], r.get("pin") or "no pin", r.get("wire", ""),
+                   r.get("note", "")] for r in io["available"]])]
+    for line in io["oddities"]:
+        out.append(note(line, tone="w"))
     return out
 
 
@@ -249,6 +268,10 @@ def _can(can, path, device):
                        x.get("dtc_severity", ""),
                        "; ".join(v for v in (x.get("flag", ""), x.get("greyed", "")) if v)]
                       for x in h["devices"]]))
+    for pg in can.get("pages", []):
+        out.append(kv(pg["nsp_path"], list(pg["settings"].items()), note=pg.get("note", "")))
+    if can.get("oddities"):
+        out.append(note("CAN, worth a look: " + " ".join(can["oddities"])))
     name, car = device.get("broadcast"), _car_dir(path)
     if not name or car is None:
         return out
@@ -436,7 +459,8 @@ def sections(path, d, device):
     out += _engine(d.get("electrical"), d.get("io_report"), "Electrical")
     out += _engine(d.get("transmission"), d.get("io_report"), "Transmission")
     out += _engine(d.get("sensors_off"), d.get("io_report"), "Sensors that are off")
-    out += _engine(d.get("engine_functions"), d.get("io_report"), "Engine Functions that are off")
+    out += _engine(d.get("engine_functions"), d.get("io_report"),
+                   (d.get("engine_functions") or {}).get("heading", "Engine Functions that are off"))
     out += _engine(d.get("vehicle_functions"), d.get("io_report"), "Vehicle Functions")
     out += _engine(d.get("generics"), d.get("io_report"), "Generics")
     out += _engine(d.get("datalog"), d.get("io_report"), "Datalog")

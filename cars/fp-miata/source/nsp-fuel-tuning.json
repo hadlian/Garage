@@ -1,0 +1,1072 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "NSP's Fuel Tuning pages for the FP map (Pass 2): the Fuel Tuning page, Fuel Prime Pulse, Cranking, Corrections and their three tables, Lambda Corrections, Transient Throttle with its Enrich tables, and Stage 1 with its tables. Base is in the manifest's tables. Each table is named by the title NSP prints above its grid, copied out with Ctrl+A, Ctrl+C; axes and limits were read off the screen and NSP's help pane. Greyed settings are marked greyed. Three dropdowns (Tuning Method, Transient Load Type, Lock Mode) had keyboard focus when their page opened; no key was pressed on them. Nothing was changed.",
+ "source": "NSP 1.48 with the FP map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap, no unsaved-change star before or after), read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2 - Release. Tree: Fuel Tuning and its children.",
+ "pages": [
+  {
+   "nsp_path": "Fuel Tuning",
+   "settings": {
+    "Tuning Method": "Fuel Flow Rate",
+    "Auto V.E. Air Temp Compensation": "Off (greyed)",
+    "Fuel Type": "Petrol",
+    "Percent of Ethanol": "85.0 % (greyed)",
+    "Fuel Load Type": "Throttle Position Sensor",
+    "Fuel Pressure Input Type": "MAP Reference",
+    "Base Fuel Pressure": "43.5 psi",
+    "Enable Flood Clear Mode": "On",
+    "Conditional base table: Cranking Fuel Amount": "On",
+    "Conditional base table: Zero Demand Fuel Amount": "Off (MAP Reference At Zero Demand -7.3 psi, greyed)",
+    "Functions on this page": "O2 Control off (greyed), Transient Throttle on, Prime Pulse on"
+   }
+  },
+  {
+   "nsp_path": "Fuel Tuning / Fuel Prime Pulse",
+   "tables": [
+    {
+     "name": "Fuel Prime Pulse",
+     "unit": "US fl oz",
+     "copied": true,
+     "limits": [
+      0.0,
+      0.0676
+     ],
+     "unit_note": "Grid title 'Fuel Prime Pulse', 'Output: ---- US fl oz'. NSP's help: the very first pulse of fuel when the engine cranks and gets trigger sync.",
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       -40,
+       -4,
+       14,
+       32,
+       50,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       176,
+       194,
+       212
+      ]
+     },
+     "cells": [
+      [
+       0.003,
+       0.0025,
+       0.002,
+       0.0017,
+       0.0014,
+       0.0008,
+       0.0005,
+       0.0003,
+       0.0003,
+       0.0003,
+       0.0003,
+       0.0003,
+       0.0003,
+       0.0003
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Cranking",
+   "tables": [
+    {
+     "name": "Fuel Cranking",
+     "unit": "gal/hr",
+     "copied": true,
+     "limits": [
+      0.0,
+      5072.1
+     ],
+     "unit_note": "Grid title 'Fuel Cranking'. NSP's help: fuel delivered after the prime pulse while RPM is below Max Cranking RPM.",
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       -40,
+       -4,
+       14,
+       32,
+       50,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       176,
+       194,
+       212
+      ]
+     },
+     "cells": [
+      [
+       475.51,
+       364.56,
+       317.01,
+       277.38,
+       211.28,
+       158.5,
+       142.65,
+       126.8,
+       110.95,
+       95.1,
+       79.25,
+       79.25,
+       79.25,
+       79.25
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections",
+   "settings": {
+    "Overall Correction": "On (Correction 0.0 %)",
+    "Coolant Temp Correction": "On",
+    "Air Temp Correction": "On",
+    "MAP Correction": "Off",
+    "Barometric Pressure Correction": "Off",
+    "Post Start Correction": "On",
+    "Cylinder Correction": "Off",
+    "Gear Correction": "Off",
+    "Generic 1 Correction": "Off",
+    "Generic 2 Correction": "Off",
+    "Generic 3 Correction": "Off",
+    "Generic 4 Correction": "Off",
+    "Fuel Comp Correction": "Off"
+   }
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / Coolant Temp Correction",
+   "tables": [
+    {
+     "name": "Fuel Coolant Temperature Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100.0,
+      300.0
+     ],
+     "rows": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       248,
+       230,
+       212,
+       194,
+       176,
+       158,
+       140,
+       122,
+       104,
+       86,
+       68,
+       50,
+       32,
+       14,
+       -4
+      ]
+     },
+     "cols": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -7.3,
+       -3.6,
+       0.0,
+       14.5,
+       29.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       2.0,
+       3.0,
+       5.0,
+       7.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0,
+       2.0,
+       3.0,
+       3.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       2.9,
+       1.0,
+       0.6,
+       0.3,
+       0.0,
+       0.0
+      ],
+      [
+       4.7,
+       2.1,
+       0.9,
+       0.6,
+       0.2,
+       0.2
+      ],
+      [
+       9.5,
+       7.8,
+       6.0,
+       5.1,
+       2.7,
+       0.4
+      ],
+      [
+       15.7,
+       12.1,
+       10.8,
+       9.5,
+       5.9,
+       2.3
+      ],
+      [
+       21.9,
+       18.0,
+       16.0,
+       14.0,
+       9.1,
+       4.3
+      ],
+      [
+       29.1,
+       23.8,
+       21.1,
+       18.4,
+       12.3,
+       6.2
+      ],
+      [
+       32.3,
+       27.6,
+       25.2,
+       22.9,
+       15.5,
+       8.1
+      ],
+      [
+       40.2,
+       32.0,
+       27.8,
+       26.7,
+       18.4,
+       10.1
+      ],
+      [
+       45.1,
+       39.8,
+       37.2,
+       34.6,
+       23.3,
+       12.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / Air Temp Correction",
+   "tables": [
+    {
+     "name": "Fuel Air Temperature Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100.0,
+      300.0
+     ],
+     "rows": {
+      "name": "Intake Air Temperature",
+      "unit": "F",
+      "values": [
+       248,
+       230,
+       212,
+       194,
+       176,
+       158,
+       140,
+       122,
+       104,
+       86,
+       68,
+       50,
+       32,
+       14,
+       -4
+      ]
+     },
+     "cols": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       -14.5,
+       -7.3,
+       -3.6,
+       0.0,
+       14.5,
+       29.0
+      ]
+     },
+     "cells": [
+      [
+       -9.0,
+       -9.0,
+       -6.0,
+       -4.0,
+       -2.0,
+       -1.0
+      ],
+      [
+       -8.0,
+       -8.0,
+       -5.4,
+       -3.7,
+       -2.0,
+       -1.1
+      ],
+      [
+       -7.0,
+       -7.0,
+       -4.9,
+       -3.4,
+       -2.0,
+       -1.3
+      ],
+      [
+       -6.0,
+       -6.0,
+       -4.3,
+       -3.1,
+       -2.0,
+       -1.4
+      ],
+      [
+       -5.0,
+       -5.0,
+       -3.7,
+       -2.9,
+       -2.0,
+       -1.6
+      ],
+      [
+       -4.0,
+       -4.0,
+       -3.1,
+       -2.6,
+       -2.0,
+       -1.7
+      ],
+      [
+       -3.0,
+       -3.0,
+       -2.6,
+       -2.3,
+       -2.0,
+       -1.9
+      ],
+      [
+       -2.0,
+       -2.0,
+       -2.0,
+       -2.0,
+       -2.0,
+       -2.0
+      ],
+      [
+       -1.0,
+       -1.0,
+       -1.0,
+       -1.0,
+       -1.0,
+       -1.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      [
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0,
+       2.0
+      ],
+      [
+       3.0,
+       3.0,
+       3.0,
+       3.0,
+       3.0,
+       3.0
+      ],
+      [
+       4.0,
+       4.0,
+       4.0,
+       4.0,
+       4.0,
+       4.0
+      ],
+      [
+       5.0,
+       5.0,
+       5.0,
+       5.0,
+       5.0,
+       5.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / Post Start Correction",
+   "tables": [
+    {
+     "name": "Fuel Post Start Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100.0,
+      300.0
+     ],
+     "rows": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       212,
+       176,
+       140,
+       104,
+       68,
+       32,
+       -4
+      ]
+     },
+     "cols": {
+      "name": "Engine Running Time",
+      "unit": "s",
+      "values": [
+       0.0,
+       2.0,
+       4.0,
+       6.0,
+       10.0,
+       15.0,
+       20.0,
+       30.0
+      ]
+     },
+     "cells": [
+      [
+       10.0,
+       9.0,
+       8.0,
+       6.0,
+       3.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       10.0,
+       9.0,
+       8.0,
+       6.0,
+       3.0,
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       12.0,
+       11.0,
+       10.0,
+       8.0,
+       5.0,
+       2.0,
+       0.0,
+       0.0
+      ],
+      [
+       18.0,
+       17.0,
+       16.0,
+       13.0,
+       7.0,
+       2.0,
+       1.0,
+       0.0
+      ],
+      [
+       36.0,
+       35.0,
+       33.0,
+       28.0,
+       15.0,
+       6.0,
+       2.0,
+       0.0
+      ],
+      [
+       47.0,
+       46.0,
+       43.0,
+       39.0,
+       25.0,
+       11.0,
+       5.0,
+       1.0
+      ],
+      [
+       59.0,
+       57.0,
+       55.0,
+       51.0,
+       33.0,
+       19.0,
+       8.0,
+       2.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Lambda Corrections",
+   "settings": {
+    "Generic Correction": "Off",
+    "Fuel Comp Correction": "Off"
+   }
+  },
+  {
+   "nsp_path": "Fuel Tuning / Transient Throttle",
+   "settings": {
+    "Page enable (radio beside the title)": "on",
+    "Load Type": "Throttle Position",
+    "Enable Disenrich": "Off",
+    "Enable Overall Corr": "On",
+    "Load Rate Dead Band": "25.0 %/sec",
+    "Load Acceleration Dead Band": "500.0 %/sec2",
+    "Detect Duration": "1 ms",
+    "Ign Corr Decay Time": "300 ms",
+    "Enable Async": "On",
+    "Max Async Injector Pulses": "2",
+    "Async Holdoff Time": "0 ms",
+    "Disenrich: Load Rate Dead Band": "-50.0 %/sec (greyed)",
+    "Disenrich: Load Deceleration Dead Band": "0.0 %/sec2 (greyed)",
+    "Disenrich: Detect Duration": "1 ms (greyed)"
+   }
+  },
+  {
+   "nsp_path": "Fuel Tuning / Transient Throttle / Enrich / Enrich Rate",
+   "tables": [
+    {
+     "name": "Transient Throttle Fuel Enrichment Rate",
+     "unit": "gal/hr",
+     "copied": true,
+     "limits": [
+      0.0,
+      507.21
+     ],
+     "rows": {
+      "name": "Transient Throttle Enrichment Start Load",
+      "unit": "%",
+      "values": [
+       75.0,
+       50.0,
+       25.0,
+       10.0,
+       5.0,
+       0.0
+      ]
+     },
+     "cols": {
+      "name": "Transient Throttle Enrichment Load Derivative",
+      "unit": "%/sec",
+      "values": [
+       0.0,
+       25.0,
+       50.0,
+       100.0,
+       200.0,
+       300.0,
+       500.0,
+       1000.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.32,
+       0.79,
+       1.27,
+       1.59,
+       1.9,
+       2.22,
+       2.38
+      ],
+      [
+       0.0,
+       1.59,
+       2.38,
+       3.96,
+       4.76,
+       5.55,
+       6.34,
+       7.13
+      ],
+      [
+       0.0,
+       2.38,
+       5.55,
+       7.13,
+       7.93,
+       8.72,
+       9.51,
+       11.89
+      ],
+      [
+       0.0,
+       3.17,
+       7.13,
+       9.51,
+       11.1,
+       11.89,
+       12.68,
+       14.27
+      ],
+      [
+       0.0,
+       3.96,
+       7.93,
+       11.1,
+       12.68,
+       13.47,
+       15.06,
+       15.85
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Transient Throttle / Enrich / Enrich Amount (Sync)",
+   "tables": [
+    {
+     "name": "Transient Throttle Fuel Enrichment Sync Amount",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      1000.0
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       750,
+       1000,
+       1500,
+       2000,
+       3000,
+       4000,
+       6000,
+       8000
+      ]
+     },
+     "cells": [
+      [
+       25.0,
+       40.0,
+       65.0,
+       105.0,
+       145.0,
+       160.0,
+       160.0,
+       160.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Transient Throttle / Enrich / Enrich Amount (Async)",
+   "tables": [
+    {
+     "name": "Transient Throttle Fuel Enrichment Async Amount",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      1000.0
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       750,
+       1000,
+       1500,
+       2000,
+       3000,
+       4000,
+       6000,
+       8000
+      ]
+     },
+     "cells": [
+      [
+       170.0,
+       160.0,
+       140.0,
+       130.0,
+       110.0,
+       100.0,
+       100.0,
+       100.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Transient Throttle / Enrich / Ign Corr",
+   "tables": [
+    {
+     "name": "Transient Throttle Ignition Correction",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       5000,
+       3000,
+       1500,
+       1000
+      ]
+     },
+     "cols": {
+      "name": "Transient Throttle Enrichment Start Load",
+      "unit": "%",
+      "values": [
+       0.0,
+       5.0,
+       10.0,
+       25.0,
+       50.0,
+       75.0
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Transient Throttle / Overall Correction",
+   "settings": {
+    "Enable Overall Corr (one cell)": "0.0 % (copied; limits -100.0 to 100.0)"
+   }
+  },
+  {
+   "nsp_path": "Fuel Tuning / Transient Throttle / Coolant Temp Corr",
+   "tables": [
+    {
+     "name": "Transient Throttle Coolant Temperature Fuel Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100.0,
+      1000.0
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "F",
+      "values": [
+       -40,
+       -4,
+       32,
+       68,
+       104,
+       140,
+       176
+      ]
+     },
+     "cells": [
+      [
+       300.0,
+       250.0,
+       200.0,
+       150.0,
+       80.0,
+       10.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Stage 1",
+   "settings": {
+    "Setup": "High",
+    "Staging Duty Cycle": "50.0 % (greyed)",
+    "Peak Current": "4000 mA (greyed)",
+    "Peak Hold Time": "0.000 ms (greyed)",
+    "Hold Current": "1000 mA (greyed)",
+    "Flow (child page, one cell)": "3.80 gal/hr (copied; limits 0.02 to 253.61; NSP's help: the total flow of the injectors on each stage 1 output)"
+   }
+  },
+  {
+   "nsp_path": "Fuel Tuning / Stage 1 / Firing Angle BTDC",
+   "tables": [
+    {
+     "name": "Injection Stage 1 Firing Angle BTDC",
+     "unit": "deg",
+     "copied": true,
+     "limits": [
+      0.0,
+      720.0
+     ],
+     "rows": {
+      "name": "Manifold Pressure",
+      "unit": "psi",
+      "values": [
+       14.5,
+       0.0,
+       -7.3,
+       -14.5
+      ]
+     },
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       0,
+       1000,
+       2000,
+       3000,
+       4000,
+       5000,
+       6000,
+       7000,
+       8000,
+       9000,
+       10000,
+       11000,
+       12000
+      ]
+     },
+     "cells": [
+      [
+       353.0,
+       346.9,
+       340.9,
+       334.8,
+       317.3,
+       299.9,
+       272.4,
+       248.0,
+       240.5,
+       233.0,
+       225.5,
+       218.0,
+       210.5
+      ],
+      [
+       363.0,
+       362.8,
+       362.6,
+       362.4,
+       341.6,
+       330.9,
+       320.1,
+       318.0,
+       315.9,
+       313.8,
+       311.7,
+       309.6,
+       307.5
+      ],
+      [
+       383.0,
+       383.9,
+       386.9,
+       392.5,
+       398.1,
+       403.8,
+       409.4,
+       415.0,
+       418.9,
+       422.8,
+       426.7,
+       430.6,
+       434.5
+      ],
+      [
+       391.0,
+       398.9,
+       417.9,
+       434.8,
+       440.3,
+       443.0,
+       445.7,
+       448.4,
+       451.2,
+       453.9,
+       456.6,
+       459.3,
+       462.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Stage 1 / Dead Time",
+   "tables": [
+    {
+     "name": "Injection Stage 1 Dead Time",
+     "unit": "ms",
+     "copied": true,
+     "limits": [
+      0.0,
+      32.0
+     ],
+     "cols": {
+      "name": "Battery Voltage",
+      "unit": "V",
+      "values": [
+       6.0,
+       8.0,
+       10.0,
+       12.0,
+       14.0,
+       16.0
+      ]
+     },
+     "cells": [
+      [
+       2.0,
+       1.5,
+       1.2,
+       1.0,
+       0.8,
+       0.6
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

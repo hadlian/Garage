@@ -1,0 +1,1184 @@
+{
+ "format": "haltech_nsp_functions",
+ "about": "NSP's Enable/Disable Functions list (F4) for this map, transcribed from screenshots. Read first by parsers.haltech_nsp. A function's 'page' holds its NSP settings and tables once read; its pin comes from the IO Report (nsp-io-report.json).",
+ "source": "NSP F4 list, 'Show All Functions', with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap), 6 Dec 2026: two screenshots of the maximised window, zoomed to read; the first runs Accumulator Back-Pressure Control to Generic Output 4 (column 1) and Oil Pressure Switch to Water Injection (column 2), the second, scrolled, Generic Channel 2 to Oil Pressure Sensor and Wastegate 1 Temperature Sensor to Yaw Rate Sensor. They overlap at Generic Channel 2-3, Generic Output 1-4 and Wastegate 1-2 Temperature Sensor. Scrolled back up: the list starts at Accumulator Back-Pressure Control. Elite 1000 ECU V3.01.2. Each enabled function's page added from the Sensors pass, 6 Dec 2026.",
+ "coverage": {
+  "complete": true,
+  "seen": "the whole list, top to bottom, in NSP's own order (two columns, the second starting at Oil Pressure Switch)"
+ },
+ "columns": {
+  "col1": [
+   {
+    "name": "Accumulator Back-Pressure Control",
+    "state": "off"
+   },
+   {
+    "name": "Air Conditioner Control",
+    "state": "off"
+   },
+   {
+    "name": "Air Conditioner Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Air Conditioner Temperature Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Air Pump",
+    "state": "off"
+   },
+   {
+    "name": "Alternator Control",
+    "state": "off"
+   },
+   {
+    "name": "Ambient Air Temperature Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Anti-Lag",
+    "state": "off"
+   },
+   {
+    "name": "Auxiliary RPM Limiter",
+    "state": "off"
+   },
+   {
+    "name": "Barometric Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Battery Voltage",
+    "state": "off"
+   },
+   {
+    "name": "Boost Control",
+    "state": "off"
+   },
+   {
+    "name": "Boost Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Brake Pedal Switch",
+    "state": "off"
+   },
+   {
+    "name": "Brake Pressure Sensor Front",
+    "state": "off"
+   },
+   {
+    "name": "Brake Pressure Sensor Rear",
+    "state": "off"
+   },
+   {
+    "name": "Cam Control",
+    "state": "off"
+   },
+   {
+    "name": "Cam Control Switched",
+    "state": "off"
+   },
+   {
+    "name": "Check Engine Light",
+    "state": "off"
+   },
+   {
+    "name": "Clutch Switch",
+    "state": "off"
+   },
+   {
+    "name": "Coolant Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Coolant Temperature Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Coolant Temperature",
+     "settings": {
+      "Calibration": "0.33 V 284 F, 0.50 V 248 F, 0.63 V 230 F, 0.78 V 212 F, 0.97 V 194 F, 1.22 V 176 F, 1.51 V 158 F, 1.86 V 140 F, 2.25 V 122 F, 2.69 V 104 F, 3.13 V 86 F, 3.56 V 68 F, 3.94 V 50 F, 4.26 V 32 F, 4.51 V 14 F, 4.89 V -40 F (16 points; the same curve as the oil temperature sensor)",
+      "Diagnostics": "Raw Min (P0117) ON at 0.05 V; Raw Max (P0118) ON at 4.95 V; Operating Max (P0116) ON at 244 F; DTC severity None on every row"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Crank Case Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Cruise Control",
+    "state": "off"
+   },
+   {
+    "name": "Datalogging Switch",
+    "state": "off"
+   },
+   {
+    "name": "Differential Oil Temperature Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Drive By Wire",
+    "state": "off"
+   },
+   {
+    "name": "Dual Fuel Tank Transfer",
+    "state": "off"
+   },
+   {
+    "name": "Dual Intake Runner",
+    "state": "off"
+   },
+   {
+    "name": "Electrical Load Switch",
+    "state": "off"
+   },
+   {
+    "name": "Engine Control Relay",
+    "state": "off"
+   },
+   {
+    "name": "Engine Pressure Ratio",
+    "state": "off"
+   },
+   {
+    "name": "Engine Protection",
+    "state": "off"
+   },
+   {
+    "name": "Engine Starter Control Function",
+    "state": "off"
+   },
+   {
+    "name": "Evaporative Emissions Control",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 1 Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Exhaust Gas Temperature 1",
+     "settings": {
+      "Calibration": "0.75 V 32 F, 4.50 V 2282 F (two points, straight line)",
+      "Diagnostics": "all off, severity None: Raw Min (P0545) 0.00 V, Raw Max (P0546) 5.00 V, Operating Max (P1321) greyed, not legible (2732 or 1832 F)"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Exhaust Gas Temperature 10 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 11 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 12 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 2 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 3 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 4 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 5 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 6 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 7 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 8 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Gas Temperature 9 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Exhaust Manifold Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Flat Shift",
+    "state": "off"
+   },
+   {
+    "name": "Flex Fuel Composition Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Flex Fuel Composition/Temperature",
+    "state": "off"
+   },
+   {
+    "name": "Fuel Flow Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Fuel Level Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Fuel Pressure Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Fuel Pressure",
+     "settings": {
+      "Calibration": "0.50 V 0.0 psi, 4.50 V 150.0 psi (two points, straight line)",
+      "Diagnostics": "all off, severity None: Raw Min (P0192) 0.00 V, Raw Max (P0193) 5.00 V; Operating (P0191) off, greyed: DTC Delay 250 ms, Minimum RPM 1000, Precondition TPS, Minimum Map 0.0 psi, Minimum TPS 50.0 %"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Fuel Pump",
+    "state": "off"
+   },
+   {
+    "name": "Fuel Return Flow Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Fuel Tank Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Fuel Temperature Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Fuel Trip Meter",
+    "state": "off"
+   },
+   {
+    "name": "Gear Ratios",
+    "state": "off"
+   },
+   {
+    "name": "Generic Channel 1",
+    "state": "off"
+   },
+   {
+    "name": "Generic Channel 2",
+    "state": "off"
+   },
+   {
+    "name": "Generic Channel 3",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 1",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 2",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 3",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 4",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 5",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 6",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 7",
+    "state": "off"
+   },
+   {
+    "name": "Generic Output 8",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 1",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 10",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 2",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 3",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 4",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 5",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 6",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 7",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 8",
+    "state": "off"
+   },
+   {
+    "name": "Generic Sensor 9",
+    "state": "off"
+   },
+   {
+    "name": "Generic Timer 1",
+    "state": "off"
+   },
+   {
+    "name": "Generic Timer 2",
+    "state": "off"
+   },
+   {
+    "name": "Generic Timer 3",
+    "state": "off"
+   },
+   {
+    "name": "Generic Timer 4",
+    "state": "off"
+   },
+   {
+    "name": "Generic Timer 5",
+    "state": "off"
+   },
+   {
+    "name": "Honda AP1 S2000 Coolant Gauge",
+    "state": "off"
+   },
+   {
+    "name": "Humidity Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Idle Control",
+    "state": "off"
+   },
+   {
+    "name": "Ignition Bypass",
+    "state": "off"
+   },
+   {
+    "name": "Ignition Switch",
+    "state": "off"
+   },
+   {
+    "name": "Intake Air Bleed",
+    "state": "off"
+   },
+   {
+    "name": "Intake Air Temperature Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Intake Air Temperature",
+     "settings": {
+      "Calibration": "0.45 V 248 F, 0.75 V 212 F, 0.97 V 194 F, 1.58 V 158 F, 2.45 V 122 F, 3.43 V 86 F, 4.21 V 50 F, 4.66 V 14 F",
+      "Diagnostics": "Raw Min (P0112) ON at 0.05 V; Raw Max (P0113) ON at 4.95 V; Operating Min (P0110) off, -40 F greyed; Operating Max (P0111) off, 248 F greyed (faint); DTC severity None on every row"
+     },
+     "tables": [
+      {
+       "name": "Calculated Air Temperature Coolant Temperature Bias",
+       "unit": "%",
+       "copied": true,
+       "limits": [
+        0.0,
+        100.0
+       ],
+       "unit_note": "Sensors / Coolant Temp Bias. NSP's help: 0% makes the calculated air temperature equal the air temperature sensor, 100% equal the coolant sensor.",
+       "rows": {
+        "name": "RPM",
+        "unit": "RPM",
+        "values": [
+         4000,
+         3500,
+         3000,
+         2500,
+         2000,
+         1500,
+         1000,
+         500
+        ]
+       },
+       "cols": {
+        "name": "Manifold Pressure",
+        "unit": "psi",
+        "values": [
+         -14.5,
+         -11.6,
+         -8.7,
+         -5.8,
+         -2.9,
+         0.0,
+         7.3,
+         14.5
+        ]
+       },
+       "cells": [
+        [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         5.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         10.0,
+         5.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         30.0,
+         20.0,
+         10.0,
+         5.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         50.0,
+         40.0,
+         30.0,
+         20.0,
+         10.0,
+         5.0,
+         0.0,
+         0.0
+        ],
+        [
+         70.0,
+         60.0,
+         50.0,
+         30.0,
+         20.0,
+         10.0,
+         5.0,
+         0.0
+        ],
+        [
+         80.0,
+         70.0,
+         60.0,
+         40.0,
+         30.0,
+         20.0,
+         10.0,
+         0.0
+        ],
+        [
+         90.0,
+         80.0,
+         70.0,
+         50.0,
+         40.0,
+         30.0,
+         20.0,
+         10.0
+        ]
+       ]
+      }
+     ],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Intercooler System",
+    "state": "off"
+   },
+   {
+    "name": "Kill Switch",
+    "state": "off"
+   },
+   {
+    "name": "Knock Control",
+    "state": "off"
+   },
+   {
+    "name": "Knock Detection",
+    "state": "off"
+   },
+   {
+    "name": "Lateral G Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Launch Control",
+    "state": "off"
+   },
+   {
+    "name": "Line Pressure Control",
+    "state": "off"
+   },
+   {
+    "name": "Longitudinal G Sensor",
+    "state": "off"
+   },
+   {
+    "name": "LPG Function",
+    "state": "off"
+   },
+   {
+    "name": "Manifold Pressure Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Manifold Pressure",
+     "settings": {
+      "Calibration": "0.00 V -14.4 psi, 4.80 V 43.5 psi (two points, straight line)",
+      "Derivative Filter (one cell)": "4 (copied; limits 0-6)",
+      "Diagnostics": "all off, severity None: Raw Min (P0107) 0.00 V, Raw Max (P0108) 5.00 V, Operating Min (P0105) -14.5 psi, Operating Max (P0106) 43.5 psi, all greyed"
+     },
+     "tables": [
+      {
+       "name": "Manifold Pressure Filter Scale",
+       "unit": "",
+       "copied": true,
+       "limits": [
+        0,
+        6
+       ],
+       "cols": {
+        "name": "Throttle Position",
+        "unit": "%",
+        "values": [
+         20.0,
+         40.0,
+         60.0,
+         80.0
+        ]
+       },
+       "cells": [
+        [
+         2.0,
+         2.0,
+         2.0,
+         3.0
+        ]
+       ]
+      }
+     ],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Mass Air Flow Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Narrowband O2 1 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Narrowband O2 2 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Neutral Switch",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Enable 1",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Enable 2",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Enable 3",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Enable 4",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Override 1",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Override 2",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Override 3",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Override 4",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Pressure Sensor 1",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Pressure Sensor 2",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Pressure Sensor 3",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Pressure Sensor 4",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Stage 1",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Stage 2",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Stage 3",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Stage 4",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Stage 5",
+    "state": "off"
+   },
+   {
+    "name": "Nitrous Stage 6",
+    "state": "off"
+   },
+   {
+    "name": "O2 Control",
+    "state": "off"
+   },
+   {
+    "name": "O2 Heater",
+    "state": "off"
+   },
+   {
+    "name": "Oil Metering Pump",
+    "state": "off"
+   },
+   {
+    "name": "Oil Pressure Light",
+    "state": "off"
+   },
+   {
+    "name": "Oil Pressure Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Oil Pressure",
+     "settings": {
+      "Calibration": "0.50 V 0.0 psi, 4.50 V 150.0 psi (two points, straight line)",
+      "Diagnostics": "Raw Min (P0522) off, 0.00 V greyed; Raw Max (P0523) off, 5.00 V greyed; Operating Minimum (P0521) ON: Minimum RPM 500, DTC Delay 500 ms, Precondition Both, Minimum MAP -14.5 psi, Minimum TPS 0.0 %; DTC severity None on every row"
+     },
+     "tables": [
+      {
+       "name": "Oil Pressure Minimum",
+       "unit": "psi",
+       "copied": true,
+       "limits": [
+        0.0,
+        435.0
+       ],
+       "unit_note": "NSP's help: oil pressure below this, with the pre-conditions met, triggers the Operating DTC.",
+       "cols": {
+        "name": "RPM",
+        "unit": "RPM",
+        "values": [
+         500,
+         1000,
+         1500,
+         2000,
+         3000,
+         4000,
+         6000,
+         8000
+        ]
+       },
+       "cells": [
+        [
+         4.4,
+         10.2,
+         14.5,
+         20.3,
+         29.0,
+         43.5,
+         43.5,
+         43.5
+        ]
+       ]
+      }
+     ],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   }
+  ],
+  "col2": [
+   {
+    "name": "Oil Pressure Switch",
+    "state": "off"
+   },
+   {
+    "name": "Oil Temperature Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Oil Temperature",
+     "settings": {
+      "Calibration": "0.33 V 284 F, 0.50 V 248 F, 0.63 V 230 F, 0.78 V 212 F, 0.97 V 194 F, 1.22 V 176 F, 1.51 V 158 F, 1.86 V 140 F, 2.25 V 122 F, 2.69 V 104 F, 3.13 V 86 F, 3.56 V 68 F, 3.94 V 50 F, 4.26 V 32 F, 4.51 V 14 F, 4.89 V -40 F (16 points, read in two halves by dragging the panel's scrollbar)",
+      "Diagnostics": "all off, severity None: Raw Min (P0197) 0.00 V, Raw Max (P0198) 5.00 V, Operating Min (P0195) -40 F, Operating Max (P0196) 302 F (greyed, faint)"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Overboost Cut",
+    "state": "off"
+   },
+   {
+    "name": "Paddle Shift Inputs",
+    "state": "off"
+   },
+   {
+    "name": "Pit Lane Speed Limiter",
+    "state": "off"
+   },
+   {
+    "name": "Power Steering Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Power Steering Switch",
+    "state": "off"
+   },
+   {
+    "name": "Race Timer",
+    "state": "off"
+   },
+   {
+    "name": "Recirculation Valve",
+    "state": "off"
+   },
+   {
+    "name": "Reverse Lockout",
+    "state": "off"
+   },
+   {
+    "name": "Reverse Switch",
+    "state": "flagged",
+    "page_note": "Shown in red in the F4 list, its radio half-filled. NSP's error panel lists 'Reverse Switch Input Enable: This function has errors' and 'Reverse Switch Input Mode: The value doesn't match any of the valid options' - the same two errors the Maserati map carries. Its page has not been opened (Pass 1)."
+   },
+   {
+    "name": "Ride Height Sensor Front",
+    "state": "off"
+   },
+   {
+    "name": "Ride Height Sensor Rear",
+    "state": "off"
+   },
+   {
+    "name": "Rolling Anti-Lag",
+    "state": "off"
+   },
+   {
+    "name": "Rotary Trim Module 1 (Fuel Trim)",
+    "state": "off"
+   },
+   {
+    "name": "Rotary Trim Module 2",
+    "state": "off"
+   },
+   {
+    "name": "Rotary Trim Module 3",
+    "state": "off"
+   },
+   {
+    "name": "Rotary Trim Module 4",
+    "state": "off"
+   },
+   {
+    "name": "Rotary Trim Module 5",
+    "state": "off"
+   },
+   {
+    "name": "Rotary Trim Module 6",
+    "state": "off"
+   },
+   {
+    "name": "Rotational Idle",
+    "state": "off"
+   },
+   {
+    "name": "RPM Limiter",
+    "state": "off"
+   },
+   {
+    "name": "Sequential Twin Turbo - RX-7",
+    "state": "off"
+   },
+   {
+    "name": "Shift Lights",
+    "state": "off"
+   },
+   {
+    "name": "Shock Travel Sensor Front Left",
+    "state": "off"
+   },
+   {
+    "name": "Shock Travel Sensor Front Right",
+    "state": "off"
+   },
+   {
+    "name": "Shock Travel Sensor Rear Left",
+    "state": "off"
+   },
+   {
+    "name": "Shock Travel Sensor Rear Right",
+    "state": "off"
+   },
+   {
+    "name": "Staging Indicator",
+    "state": "off"
+   },
+   {
+    "name": "Stall Saver",
+    "state": "off"
+   },
+   {
+    "name": "Steering Angle Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Tachometer",
+    "state": "off"
+   },
+   {
+    "name": "Thermofan 1",
+    "state": "off"
+   },
+   {
+    "name": "Thermofan 2",
+    "state": "off"
+   },
+   {
+    "name": "Thermofan 3",
+    "state": "off"
+   },
+   {
+    "name": "Thermofan 4",
+    "state": "off"
+   },
+   {
+    "name": "Throttle Position Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Throttle Position",
+     "settings": {
+      "Calibration": "1.00 V 0.0 %, 4.00 V 100.0 % (two points, straight line); TPS Calibration wizard present, not run",
+      "TPS Filter Scale (one cell)": "2 (copied; limits 0-6)",
+      "Derivative Filter (one cell)": "2 (copied; limits 0-6)",
+      "Diagnostics": "Raw Min (P0122) off, 0.00 V greyed; Raw Max (P0123) off, 5.00 V greyed; DTC severity None on both"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Torque Converter Control",
+    "state": "off"
+   },
+   {
+    "name": "Torque Converter Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Torque Management",
+    "state": "off"
+   },
+   {
+    "name": "Torque Model",
+    "state": "off"
+   },
+   {
+    "name": "Traction Control",
+    "state": "off"
+   },
+   {
+    "name": "Trans-Brake",
+    "state": "off"
+   },
+   {
+    "name": "Transfer Case Control",
+    "state": "off"
+   },
+   {
+    "name": "Transient Throttle",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Fuel Tuning / Transient Throttle",
+     "settings": {
+      "Read in Pass 2": "its page and five tables are in nsp-fuel-tuning.json (Load Type Throttle Position, async on)"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Transmission Control",
+    "state": "off"
+   },
+   {
+    "name": "Transmission Input RPM Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Transmission Line Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Transmission Oil Temperature Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Transmission Oil Temperature",
+     "settings": {
+      "Calibration": "0.41 V 266 F, 0.79 V 212 F, 1.22 V 176 F, 2.70 V 104 F, 3.57 V 68 F, 3.96 V 50 F, 4.52 V 14 F, 4.70 V -4 F",
+      "Diagnostics": "Raw Min (P0712) off, 0.00 V; Raw Max (P0713) off, 5.00 V; DTC severity None on both"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Tumble Generator Valve 1 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Tumble Generator Valve 2 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Turbo Speed Sensor 1",
+    "state": "off"
+   },
+   {
+    "name": "Turbo Speed Sensor 2",
+    "state": "off"
+   },
+   {
+    "name": "Turbo Timer",
+    "state": "off"
+   },
+   {
+    "name": "Variable Valve Lift",
+    "state": "off"
+   },
+   {
+    "name": "Vehicle Speed Drive Train Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Vehicle Speed (found through the F4 search box; greyed in the tree)",
+     "settings": {
+      "Page enable (radio beside the title)": "off; the whole page is greyed",
+      "Main Source": "Drive Train (greyed)",
+      "Wheel sensors": "Front Left, Front Right, Rear Left, Rear Right Wheel Sensor all off",
+      "Drive Train Sensor": "on (the option chosen inside the disabled page)",
+      "Drive Shaft RPM Sensor": "Number of Teeth 8; Max Derivative 50000 RPM/sec; Warning Maximum 10000 RPM (greyed)",
+      "Calibration": "Calibration Speed 37.3 mph (greyed, faint); 1609 Pulses/mi for every sensor (greyed)",
+      "Vehicle Speed Filter Scale (one cell)": "0 (greyed; read off the screen)"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Vehicle Speed Front Left Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Vehicle Speed Front Right Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Vehicle Speed Rear Left Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Vehicle Speed Rear Right Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Vehicle Speed Sensors",
+    "state": "off"
+   },
+   {
+    "name": "Wastegate 1 Temperature Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wastegate 2 Temperature Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wastegate Pressure Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wastegate Valve Position 1",
+    "state": "off"
+   },
+   {
+    "name": "Wastegate Valve Position 2",
+    "state": "off"
+   },
+   {
+    "name": "Water Injection",
+    "state": "off"
+   },
+   {
+    "name": "Water Injection Advanced Optional",
+    "state": "off"
+   },
+   {
+    "name": "Water Injection Advanced Override",
+    "state": "off"
+   },
+   {
+    "name": "Water Injection Advanced",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 1 Sensor",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Wideband O2 / Sensor 1",
+     "settings": {
+      "Calibration": "the page reads 'No Calibration Required'",
+      "Diagnostics": "Raw Min (P0131) and Raw Max (P0132) off and greyed out (0.00 V, 5.00 V); Sensor Failure (P2A00) ON; DTC severity None on every row",
+      "Engine Protection": "off (read in Pass 1, nsp-engine-protection.json)"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Wideband O2 10 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 11 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 12 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 2 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 3 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 4 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 5 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 6 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 7 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 8 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 9 Sensor",
+    "state": "off"
+   },
+   {
+    "name": "Wideband O2 Sensors",
+    "state": "enabled",
+    "page": {
+     "nsp_path": "Sensors / Wideband O2",
+     "settings": {
+      "Sensor 1": "Enabled; Position Overall; Input Type CAN Controller",
+      "Sensors 2-8": "Disabled (Position Unassigned, Input Type CAN Controller, both greyed)"
+     },
+     "tables": [],
+     "source": "NSP, FP map open, read on screen 6 Dec 2026 (Sensors pass); tables marked 'copied' were taken with Ctrl+A / Ctrl+C from the grid, limits from NSP's help pane. Calibration grids were read off the screen."
+    }
+   },
+   {
+    "name": "Yaw Rate Sensor",
+    "state": "off"
+   }
+  ]
+ },
+ "differences_from_the_maserati_list": "214 names here against 148 on the Maserati's Elite 750 3.07.1 list; 133 are shared. 81 are only here: the Elite 1000 list adds knock, drive by wire, traction control, more EGT, wideband, generic and nitrous channels among others. 15 Maserati names are absent here, among them _GENERIC_SWITCHES_FUNCTION (this list starts at Accumulator Back-Pressure Control), the body-control functions (wipers, washer, headlights, indicators, reverse lights, brake light) and Vehicle Speed GPS Input; 'Rotary Trim Module 1' is 'Rotary Trim Module 1 (Fuel Trim)' here."
+}
