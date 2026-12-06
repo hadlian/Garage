@@ -581,6 +581,14 @@ if CAR.exists():
             ("Min Fuel Load", "Min Load On RPM", "Max Fuel Load", "Max Load On RPM")],
            ef["Engine Functions / Dual Intake Runner / Wiring"]["settings"]["Connections"]),
           (False, "off", ["-5.1 psi", "4200 RPM", "-1.5 psi", "4000 RPM"], "none"))
+    ccs = ef["Engine Functions / Cam Control Switched"]["settings"]
+    check("cam control switched: off in F4 and on its page, intake and exhaust identical, nothing wired",
+          ("Cam Control Switched" in real["functions"]["enabled"],
+           ccs["Page enable (radio beside the title)"][:3],
+           [ccs[f"Exhaust {k}"] for k in ("Min Load", "Min Load On RPM", "Max Load", "Max Load On RPM")],
+           all(ccs[k].split(" (")[0] == ccs["Exhaust" + k[6:]].split(" (")[0] for k in ccs if k.startswith("Intake ")),
+           ef["Engine Functions / Cam Control Switched / Wiring"]["settings"]["Connections"]),
+          (False, "off", ["-5.1 psi", "6000 RPM", "-1.5 psi", "5000 RPM"], True, "none"))
     check("thermofans: four fans, three pages each, every page enable off",
           (len([k for k in ef if "Thermo fan" in k]), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
                      for n in range(1, 5)]), (12, ["off"] * 4))
