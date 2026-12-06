@@ -538,6 +538,14 @@ if CAR.exists():
           itab["Zero Demand Ignition Angle"]["cells"][0][-1], 35.0)
     check("ignition tuning: hot coolant pulls 5 deg at boost",
           itab["Coolant Temperature Ignition Correction"]["cells"][0][-1], -5.0)
+    gen = {k: v["settings"] for pg in (fp, ip) for k, v in pg.items() if " / Corrections / Generic " in k}
+    check("generic 1/2 corrections: 8 hidden pages, each correction Off and 0.0, no Conditions enabled",
+          (len(gen),
+           [fp["Fuel Tuning / Corrections"]["settings"][f"Generic {n} Correction"] for n in (1, 2)]
+           + [ip["Ignition Tuning / Corrections"]["settings"][f"Generic {n} Correction"] for n in (1, 2)],
+           sorted({v[next(iter(v))][:3] for k, v in gen.items() if not k.endswith("Conditions")}),
+           sorted({v["Conditions Enable"] for k, v in gen.items() if k.endswith("Conditions")})),
+          (8, ["Off"] * 4, ["0.0"], ["off"]))
     # NSP's Electrical pages, 5 Dec 2026: every function off; battery warnings only.
     el = {x["nsp_path"]: x["settings"] for x in real["electrical"]["pages"]}
     check("electrical: all twelve functions off",

@@ -1,6 +1,6 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "NSP's Ignition Tuning pages for this map, other than Base (Base Ignition Angle is in the manifest's tables). Every table was copied out with Ctrl+A, Ctrl+C; axes were read off the screen. Each table is named by the title NSP prints above its grid, which keeps these apart from the Fuel Tuning tables of the same tree names. Nothing was changed.",
+ "about": "NSP's Ignition Tuning pages for this map, other than Base (Base Ignition Angle is in the manifest's tables). The hidden Generic 1 and 2 correction pages and their Conditions were found 5 Dec 2026 by searching 'Generic' in the F4 box. Every table was copied out with Ctrl+A, Ctrl+C; axes were read off the screen. Each table is named by the title NSP prints above its grid, which keeps these apart from the Fuel Tuning tables of the same tree names. Nothing was changed.",
  "source": "NSP 1.48 with the original map opened fresh (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Ignition Tuning and its children; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1. NSP offered an update to 1.49.2 on start; it was declined.",
  "pages": [
   {
@@ -629,6 +629,40 @@
      ]
     }
    ]
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / Generic 1",
+   "settings": {
+    "Ignition Generic 1 Correction": "0.0 deg (one cell; copied; limits -60.0 to 60.0)"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. Generic 1 Correction is Off on the Corrections page, so this does not act. NSP's help: a general-purpose ignition timing correction whose axis can be set up from the GRID icon or F3; positive advances, negative retards."
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / Generic 1 / Conditions",
+   "settings": {
+    "Custom Name": "blank (greyed)",
+    "Conditions Enable": "off",
+    "Number Of Conditions": "1 (greyed)",
+    "Condition rows shown (all greyed)": "RPM Greater Than 1000 RPM; And; Throttle Position Greater Than 50.0 %; And; Manifold Pressure Greater Than 0.0 psi"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. No Correction Type field on the ignition side. Every field is greyed. Three rows show although Number Of Conditions says 1; they read like NSP's defaults."
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / Generic 2",
+   "settings": {
+    "Ignition Generic 2 Correction": "0.0 deg (one cell; copied; limits -60.0 to 60.0)"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. Generic 2 Correction is Off on the Corrections page, so this does not act. NSP's help: a general-purpose ignition timing correction whose axis can be set up from the GRID icon or F3; positive advances, negative retards."
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / Generic 2 / Conditions",
+   "settings": {
+    "Custom Name": "blank (greyed)",
+    "Conditions Enable": "off",
+    "Number Of Conditions": "1 (greyed)",
+    "Condition rows shown (all greyed)": "RPM Greater Than 1000 RPM; And; Throttle Position Greater Than 50.0 %; And; Manifold Pressure Greater Than 0.0 psi"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. No Correction Type field on the ignition side. Every field is greyed. Three rows show although Number Of Conditions says 1; they read like NSP's defaults."
   }
  ]
 }

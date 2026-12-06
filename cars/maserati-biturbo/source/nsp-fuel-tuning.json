@@ -1,6 +1,6 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "NSP's Fuel Tuning pages for this map that were not already read: the Fuel Tuning page, Fuel Prime Pulse, Cranking, Corrections and their tables, Lambda Corrections with its two hidden pages (Fuel Composition Corr, Generic Correction; found 5 Dec 2026 by searching 'Lambda Corr'), and Stage 1 with its tables. Target Lambda and Base are in the manifest's tables; O2 Control and Transient Throttle were read with the F4 list (nsp-functions.json). Every table was copied out with Ctrl+A, Ctrl+C; axes were read off the screen. Greyed settings are marked greyed. Nothing was changed.",
+ "about": "NSP's Fuel Tuning pages for this map that were not already read: the Fuel Tuning page, Fuel Prime Pulse, Cranking, Corrections and their tables (with the hidden Generic 1 and 2 pages and their Conditions, found 5 Dec 2026 by searching 'Generic'), Lambda Corrections with its two hidden pages (Fuel Composition Corr, Generic Correction; found 5 Dec 2026 by searching 'Lambda Corr'), and Stage 1 with its tables. Target Lambda and Base are in the manifest's tables; O2 Control and Transient Throttle were read with the F4 list (nsp-functions.json). Every table was copied out with Ctrl+A, Ctrl+C; axes were read off the screen. Greyed settings are marked greyed. Nothing was changed.",
  "source": "NSP with the original map open (title bar: ...\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Fuel Tuning and its children; read on screen 3 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
@@ -882,6 +882,42 @@
      ]
     }
    ]
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / Generic 1",
+   "settings": {
+    "Fuel Generic 1 Correction": "0.0 % (one cell; copied; limits -100.0 to 1000.0)"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. Generic 1 Correction is Off on the Corrections page, so this does not act. NSP's help: a general-purpose percentage correction to the fuel amount."
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / Generic 1 / Conditions",
+   "settings": {
+    "Custom Name": "blank (greyed)",
+    "Correction Type": "Percentage",
+    "Conditions Enable": "off",
+    "Number Of Conditions": "1 (greyed)",
+    "Condition rows shown (all greyed)": "RPM Greater Than 1000 RPM; And; Throttle Position Greater Than 50.0 %; And; Manifold Pressure Greater Than 0.0 psi"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. Every field but Correction Type is greyed. Three rows show although Number Of Conditions says 1; they read like NSP's defaults."
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / Generic 2",
+   "settings": {
+    "Fuel Generic 2 Correction": "0.0 % (one cell; copied; limits -100.0 to 1000.0)"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. Generic 2 Correction is Off on the Corrections page, so this does not act. NSP's help: a general-purpose percentage correction to the fuel amount."
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / Generic 2 / Conditions",
+   "settings": {
+    "Custom Name": "blank (greyed)",
+    "Correction Type": "Percentage",
+    "Conditions Enable": "off",
+    "Number Of Conditions": "blank (greyed)",
+    "Condition rows shown (all greyed)": "RPM Greater Than 1000 RPM; And; Throttle Position Greater Than 50.0 %; And; Manifold Pressure Greater Than 0.0 psi"
+   },
+   "note": "Hidden in the tree; shown greyed by typing 'Generic' in the F4 search box. Every field but Correction Type is greyed. Three rows show although Number Of Conditions says 1; they read like NSP's defaults. Number Of Conditions is blank here, where the other three Conditions pages show 1 (checked twice)."
   },
   {
    "nsp_path": "Fuel Tuning / Lambda Corrections",
