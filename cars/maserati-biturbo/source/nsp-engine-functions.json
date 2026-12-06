@@ -1,7 +1,7 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer) is off in the F4 list, so none of this acts. Nothing was changed.",
- "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "about": "Pages under Engine Functions for functions that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values on the main pages are read off greyed fields (they cannot be copied); the duty-cycle tables were copied out. Every function here (Thermofans 1-4, Dual Fuel Tank Transfer, Dual Intake Runner) is off in the F4 list, so none of this acts. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Thermo', then 'Dual Fuel', then 'Dual Intake'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
    "nsp_path": "Engine Functions / Thermo fan 1",
@@ -275,6 +275,28 @@
     "Connections": "none"
    },
    "note": "Unlike the main page, this page's fields are not greyed. NSP's help for Transfer Request Mode: 'How to request a fuel transfer.'"
+  },
+  {
+   "nsp_path": "Engine Functions / Dual Intake Runner",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "RPM Hysteresis": "200 RPM",
+    "Off RPM Condition": "Disable",
+    "Min Fuel Load": "-5.1 psi",
+    "Max Fuel Load": "-1.5 psi",
+    "Min Load Off RPM": "5700 RPM",
+    "Max Load Off RPM": "5700 RPM",
+    "Min Load On RPM": "4200 RPM",
+    "Max Load On RPM": "4000 RPM"
+   },
+   "note": "NSP draws the switch line from these: ON above a line from 4200 RPM at -5.1 psi to 4000 RPM at -1.5 psi, flat outside that range. The Off RPM fields belong to the Off RPM Condition, which is Disable."
+  },
+  {
+   "nsp_path": "Engine Functions / Dual Intake Runner / Wiring",
+   "settings": {
+    "Connections": "none"
+   },
+   "note": "The page has no options, only Connections, and it is empty. NSP's help for the function: 'Provides support for intake manifolds with a switchable intake length.'"
   }
  ]
 }

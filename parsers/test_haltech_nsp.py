@@ -574,6 +574,13 @@ if CAR.exists():
           ("Dual Fuel Tank Transfer" in real["functions"]["enabled"],
            ef["Engine Functions / Dual Fuel Tank Transfer"]["settings"]["Page enable (radio beside the title)"][:3],
            ef["Engine Functions / Dual Fuel Tank Transfer / Wiring"]["settings"]["Connections"]), (False, "off", "none"))
+    check("dual intake runner: off in F4 and on its page, switch line 4200 RPM @ -5.1 psi to 4000 @ -1.5, nothing wired",
+          ("Dual Intake Runner" in real["functions"]["enabled"],
+           ef["Engine Functions / Dual Intake Runner"]["settings"]["Page enable (radio beside the title)"][:3],
+           [ef["Engine Functions / Dual Intake Runner"]["settings"][k] for k in
+            ("Min Fuel Load", "Min Load On RPM", "Max Fuel Load", "Max Load On RPM")],
+           ef["Engine Functions / Dual Intake Runner / Wiring"]["settings"]["Connections"]),
+          (False, "off", ["-5.1 psi", "4200 RPM", "-1.5 psi", "4000 RPM"], "none"))
     check("thermofans: four fans, three pages each, every page enable off",
           (len([k for k in ef if "Thermo fan" in k]), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
                      for n in range(1, 5)]), (12, ["off"] * 4))
