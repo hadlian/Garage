@@ -457,7 +457,7 @@ if CAR.exists():
           [fp["Fuel Tuning"]["settings"][k] for k in ("Tuning Method", "Fuel Load Type", "Base Fuel Pressure")],
           ["Volumetric Efficiency", "MAP Sensor", "37.0 psi"])
     ftab = {t["name"]: t for x in ft["pages"] for t in x.get("tables", [])}
-    check("fuel tuning: nine tables", len(ftab), 9)
+    check("fuel tuning: ten tables", len(ftab), 10)
     for name, t in ftab.items():
         lo, hi = t["limits"]
         check(f"fuel tuning: {name} inside NSP's limits",
@@ -474,6 +474,11 @@ if CAR.exists():
           ftab["Firing Angle BTDC"]["cells"][3][12], 462.0)
     check("fuel tuning: dead time copied", ftab["Dead Time"]["cells"][0],
           [2.0, 1.5, 1.2, 1.0, 0.8, 0.6])
+    fc = ftab["Lambda Fuel Composition Correction"]["cells"]
+    check("lambda corrections: both hidden pages read, both off; fuel comp table 11x16, -0.03 at 10000 RPM / 29 psi, 0 at idle",
+          (fp["Fuel Tuning / Lambda Corrections"]["settings"], len(fc), len(fc[0]), fc[0][-1], fc[-1][0],
+           fp["Fuel Tuning / Lambda Corrections / Generic Correction"]["settings"]["Target Lambda Generic Correction"][:4]),
+          ({"Generic Correction": "Off", "Fuel Comp Correction": "Off"}, 11, 16, -0.03, 0.0, "0.00"))
     short = json.loads((CAR / "nsp-fuel-tuning.json").read_text(encoding="utf-8"))
     [t for x in short["pages"] for t in x.get("tables", []) if t.get("rows")][0]["cells"].pop()
     with tempfile.TemporaryDirectory() as td4:
