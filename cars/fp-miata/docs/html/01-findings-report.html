@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FP Miata: findings report</title>
+<style>:root{color-scheme:light;--s1:#fcfcfb;--pg:#f9f9f7;--tp:#0b0b0b;--ts:#52514e;--tm:#898781;
+--gl:#e1e0d9;--bl:#c3c2b7;--bd:rgba(11,11,11,.10);--crit:#d03b3b;--warn:#fab219;--good:#0ca30c;}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;
+--s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;--tm:#898781;--gl:#2c2c2a;--bl:#383835;
+--bd:rgba(255,255,255,.10);}}
+:root[data-theme=dark]{color-scheme:dark;--s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;
+--tm:#898781;--gl:#2c2c2a;--bl:#383835;--bd:rgba(255,255,255,.10);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--tp);
+font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--ts);margin:0 0 4px}
+.meta{color:var(--tm);font-size:12px;margin:0 0 24px}
+h2{font-size:16px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--gl)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 14px;background:var(--s1);
+border:1px solid var(--bd);border-radius:8px;margin-bottom:20px}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ts);white-space:nowrap}
+.lg i{width:11px;height:11px;border-radius:3px;flex:none}
+.conn header{padding:11px 14px;border-bottom:1px solid var(--gl)}
+.conn h3{margin:0;font-size:14px}
+.conn header p{margin:2px 0 0;font-size:11.5px;color:var(--tm)}
+.grid{display:flex;flex-direction:column}
+.pin:last-child{border-bottom:0}
+.hd{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tm);
+background:var(--pg);padding-top:6px;padding-bottom:6px}
+.pn{font-variant-numeric:tabular-nums;color:var(--tm);text-align:right}
+.f-crit{background:color-mix(in srgb,var(--crit) 11%,transparent)}
+.f-warn{background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.note{background:var(--s1);border:1px solid var(--bd);border-left:3px solid var(--crit);
+border-radius:8px;padding:12px 15px;margin:0 0 16px;font-size:13px;color:var(--ts)}
+.note b{color:var(--tp)}
+.note.w{border-left-color:var(--warn)}
+code{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pg);
+padding:1px 5px;border-radius:4px;border:1px solid var(--gl)}
+th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+color:var(--tm);padding:8px 12px;background:var(--pg);border-bottom:1px solid var(--gl)}
+td{padding:5px 12px;border-bottom:1px solid var(--gl);color:var(--ts);vertical-align:top}
+td:first-child{font-weight:600;color:var(--tp);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--gl);font-size:11.5px;color:var(--tm)}
+h3{font-size:14px;margin:28px 0 8px}h4{font-size:13px;margin:20px 0 6px}
+p{max-width:76ch}li{max-width:72ch;margin:3px 0}ul,ol{padding-left:24px;color:var(--ts)}
+pre{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:12px 15px;overflow-x:auto}
+pre code{border:0;background:none;padding:0;font-size:12px;line-height:1.5}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--bl);color:var(--ts)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;min-width:50%}
+hr{border:0;border-top:1px solid var(--gl);margin:32px 0}
+a{color:inherit}
+</style></head><body><div class="wrap">
+<p class="meta"><a href="index.html">&larr; all docs</a></p><h1>FP Miata: findings report</h1>
+<p>As of 6 Dec 2026. A working draft that will be polished; the findings come from the NSP and AiM reads recorded in <code>cars/fp-miata/source/</code> and checked by <code>parsers/test_haltech_nsp.py</code> and <code>parsers/test_haltech_map_xml.py</code>.</p>
+<h2>Summary</h2>
+<p>This map reads as a base map that has barely run, if at all, with almost every control and safety function switched off. Its description is still Haltech&#x27;s &quot;Elite 1000 Default Map&quot;, the vehicle name and VIN are blank, and every learned trim (O2, idle, knock) is zero.</p>
+<ul><li><b>Off:</b> rev limiter, engine protection, idle control, fuel pump control, knock control, closed-loop O2 control and all four thermo fans.</li><li><b>Defaults:</b> many tables are cell-for-cell identical to the Maserati&#x27;s Elite 750 map, most likely Haltech defaults in both.</li><li><b>Not established:</b> whether this is the map the car runs now, or when it was flashed.</li></ul>
+<h2>Sources</h2>
+<p>Three files, all read without changing them; the map&#x27;s hash was checked before and after every session.</p>
+<p>The car runs in SCCA&#x27;s F Production class (FP), which is what &quot;F Prod&quot; in the file names refers to.</p>
+<div class=tbl><table><thead><tr><th>File</th><th>What it is</th><th>How it was read</th></tr></thead><tbody><tr><td>F Prod Miata.e1000-3-01-2.nexmap</td><td>Haltech Elite 1000 map, firmware 3.01.2</td><td>Every page in Haltech NSP 1.48, including hidden pages of functions that are off; tables copied out of NSP</td></tr><tr><td>F Prod Car 01 01.zconfig</td><td>AiM Solo 2 DL logger config (modified 5 Aug 2024)</td><td>Parsed directly</td></tr><tr><td>F Prod Car.zconfig</td><td>AiM SmartyCam GP HD 2.2 camera config (modified 27 Jul 2023)</td><td>Parsed directly</td></tr></tbody></table></div>
+<p>37 of the NSP tables were also matched cell for cell against the map file itself, using a temporary decrypted copy that was deleted afterwards.</p>
+<h2>How the engine is set up</h2>
+<p>Fuel and ignition both run on throttle position (alpha-N), with no manifold-pressure or barometric fuel correction.</p>
+<div class=tbl><table><thead><tr><th>Area</th><th>Setting</th></tr></thead><tbody><tr><td>Engine</td><td>2.0 L, 4 cylinders, firing order 1-3-4-2</td></tr><tr><td>Trigger</td><td>Generic full-cycle sync, Hall sensors on both, TDC 70°</td></tr><tr><td>Injection</td><td>Sequential, timed to end of injection; 3.80 gal/hr injectors (about 240 cc/min), high impedance</td></tr><tr><td>Fuel pressure</td><td>43.5 psi base, referenced to manifold pressure</td></tr><tr><td>Ignition</td><td>Direct fire, constant charge</td></tr><tr><td>Fuel load</td><td>Throttle position; Base Fuel in gal/hr, 19 RPM × 21 load points</td></tr><tr><td>Ignition load</td><td>Throttle position; 19 × 20</td></tr><tr><td>Lambda</td><td>Wideband over CAN (Single Wideband Box); O2 control and lambda corrections off</td></tr><tr><td>Drivetrain</td><td>Manual, rear-wheel drive, six-speed; gear detection off</td></tr></tbody></table></div>
+<ul><li>11 of Base Fuel&#x27;s 21 load columns sit past 100 % throttle (the axis runs 1.3–301.3 %), so they can never be reached.</li><li>Only the intake-air-temperature correction responds to air density; nothing compensates for altitude.</li><li>With O2 control off, fuelling is open loop only.</li></ul>
+<h2>Worth acting on</h2>
+<p>The first two items leave the engine with no rev limit and no protection on this map; the rest are wiring or settings that don&#x27;t add up.</p>
+<div class=tbl><table><thead><tr><th>#</th><th>Finding</th><th>What the map shows</th><th>Why it matters</th></tr></thead><tbody><tr><td>1</td><td>No rev limiter</td><td>Main RPM Limiter off; its tables hold 5500 RPM cold up to 7000 RPM warm</td><td>Nothing on this map stops over-rev. The AiM shift lights run 7000–8100 RPM</td></tr><tr><td>2</td><td>No engine protection</td><td>Off on its own page and in the wideband settings; every sensor fault severity is None</td><td>Low oil pressure or a lean condition triggers nothing, even though the oil pressure minimum check is enabled</td></tr><tr><td>3</td><td>No fuel pump control</td><td>Fuel Pump off, yet its page still holds the relay output on DPO 5 (pin A24)</td><td>The pump must be powered some other way; worth confirming how</td></tr><tr><td>4</td><td>Knock sensor wired, knock control off</td><td>KNOCK 1 assigned at pin B21; detection and control off; learned trims zero</td><td>The sensor does nothing until the function is enabled and set up</td></tr><tr><td>5</td><td>No idle valve</td><td>Idle Control off, nothing wired to it; its long-term trim switch is still on</td><td>Idle speed comes from the throttle stop</td></tr><tr><td>6</td><td>No ECU fan control</td><td>Thermo fans 1–4 off, none wired; fan 1 would switch on at 185 °F but its duty table starts at 194 °F</td><td>Fans are controlled elsewhere; if turned on, fan 1&#x27;s table needs a look</td></tr><tr><td>7</td><td>CAN port setting</td><td>Haltech CAN port None, OBDII on the main connectors (the Maserati is the reverse), yet the wideband box, I/O expander and tyre sensors are CAN devices</td><td>Unexplained; WBC-1 and the I/O expander are off but alert at Level 1 (NSP&#x27;s U1828 and P1165 warnings)</td></tr><tr><td>8</td><td>No lambda in the ECU log</td><td>Internal datalog: starts at throttle above 50 %, 8 channels at 20 Hz</td><td>Lambda is only on the AiM logger</td></tr></tbody></table></div>
+<h2>Dash (AiM)</h2>
+<p>Neither AiM config sets any alarm: not oil pressure, coolant, lambda or battery.</p>
+<ul><li>The two configs belong to two devices, a Solo 2 DL logger and a SmartyCam camera, both reading the same custom Haltech CAN stream (1 Mbit/s).</li><li>The wideband channel is labelled A/F but scaled as lambda.</li><li>The camera overlay takes several readings from unlikely channels: water and oil temperature from EGT, brake and throttle from manifold pressure, steering from ignition angle.</li><li>Logging starts at RPM above 3000 and GPS speed above 50.</li><li>All 11 ECU signals that could be checked against Haltech&#x27;s broadcast spec match. EGT, oil temperature, gear oil, steering, tyres and the brake/analog frames could not be checked.</li></ul>
+<h2>Smaller points</h2>
+<ul><li>Decel fuel cut is on, with the same settings as the Maserati&#x27;s.</li><li>Every Electrical, Transmission, Vehicle Function and Generic function is off.</li><li>Tyre monitoring (TMS-4) is on at 36 psi front and rear, with only the air-leak and low-battery alerts enabled.</li><li>The vehicle speed sensor is off, but its page still holds pin B8, and the idle target table uses vehicle speed as an axis.</li><li>17 of the 25 tables on hidden pages match the Maserati&#x27;s cell for cell. The idle long-term trim differs: zero here, learned values on the Maserati.</li></ul>
+<h2>Coverage and open items</h2>
+<p>Every page NSP&#x27;s tree shows has been read, plus the hidden pages for the limiters, fuel pump, idle control, knock and thermo fans.</p>
+<ul><li><b>Not opened:</b> Boost, EVAP, Launch, Nitrous, Water Injection Advanced and the hidden Generics pages.</li><li><b>Map cross-check:</b> 37 tables are placed in the map file and match NSP cell for cell. 13 could not be pinned down, mostly because their values are all zero or appear in several places.</li><li><b>No pinout sheet:</b> there is no Elite 1000 pinout on file, so pins come from NSP&#x27;s IO Report.</li></ul>
+<p>Open questions:</p>
+<ul><li>Is this the map the car runs now, and when was it flashed?</li><li>Which AiM configs are on the devices now?</li><li>What are the engine, injector and harness details beyond what the map states?</li></ul><footer>rendered from <code>01-findings-report.md</code> — edit that, not this — <code>render/docs.py</code></footer></div></body></html>
