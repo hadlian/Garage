@@ -799,7 +799,7 @@ if (FP / "fp-miata.nsptables").exists():
     check("fp: reading list empty once the Sensors pass read every enabled page (13 after Pass 1)", len(fp["to_read"]), 0)
     check("fp: no map XML attached (temporary unlock only); the ids file is, checked without it",
           (fp["map_xml"], fp["map_ids"]["ids_file"], len(fp["map_ids"]["tables"])),
-          (None, "haltech-elite1000-3.01.2-map-ids.json", 20))
+          (None, "haltech-elite1000-3.01.2-map-ids.json", 37))
     # The page: with no pinout sheet, the IO Report is shown as NSP gives it.
     sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
     from sections import haltech_nsp_tables as sec

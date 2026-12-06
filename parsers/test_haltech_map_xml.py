@@ -189,11 +189,11 @@ if FPIDS.exists():
           (fids["hdef_md5"], fids["hdef_md5"] != "EFA1D7FDFE061942F496667254E56637"),
           ("F84BCB9DB3E09A5C77111D102C099022", True))
     check("fp ids: reviewed, not a draft", ("draft" in fids, fids["about"].startswith("DRAFT")), (False, False))
-    check("fp ids: 20 tables, 1462 cells and 31 axes verified against NSP on 6 Dec 2026",
+    check("fp ids: 37 tables, 1692 cells and 50 axes verified against NSP on 6 Dec 2026 (17 from hidden pages)",
           (len(fids["tables"]), fids["verified"]["cells_agreeing"], fids["verified"]["axes_agreeing"],
            sum(t["rows"] * t["cols"] for t in fids["tables"]),
            sum(len(t.get("axis_check") or {}) for t in fids["tables"])),
-          (20, 1462, 31, 1462, 31))
+          (37, 1692, 50, 1692, 50))
     check("fp ids: the unlocked map it was verified on is 3.01.2 and is not in the repo",
           (fids["verified"]["map_version"].startswith("03.01.02"),
            [p.name for p in FP.rglob("*") if p.name.endswith(".map.xml") or p.name.endswith(".xml") and "map" in p.name]),
@@ -232,14 +232,31 @@ if FPIDS.exists():
     check("fp ids: the five cross-firmware tables, each resolved; none of the Maserati's carried without a copy",
           [(x["name"], x["resolved"].split(":")[0]) for x in fids["cross_firmware"]["tables"]],
           [("Base Fuel", "located here from the FP copy"), ("Base Ignition Angle", "located here from the FP copy"),
-           ("Trigger Arming Voltage", "not carried"), ("Idle Control Min Output", "not carried"),
+           ("Trigger Arming Voltage", "not carried"), ("Idle Control Min Output", "located here from the FP copy read on the hidden Idle Control page"),
            ("Idle Control Long Term Trim", "not carried")])
     check("fp ids: not located - prime pulse (fl oz), firing angle (4 entries), dead time, MAP filter, zero table",
-          sorted(x["name"] for x in fids["not_located"] if not x["why"].startswith("not searched yet")),
+          sorted(x["name"] for x in fids["not_located"] if "found_by" not in x and x["name"] in (
+              "Fuel Prime Pulse", "Injection Stage 1 Dead Time", "Injection Stage 1 Firing Angle BTDC",
+              "Manifold Pressure Filter Scale", "Transient Throttle Ignition Correction")),
           ["Fuel Prime Pulse", "Injection Stage 1 Dead Time", "Injection Stage 1 Firing Angle BTDC",
            "Manifold Pressure Filter Scale", "Transient Throttle Ignition Correction"])
-    check("fp ids: the 25 hidden-page tables are listed as not searched yet, not as searched and missed",
-          len([x for x in fids["not_located"] if x["why"].startswith("not searched yet")]), 25)
+    check("fp ids: hidden pages - 17 located, 8 not, none left unsearched",
+          (len([t for t in fids["tables"] if "found_by" in t]),
+           sorted(x["name"] for x in fids["not_located"]
+                  if x["name"] not in ("Fuel Prime Pulse", "Injection Stage 1 Dead Time",
+                                       "Injection Stage 1 Firing Angle BTDC", "Manifold Pressure Filter Scale",
+                                       "Transient Throttle Ignition Correction")),
+           [x["name"] for x in fids["not_located"] if x["why"].startswith("not searched")]),
+          (17, ["Fuel Pump Table", "Idle Control Derivative Gain", "Idle Control Long Term Trim",
+                "Idle Control Long Term Trim Gain", "Idle Control Proportional Gain",
+                "Knock Control Bank 1 Long Term Trim", "Knock Control Bank 2 Long Term Trim",
+                "RPM Limiter Fuel Amount Correction"], []))
+    ft = {t["name"]: t for t in fids["tables"]}
+    check("fp ids: thermo fans 1-4 at 3275, 3280, 5327, 6239, told apart by axis channel and stored on/off temps",
+          [(ft[f"Thermofan {n} Duty Cycle"]["id"], ft[f"Thermofan {n} Duty Cycle"]["axis_check"]["cols"]["entry"])
+           for n in (1, 2, 3, 4)], [(3275, 3278), (3280, 3283), (5327, 5330), (6239, 6242)])
+    check("fp ids: idle min output sits at the Maserati's id, 5887; idle integral gain at the Maserati's 3031",
+          (ft["Idle Control Min Output"]["id"], ft["Idle Control Integral Gain"]["id"]), (5887, 3031))
     check("fp ids: the parser's own check finds nothing out of place",
           {k: fp["map_ids"][k] for k in ("no_copy", "axis_before_table", "axis_claimed_twice", "axis_on_a_table_id")},
           {"no_copy": [], "axis_before_table": [], "axis_claimed_twice": {}, "axis_on_a_table_id": []})

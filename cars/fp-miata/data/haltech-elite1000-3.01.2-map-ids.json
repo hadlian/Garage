@@ -4,12 +4,12 @@
  "hdef_md5": "F84BCB9DB3E09A5C77111D102C099022",
  "found_on": "cars/fp-miata, 6 Dec 2026: F Prod Miata.e1000-3-01-2.nexmap (sha256 0d6d333d...50e4a622, unchanged) unlocked temporarily outside the repo; located with parsers/haltech_map_locator.py (locate, draft) against the NSP copies in source/ (manifest tables, nsp-fuel-tuning.json, nsp-ignition-tuning.json, nsp-engine-config.json, nsp-engine-functions.json, nsp-functions.json pages); reviewed by hand.",
  "verified": {
-  "on": "6 Dec 2026",
+  "on": "6 Dec 2026 (20 tree-page tables; the 17 hidden-page tables added the same day, on a fresh unlock with the same sha)",
   "map_xml_sha256": "e462b2f02ad300acdb6cf97f671c399841992d2690ad07553e4430dde3fb6efc",
   "map_version": "03.01.02.000:0000000000",
-  "tables": 20,
-  "cells_agreeing": 1462,
-  "axes_agreeing": 31,
+  "tables": 37,
+  "cells_agreeing": 1692,
+  "axes_agreeing": 50,
   "how": "haltech_map_xml.compare: every cell of every table equal to the NSP copy at NSP's rounding; every confirmed axis equal to the copy's axis at its rounding, after its own table, claimed by no other table and on no other table's id. The XML is not kept, so the repo's tests check this file against the NSP copies by shape and layout, and re-run the cell check only when FP_MAP_XML names a fresh temporary unlock."
  },
  "layout": "Cells are big-endian signed integers (int16 unless said). Row r of the table as stored starts at r * row_stride cells; 'reversed' means the lowest axis row is stored first, the opposite of NSP's display. Value = stored / divide_by, then the conversion if one is named. Axes are int32 arrays in nearby entries. 'x10 cc/min to US gal/hr' multiplies by 600/3785.411784 (Fuel Flow Rate tuning shows Base Fuel, Fuel Cranking and the transient enrichment rate in US gal/hr). 'kPa absolute (101.3) to psi gauge' subtracts 101.3 kPa, not 101.325, which is what NSP's rounding of Oil Pressure Minimum and the coolant-bias axis requires.",
@@ -428,6 +428,339 @@
      "units": "as stored"
     }
    }
+  },
+  {
+   "name": "Idle Control Base Output (Base - Closed Loop)",
+   "id": 3906,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "as shown",
+   "entry_bytes": 256,
+   "axis_check": {
+    "cols": {
+     "entry": 3909,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Ignition Correction",
+   "id": 3953,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 4,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3956,
+     "units": "as stored"
+    },
+    "rows": {
+     "entry": 3960,
+     "units": "as stored",
+     "stored": "reversed"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Integral Gain",
+   "id": 3031,
+   "type": "int16",
+   "divide_by": 100,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3034,
+     "units": "as stored"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Min Output",
+   "id": 5887,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 5890,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Open Loop Base Table",
+   "id": 6641,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 6644,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Start Base Offset",
+   "id": 3286,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3288,
+     "units": "stored x1000"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Start Target Offset",
+   "id": 3105,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3107,
+     "units": "stored x1000"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Throttle Follower Decay Time",
+   "id": 8879,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 8885,
+     "units": "as stored"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control Throttle Follower Target",
+   "id": 8874,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 5,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 8877,
+     "units": "as stored"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Idle Control target RPM",
+   "id": 3451,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 2,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 64,
+   "axis_check": {
+    "cols": {
+     "entry": 3454,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Knock Threshold",
+   "id": 1301,
+   "type": "int16",
+   "divide_by": 100,
+   "convert": null,
+   "rows": 8,
+   "cols": 6,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 1304,
+     "units": "stored x10"
+    },
+    "rows": {
+     "entry": 1308,
+     "units": "as stored",
+     "stored": "reversed"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Main RPM Limiter End RPM",
+   "id": 83,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 1,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "as shown",
+   "entry_bytes": 256,
+   "axis_check": {
+    "cols": {
+     "entry": 84,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "RPM Limiter Ignition Correction",
+   "id": 1891,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 1893,
+     "units": "as stored"
+    }
+   },
+   "found_by": "value match with an axis of its own after it (haltech_map_locator locate)"
+  },
+  {
+   "name": "Thermofan 1 Duty Cycle",
+   "id": 3275,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 3278,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match; the four fan tables are identical, so told apart by the input channel in the axis header (8072; 8072-8075 run fan 1-4) and by the fan's own on/off temperatures stored in kelvin x10: 2311/2312 hold 3581/3559 (185/181 F). Fans 3 and 4 are proven by the temperatures; fans 1 and 2 by the channel order with them"
+  },
+  {
+   "name": "Thermofan 2 Duty Cycle",
+   "id": 3280,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 3283,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match; the four fan tables are identical, so told apart by the input channel in the axis header (8073; 8072-8075 run fan 1-4) and by the fan's own on/off temperatures stored in kelvin x10: 2314/2315 hold 3631/3581 (194/185 F). Fans 3 and 4 are proven by the temperatures; fans 1 and 2 by the channel order with them"
+  },
+  {
+   "name": "Thermofan 3 Duty Cycle",
+   "id": 5327,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 5330,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match; the four fan tables are identical, so told apart by the input channel in the axis header (8074; 8072-8075 run fan 1-4) and by the fan's own on/off temperatures stored in kelvin x10: 5318/5319 hold 3681/3631 (203/194 F), 9 entries before the table. Fans 3 and 4 are proven by the temperatures; fans 1 and 2 by the channel order with them"
+  },
+  {
+   "name": "Thermofan 4 Duty Cycle",
+   "id": 6239,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 6,
+   "row_stride": 6,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 6242,
+     "units": "kelvin x10, shown in F"
+    }
+   },
+   "found_by": "value match; the four fan tables are identical, so told apart by the input channel in the axis header (8075; 8072-8075 run fan 1-4) and by the fan's own on/off temperatures stored in kelvin x10: 6231/6232 hold 3731/3681 (212/203 F), 8 entries before the table. Fans 3 and 4 are proven by the temperatures; fans 1 and 2 by the channel order with them"
   }
  ],
  "not_located": [
@@ -453,107 +786,39 @@
   },
   {
    "name": "Fuel Pump Table",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Base Output (Base - Closed Loop)",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "four tables match, 6667, 6677, 6687 and 6697, with identical axes (load 6668/6678/6688/6698, RPM 6672/6682/6692/6702) and identical axis headers: the primary pump table and Aux 1-3, all four the same cells in NSP too. Which entry is the primary is not proven (the aux thresholds, 1913/5000 at 6710 and 1713/4000 at 6719, sit after the tables out of order)"
   },
   {
    "name": "Idle Control Derivative Gain",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Ignition Correction",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Integral Gain",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "all zeros; one of 3022 and 3040, the two tables flanking the integral gain (see the proportional gain)"
   },
   {
    "name": "Idle Control Long Term Trim",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "all zeros, matching 1168 entries. The Maserati's id for it, 3102, holds zeros here too (consistent), but no coolant axis sits near it, here or in the Maserati's list, so it is not claimed"
   },
   {
    "name": "Idle Control Long Term Trim Gain",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Min Output",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Open Loop Base Table",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "two values (0, 30) match 19 entries, none with a 20/30 s axis after it"
   },
   {
    "name": "Idle Control Proportional Gain",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Start Base Offset",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Start Target Offset",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Throttle Follower Decay Time",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control Throttle Follower Target",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Idle Control target RPM",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "all zeros. The integral gain is located at 3031 (axis 3034); 3022 and 3040 flank it, each 128 bytes with an RPM-error axis of its own (3025, 3043) on the same input channel (1446). Proportional and derivative are those two, both zero here, so which is which is not proven"
   },
   {
    "name": "Knock Control Bank 1 Long Term Trim",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "all zeros, matching 125 entries. The only one with this table's load and RPM axes is 3815, which the Maserati's list names O2 Control Bank 1 Long Term Fuel Trim, so it is not this table"
   },
   {
    "name": "Knock Control Bank 2 Long Term Trim",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Knock Threshold",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Main RPM Limiter End RPM",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "all zeros, as Bank 1; not located for the same reason"
   },
   {
    "name": "RPM Limiter Fuel Amount Correction",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "RPM Limiter Ignition Correction",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Thermofan 1 Duty Cycle",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Thermofan 2 Duty Cycle",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Thermofan 3 Duty Cycle",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
-  },
-  {
-   "name": "Thermofan 4 Duty Cycle",
-   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+   "why": "its cells (3.0, 2.0, 1.0, 0, 0, 0; stored x10) match one entry only, 438, but no axis sits after it. Its axis, Main RPM Limiter RPM Before Cut, is probably the ignition correction's at 1893, which a value match cannot prove, so 438 is not claimed"
   }
  ],
  "cross_firmware": {
-  "about": "The Maserati's list (Elite 750 V3.07.1, a different definition) applied to this map with haltech_map_locator audit --ref: 46 of 50 tables read consistently; entries named 315 of 6595. These five needed a decision; none of the Maserati's ids is carried over without an FP copy.",
+  "about": "The Maserati's list (Elite 750 V3.07.1, a different definition) applied to this map with haltech_map_locator audit --ref: 46 of 50 tables read consistently; entries named 315 of 6595. These five needed a decision; none of the Maserati's ids is carried over without an FP copy. Idle Control Min Output got its FP copy on the hidden pages and is located at the Maserati's id.",
   "tables": [
    {
     "name": "Base Fuel",
@@ -577,13 +842,13 @@
     "name": "Idle Control Min Output",
     "id": 5887,
     "audit": "entry is 128 B here, 512 B on the Maserati",
-    "resolved": "not carried: Idle Control is off in this map and there is no FP copy"
+    "resolved": "located here from the FP copy read on the hidden Idle Control page: 1 x 8 at 5887, coolant axis 5890 - the Maserati's id holds; the entry is 128 B here, 512 B there"
    },
    {
     "name": "Idle Control Long Term Trim",
     "id": 3102,
     "audit": "no confirmed axis in the Maserati's list; the stored trims are zeros here where the Maserati holds learned values",
-    "resolved": "not carried: Idle Control is off in this map and there is no FP copy"
+    "resolved": "not carried: the FP copy (hidden Idle Control page) is all zeros, and entry 3102 holds zeros here too, which is consistent but not proof; no axis confirms it"
    }
   ]
  }
