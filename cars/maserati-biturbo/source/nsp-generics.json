@@ -1,7 +1,7 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "NSP's Generics overview page for this map: generic sensors, outputs, conditions, timers and switches. Every one is off and the tree lists no pages under them. Nothing was changed.",
- "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Generics; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "about": "NSP's Generics overview page for this map: generic sensors, outputs, conditions, timers and switches. Every one is off. NSP's tree hides their pages; typing 'Generic' in the F4 search box shows them greyed (21 pages, all read 5 Dec 2026). Every setting is NSP's stock pattern: blank names, the same three placeholder conditions (RPM > 1000, TPS > 50 %, MAP > 0 psi), output tables 0.0, nothing wired. Greyed values were read off the screen; the two output table cells were copied. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), tree: Generics, then F4 search 'Generic' for the hidden pages; read on screen 5 Dec 2026. Elite 750 ECU V3.07.1.",
  "pages": [
   {
    "nsp_path": "Generics",
@@ -17,6 +17,224 @@
     "Other: Generic Switches": "Off"
    },
    "note": "All agree with the F4 list. Generic Switches has no entry of that name in the F4 list."
+  },
+  {
+   "nsp_path": "Generics / Generic Sensor 1",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Calibration": "No Calibration Required"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Sensor 1 / Wiring",
+   "settings": {
+    "Sensor Type": "Voltage (greyed)",
+    "ECU Input Type": "Analogue - Voltage (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Sensor 2",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Calibration": "No Calibration Required"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Sensor 2 / Wiring",
+   "settings": {
+    "Sensor Type": "Voltage (greyed)",
+    "ECU Input Type": "Analogue - Voltage (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Condition 1",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Mode": "Conditions Only",
+    "Number Of Operations": "1",
+    "When Input Is On": "And",
+    "Condition 1": "RPM Greater Than 1000 RPM",
+    "Join 1-2": "And",
+    "Condition 2": "Throttle Position Greater Than 50.0 %",
+    "Join 2-3": "And",
+    "Condition 3": "Manifold Pressure Greater Than 0.0 psi"
+   },
+   "note": "Three condition rows are shown although Number Of Operations reads 1; recorded as shown."
+  },
+  {
+   "nsp_path": "Generics / Generic Condition 1 / Wiring",
+   "settings": {
+    "Connections": "none"
+   },
+   "note": "The page has no options, only Connections, and it is empty."
+  },
+  {
+   "nsp_path": "Generics / Generic Condition 2",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Mode": "Conditions Only",
+    "Number Of Operations": "1",
+    "When Input Is On": "And",
+    "Condition 1": "RPM Greater Than 1000 RPM",
+    "Join 1-2": "And",
+    "Condition 2": "Throttle Position Greater Than 50.0 %",
+    "Join 2-3": "And",
+    "Condition 3": "Manifold Pressure Greater Than 0.0 psi"
+   },
+   "note": "Three condition rows are shown although Number Of Operations reads 1; recorded as shown."
+  },
+  {
+   "nsp_path": "Generics / Generic Condition 2 / Wiring",
+   "settings": {
+    "Connections": "none"
+   },
+   "note": "The page has no options, only Connections, and it is empty."
+  },
+  {
+   "nsp_path": "Generics / Generic Condition 3",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Mode": "Conditions Only",
+    "Number Of Operations": "1",
+    "When Input Is On": "And",
+    "Condition 1": "RPM Greater Than 1000 RPM",
+    "Join 1-2": "And",
+    "Condition 2": "Throttle Position Greater Than 50.0 %",
+    "Join 2-3": "And",
+    "Condition 3": "Manifold Pressure Greater Than 0.0 psi"
+   },
+   "note": "Three condition rows are shown although Number Of Operations reads 1; recorded as shown."
+  },
+  {
+   "nsp_path": "Generics / Generic Condition 3 / Wiring",
+   "settings": {
+    "Connections": "none"
+   },
+   "note": "The page has no options, only Connections, and it is empty."
+  },
+  {
+   "nsp_path": "Generics / Generic Output 1",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Signal Type": "Duty Cycle",
+    "Mode": "Table",
+    "Override Switch Enable": "off (Override Value 100.0 %)",
+    "Duty Cycle Settings: Frequency": "100 Hz",
+    "Frequency Settings: Duty Cycle": "50.0 %",
+    "Min Off Time": "0 ms",
+    "Min On Time": "0 ms",
+    "Stepper Max Speed": "60 steps/sec (faint)",
+    "Stepper Range": "200 or 300 steps (faint; not legible)",
+    "Stepper Invert": "Disable"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Output 1 / Condition Settings",
+   "settings": {
+    "Number Of Conditions": "1",
+    "Condition 1": "RPM Greater Than 1000 RPM",
+    "Join 1-2": "And",
+    "Condition 2": "Throttle Position Greater Than 50.0 %",
+    "Join 2-3": "And",
+    "Condition 3": "Manifold Pressure Greater Than 0.0 psi"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Output 1 / Generic Output 1",
+   "settings": {
+    "Generic Output 1 Table Output": "0.0 % (one cell, no axes; copied; limits 0.0 to 100.0)"
+   },
+   "note": "NSP shows this table as a single cell with no axis. Copied with Ctrl+C: '0.0'."
+  },
+  {
+   "nsp_path": "Generics / Generic Output 1 / Wiring",
+   "settings": {
+    "Number of Outputs": "1 (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Output 2",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Signal Type": "Duty Cycle",
+    "Mode": "Table",
+    "Override Switch Enable": "off (Override Value 100.0 %)",
+    "Duty Cycle Settings: Frequency": "100 Hz",
+    "Frequency Settings: Duty Cycle": "50.0 %",
+    "Min Off Time": "0 ms",
+    "Min On Time": "0 ms",
+    "Stepper Max Speed": "60 steps/sec (faint)",
+    "Stepper Range": "200 or 300 steps (faint; not legible)",
+    "Stepper Invert": "Disable"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Output 2 / Condition Settings",
+   "settings": {
+    "Number Of Conditions": "1",
+    "Condition 1": "RPM Greater Than 1000 RPM",
+    "Join 1-2": "And",
+    "Condition 2": "Throttle Position Greater Than 50.0 %",
+    "Join 2-3": "And",
+    "Condition 3": "Manifold Pressure Greater Than 0.0 psi"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Output 2 / Generic Output 2",
+   "settings": {
+    "Generic Output 2 Table Output": "0.0 % (one cell, no axes; copied; limits 0.0 to 100.0)"
+   },
+   "note": "NSP shows this table as a single cell with no axis. Copied with Ctrl+C: '0.0'."
+  },
+  {
+   "nsp_path": "Generics / Generic Output 2 / Wiring",
+   "settings": {
+    "Number of Outputs": "1 (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Timer 1",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Name": "(blank)",
+    "Start Condition": "RPM Greater Than 1000 RPM",
+    "Reset Condition": "Manifold Pressure Greater Than 0.0 psi"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Timer 1 / Pause Condition",
+   "settings": {
+    "Enable": "off",
+    "Condition": "Throttle Position Greater Than 50.0 %"
+   }
+  },
+  {
+   "nsp_path": "Generics / Generic Switches",
+   "settings": {
+    "Enable Switch 1": "off; Custom Name blank",
+    "Enable Switch 2": "off; Custom Name blank",
+    "Enable Switch 3": "off; Custom Name blank",
+    "Enable Switch 4": "off; Custom Name blank",
+    "Enable Switch 5": "off; Custom Name blank",
+    "Enable Switch 6": "off; Custom Name blank",
+    "Enable Switch 7": "off; Custom Name blank",
+    "Enable Switch 8": "off; Custom Name blank",
+    "Enable Switch 9": "off; Custom Name blank",
+    "Enable Switch 10": "off; Custom Name blank",
+    "Connections": "none"
+   },
+   "note": "NSP's help for this page shows only the placeholder '_GENERIC_SWITCHES_FUNCTION'."
   }
  ]
 }

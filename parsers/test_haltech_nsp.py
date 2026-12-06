@@ -600,6 +600,15 @@ if CAR.exists():
     # NSP's Generics page, 5 Dec 2026: all nine off; none enabled in the F4 list.
     gn = real["generics"]["pages"][0]["settings"]
     check("generics: all nine off", (len(gn), set(gn.values())), (9, {"Off"}))
+    gp = {pg["nsp_path"]: pg["settings"] for pg in real["generics"]["pages"][1:]}
+    check("generics: 21 hidden pages, every main page off, nothing wired",
+          (len(gp), sorted({v["Page enable (radio beside the title)"][:3] for v in gp.values()
+                            if "Page enable (radio beside the title)" in v}),
+           sorted({v["Connections"] for v in gp.values() if "Connections" in v})),
+          (21, ["off"], ["none"]))
+    check("generics: both output tables copied as 0.0",
+          [gp[f"Generics / Generic Output {n} / Generic Output {n}"][f"Generic Output {n} Table Output"][:5]
+           for n in (1, 2)], ["0.0 %", "0.0 %"])
     check("generics: none enabled in the F4 list either",
           [n for n in real["functions"]["enabled"] if n.startswith("Generic")], [])
     # Haltech CAN System, read again 5 Dec 2026: only WBC-1 on; greyed values of the rest.
