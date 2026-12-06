@@ -175,11 +175,11 @@
    "entry_bytes": 512,
    "axis_check": {
     "cols": {
-     "entry": 1865,
+     "entry": 1874,
      "units": "kPa absolute x10, shown in psi gauge"
     },
     "rows": {
-     "entry": 1869,
+     "entry": 1878,
      "units": "kelvin x10, shown in F"
     }
    }
@@ -317,7 +317,7 @@
    "entry_bytes": 128,
    "axis_check": {
     "cols": {
-     "entry": 3025,
+     "entry": 3034,
      "units": "as stored"
     }
    }
@@ -357,11 +357,11 @@
    "entry_bytes": 512,
    "axis_check": {
     "cols": {
-     "entry": 3064,
+     "entry": 3074,
      "units": "kPa absolute x10, shown in psi gauge"
     },
     "rows": {
-     "entry": 3068,
+     "entry": 3078,
      "units": "kelvin x10, shown in F"
     }
    }
@@ -685,11 +685,11 @@
    "entry_bytes": 128,
    "axis_check": {
     "cols": {
-     "entry": 3778,
+     "entry": 3787,
      "units": "kPa absolute x10, shown in psi gauge"
     },
     "rows": {
-     "entry": 3782,
+     "entry": 3791,
      "units": "as stored"
     }
    }

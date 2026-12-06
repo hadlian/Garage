@@ -135,6 +135,16 @@ if (CAR / "source/dyno run.e750-3-07-1.map.xml").exists():
     few = [t["name"] for t in ids["tables"]
            if len({round(v, 6) for r in hm.table(m, t) for v in r}) < 8 and not (t.get("axis_check") or {}).get("cols")]
     check("real: no low-information table kept without its axis", few, [])
+    # A table's own axis sits after it; one before it is the previous table's identical
+    # axis (four entries were recorded that way until 5 Dec 2026, from a search that
+    # scanned upward from T-10). No axis entry belongs to two tables.
+    claims = {}
+    for t in ids["tables"]:
+        for a in (t.get("axis_check") or {}).values():
+            claims.setdefault(a["entry"], []).append(t["name"])
+    check("real: no axis entry claimed by two tables", {k: v for k, v in claims.items() if len(v) > 1}, {})
+    check("real: every confirmed axis sits after its table",
+          [t["name"] for t in ids["tables"] for a in (t.get("axis_check") or {}).values() if a["entry"] < t["id"]], [])
     # Idle Control Long Term Trim: its coolant axis exists in exactly one entry (2377), far from the
     # table (3102), so it stays a candidate. If that ever stops being true, this should fail.
     import struct
