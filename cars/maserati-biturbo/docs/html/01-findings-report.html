@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maserati Biturbo: findings report</title>
+<style>:root{color-scheme:light;--s1:#fcfcfb;--pg:#f9f9f7;--tp:#0b0b0b;--ts:#52514e;--tm:#898781;
+--gl:#e1e0d9;--bl:#c3c2b7;--bd:rgba(11,11,11,.10);--crit:#d03b3b;--warn:#fab219;--good:#0ca30c;}
+@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;
+--s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;--tm:#898781;--gl:#2c2c2a;--bl:#383835;
+--bd:rgba(255,255,255,.10);}}
+:root[data-theme=dark]{color-scheme:dark;--s1:#1a1a19;--pg:#0d0d0d;--tp:#fff;--ts:#c3c2b7;
+--tm:#898781;--gl:#2c2c2a;--bl:#383835;--bd:rgba(255,255,255,.10);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--tp);
+font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--ts);margin:0 0 4px}
+.meta{color:var(--tm);font-size:12px;margin:0 0 24px}
+h2{font-size:16px;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--gl)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 14px;background:var(--s1);
+border:1px solid var(--bd);border-radius:8px;margin-bottom:20px}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ts);white-space:nowrap}
+.lg i{width:11px;height:11px;border-radius:3px;flex:none}
+.conn header{padding:11px 14px;border-bottom:1px solid var(--gl)}
+.conn h3{margin:0;font-size:14px}
+.conn header p{margin:2px 0 0;font-size:11.5px;color:var(--tm)}
+.grid{display:flex;flex-direction:column}
+.pin:last-child{border-bottom:0}
+.hd{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--tm);
+background:var(--pg);padding-top:6px;padding-bottom:6px}
+.pn{font-variant-numeric:tabular-nums;color:var(--tm);text-align:right}
+.f-crit{background:color-mix(in srgb,var(--crit) 11%,transparent)}
+.f-warn{background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.note{background:var(--s1);border:1px solid var(--bd);border-left:3px solid var(--crit);
+border-radius:8px;padding:12px 15px;margin:0 0 16px;font-size:13px;color:var(--ts)}
+.note b{color:var(--tp)}
+.note.w{border-left-color:var(--warn)}
+code{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pg);
+padding:1px 5px;border-radius:4px;border:1px solid var(--gl)}
+th{text-align:left;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;
+color:var(--tm);padding:8px 12px;background:var(--pg);border-bottom:1px solid var(--gl)}
+td{padding:5px 12px;border-bottom:1px solid var(--gl);color:var(--ts);vertical-align:top}
+td:first-child{font-weight:600;color:var(--tp);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--gl);font-size:11.5px;color:var(--tm)}
+h3{font-size:14px;margin:28px 0 8px}h4{font-size:13px;margin:20px 0 6px}
+p{max-width:76ch}li{max-width:72ch;margin:3px 0}ul,ol{padding-left:24px;color:var(--ts)}
+pre{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:12px 15px;overflow-x:auto}
+pre code{border:0;background:none;padding:0;font-size:12px;line-height:1.5}
+blockquote{margin:12px 0;padding:2px 16px;border-left:3px solid var(--bl);color:var(--ts)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;min-width:50%}
+hr{border:0;border-top:1px solid var(--gl);margin:32px 0}
+a{color:inherit}
+</style></head><body><div class="wrap">
+<p class="meta"><a href="index.html">&larr; all docs</a></p><h1>Maserati Biturbo: findings report</h1>
+<p>As of 6 Dec 2026. A working draft; the findings come from the NSP and AiM reads recorded in <code>cars/maserati-biturbo/source/</code> and checked by <code>parsers/test_haltech_nsp.py</code> and <code>parsers/test_haltech_map_xml.py</code>.</p>
+<h2>Summary</h2>
+<p>The Maserati runs a Haltech Elite 750 ECU with an AiM MXS 1.2 Strada dash, linked over CAN.</p>
+<p>Unlike the FP Miata&#x27;s, this map has been tuned. Fuel and ignition run on manifold pressure, with tables reaching into boost, and the O2 and idle controls have learned trims stored. Its description is still Haltech&#x27;s &quot;Elite 750 Default Map&quot;, it is named &quot;Maserati Turbo&quot;, and the VIN is blank.</p>
+<ul><li><b>On:</b> RPM limiter, closed-loop O2 control with long-term trim, idle control, fuel pump, transient throttle and flat shift.</li><li><b>Off:</b> engine protection, boost control and overboost cut. The F4 list has no knock control function.</li><li><b>Not established:</b> whether this is the map the car runs now, or when it was flashed. The file was held under two names, one dated 28 Apr 2023.</li></ul>
+<h2>Sources</h2>
+<p>Two files, both read without changing them; the map&#x27;s hash was checked before and after every session.</p>
+<div class=tbl><table><thead><tr><th>File</th><th>What it is</th><th>How it was read</th></tr></thead><tbody><tr><td>dyno run.e750-3-07-1.nexmap</td><td>Haltech Elite 750 map, firmware 3.07.1</td><td>Every page in Haltech NSP 1.48, including hidden pages of functions that are off; tables copied out of NSP</td></tr><tr><td>MXS 1.2 Strada 2024-06-26.zconfig</td><td>AiM MXS 1.2 Strada dash config (modified 26 Jun 2024)</td><td>Parsed directly</td></tr></tbody></table></div>
+<p>50 of the tables copied out of NSP were also matched cell for cell against the map file itself, using an unlocked copy of the map.</p>
+<p>A dyno sheet from May 2025 (242 whp, 279 lb-ft, 15.5 psi peak) exists but is not held here, and nothing ties that run to this map.</p>
+<h2>How the engine is set up</h2>
+<p>Fuel is calculated by volumetric efficiency on manifold pressure; ignition also runs on manifold pressure.</p>
+<div class=tbl><table><thead><tr><th>Area</th><th>Setting</th></tr></thead><tbody><tr><td>Engine</td><td>2495 cc, 6 cylinders, odd fire, firing order 1-6-2-5-3-4</td></tr><tr><td>Trigger</td><td>3-tooth crank trigger with a single-tooth home, reluctor sensors on both</td></tr><tr><td>Injection</td><td>Sequential, 6 outputs, timed to end of injection; flow rate 3.49 (NSP shows no unit)</td></tr><tr><td>Fuel pressure</td><td>37.0 psi base, referenced to manifold pressure</td></tr><tr><td>Ignition</td><td>Direct fire, constant charge</td></tr><tr><td>Fuel load</td><td>Manifold pressure; Base Fuel 19 RPM × 16 load points, -14.5 to 14.5 psi</td></tr><tr><td>Ignition load</td><td>Manifold pressure; 19 × 22, -14.5 to 31.9 psi</td></tr><tr><td>Target lambda</td><td>15 × 16, -14.5 to 29.0 psi; up to 0.93 off boost, 0.82–0.89 at 14.5 psi</td></tr><tr><td>Lambda</td><td>Wideband over CAN (Single Wideband Box), Bank 1 only</td></tr><tr><td>Drivetrain</td><td>Manual, rear-wheel drive, six-speed; gear detection off</td></tr></tbody></table></div>
+<ul><li>Corrections on: coolant, air temperature, manifold pressure and post-start. Barometric correction is off.</li><li>At 14.5 psi, ignition runs from about 13 ° at 5000 RPM to 15–16 ° at 7000–8000 RPM.</li></ul>
+<h2>Worth acting on</h2>
+<p>The first three items concern protection; the rest are settings or learned values that don&#x27;t add up.</p>
+<div class=tbl><table><thead><tr><th>#</th><th>Finding</th><th>What the map or dash shows</th><th>Why it matters</th></tr></thead><tbody><tr><td>1</td><td>Shift lights above the rev limit</td><td>Main RPM Limiter on, soft ignition cut at 7000 RPM warm (5500 cold, 6000 at 248 °F). The dash&#x27;s shift lights start at 8200 RPM and run to 10000</td><td>The limiter cuts before the first shift light can come on</td></tr><tr><td>2</td><td>No engine protection</td><td>Engine Protection off, and off in the wideband settings. The oil pressure minimum check (4.4 psi at 500 RPM up to 43.5 psi from 4000 RPM) and the coolant maximum (244 °F) are on, but every fault severity is None</td><td>Low oil pressure, overheating or a lean condition triggers nothing. NSP&#x27;s P1165 warning on the wideband box reads &quot;No engine protection will occur.&quot;</td></tr><tr><td>3</td><td>No boost control or overboost cut</td><td>Boost Control off; Overboost Cut off, though set to cut fuel above 21.8 psi</td><td>Boost is set by the wastegate alone, and nothing on this map acts on overboost</td></tr><tr><td>4</td><td>Base Fuel stops at 14.5 psi</td><td>Base Fuel&#x27;s load axis ends at 14.5 psi; ignition runs to 31.9 psi and target lambda to 29.0</td><td>Above 14.5 psi the fuel table has no cells of its own. What the ECU does beyond the last column was not checked</td></tr><tr><td>5</td><td>Large learned O2 trims</td><td>O2 long-term trim is on and has learned: up to -13.2 % at 6000 RPM and 14.5 psi, -9.9 % at 5000 RPM, and -23.8 % at 1000 RPM and -8.7 psi</td><td>The base fuel table runs richer than target in those cells, and the trims hold it there. O2 control works with ±25 % authority and no throttle or boost limit</td></tr><tr><td>6</td><td>Idle trims and base output</td><td>Idle long-term trim has learned +46.9 % at 140 °F and -32.8 % at 176 °F. Base output drops to 0 % at 203 and 212 °F. The idle target table uses vehicle speed as an axis, and vehicle speed is off</td><td>Idle is being held by learned trims rather than its base table</td></tr><tr><td>7</td><td>No lambda in the ECU log</td><td>Internal datalog: starts at throttle above 50 %, 7 channels at 20 Hz, no lambda</td><td>Lambda is only on the dash</td></tr><tr><td>8</td><td>Dash warnings</td><td>The dash&#x27;s only alarms are two coolant-temperature indicators, Run and Warmup</td><td>Nothing on the dash warns of low oil pressure, overheating, lean running or low battery</td></tr></tbody></table></div>
+<h2>What to check at the car</h2>
+<p>One check per finding above, in the same order; tick each off as it is settled.</p>
+<ul><li>[ ] Decide where the shift lights should sit, given the 7000 RPM limit, or confirm the limit.</li><li>[ ] Decide on engine protection for low oil pressure, overheating and lean running, with fault severities above None.</li><li>[ ] Decide whether to run boost control or overboost cut, and confirm the wastegate setting.</li><li>[ ] Confirm how much boost the car makes, and extend Base Fuel if it goes past 14.5 psi.</li><li>[ ] Fold the learned O2 trims into Base Fuel, or confirm they should stay.</li><li>[ ] Look at the idle trims and the hot end of the idle base output.</li><li>[ ] Add lambda to the ECU&#x27;s internal log, or rely on the dash log.</li><li>[ ] Set dash alarms for oil pressure, coolant temperature, lambda and battery.</li></ul>
+<h2>Dash (AiM)</h2>
+<ul><li>The Strada reads a custom Haltech CAN stream at 1 Mbit/s with 11 channels. Checked against Haltech&#x27;s broadcast spec, 10 of the 11 match. Outside air temperature is scaled differently from the spec&#x27;s kelvin-to-°F conversion; a CAN bus log would settle which is right.</li><li>The dash also sends four frames of its own (0x600–0x603) at 100 Hz on its first CAN output; the second output is set up but sends nothing.</li><li>Three display pages show RPM, wideband, oil pressure, coolant, boost and GPS speed among others.</li></ul>
+<h2>Smaller points</h2>
+<ul><li>Flat shift is on: timed, fuel cut and ignition retard on upshifts above 4000 RPM and 75 % throttle, with the retard itself set to 0 °. Gear detection is off.</li><li>Decel fuel cut is on.</li><li>The Reverse Switch carries NSP&#x27;s red error marker: its Input Mode matches no valid option. The function is off.</li><li>Functions that are off still hold leftovers: Boost Control&#x27;s wiring names DPO 1 (pin A18), and the lambda fuel composition correction holds up to -0.03.</li><li>Vehicle speed: the F4 list shows the drive-train sensor enabled, but the Vehicle Speed page itself is off and no input is wired.</li><li>The Haltech CAN port is on the main connectors and OBDII is off; the FP Miata, also on this site, is the reverse.</li><li>27 of the 33 tables this map shares with the FP Miata&#x27;s Elite 1000 map are cell-for-cell identical to it, most likely Haltech defaults in both.</li></ul>
+<h2>Coverage and open items</h2>
+<p>Every page NSP&#x27;s tree shows has been read, plus every hidden page the F4 search turns up (boost, EVAP, launch, thermo fans and others).</p>
+<ul><li><b>Map cross-check:</b> 50 tables are placed in the map file and match NSP cell for cell. 28 could not be pinned down, mostly because their values are constant or all zero.</li><li><b>Pinout:</b> taken from Haltech&#x27;s Elite 750 quick-start guide; the wire colours apply as stated by the owner (Haltech wiring), not as checked.</li></ul>
+<p>Open questions:</p>
+<ul><li>Is this the map the car runs now, and when was it flashed?</li><li>Is the dash config from June 2024 the one on the dash now?</li><li>What are the engine, turbo, injector and wastegate details beyond what the map states?</li></ul><footer>rendered from <code>01-findings-report.md</code> — edit that, not this — <code>render/docs.py</code></footer></div></body></html>

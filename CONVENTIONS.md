@@ -81,6 +81,7 @@ at the car — no toolchain, no network:
 | `cars/z4/docs/M800_CHECKLIST.md`, `C1212_CHECKLIST.md` | `formats/e35_map.json`, `formats/c1212_map.json` | the same build |
 | `cars/z4/docs/html/*.html` | every `cars/z4/docs/*.md` | `python3 render/docs.py cars/z4/docs` |
 | `cars/fp-miata/docs/html/*.html` | every `cars/fp-miata/docs/*.md` | `python3 render/docs.py cars/fp-miata/docs` |
+| `cars/maserati-biturbo/docs/html/*.html` | every `cars/maserati-biturbo/docs/*.md` | `python3 render/docs.py cars/maserati-biturbo/docs` |
 | `cars/e46-canada/schematic/e46-canada_schematic.html` | `cars/e46-canada/car.json`, `cars/e46-canada/source/*`, `formats/*.json` | `python3 render/generic.py cars/e46-canada` — this car has no `build.py`, and that is what the default page means |
 | `cars/e46-canada/docs/log-report-watkins-glen-0265.html` | the `.xrk` in `logs/` (**local only, not in the repo**), `cars/e46-canada/tools/log_profile.json`, `parsers/aim_xrk.py`, `analysis/log_*.py` | `python3 analysis/log_report.py "cars/e46-canada/logs/e46-canada_watkins-glen_2026-08-18_0265.xrk" --out cars/e46-canada/docs/log-report-watkins-glen-0265.html` |
 | `index.html` (repo root) | `cars/*/car.json`, `cars/*/logs/index.json`, the pages on disk, `<car>-*` tags | any `python3 garage.py build`, or `python3 render/index.py` |
