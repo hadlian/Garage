@@ -1,6 +1,6 @@
 {
  "format": "haltech_nsp_engine_config",
- "about": "NSP's Vehicle Functions page for this map: road, dash and motorsport functions, all 16 off; the tree shows no page under it. Nothing was changed: no field typed into, no switch, Enable or button pressed.",
+ "about": "NSP's Vehicle Functions page for this map: road, dash and motorsport functions, all 16 off; the tree shows no page under it. Nothing was changed: no field typed into, no switch, Enable or button pressed. Hidden pages read later the same day through F4 search 'Limiter': Pit Lane Speed Limiter, Rolling Anti-Lag and Aux Limiter, all off with nothing wired; their one-cell tables are recorded as settings.",
  "source": "NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; no unsaved changes, no save or upgrade prompt), tree: Vehicle Functions; read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2.",
  "pages": [
   {
@@ -24,6 +24,43 @@
     "Motorsport: Auxiliary RPM Limiter": "Off"
    },
    "note": "All agree with the F4 list, where Air Con is 'Air Conditioner Control' and Tacho 'Tachometer'. Battery Light has no entry of that name in the F4 list."
+  },
+  {
+   "nsp_path": "Vehicle Functions / Pit Lane Speed Limiter",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Cut Method": "Ignition",
+    "Speed Limit": "24.9 mph",
+    "Speed Lock-out": "37.3 mph",
+    "Ignition Correction (one cell, copied)": "-10.0 ° (limits -60.0 to 0.0)",
+    "Fuel Correction (one cell, copied)": "0.0 % (limits -100.0 to 100.0)",
+    "Wiring: Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Vehicle Functions / Rolling Anti-Lag",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Control Type": "RPM when activated",
+    "Cut Method": "Ignition",
+    "Fixed Limit": "49.7 mph",
+    "Ignition Override Enable": "Off",
+    "Fuel Correction Enable": "Off",
+    "Wiring: Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Vehicle Functions / Aux Limiter",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Cut Type": "Soft Cut",
+    "Cut Method": "Injection",
+    "Hysteresis": "0 RPM",
+    "RPM Limit (one cell, copied)": "4500 RPM (limits 0-20000)",
+    "Cut Percentage (one cell, copied)": "95.0 % (limits 0.0-100.0)",
+    "Adder (one cell, copied)": "0 (limits 0-255)",
+    "Wiring: Connections": "none"
+   }
   }
  ]
 }

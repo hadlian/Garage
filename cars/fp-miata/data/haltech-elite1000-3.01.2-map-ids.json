@@ -450,6 +450,106 @@
   {
    "name": "Manifold Pressure Filter Scale",
    "why": "three distinct values (2, 2, 2, 3) match 7 entries; nearly constant, so value-matching cannot say which"
+  },
+  {
+   "name": "Fuel Pump Table",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Base Output (Base - Closed Loop)",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Derivative Gain",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Ignition Correction",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Integral Gain",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Long Term Trim",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Long Term Trim Gain",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Min Output",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Open Loop Base Table",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Proportional Gain",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Start Base Offset",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Start Target Offset",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Throttle Follower Decay Time",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control Throttle Follower Target",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Idle Control target RPM",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Knock Control Bank 1 Long Term Trim",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Knock Control Bank 2 Long Term Trim",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Knock Threshold",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Main RPM Limiter End RPM",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "RPM Limiter Fuel Amount Correction",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "RPM Limiter Ignition Correction",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Thermofan 1 Duty Cycle",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Thermofan 2 Duty Cycle",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Thermofan 3 Duty Cycle",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
+  },
+  {
+   "name": "Thermofan 4 Duty Cycle",
+   "why": "not searched yet: copied from a hidden NSP page (function off) after this file was verified; placing it needs a fresh temporary unlock of the map"
   }
  ],
  "cross_firmware": {

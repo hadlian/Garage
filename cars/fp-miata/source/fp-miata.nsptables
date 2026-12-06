@@ -1,6 +1,6 @@
 {
  "format": "haltech_nsp_tables",
- "about": "NSP reads for the FP Miata map. Pass 1 (6 Dec 2026): the F4 function list, the IO Report, Engine Configuration, engine protection and Datalog. Pass 2: Fuel and Ignition Tuning. Sensors pass: every sensor page. Last pass: Electrical, Engine Functions, Transmission, Vehicle Functions, Generics, CAN and Vehicle Information - every page the tree shows. Table copies carry cells only; axes are written in the page files with where they were read.",
+ "about": "NSP reads for the FP Miata map. Pass 1 (6 Dec 2026): the F4 function list, the IO Report, Engine Configuration, engine protection and Datalog. Pass 2: Fuel and Ignition Tuning. Sensors pass: every sensor page. Last pass: Electrical, Engine Functions, Transmission, Vehicle Functions, Generics, CAN and Vehicle Information - every page the tree shows. Hidden pages (functions off, through F4): limiters, fuel pump, idle control, knock and thermo fans. Table copies carry cells only; axes are written in the page files with where they were read.",
  "ecu": {
   "shows": "Elite 1000 ECU V3.01.2 - Release",
   "source": "NSP's tree with the map open, screenshot 6 Dec 2026"

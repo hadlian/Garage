@@ -235,9 +235,11 @@ if FPIDS.exists():
            ("Trigger Arming Voltage", "not carried"), ("Idle Control Min Output", "not carried"),
            ("Idle Control Long Term Trim", "not carried")])
     check("fp ids: not located - prime pulse (fl oz), firing angle (4 entries), dead time, MAP filter, zero table",
-          sorted(x["name"] for x in fids["not_located"]),
+          sorted(x["name"] for x in fids["not_located"] if not x["why"].startswith("not searched yet")),
           ["Fuel Prime Pulse", "Injection Stage 1 Dead Time", "Injection Stage 1 Firing Angle BTDC",
            "Manifold Pressure Filter Scale", "Transient Throttle Ignition Correction"])
+    check("fp ids: the 25 hidden-page tables are listed as not searched yet, not as searched and missed",
+          len([x for x in fids["not_located"] if x["why"].startswith("not searched yet")]), 25)
     check("fp ids: the parser's own check finds nothing out of place",
           {k: fp["map_ids"][k] for k in ("no_copy", "axis_before_table", "axis_claimed_twice", "axis_on_a_table_id")},
           {"no_copy": [], "axis_before_table": [], "axis_claimed_twice": {}, "axis_on_a_table_id": []})

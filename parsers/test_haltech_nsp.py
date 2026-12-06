@@ -859,8 +859,11 @@ if (FP / "fp-miata.nsptables").exists():
            [t["name"] for t in allt if not all(t["limits"][0] <= v <= t["limits"][1] for r in t["cells"] for v in r)]),
           (17, True, []))
     copies = h.nsp_copies(fp)
+    # tables on the hidden pages (functions that are off, read through F4 after the tree pass)
+    hid = tuple(t["name"] for p in fp["engine_functions"]["pages"] for t in p.get("tables", [])
+                if not p["nsp_path"].startswith("Engine Functions / Decel"))
     later = ("Manifold Pressure Filter Scale", "Oil Pressure Minimum",
-             "Calculated Air Temperature Coolant Temperature Bias", "Decel Min RPM", "Decel Cut Delay Time")
+             "Calculated Air Temperature Coolant Temperature Bias", "Decel Min RPM", "Decel Cut Delay Time") + hid
     check("fp2: 20 NSP copies from Pass 1-2, no two under one name", len([k for k in copies if k not in later]), 20)
     mas = h.nsp_copies(real)
     check("fp2: eight tables are cell-for-cell the Maserati's (Haltech defaults in both, likely)",
@@ -914,7 +917,7 @@ if (FP / "fp-miata.nsptables").exists():
     check("fps: oil pressure minimum 4.4 psi at 500 RPM up to 43.5 psi from 4000 RPM",
           (oilmin["cells"][0][0], oilmin["cells"][0][-1], oilmin["cols"]["values"][5]), (4.4, 43.5, 4000))
     check("fps: copies 23 after the Sensors pass (3 sensor tables added), still no two under one name",
-          len([k for k in h.nsp_copies(fp) if k not in ("Decel Min RPM", "Decel Cut Delay Time")]), 23)
+          len([k for k in h.nsp_copies(fp) if k not in ("Decel Min RPM", "Decel Cut Delay Time") + hid]), 23)
     check("fps: coolant temp bias and oil pressure minimum match the Maserati's; the MAP filter has no counterpart",
           [(n, n in mas and h.nsp_copies(fp)[n] == mas[n]) for n in (
               "Calculated Air Temperature Coolant Temperature Bias", "Oil Pressure Minimum", "Manifold Pressure Filter Scale")],
@@ -944,7 +947,7 @@ if (FP / "fp-miata.nsptables").exists():
           (1900, 1200, 2500, 1800, True))
     check("fpr: engine protection pages kept, after Decel", [k for k in efp if "Protection" in k],
           ["Engine Functions / Engine Protection", "Engine Functions / Engine Protection / Wiring",
-           "Sensors / Wideband O2 / Engine Protection"])
+           "Engine Functions / Engine Protection / Cylinder Shutdown", "Sensors / Wideband O2 / Engine Protection"])
     el = {p["nsp_path"]: p["settings"] for p in fp["electrical"]["pages"]}
     check("fpr: Electrical - six power functions off; battery warning 6.50-15.00 V; diagnostics off, severity None",
           (sorted(set(el["Electrical"].values())), len(el["Electrical"]),
@@ -999,6 +1002,53 @@ if (FP / "fp-miata.nsptables").exists():
                                                                   "Another firmware's ids applied to this map")],
           ["Map ids (unlocked map not kept)", "Map ids: where each NSP table sits",
            "NSP tables not located in the map", "Another firmware's ids applied to this map"])
+    # ---- Hidden pages (6 Dec 2026): functions that are off, read through the F4 search box
+    hp = {p["nsp_path"]: p for p in fp["engine_functions"]["pages"]}
+    hv = {p["nsp_path"]: p["settings"] for p in fp["vehicle_functions"]["pages"]}
+    ht = {t["name"]: t for p in fp["engine_functions"]["pages"] for t in p.get("tables", []) if t["name"] in hid}
+    check("fph: 25 hidden tables, every one copied, inside its limits and not already on a tree page",
+          (len(hid), len(set(hid)), all(t["copied"] for t in ht.values()),
+           [n for n, t in ht.items() if not all(t["limits"][0] <= v <= t["limits"][1] for r in t["cells"] for v in r)],
+           [n for n in hid if n in (set(copies) - set(hid))]),
+          (25, 25, True, [], []))
+    check("fph: every hidden function page is off (radio beside the title empty)",
+          [k for k, v in hp.items() if "Page enable (radio beside the title)" in v.get("settings", {})
+           and not v["settings"]["Page enable (radio beside the title)"].startswith("off")], [])
+    check("fph: main limiter off - 5500 RPM cold to 7000 RPM warm, 6000 at 248 F; ignition soft cut",
+          (ht["Main RPM Limiter End RPM"]["cells"][0], hp["Engine Functions / Main Limiter"]["settings"]["Cut Method"]),
+          ([5500, 6000, 6500, 7000, 7000, 7000, 7000, 6000], "Ignition"))
+    check("fph: two off functions still hold wiring - knock sensor 1 at B21, fuel pump relay DPO 5 at A24",
+          (hp["Sensors / Knock Detection / Wiring"]["settings"]["Knock Sensor 1"],
+           "DPO 5" in hp["Engine Functions / Fuel Pump"]["settings"]["Fuel Pump Relay Output"],
+           "A24" in hp["Engine Functions / Fuel Pump"]["settings"]["Fuel Pump Relay Output"]),
+          ("KNOCK 1, wire [GY/G], pin B21", True, True))
+    check("fph: nothing learned - knock long-term trims all zero, idle long-term trim all zero",
+          {v for n in ("Knock Control Bank 1 Long Term Trim", "Knock Control Bank 2 Long Term Trim",
+                       "Idle Control Long Term Trim") for r in ht[n]["cells"] for v in r}, {0.0})
+    check("fph: no idle valve - idle control off, its wiring empty; long-term trim still switched on",
+          (hp["Engine Functions / Idle Control / Wiring"]["settings"]["Connections"],
+           hp["Engine Functions / Idle Control / Long Term Trim"]["settings"]["Enable Long Term Trim"].startswith("On")),
+          ("none", True))
+    check("fph: thermo fans 1-4 off, switching on at 185 / 194 / 203 / 212 F, none wired, one duty table for all",
+          ([hp[f"Engine Functions / Thermo fan {n}"]["settings"]["Enable Above"] for n in (1, 2, 3, 4)],
+           [hp[f"Engine Functions / Thermo fan {n} / Wiring"]["settings"]["Connections"] for n in (1, 2, 3, 4)],
+           len({str(ht[f"Thermofan {n} Duty Cycle"]["cells"]) for n in (1, 2, 3, 4)})),
+          (["185 °F", "194 °F", "203 °F", "212 °F"], ["none"] * 4, 1))
+    check("fph: pit lane, rolling anti-lag and aux limiter off with nothing wired",
+          [hv[f"Vehicle Functions / {n}"]["Wiring: Connections"] for n in
+           ("Pit Lane Speed Limiter", "Rolling Anti-Lag", "Aux Limiter")], ["none"] * 3)
+    same = {"RPM Limiter Fuel Amount Correction": "RPM Limiter Correction"}
+    check("fph: against the Maserati - 17 hidden tables the same cell for cell (Haltech defaults, likely)",
+          sorted(n for n in hid if mas.get(same.get(n, n)) == copies[n]),
+          ["Idle Control Base Output (Base - Closed Loop)", "Idle Control Derivative Gain",
+           "Idle Control Ignition Correction", "Idle Control Integral Gain", "Idle Control Long Term Trim Gain",
+           "Idle Control Min Output", "Idle Control Proportional Gain", "Idle Control Start Base Offset",
+           "Idle Control Start Target Offset", "Idle Control target RPM", "Main RPM Limiter End RPM",
+           "RPM Limiter Fuel Amount Correction", "RPM Limiter Ignition Correction", "Thermofan 1 Duty Cycle",
+           "Thermofan 2 Duty Cycle", "Thermofan 3 Duty Cycle", "Thermofan 4 Duty Cycle"])
+    check("fph: the idle long-term trim is the one difference with a Maserati counterpart - it learned, this map did not",
+          [n for n in hid if same.get(n, n) in mas and mas[same.get(n, n)] != copies[n]],
+          ["Idle Control Long Term Trim"])
     check("fp: the map file the reads came from is the one in source/, untouched",
           hashlib.sha256((FP / "F Prod Miata.e1000-3-01-2.nexmap").read_bytes()).hexdigest(),
           "0d6d333dbf4763e69d639fe1323164b2c39ab879283d82fa937e63fb50e4a622")

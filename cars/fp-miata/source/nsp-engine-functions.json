@@ -1,8 +1,8 @@
 {
  "format": "haltech_nsp_engine_config",
  "heading": "Engine Functions",
- "about": "NSP's Engine Functions for this map: the overview (all 31 functions off, Main RPM Limiter and Fuel Pump among them), Decel, the only page the tree shows under it, with its two tables copied, and the Engine Protection pages, which the tree hides because the function is off (read in Pass 1 through the F4 search box; every value on them greyed). Nothing was changed: no field typed into, no switch, Enable or button pressed.",
- "source": "NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; no unsaved changes, no save or upgrade prompt), tree: Engine Functions, Engine Functions / Decel and its children; Engine Protection through F4 search 'Engine Protection' (Pass 1); read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2.",
+ "about": "NSP's Engine Functions for this map: the overview (all 31 functions off, Main RPM Limiter and Fuel Pump among them), Decel, the only page the tree shows under it, with its two tables copied, and the Engine Protection pages, which the tree hides because the function is off (read in Pass 1 through the F4 search box; every value on them greyed). Nothing was changed: no field typed into, no switch, Enable or button pressed. Hidden pages read later the same day through F4 (searches 'Limiter', 'Fuel Pump', 'Idle Control', 'Knock', 'Thermo'): the Main Limiter and its fuel and ignition corrections, Cylinder Shutdown, Fuel Pump, Dual Fuel Tank Transfer, every Idle Control page, Knock Detection and Knock Control, and Thermo fans 1-4. Every function there is off; tables copied as before.",
+ "source": "NSP 1.48 with the FP Miata map open (title bar: ...\\Ravin M3\\FP Miata\\F Prod Miata.e1000-3-01-2.nexmap; no unsaved changes, no save or upgrade prompt), tree: Engine Functions, Engine Functions / Decel and its children; Engine Protection through F4 search 'Engine Protection' (Pass 1); read on screen 6 Dec 2026. Elite 1000 ECU V3.01.2. Hidden pages: F4 searches 'Limiter', 'Fuel Pump', 'Idle Control', 'Knock', 'Thermo', 6 Dec 2026, same map, no prompt.",
  "pages": [
   {
    "nsp_path": "Engine Functions",
@@ -172,6 +172,17 @@
    }
   },
   {
+   "nsp_path": "Engine Functions / Engine Protection / Cylinder Shutdown",
+   "settings": {
+    "Enable": "Off (greyed)",
+    "Ignore While Limiter Active": "Off",
+    "Delay": "0.300 s (greyed)",
+    "Max EGT": "1832 °F (greyed)",
+    "Max EGT Per Cylinder": "Off",
+    "Max EGT Cylinders 1-4": "1832 °F each (greyed)"
+   }
+  },
+  {
    "nsp_path": "Sensors / Wideband O2 / Engine Protection",
    "settings": {
     "Enable Engine Protection": "Off",
@@ -183,6 +194,1856 @@
     "DTC Severity": "None (greyed)"
    },
    "note": "Found under Sensors by the same search. The wideband sensor is on, but its engine protection is off: a lean condition will not trigger protection. NSP's two warnings (U1828, P1165 severity disabled) say the same from the other side."
+  },
+  {
+   "nsp_path": "Engine Functions / Main Limiter",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Cut Method": "Ignition",
+    "Cut Type": "Soft Cut",
+    "Hysteresis": "200 RPM"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Main Limiter / End RPM",
+   "tables": [
+    {
+     "name": "Main RPM Limiter End RPM",
+     "unit": "RPM",
+     "copied": true,
+     "limits": [
+      0,
+      20000
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "°F",
+      "values": [
+       -4,
+       32,
+       68,
+       104,
+       140,
+       176,
+       230,
+       248
+      ]
+     },
+     "cells": [
+      [
+       5500,
+       6000,
+       6500,
+       7000,
+       7000,
+       7000,
+       7000,
+       6000
+      ]
+     ]
+    }
+   ],
+   "note": "With the limiter off these limits do nothing: 5500 RPM cold, 7000 RPM warm, 6000 RPM at 248 °F."
+  },
+  {
+   "nsp_path": "Fuel Tuning / Corrections / RPM Limiter Correction",
+   "tables": [
+    {
+     "name": "RPM Limiter Fuel Amount Correction",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100.0,
+      300.0
+     ],
+     "cols": {
+      "name": "Main RPM Limiter RPM Before Cut",
+      "unit": "RPM",
+      "values": [
+       0,
+       50,
+       100,
+       150,
+       200,
+       250
+      ]
+     },
+     "cells": [
+      [
+       3.0,
+       2.0,
+       1.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Shown under Fuel Tuning only through F4; NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Ignition Tuning / Corrections / RPM Limiter Correction",
+   "tables": [
+    {
+     "name": "RPM Limiter Ignition Correction",
+     "unit": "°",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "cols": {
+      "name": "Main RPM Limiter RPM Before Cut",
+      "unit": "RPM",
+      "values": [
+       0,
+       50,
+       100,
+       150,
+       200,
+       250
+      ]
+     },
+     "cells": [
+      [
+       -5.0,
+       -3.0,
+       -1.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Shown under Ignition Tuning only through F4; NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Fuel Pump",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Primary Pump Mode": "Digital - Switched",
+    "Aux Pump 1-3": "Off, each Digital - Switched",
+    "Fuel Pump Relay Output": "DPO 5, wire [B/Y], pin A24 (greyed)"
+   },
+   "note": "A wiring assignment survives on this off page: DPO 5 at pin A24. The IO Report lists every DPO as available, so the assignment does nothing while the function is off. Assign and Clear were not pressed."
+  },
+  {
+   "nsp_path": "Engine Functions / Fuel Pump / Primary Output",
+   "settings": {
+    "Prime Time": "4.000 s (greyed)",
+    "PWM Signal Frequency": "1000 Hz (greyed)"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Fuel Pump / Primary Output / Fuel Pump Table",
+   "tables": [
+    {
+     "name": "Fuel Pump Table",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Fuel - Load",
+      "unit": "%",
+      "values": [
+       21.3,
+       31.3,
+       41.3,
+       51.3,
+       61.3,
+       81.3
+      ]
+     },
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       3000,
+       2000,
+       1000,
+       500,
+       100,
+       0
+      ]
+     },
+     "cells": [
+      [
+       25.0,
+       27.5,
+       30.0,
+       47.5,
+       65.0,
+       100.0
+      ],
+      [
+       23.3,
+       25.8,
+       28.3,
+       41.9,
+       55.6,
+       82.8
+      ],
+      [
+       21.6,
+       24.1,
+       26.6,
+       36.3,
+       46.0,
+       65.5
+      ],
+      [
+       20.7,
+       23.2,
+       25.7,
+       33.5,
+       41.3,
+       56.9
+      ],
+      [
+       20.0,
+       22.5,
+       25.0,
+       31.2,
+       37.5,
+       50.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "Auxiliary Fuel Pump 1, 2 and 3 Tables were each copied too and are cell-for-cell this table on the same axes, so they are not repeated."
+  },
+  {
+   "nsp_path": "Engine Functions / Fuel Pump / Aux Output 1-3",
+   "settings": {
+    "Trigger Type": "Load & RPM (all three)",
+    "Estimated Fuel Flow": "79.25 gal/hr (all three)",
+    "RPM Threshold": "3000 / 4000 / 5000",
+    "Load Threshold": "151.3 / 171.3 / 191.3 %",
+    "Time Hysteresis": "1000 ms (all three)",
+    "PWM Signal Frequency": "1000 Hz (all three)"
+   },
+   "note": "Three pages, one per output, all greyed."
+  },
+  {
+   "nsp_path": "Engine Functions / Dual Fuel Tank Transfer",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Main Tank Stop Level": "75.0 %",
+    "Max Transfer Time": "Off, 300 s",
+    "Max Vehicle Speed": "Off, 6.2 mph"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Dual Fuel Tank Transfer / Wiring",
+   "settings": {
+    "Transfer Request Mode": "Transfer while active",
+    "Main Tank Full Source": "Switch Input",
+    "Secondary Tank Empty Source": "Switch Input",
+    "Transfer Status Light": "Off",
+    "Transfer Control Solenoid": "Off",
+    "Connections": "none"
+   },
+   "note": "The Transfer Request Mode dropdown has focus when the page opens; read by zoom, no key pressed."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Control Method": "BAC Two Wire",
+    "Output Max": "100.0 %",
+    "Frequency": "300 Hz",
+    "BAC Type": "Uni-Directional",
+    "Stepper Motor Calibration": "Reverse Calibration",
+    "Throttle Follower (Dashpot)": "Off",
+    "Mode": "Closed Loop",
+    "PID Scaler": "100.0 %",
+    "RPM Rate Limits": "-300 / 300 RPM/sec",
+    "Decel Fuel Cut Restore": "200 RPM",
+    "Decel Offset": "10.0 %",
+    "Decel Offset Decay Time": "0.500 s",
+    "Stall Offset": "400 RPM",
+    "Close Idle Valve On Boost": "Off",
+    "Max Vehicle Speed": "6.2 mph"
+   },
+   "note": "No idle valve is wired (Wiring page empty, no DPO assigned): idle speed is the throttle stop's."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Idle Up",
+   "settings": {
+    "Air Conditioning": "5.0 % base, 50 RPM",
+    "Power Steering": "5.0 % base, 50 RPM",
+    "Electrical Load": "5.0 % base, 50 RPM",
+    "Air Pump Idle Delay": "4.000 s",
+    "Generic Idle Up 1-4": "Off, no input, 0.0 % each"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Long Term Trim",
+   "settings": {
+    "Enable Long Term Trim": "On (blue radio, though Idle Control itself is off)"
+   },
+   "note": "Reset and Apply To Base Table greyed; not pressed."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Long Term Trim / Long Term Trim Gain",
+   "tables": [
+    {
+     "name": "Idle Control Long Term Trim Gain",
+     "unit": "",
+     "copied": true,
+     "limits": [
+      0,
+      3000
+     ],
+     "cols": {
+      "name": "Engine Running Time",
+      "unit": "s",
+      "values": [
+       20.0,
+       30.0
+      ]
+     },
+     "cells": [
+      [
+       0,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Long Term Trim / Long Term Trim",
+   "tables": [
+    {
+     "name": "Idle Control Long Term Trim",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      -100.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "°F",
+      "values": [
+       -4,
+       32,
+       68,
+       104,
+       140,
+       158,
+       176,
+       194
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Base - Open Loop",
+   "tables": [
+    {
+     "name": "Idle Control Open Loop Base Table",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "°F",
+      "values": [
+       -4,
+       32,
+       68,
+       104,
+       140,
+       158,
+       176,
+       212
+      ]
+     },
+     "cells": [
+      [
+       75.0,
+       70.0,
+       65.0,
+       60.0,
+       55.0,
+       52.5,
+       50.0,
+       50.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Target RPM",
+   "tables": [
+    {
+     "name": "Idle Control target RPM",
+     "unit": "RPM",
+     "copied": true,
+     "limits": [
+      0,
+      3000
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "°F",
+      "values": [
+       14,
+       32,
+       68,
+       104,
+       140,
+       158,
+       176,
+       212
+      ]
+     },
+     "rows": {
+      "name": "Vehicle Speed Drive Train Sensor",
+      "unit": "mph",
+      "values": [
+       12.4,
+       3.1
+      ]
+     },
+     "cells": [
+      [
+       1500,
+       1450,
+       1300,
+       1100,
+       1000,
+       1000,
+       1000,
+       1000
+      ],
+      [
+       1400,
+       1350,
+       1200,
+       1000,
+       900,
+       850,
+       850,
+       850
+      ]
+     ],
+     "grid_title": "Idle Control target RPM Table Output"
+    }
+   ],
+   "note": "NSP's warning triangle sits beside the row axis: no vehicle speed sensor is on."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Base - Closed Loop",
+   "tables": [
+    {
+     "name": "Idle Control Base Output (Base - Closed Loop)",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "°F",
+      "values": [
+       -4,
+       14,
+       32,
+       50,
+       68,
+       86,
+       104,
+       122,
+       140,
+       158,
+       167,
+       176,
+       185,
+       194,
+       203,
+       212
+      ]
+     },
+     "cells": [
+      [
+       95.0,
+       89.5,
+       83.0,
+       76.7,
+       71.3,
+       66.0,
+       60.5,
+       56.0,
+       50.5,
+       47.0,
+       46.0,
+       45.0,
+       39.1,
+       39.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "grid_title": "Idle Control Base Output"
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Start Target Offset",
+   "tables": [
+    {
+     "name": "Idle Control Start Target Offset",
+     "unit": "RPM",
+     "copied": true,
+     "limits": [
+      0,
+      3000
+     ],
+     "cols": {
+      "name": "Engine Running Time",
+      "unit": "s",
+      "values": [
+       0,
+       2,
+       4,
+       6,
+       8,
+       10
+      ]
+     },
+     "cells": [
+      [
+       400,
+       400,
+       350,
+       100,
+       50,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Start Base Offset",
+   "tables": [
+    {
+     "name": "Idle Control Start Base Offset",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Engine Running Time",
+      "unit": "s",
+      "values": [
+       0,
+       2,
+       4,
+       6,
+       8,
+       10
+      ]
+     },
+     "cells": [
+      [
+       7.0,
+       7.0,
+       5.0,
+       3.0,
+       1.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Min Output",
+   "tables": [
+    {
+     "name": "Idle Control Min Output",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Coolant Temperature",
+      "unit": "°F",
+      "values": [
+       14,
+       32,
+       68,
+       104,
+       140,
+       176,
+       194,
+       212
+      ]
+     },
+     "cells": [
+      [
+       50.0,
+       44.4,
+       33.3,
+       22.2,
+       11.1,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Proportional Gain",
+   "tables": [
+    {
+     "name": "Idle Control Proportional Gain",
+     "unit": "% / 100 RPM",
+     "copied": true,
+     "limits": [
+      0.0,
+      30.0
+     ],
+     "cols": {
+      "name": "Idle Control RPM error",
+      "unit": "RPM",
+      "values": [
+       -250,
+       -50,
+       -20,
+       20,
+       50,
+       250
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Integral Gain",
+   "tables": [
+    {
+     "name": "Idle Control Integral Gain",
+     "unit": "% / (100 RPM - s)",
+     "copied": true,
+     "limits": [
+      0.0,
+      30.0
+     ],
+     "cols": {
+      "name": "Idle Control RPM error",
+      "unit": "RPM",
+      "values": [
+       -250,
+       -50,
+       -20,
+       20,
+       50,
+       250
+      ]
+     },
+     "cells": [
+      [
+       5.0,
+       2.0,
+       1.0,
+       0.8,
+       0.5,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Derivative Gain",
+   "tables": [
+    {
+     "name": "Idle Control Derivative Gain",
+     "unit": "% / (100 RPM / s)",
+     "copied": true,
+     "limits": [
+      0.0,
+      30.0
+     ],
+     "cols": {
+      "name": "Idle Control RPM error",
+      "unit": "RPM",
+      "values": [
+       -250,
+       -50,
+       -20,
+       20,
+       50,
+       250
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Ign Corr",
+   "tables": [
+    {
+     "name": "Idle Control Ignition Correction",
+     "unit": "°",
+     "copied": true,
+     "limits": [
+      -60.0,
+      60.0
+     ],
+     "cols": {
+      "name": "Idle Control RPM error",
+      "unit": "RPM",
+      "values": [
+       -300,
+       -200,
+       -100,
+       -25,
+       25,
+       100,
+       200,
+       300
+      ]
+     },
+     "rows": {
+      "name": "RPM Derivative",
+      "unit": "RPM/sec",
+      "values": [
+       400,
+       150,
+       -150,
+       -400
+      ]
+     },
+     "cells": [
+      [
+       2.0,
+       1.0,
+       0.0,
+       -1.0,
+       -2.0,
+       -3.0,
+       -4.0,
+       0.0
+      ],
+      [
+       5.0,
+       3.0,
+       1.0,
+       0.0,
+       -1.0,
+       -2.0,
+       -3.0,
+       0.0
+      ],
+      [
+       10.0,
+       7.0,
+       4.0,
+       1.0,
+       0.0,
+       -1.0,
+       -2.0,
+       0.0
+      ],
+      [
+       15.0,
+       11.0,
+       8.0,
+       5.0,
+       1.0,
+       0.0,
+       -1.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Throttle Follower Target",
+   "tables": [
+    {
+     "name": "Idle Control Throttle Follower Target",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       750,
+       1000,
+       1500,
+       2000,
+       3000,
+       4000,
+       5000,
+       6000
+      ]
+     },
+     "rows": {
+      "name": "Pedal Position Source",
+      "unit": "%",
+      "values": [
+       50.0,
+       25.0,
+       10.0,
+       5.0,
+       0.0
+      ]
+     },
+     "cells": [
+      [
+       6.3,
+       8.6,
+       10.2,
+       11.9,
+       26.5,
+       35.0,
+       45.0,
+       56.0
+      ],
+      [
+       5.5,
+       6.9,
+       8.4,
+       9.9,
+       21.5,
+       30.0,
+       35.0,
+       43.0
+      ],
+      [
+       2.4,
+       3.9,
+       6.1,
+       8.0,
+       14.7,
+       19.0,
+       26.0,
+       30.0
+      ],
+      [
+       1.0,
+       1.6,
+       3.7,
+       4.8,
+       9.4,
+       8.2,
+       10.0,
+       20.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.1,
+       4.0,
+       6.0,
+       9.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Throttle Follower Decay",
+   "tables": [
+    {
+     "name": "Idle Control Throttle Follower Decay Time",
+     "unit": "s",
+     "copied": true,
+     "limits": [
+      0.05,
+      3.0
+     ],
+     "cols": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       1000,
+       2000,
+       3000,
+       4000,
+       5000,
+       6000
+      ]
+     },
+     "cells": [
+      [
+       0.3,
+       0.35,
+       0.4,
+       0.5,
+       0.7,
+       0.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Engine Functions / Idle Control / Wiring",
+   "settings": {
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Knock Detection",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Knock Start Spectrogram": "Off",
+    "Knock Frequency": "6700 Hz",
+    "Start Angle (BTDC)": "-10.0 °",
+    "Duration": "40.0 °",
+    "Momentary Knock: Ign Adv": "10.0 °",
+    "Momentary Knock: Duration": "10.000 s"
+   },
+   "note": "The Knock button (a test that adds advance) was not pressed. Spectrogram empty: no ECU connected."
+  },
+  {
+   "nsp_path": "Sensors / Knock Detection / Wiring",
+   "settings": {
+    "Light Output": "Off",
+    "Light Output Mode": "Use CEL (greyed)",
+    "Knock Sensor 1": "KNOCK 1, wire [GY/G], pin B21"
+   },
+   "note": "A sensor stays wired while knock detection is off, which agrees with the IO Report's KNOCK 1 row. Nothing reads it until the function is turned on."
+  },
+  {
+   "nsp_path": "Ignition Tuning / Knock",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Short Term Retard": "5.0 °",
+    "Short Term Decay Rate": "0.5 °/ECyc",
+    "Retard Sample Rate": "0.100 s"
+   }
+  },
+  {
+   "nsp_path": "Ignition Tuning / Knock / Long Term Trim",
+   "settings": {
+    "Enable Long Term Trim": "Off",
+    "Long Term Retard": "0.5 °",
+    "Max Long Term Retard": "5.0 °",
+    "Enable Long Term Ignition Restore": "Off",
+    "Long Term Restore Amount": "0.1 °",
+    "Restore Sample Rate": "1.000 s",
+    "Max Restore": "0.0 °"
+   },
+   "note": "Reset and Apply To Base Table not pressed."
+  },
+  {
+   "nsp_path": "Ignition Tuning / Knock / Knock Threshold",
+   "tables": [
+    {
+     "name": "Knock Threshold",
+     "unit": "dB",
+     "copied": true,
+     "limits": [
+      0.0,
+      60.0
+     ],
+     "cols": {
+      "name": "Throttle Position",
+      "unit": "%",
+      "values": [
+       0.0,
+       20.0,
+       40.0,
+       60.0,
+       80.0,
+       100.0
+      ]
+     },
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       6500,
+       6000,
+       4000,
+       3500,
+       3000,
+       2500,
+       2000,
+       1500
+      ]
+     },
+     "cells": [
+      [
+       56.0,
+       50.0,
+       50.0,
+       50.0,
+       50.0,
+       50.0
+      ],
+      [
+       51.0,
+       45.0,
+       45.0,
+       45.0,
+       45.0,
+       45.0
+      ],
+      [
+       47.0,
+       41.0,
+       41.0,
+       41.0,
+       41.0,
+       41.0
+      ],
+      [
+       44.0,
+       38.0,
+       38.0,
+       38.0,
+       38.0,
+       38.0
+      ],
+      [
+       40.0,
+       34.0,
+       34.0,
+       34.0,
+       34.0,
+       34.0
+      ],
+      [
+       39.0,
+       33.0,
+       33.0,
+       33.0,
+       33.0,
+       33.0
+      ],
+      [
+       36.0,
+       30.0,
+       30.0,
+       30.0,
+       30.0,
+       30.0
+      ],
+      [
+       34.0,
+       28.0,
+       28.0,
+       28.0,
+       28.0,
+       28.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nsp_path": "Ignition Tuning / Knock / Bank 1 Long Term Trim",
+   "tables": [
+    {
+     "name": "Knock Control Bank 1 Long Term Trim",
+     "unit": "°",
+     "copied": true,
+     "limits": [
+      -20.0,
+      0.0
+     ],
+     "cols": {
+      "name": "Ignition - Load",
+      "unit": "%",
+      "values": [
+       1.3,
+       21.3,
+       41.3,
+       61.3,
+       81.3,
+       101.3,
+       121.3,
+       141.3,
+       161.3,
+       181.3,
+       201.3,
+       251.3,
+       301.3
+      ]
+     },
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       10000,
+       9000,
+       8000,
+       7000,
+       6000,
+       5000,
+       4000,
+       3000,
+       2000,
+       1500,
+       1000,
+       500
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "All zero: nothing learned. Load columns from 101.3 % are shaded red (past full throttle on this alpha-N map)."
+  },
+  {
+   "nsp_path": "Ignition Tuning / Knock / Bank 2 Long Term Trim",
+   "tables": [
+    {
+     "name": "Knock Control Bank 2 Long Term Trim",
+     "unit": "°",
+     "copied": true,
+     "limits": [
+      -20.0,
+      0.0
+     ],
+     "cols": {
+      "name": "Ignition - Load",
+      "unit": "%",
+      "values": [
+       1.3,
+       21.3,
+       41.3,
+       61.3,
+       81.3,
+       101.3,
+       121.3,
+       141.3,
+       161.3,
+       181.3,
+       201.3,
+       251.3,
+       301.3
+      ]
+     },
+     "rows": {
+      "name": "RPM",
+      "unit": "RPM",
+      "values": [
+       10000,
+       9000,
+       8000,
+       7000,
+       6000,
+       5000,
+       4000,
+       3000,
+       2000,
+       1500,
+       1000,
+       500
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   ],
+   "note": "All zero, as Bank 1."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 1",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "185 °F",
+    "Disable Below": "181 °F",
+    "Idle Up Delay": "0.500 s",
+    "Idle RPM Offset": "50 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "Off",
+    "Enable with A/C": "Off",
+    "A/C Minimum Duty": "0.0 %",
+    "Vehicle Speed Control": "Off",
+    "VSC Enable Below": "55.9 mph",
+    "VSC Disable Above": "62.1 mph",
+    "A/C Pressure Control": "Off",
+    "A/C Pressure Enable Above": "304.5 psi",
+    "A/C Pressure Disable Below": "261.0 psi"
+   },
+   "note": "Greyed text read by zoom. The values are round metric ones shown in US units. Fan 1's duty table starts at 194 °F, above its 185 °F switch-on point."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 1 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 1 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Thermofan 1 Source Temperature",
+      "unit": "°F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 1 / Wiring",
+   "settings": {
+    "Fan 1 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 2",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "194 °F",
+    "Disable Below": "185 °F",
+    "Idle Up Delay": "0.000 s",
+    "Idle RPM Offset": "10 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "Off",
+    "Enable with A/C": "Off",
+    "A/C Minimum Duty": "0.0 %",
+    "Vehicle Speed Control": "Off",
+    "VSC Enable Below": "55.9 mph",
+    "VSC Disable Above": "62.1 mph",
+    "A/C Pressure Control": "Off",
+    "A/C Pressure Enable Above": "304.5 psi",
+    "A/C Pressure Disable Below": "261.0 psi"
+   },
+   "note": "Greyed text read by zoom. The values are round metric ones shown in US units."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 2 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 2 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Thermofan 2 Source Temperature",
+      "unit": "°F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 2 / Wiring",
+   "settings": {
+    "Fan 2 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 3",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "203 °F",
+    "Disable Below": "194 °F",
+    "Idle Up Delay": "0.000 s",
+    "Idle RPM Offset": "0 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "Off",
+    "Enable with A/C": "Off",
+    "A/C Minimum Duty": "0.0 %",
+    "Vehicle Speed Control": "Off",
+    "VSC Enable Below": "55.9 mph",
+    "VSC Disable Above": "62.1 mph",
+    "A/C Pressure Control": "Off",
+    "A/C Pressure Enable Above": "304.5 psi",
+    "A/C Pressure Disable Below": "261.0 psi"
+   },
+   "note": "Greyed text read by zoom. The values are round metric ones shown in US units."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 3 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 3 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Thermofan 3 Source Temperature",
+      "unit": "°F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 3 / Wiring",
+   "settings": {
+    "Fan 3 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 4",
+   "settings": {
+    "Page enable (radio beside the title)": "off; every setting greyed",
+    "Frequency": "250 Hz",
+    "Trigger Source": "Coolant Temperature Sensor",
+    "Enable Above": "212 °F",
+    "Disable Below": "203 °F",
+    "Idle Up Delay": "0.000 s",
+    "Idle RPM Offset": "0 RPM",
+    "Idle Base Offset": "0.0 %",
+    "Disable When Engine Stopped": "Off",
+    "Enable with A/C": "Off",
+    "A/C Minimum Duty": "0.0 %",
+    "Vehicle Speed Control": "Off",
+    "VSC Enable Below": "55.9 mph",
+    "VSC Disable Above": "62.1 mph",
+    "A/C Pressure Control": "Off",
+    "A/C Pressure Enable Above": "304.5 psi",
+    "A/C Pressure Disable Below": "261.0 psi"
+   },
+   "note": "Greyed text read by zoom. The values are round metric ones shown in US units."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 4 / Duty Cycle",
+   "tables": [
+    {
+     "name": "Thermofan 4 Duty Cycle",
+     "unit": "%",
+     "copied": true,
+     "limits": [
+      0.0,
+      100.0
+     ],
+     "cols": {
+      "name": "Thermofan 4 Source Temperature",
+      "unit": "°F",
+      "values": [
+       194,
+       198,
+       201,
+       205,
+       208,
+       212
+      ]
+     },
+     "cells": [
+      [
+       0.0,
+       10.0,
+       25.0,
+       75.0,
+       90.0,
+       100.0
+      ]
+     ]
+    }
+   ],
+   "note": "NSP shows a yellow warning triangle beside the axis (its input sensor is off or not set up)."
+  },
+  {
+   "nsp_path": "Engine Functions / Thermo fan 4 / Wiring",
+   "settings": {
+    "Fan 4 Mode": "Digital - Switched (greyed)",
+    "Connections": "none"
+   }
   }
  ]
 }
