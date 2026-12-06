@@ -72,7 +72,8 @@ def table(m, spec):
     R, C, s = spec["rows"], spec["cols"], spec["row_stride"]
     if ((R - 1) * s + C) * size > len(b):
         raise ValueError(f'entry {spec["id"]} is {len(b)} bytes, too short for {spec["name"]}')
-    conv = {None: lambda v: v, "kPa gauge to psi": lambda v: v / 6.89476}[spec.get("convert")]
+    conv = {None: lambda v: v, "kPa gauge to psi": lambda v: v / 6.89476,
+            "per kPa to per psi": lambda v: v * 6.89476}[spec.get("convert")]
     stored = [[conv(struct.unpack_from(">" + fmt, b, (r * s + c) * size)[0] / spec["divide_by"])
                for c in range(C)] for r in range(R)]
     return stored[::-1] if spec["rows_stored"] == "reversed" else stored

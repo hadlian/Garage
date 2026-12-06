@@ -455,15 +455,22 @@ def _read_table(base, t):
 
 def nsp_copies(d):
     """Every table copied out of NSP that this manifest holds, by name:
-    the manifest's own tables, and the tables on the pages read."""
+    the manifest's own tables, and the tables on the pages read (hidden
+    pages of functions that are off included). Two different tables under
+    one name are refused: the map check looks tables up by name."""
     out = {t["name"]: t["cells"] for t in d["tables"]}
-    for key in ("engine_config", "fuel_tuning", "ignition_tuning"):
+
+    def add(t):
+        if t["name"] in out and out[t["name"]] != t["cells"]:
+            raise ValueError(f'two different NSP tables are named {t["name"]!r}')
+        out[t["name"]] = t["cells"]
+    for key in ("engine_config", "fuel_tuning", "ignition_tuning", "engine_functions", "vehicle_functions"):
         for pg in (d.get(key) or {}).get("pages", []):
             for t in pg.get("tables", []):
-                out[t["name"]] = t["cells"]
+                add(t)
     for pg in ((d.get("functions") or {}).get("page_data") or {}).values():
         for t in pg.get("tables", []):
-            out[t["name"]] = t["cells"]
+            add(t)
     return out
 
 

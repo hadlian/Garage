@@ -2,8 +2,8 @@
  "about": "Where the tables read off NSP sit in an unlocked Haltech Elite 750 V3.07.1 map. Each entry was found by searching the unlocked map for the NSP copy's cells and kept only when exactly one entry matched every cell and, for a table with fewer than 8 distinct values, its axis was also found beside it (half-up rounding to NSP's decimals). The map itself carries no names, scales or shapes: those are in Haltech's definition file for this firmware, which is encrypted and was not opened. So this list names only tables that have been read in NSP, and its shapes come from those reads.",
  "firmware": "Elite 750 V3.07.1 (map Version 03.07.01)",
  "hdef_md5": "EFA1D7FDFE061942F496667254E56637",
- "found_on": "cars/maserati-biturbo, 5 Dec 2026, against the NSP copies in source/ (manifest tables, nsp-engine-config.json, nsp-fuel-tuning.json, nsp-ignition-tuning.json, nsp-functions.json pages)",
- "layout": "Cells are big-endian signed integers (int16 unless said). Row r of the table as stored starts at r * row_stride cells; 'reversed' means the lowest axis row is stored first, the opposite of NSP's display. Value = stored / divide_by, then the conversion if one is named. Axes are int32 arrays in nearby entries: pressures are kPa absolute x10, temperatures kelvin x10, voltages millivolts.",
+ "found_on": "cars/maserati-biturbo, 5 Dec 2026, against the NSP copies in source/ (manifest tables, nsp-engine-config.json, nsp-fuel-tuning.json, nsp-ignition-tuning.json, nsp-functions.json pages); widened 5 Dec 2026 (later) to the hidden pages of functions that are off (nsp-engine-functions.json, nsp-vehicle-functions.json) and the Lambda Fuel Composition table",
+ "layout": "Cells are big-endian signed integers (int16 unless said). Row r of the table as stored starts at r * row_stride cells; 'reversed' means the lowest axis row is stored first, the opposite of NSP's display. Value = stored / divide_by, then the conversion if one is named. 'per kPa to per psi' multiplies by 6.89476 (a gain stored per kPa, shown per psi). Axes are int32 arrays in nearby entries: pressures are kPa absolute x10, temperatures kelvin x10, voltages millivolts.",
  "tables": [
   {
    "name": "Base Ignition Angle",
@@ -464,6 +464,43 @@
    }
   },
   {
+   "name": "Boost Control Delay",
+   "id": 3291,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 1,
+   "cols": 7,
+   "row_stride": 7,
+   "rows_stored": "as shown",
+   "entry_bytes": 16,
+   "axis_check": {
+    "cols": {
+     "entry": 3294,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Boost Control Long Term Trim Gain",
+   "id": 3306,
+   "type": "int16",
+   "divide_by": 1,
+   "convert": null,
+   "rows": 1,
+   "cols": 4,
+   "row_stride": 4,
+   "rows_stored": "as shown",
+   "entry_bytes": 32,
+   "axis_check": {
+    "cols": {
+     "entry": 3308,
+     "units": "kPa x10, shown in psi"
+    }
+   },
+   "note": "Its axis sits two entries after the table, not three as for most."
+  },
+  {
    "name": "Idle Control target RPM",
    "id": 3451,
    "type": "int16",
@@ -497,6 +534,119 @@
     "cols": {
      "entry": 3468,
      "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Boost Control Closed Loop Base Output",
+   "id": 3642,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 7,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 2048,
+   "axis_check": {
+    "cols": {
+     "entry": 3645,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 3649,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Boost Control Integral Gain",
+   "id": 3669,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": "per kPa to per psi",
+   "rows": 1,
+   "cols": 4,
+   "row_stride": 4,
+   "rows_stored": "as shown",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 3672,
+     "units": "kPa x10, shown in psi"
+    }
+   },
+   "note": "Stored per kPa (int16 / 1000: 0.200, 0.100, 0.100, 0.500); NSP shows it per psi, so the stored value is multiplied by 6.89476 (0.2 x 6.89476 = 1.379, shown 1.38)."
+  },
+  {
+   "name": "Boost Control Output Air Temperature Correction",
+   "id": 3688,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 1,
+   "cols": 15,
+   "row_stride": 15,
+   "rows_stored": "as shown",
+   "entry_bytes": 32,
+   "axis_check": {
+    "cols": {
+     "entry": 3691,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Boost Control Target Pressure Air Temperature Correction",
+   "id": 3718,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": "kPa gauge to psi",
+   "rows": 1,
+   "cols": 15,
+   "row_stride": 15,
+   "rows_stored": "as shown",
+   "entry_bytes": 32,
+   "axis_check": {
+    "cols": {
+     "entry": 3721,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Boost Control Target Pressure Coolant Temperature Correction",
+   "id": 3724,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": "kPa gauge to psi",
+   "rows": 1,
+   "cols": 15,
+   "row_stride": 15,
+   "rows_stored": "as shown",
+   "entry_bytes": 32,
+   "axis_check": {
+    "cols": {
+     "entry": 3727,
+     "units": "kelvin x10, shown in F"
+    }
+   }
+  },
+  {
+   "name": "Boost Control Target Pressure Flex Fuel Composition Correction",
+   "id": 3742,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": "kPa gauge to psi",
+   "rows": 1,
+   "cols": 11,
+   "row_stride": 11,
+   "rows_stored": "as shown",
+   "entry_bytes": 32,
+   "axis_check": {
+    "cols": {
+     "entry": 3745,
+     "units": "stored x10"
     }
    }
   },
@@ -719,6 +869,118 @@
    }
   },
   {
+   "name": "Launch Control Fuel Correction",
+   "id": 4245,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 7,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 4246,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 4250,
+     "units": "as stored"
+    }
+   },
+   "note": "Both Launch Control tables keep their axes one and five entries after the table, not three and seven."
+  },
+  {
+   "name": "Launch Control Ignition",
+   "id": 4255,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 7,
+   "cols": 8,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 4256,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 4260,
+     "units": "as stored"
+    }
+   },
+   "note": "Both Launch Control tables keep their axes one and five entries after the table, not three and seven."
+  },
+  {
+   "name": "Evap O2 Active Duty Cycle",
+   "id": 5067,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 8,
+   "cols": 7,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 5070,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 5074,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Evap O2 Inactive Duty Cycle",
+   "id": 5076,
+   "type": "int16",
+   "divide_by": 10,
+   "convert": null,
+   "rows": 8,
+   "cols": 7,
+   "row_stride": 8,
+   "rows_stored": "reversed",
+   "entry_bytes": 128,
+   "axis_check": {
+    "cols": {
+     "entry": 5079,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 5083,
+     "units": "as stored"
+    }
+   }
+  },
+  {
+   "name": "Lambda Fuel Composition Correction",
+   "id": 5843,
+   "type": "int16",
+   "divide_by": 1000,
+   "convert": null,
+   "rows": 11,
+   "cols": 16,
+   "row_stride": 16,
+   "rows_stored": "reversed",
+   "entry_bytes": 512,
+   "axis_check": {
+    "cols": {
+     "entry": 5846,
+     "units": "kPa absolute x10, shown in psi gauge"
+    },
+    "rows": {
+     "entry": 5850,
+     "units": "as stored"
+    }
+   }
+  },
+  {
    "name": "Idle Control Min Output",
    "id": 5887,
    "type": "int16",
@@ -781,6 +1043,74 @@
   {
    "name": "MAP Filter Scale",
    "why": "one entry (5924) matched, but the cells hold only 4 distinct values and no matching axis sits beside it, so the match may be coincidence"
+  },
+  {
+   "name": "Thermofan 1 Duty Cycle",
+   "why": "the four Thermofan duty tables are identical (cells and axis), and four entries match them (3275, 3280, 5327, 6239), each with its own axis three entries on; nothing found beside them (no fan's enable or disable temperature within 25 entries) says which fan is which"
+  },
+  {
+   "name": "Thermofan 2 Duty Cycle",
+   "why": "the four Thermofan duty tables are identical (cells and axis), and four entries match them (3275, 3280, 5327, 6239), each with its own axis three entries on; nothing found beside them (no fan's enable or disable temperature within 25 entries) says which fan is which"
+  },
+  {
+   "name": "Thermofan 3 Duty Cycle",
+   "why": "the four Thermofan duty tables are identical (cells and axis), and four entries match them (3275, 3280, 5327, 6239), each with its own axis three entries on; nothing found beside them (no fan's enable or disable temperature within 25 entries) says which fan is which"
+  },
+  {
+   "name": "Thermofan 4 Duty Cycle",
+   "why": "the four Thermofan duty tables are identical (cells and axis), and four entries match them (3275, 3280, 5327, 6239), each with its own axis three entries on; nothing found beside them (no fan's enable or disable temperature within 25 entries) says which fan is which"
+  },
+  {
+   "name": "Boost Control Open Loop Base Output",
+   "why": "its values match 71 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Long Term Trim",
+   "why": "its values match 181 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Output Coolant Temperature Correction",
+   "why": "its values match 694 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Target Pressure Gear Correction",
+   "why": "its values match 827 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Output Gear Correction",
+   "why": "its values match 829 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Target Pressure Throttle Position Correction",
+   "why": "its values match 829 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Output Throttle Position Correction",
+   "why": "its values match 829 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Output Flex Fuel Composition Correction",
+   "why": "its values match 697 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Evap Generic Correction",
+   "why": "its values match 1470 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Evap Coolant Temp Correction",
+   "why": "its values match 829 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Evap Fuel Tank Pressure Correction",
+   "why": "its values match 829 entries (the table is all zeros or nearly constant), so value-matching cannot say which"
+  },
+  {
+   "name": "Boost Control Target Pressure",
+   "why": "flat at 10.2 psi, and no entry matches it in the units tried (raw, kPa gauge to psi, kPa absolute to psi gauge); a flat table could not be placed by value anyway"
+  },
+  {
+   "name": "Boost Control Manifold Pressure Expected",
+   "why": "flat at 10.2 psi, and no entry matches it in the units tried (raw, kPa gauge to psi, kPa absolute to psi gauge); a flat table could not be placed by value anyway"
   }
  ]
 }

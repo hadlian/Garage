@@ -72,6 +72,9 @@ with tempfile.TemporaryDirectory() as td:
     v = hm.table(m, {"name": "K", "id": 30, "type": "int32", "divide_by": 100, "rows": 1, "cols": 2,
                      "row_stride": 2, "rows_stored": "as shown", "convert": "kPa gauge to psi"})
     check("table: kPa gauge to psi", [round(x, 2) for x in v[0]], [10.0, 20.0])
+    v = hm.table(m, {"name": "K", "id": 30, "type": "int32", "divide_by": 100, "rows": 1, "cols": 2,
+                     "row_stride": 2, "rows_stored": "as shown", "convert": "per kPa to per psi"})
+    check("table: per kPa to per psi (a gain)", [round(x, 2) for x in v[0]], [475.39, 950.79])
     raises("table: missing entry refused", lambda: hm.table(m, dict(t, id=99)), "is not in")
     raises("table: too short refused", lambda: hm.table(m, dict(t, rows=4)), "too short")
     ids = {"tables": [t, dict(t, name="U", id=10)], "not_located": []}
@@ -98,7 +101,20 @@ if (CAR / "source/dyno run.e750-3-07-1.map.xml").exists():
     check("real: 5232 entries", mx["entries"], 5232)
     check("real: the serial number never leaves the parser",
           "150600141112" in json.dumps({k: v for k, v in mx.items()}), False)
-    check("real: 37 tables located", len(mx["check"]), 37)
+    check("real: 50 tables located (37, then 13 from hidden pages)", len(mx["check"]), 50)
+    hid = {"Boost Control Delay", "Boost Control Long Term Trim Gain", "Boost Control Closed Loop Base Output",
+           "Boost Control Integral Gain", "Boost Control Output Air Temperature Correction",
+           "Boost Control Target Pressure Air Temperature Correction",
+           "Boost Control Target Pressure Coolant Temperature Correction",
+           "Boost Control Target Pressure Flex Fuel Composition Correction", "Launch Control Fuel Correction",
+           "Launch Control Ignition", "Evap O2 Active Duty Cycle", "Evap O2 Inactive Duty Cycle",
+           "Lambda Fuel Composition Correction"}
+    check("real: the 13 hidden-page tables located, each with its own column axis (not a neighbour's)",
+          hid - {t["name"] for t in hm.read_ids(CAR / "data/haltech-elite750-3.07.1-map-ids.json")["tables"]
+                 if (t.get("axis_check") or {}).get("cols") and t["axis_check"]["cols"]["entry"] > t["id"]},
+          set())
+    check("real: identical Thermofan tables stay unlocated (which fan is which is unknown)",
+          sum(x["name"].startswith("Thermofan") for x in mx["not_located"]), 4)
     check("real: all six Ignition Tuning tables located, axis confirmed",
           {"Air Temperature Ignition Correction", "Coolant Temperature Ignition Correction",
            "Cranking Ignition Angle", "Post Start Ignition Correction",
