@@ -11,6 +11,7 @@
   "can_system": "nsp-can-system.json",
   "engine_config": "nsp-engine-config.json",
   "sensors": "nsp-sensors.json",
+  "sensors_off": "nsp-sensors-off.json",
   "fuel_tuning": "nsp-fuel-tuning.json",
   "ignition_tuning": "nsp-ignition-tuning.json",
   "electrical": "nsp-electrical.json",

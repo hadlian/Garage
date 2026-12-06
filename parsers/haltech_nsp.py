@@ -522,6 +522,8 @@ def parse_tables(path):
              if m.get("vehicle_information") else None)
     sensors = (read_sensors(path.parent / m["sensors"])
                if m.get("sensors") else None)
+    sensors_off = (read_engine_config(path.parent / m["sensors_off"])
+                   if m.get("sensors_off") else None)
     tables = [_read_table(path.parent, t) for t in m.get("tables", [])]
     out = {
         "format": "Haltech NSP table exports",
@@ -533,6 +535,7 @@ def parse_tables(path):
         "can_system": can,
         "engine_config": eng,
         "sensors": sensors,
+        "sensors_off": sensors_off,
         "fuel_tuning": fuel,
         "ignition_tuning": ign,
         "electrical": elec,

@@ -610,6 +610,13 @@ if CAR.exists():
            ef["Engine Functions / Overboost Cut"]["settings"]["Cut Method"],
            ef["Engine Functions / Overboost Cut / Cut Pressure"]["settings"]["Overboost Cut Max Pressure"][:8]),
           (False, "off", "Fuel", "21.8 psi"))
+    so = {pg["nsp_path"]: pg["settings"] for pg in real["sensors_off"]["pages"]}
+    check("boost pressure sensor: off in F4 and on its page, diagnostics off, nothing wired",
+          ("Boost Pressure Sensor" in real["functions"]["enabled"],
+           so["Sensors / Boost Pressure"]["Page enable (radio beside the title)"],
+           [so["Sensors / Boost Pressure / Diagnostics"][k][:3] for k in ("Raw Min: Enable", "Raw Max: Enable")],
+           so["Sensors / Boost Pressure / Wiring"]["Connections"]),
+          (False, "off", ["off", "off"], "none"))
     check("thermofans: four fans, three pages each, every page enable off",
           (len([k for k in ef if "Thermo fan" in k]), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
                      for n in range(1, 5)]), (12, ["off"] * 4))

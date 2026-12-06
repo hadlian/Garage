@@ -1,0 +1,40 @@
+{
+ "format": "haltech_nsp_engine_config",
+ "about": "Pages under Sensors for sensors that are off. NSP's tree hides them; typing the name in the F4 search box shows them, greyed. Values were read off the screen except the one-cell filter, which was copied. Every sensor here (Boost Pressure) is off in the F4 list and on NSP's Sensors overview, so none of this acts. Nothing was changed.",
+ "source": "NSP 1.48 with the original map open (title bar: ...\\Ravin M3\\maserati\\dyno run.e750-3-07-1.nexmap), F4 search 'Boost Pressure'; read 5 Dec 2026. Elite 750 ECU V3.07.1.",
+ "pages": [
+  {
+   "nsp_path": "Sensors / Boost Pressure",
+   "settings": {
+    "Page enable (radio beside the title)": "off",
+    "Calibration": "No Calibration Required"
+   },
+   "note": "F4 lists this as Boost Pressure Sensor, off; NSP's Sensors overview lists Boost Pressure as off too."
+  },
+  {
+   "nsp_path": "Sensors / Boost Pressure / Derivative Filter",
+   "settings": {
+    "Boost Pressure Derivative Filter": "0 (one cell; copied; limits 0 to 6)"
+   },
+   "note": "NSP's help: the filter applied to the boost pressure rate-of-change channel; higher filters more noise but responds slower."
+  },
+  {
+   "nsp_path": "Sensors / Boost Pressure / Diagnostics",
+   "settings": {
+    "Raw Min: Enable": "off (Minimum Value 0.00 V, greyed)",
+    "Raw Min: Associated DTC": "P0237",
+    "Raw Min: DTC Severity": "None",
+    "Raw Max: Enable": "off (Maximum Value 5.00 V, greyed)",
+    "Raw Max: Associated DTC": "P0238",
+    "Raw Max: DTC Severity": "None"
+   }
+  },
+  {
+   "nsp_path": "Sensors / Boost Pressure / Wiring",
+   "settings": {
+    "Connections": "none"
+   },
+   "note": "The page has no options, only Connections, and it is empty."
+  }
+ ]
+}
