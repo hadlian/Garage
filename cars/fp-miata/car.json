@@ -14,6 +14,32 @@
       "reflects": "as-exported",
       "origin": "parsed",
       "note": "Intake 5 Dec 2026, read-only; NSP not opened. Model and firmware come from the file name (e1000-3-01-2) and the unlocked map's own metadata (Version 03.01.02, description 'Elite 1000 Default Map', profile name blank, not protected), read from a temporary unlocked copy that was deleted; no NSP screen has confirmed them yet. The map uses a different firmware definition (HDEF_MD5 F84BCB9D...) from the Maserati's Elite 750 3.07.1, so the Maserati's table ids are not certified for it."
+    },
+    "logger": {
+      "device": "AiM Solo 2 DL",
+      "format": "aim_zconf",
+      "file": "F Prod Car 01 01.zconfig",
+      "reflects": "as-exported",
+      "origin": "parsed",
+      "display_names": {
+        "Tom Campbell - F Prod Miata Hal_001": "F Prod Miata Hal_001",
+        "Tom Campbell": "(name withheld)"
+      },
+      "display_why": "The custom CAN stream inside this configuration is credited to a person by full name (its 'manufacturer' field, repeated in the ECU label). The file keeps it; the page prints these labels instead.",
+      "note": "Read-only audit 5 Dec 2026 (garage parsers/aim_zconf.py; source hashes unchanged). The newer of the two configurations (modified 5 Aug 2024). CAN1: custom stream 'F Prod Miata Hal_001', 1 Mbit/s, terminated, 54 slots, 35 enabled. Checked against Haltech's ECU Broadcast CAN Protocol v2.0 rows transcribed for the Maserati: bit rate and all 11 ECU signals in those rows match (RPM, MAP, TPS, fuel and oil pressure, injection duty 1 and 2, ignition angle, battery, coolant, intake air). Wide_Band (0x470 bytes 0-1, x0.001) is labelled A/F but the scaling is Haltech's lambda. Not in the transcribed rows, so unchecked: EGT 0x373, oil temp 0x3E0 bytes 6-7, gear oil temp 0x3E1, steering angle 0x3E5, tyre pressure/temperature/voltage 0x6F0-0x6F2 (5 Hz), and 0x700-0x702 (brake pressures in bar, brake temperatures in C, an air temp sensor and a voltage divider in mV, Din7). Flagtronic flag channels (0x4DD, 0x600) present but off. Logs its own IMU (3 acc, 3 rates, 50 Hz) and a calculated gear (1 Hz); math channels BRAKE (from InlineAcc), rpm 001, PreCalcGear (5 gears from RPM and GPS speed). Recording starts at RPM > 3000 AND GPS Speed > 50. Shift lights on RPM: 7000/7400 green, 7600/7800 yellow, 8100 red, all blink at 8100. No alarms configured. Three display pages: satellites + lap/best time, laps, manifold pressure (psi). SmartyCam overlay: 22 slots mapped, several to unlikely sources (water, exhaust and oil temp all from Exhaust Gas Temp; brake pressure, throttle and brake position all from Man Pressure; steering from ignition Angle). CAN Output1 at 1 Mbit/s with 120R, and a SmartyCam 3 output, both with no frames. Device's last transmit date is its creation date (11 May 2021): when it was last sent to the logger is not recorded."
+    },
+    "camera": {
+      "device": "AiM SmartyCam GP HD 2.2",
+      "format": "aim_zconf",
+      "file": "F Prod Car.zconfig",
+      "reflects": "as-exported",
+      "origin": "parsed",
+      "display_names": {
+        "Tom Campbell - F Prod Miata Hal_001": "F Prod Miata Hal_001",
+        "Tom Campbell": "(name withheld)"
+      },
+      "display_why": "The custom CAN stream inside this configuration is credited to a person by full name (its 'manufacturer' field, repeated in the ECU label). The file keeps it; the page prints these labels instead.",
+      "note": "Read-only audit 5 Dec 2026. A SmartyCam GP HD 2.2 video configuration, not a dash: no logged channels, no alarms, one default overlay page (1 analog, 3 bargraphs, 8 digits, GPS track). Its CAN1 stream is the same 'F Prod Miata Hal_001' at 1 Mbit/s with 49 slots, all enabled: the older form of the logger's stream (no steering angle, voltage divider or Flagtronic slots; brake pressures and temperatures still raw mV; tyre channels at 10 Hz; digital inputs and outputs on). Decimals differ on MAP, oil pressure and EGT. Created 9 Aug 2021, imported 18 Apr 2023, modified 27 Jul 2023."
     }
   },
   "not_established": "No device here records whether its file matches what is on the hardware; reflects is 'as-exported' because that is all an export supports. CONVENTIONS.md asks the commit message to carry the flashing date, and the tag name to carry the car."
