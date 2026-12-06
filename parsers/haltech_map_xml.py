@@ -61,6 +61,16 @@ def read(path):
     }
 
 
+# How a stored cell becomes the value NSP shows, after divide_by. One table,
+# shared with parsers/haltech_map_locator.py, so the locator only ever finds a
+# table in a form this reader can read back.
+CONVERT = {
+    None: lambda v: v,
+    "kPa gauge to psi": lambda v: v / 6.89476,
+    "per kPa to per psi": lambda v: v * 6.89476,
+}
+
+
 def table(m, spec):
     """One table's cells, in NSP's orientation (first row on screen first),
     from an id-list entry: id, type, divide_by, rows, cols, row_stride,
@@ -72,8 +82,7 @@ def table(m, spec):
     R, C, s = spec["rows"], spec["cols"], spec["row_stride"]
     if ((R - 1) * s + C) * size > len(b):
         raise ValueError(f'entry {spec["id"]} is {len(b)} bytes, too short for {spec["name"]}')
-    conv = {None: lambda v: v, "kPa gauge to psi": lambda v: v / 6.89476,
-            "per kPa to per psi": lambda v: v * 6.89476}[spec.get("convert")]
+    conv = CONVERT[spec.get("convert")]
     stored = [[conv(struct.unpack_from(">" + fmt, b, (r * s + c) * size)[0] / spec["divide_by"])
                for c in range(C)] for r in range(R)]
     return stored[::-1] if spec["rows_stored"] == "reversed" else stored

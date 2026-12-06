@@ -20,6 +20,8 @@ and lists, and what to draw with them is somebody else's problem.
 | `hp_tuners_htt.py` | HP Tuners VCM Editor template (`.htt`) | counted binary records + length-prefixed UTF-8 TSV tables |
 | `haltech_nsp.py` | Haltech NSP map (`.nexmap`) and tables copied out of NSP (`.nsptables`) | the map is an AES-256 zip: envelope and plaintext CRC only; read in order: the F4 function list first (what the map has switched on, transcribed per car), then the pins each enabled function's page names, then the tables - NSP's tab-separated clipboard copies, with axes written in the manifest |
 | `hp_tuners_htt_compare.py` | Two `.htt` templates | compares by parameter ID: missing and extra IDs, changed records, table axes and cells; a tool, not a registered format |
+| `haltech_map_xml.py` | Haltech map, unlocked (`_map` XML from inside a `.nexmap`) | id → hex entries, no names; tables are read only where a car's map-ids file says they sit. Unlocking happens outside this repo; the ECU serial is withheld |
+| `haltech_map_locator.py` | An unlocked Haltech map against NSP copies or a map-ids file | `locate` (unique value match + own axis beside it, neighbour-axis collisions flagged), `audit` (an ids file on another firmware: hdef, entry sizes, axis headers in both layouts, monotonic axes), `draft` (a map-ids skeleton marked draft), `near` (single-number settings near an entry); a tool, not a registered format |
 | `binary.py` | helpers the binary formats share | — |
 
 What each has located, and the evidence for it, is in `formats/`. Confidence
