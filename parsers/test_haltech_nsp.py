@@ -570,8 +570,12 @@ if CAR.exists():
           (lt["Launch Control Ignition"]["cells"][0][-1], lt["Launch Control Ignition"]["cells"][0][0]), (-25.0, 20.0))
     # Thermo fans 1-4, 5 Dec 2026 (found via the F4 search box): all off, staged 185/194/203/212 F.
     ef = {pg["nsp_path"]: pg for pg in real["engine_functions"]["pages"]}
+    check("dual fuel tank transfer: off in F4 and on its page, nothing wired",
+          ("Dual Fuel Tank Transfer" in real["functions"]["enabled"],
+           ef["Engine Functions / Dual Fuel Tank Transfer"]["settings"]["Page enable (radio beside the title)"][:3],
+           ef["Engine Functions / Dual Fuel Tank Transfer / Wiring"]["settings"]["Connections"]), (False, "off", "none"))
     check("thermofans: four fans, three pages each, every page enable off",
-          (len(ef), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
+          (len([k for k in ef if "Thermo fan" in k]), [ef[f"Engine Functions / Thermo fan {n}"]["settings"]["Page enable (radio beside the title)"][:3]
                      for n in range(1, 5)]), (12, ["off"] * 4))
     check("thermofans: off in the F4 list too", [n for n in ("Thermofan 1", "Thermofan 2", "Thermofan 3", "Thermofan 4")
                                                   if n in real["functions"]["enabled"]], [])
